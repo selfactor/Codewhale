@@ -7,7 +7,7 @@
 //! and the provenance is what lets us distinguish "measured dark" from
 //! "assumed dark because nothing answered".
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 use std::process::Command;
 use std::sync::OnceLock;
 
@@ -37,6 +37,10 @@ pub enum BackgroundSource {
     /// macOS `AppleInterfaceStyle`. Describes the system, not the terminal —
     /// a dark-mode Mac can still be running a light-profile terminal.
     MacOsAppearance,
+    /// The operating system's own light/dark appearance (Windows
+    /// `AppsUseLightTheme`, Linux `color-scheme`). Same caveat as
+    /// [`Self::MacOsAppearance`]: it describes the machine, not the terminal.
+    OsAppearance,
     /// No evidence at all. Callers must not treat this as "dark" for anything
     /// but choosing a default theme.
     Unknown,
@@ -156,7 +160,7 @@ fn colorfgbg_background(value: &str) -> Option<(PaletteMode, Option<Color>)> {
 pub fn resolve_terminal_background(
     osc11_rgb: Option<(u8, u8, u8)>,
     colorfgbg: Option<&str>,
-    macos_fallback: Option<PaletteMode>,
+    os_fallback: Option<PaletteMode>,
 ) -> TerminalBackground {
     if let Some((r, g, b)) = osc11_rgb {
         let color = Color::Rgb(r, g, b);
@@ -167,8 +171,8 @@ pub fn resolve_terminal_background(
     if let Some((mode, color)) = colorfgbg.and_then(colorfgbg_background) {
         return TerminalBackground::new(mode, color, BackgroundSource::ColorFgBg);
     }
-    if let Some(mode) = macos_fallback {
-        return TerminalBackground::new(mode, None, BackgroundSource::MacOsAppearance);
+    if let Some(mode) = os_fallback {
+        return TerminalBackground::new(mode, None, BackgroundSource::OsAppearance);
     }
     TerminalBackground::unknown()
 }
@@ -189,7 +193,7 @@ pub fn terminal_background() -> TerminalBackground {
     resolve_terminal_background(
         None,
         std::env::var("COLORFGBG").ok().as_deref(),
-        detect_macos_palette_mode(),
+        detect_os_palette_mode(),
     )
 }
 
@@ -206,13 +210,13 @@ pub fn probe_terminal_background() -> TerminalBackground {
     let background = resolve_terminal_background(
         osc11::query_terminal_background(osc11::OSC11_QUERY_TIMEOUT),
         std::env::var("COLORFGBG").ok().as_deref(),
-        detect_macos_palette_mode(),
+        detect_os_palette_mode(),
     );
     *TERMINAL_BACKGROUND.get_or_init(|| background)
 }
 
 #[cfg(target_os = "macos")]
-fn detect_macos_palette_mode() -> Option<PaletteMode> {
+fn detect_os_palette_mode() -> Option<PaletteMode> {
     let output = Command::new("defaults")
         .args(["read", "-g", "AppleInterfaceStyle"])
         .output()
@@ -227,8 +231,45 @@ fn detect_macos_palette_mode() -> Option<PaletteMode> {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
-fn detect_macos_palette_mode() -> Option<PaletteMode> {
+#[cfg(target_os = "windows")]
+fn detect_os_palette_mode() -> Option<PaletteMode> {
+    for value_name in ["AppsUseLightTheme", "SystemUsesLightTheme"] {
+        let Ok(output) = Command::new("reg")
+            .args([
+                "query",
+                r"HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+                "/v",
+                value_name,
+            ])
+            .output()
+        else {
+            continue;
+        };
+        if output.status.success()
+            && let Some(mode) =
+                palette_mode_from_windows_theme_value(&String::from_utf8_lossy(&output.stdout))
+        {
+            return Some(mode);
+        }
+    }
+    None
+}
+
+#[cfg(all(unix, not(target_os = "macos"), target_os = "linux"))]
+fn detect_os_palette_mode() -> Option<PaletteMode> {
+    let output = Command::new("gsettings")
+        .args(["get", "org.gnome.desktop.interface", "color-scheme"])
+        .output()
+        .ok()?;
+    if output.status.success() {
+        palette_mode_from_gsettings_color_scheme(&String::from_utf8_lossy(&output.stdout))
+    } else {
+        None
+    }
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+fn detect_os_palette_mode() -> Option<PaletteMode> {
     None
 }
 
@@ -238,5 +279,30 @@ pub(crate) fn palette_mode_from_apple_interface_style(value: &str) -> PaletteMod
         PaletteMode::Dark
     } else {
         PaletteMode::Light
+    }
+}
+
+#[cfg(any(target_os = "windows", test))]
+pub(crate) fn palette_mode_from_windows_theme_value(value: &str) -> Option<PaletteMode> {
+    let token = value
+        .split_whitespace()
+        .rev()
+        .find(|token| token.starts_with("0x"))?;
+    match token.trim_end_matches(['\r', '\n']) {
+        "0x1" => Some(PaletteMode::Light),
+        "0x0" => Some(PaletteMode::Dark),
+        _ => None,
+    }
+}
+
+#[cfg(any(target_os = "linux", test))]
+pub(crate) fn palette_mode_from_gsettings_color_scheme(value: &str) -> Option<PaletteMode> {
+    let trimmed = value.trim().trim_matches('\'');
+    if trimmed.eq_ignore_ascii_case("prefer-light") {
+        Some(PaletteMode::Light)
+    } else if trimmed.eq_ignore_ascii_case("prefer-dark") {
+        Some(PaletteMode::Dark)
+    } else {
+        None
     }
 }

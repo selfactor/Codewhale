@@ -1,24 +1,24 @@
 
- ╭ theme · live preview ──────────────────────────────────────────────────────────────────────────────────────── 5/17 ╮
- │       1. System                                │ Underwater  ● active                                              │
- │       2. Terminal                              │ The painted ocean field: ombre water, ambient life, the whale     │
- │       3. Shoreline                             │                                                                   │
- │       4. Shoreline Light                       │ Palette                                                           │
- │  ▸ ●  5. Underwater                            │    Surface     Panel     Selection                                │
- │       6. Underwater Retro                      │ ● Accent  ● Ready  ◆ Notice  ✕ Error                              │
- │       7. Blue Stage                            │                                                                   │
- │       8. Blue Stage Light                      │ Sample                                                            │
- │       9. Grayscale                             │ Primary text · muted metadata                                     │
- │      10. Catppuccin Mocha                      │  ▸ Selected row highlight                                         │
- │      11. Tokyo Night                           │                                                                   │
- │      12. Dracula                               │                                                                   │
- │      13. Gruvbox Dark                          │                                                                   │
- │      14. Claude                                │                                                                   │
- │      15. Matrix                                │                                                                   │
- │      16. Solarized Light                       │                                                                   │
- │      17. Uwu                                   │                                                                   │
- │                                                │                                                                   │
- │                                                │                                                                   │
+ ╭ theme · live preview ──────────────────────────────────────────────────────────────────────────────────────── 7/19 ╮
+ │       1. Selfactor                             │ Underwater  ● active                                              │
+ │       2. Selfactor Dark                        │ The painted ocean field: ombre water, ambient life, the whale     │
+ │       3. Selfactor Light                       │                                                                   │
+ │       4. Terminal                              │ Palette                                                           │
+ │       5. Shoreline                             │    Surface     Panel     Selection                                │
+ │       6. Shoreline Light                       │ ● Accent  ● Ready  ◆ Notice  ✕ Error                              │
+ │  ▸ ●  7. Underwater                            │                                                                   │
+ │       8. Underwater Retro                      │ Sample                                                            │
+ │       9. Blue Stage                            │ Primary text · muted metadata                                     │
+ │      10. Blue Stage Light                      │  ▸ Selected row highlight                                         │
+ │      11. Grayscale                             │                                                                   │
+ │      12. Catppuccin Mocha                      │                                                                   │
+ │      13. Tokyo Night                           │                                                                   │
+ │      14. Dracula                               │                                                                   │
+ │      15. Gruvbox Dark                          │                                                                   │
+ │      16. Claude                                │                                                                   │
+ │      17. Matrix                                │                                                                   │
+ │      18. Solarized Light                       │                                                                   │
+ │      19. Uwu                                   │                                                                   │
  │                                                │                                                                   │
  │                                                │                                                                   │
  │                                                │                                                                   │

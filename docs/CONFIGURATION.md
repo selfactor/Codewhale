@@ -2253,13 +2253,16 @@ saved; `/settings text` prints the resolved values instead. `/config <key>
 
 Common settings keys:
 
-- `theme` (`system`, `terminal`, `underwater`, `underwater-retro`,
-  `shoreline`, `shoreline-light`, `dark`, `light`, `grayscale`,
-  `catppuccin-mocha`, `tokyo-night`, `dracula`, `gruvbox-dark`, `claude`,
-  `matrix`, `solarized-light`, `uwu`; default `underwater`): `underwater` is
-  the dark navy fresh-install default, `shoreline` is its warm charcoal
-  alternative and `shoreline-light` the light variant, `system` follows terminal
-  background detection, `dark`/`light` use the Codewhale Whale pair,
+- `theme` (`system`, `selfactor`, `selfactor-light`, `terminal`, `underwater`,
+  `underwater-retro`, `shoreline`, `shoreline-light`, `dark`, `light`,
+  `grayscale`, `catppuccin-mocha`, `tokyo-night`, `dracula`, `gruvbox-dark`,
+  `claude`, `matrix`, `solarized-light`, `uwu`; default `underwater`):
+  `underwater` is the dark navy fresh-install default, `shoreline` is its warm
+  charcoal alternative and `shoreline-light` the light variant, `system` is the
+  Selfactor theme — it follows machine appearance (terminal background
+  detection, then macOS/Windows/Linux appearance) and resolves to the Selfactor
+  light or dark palette, while `selfactor`/`selfactor-light` pin one side,
+  `dark`/`light` use the Codewhale Whale pair,
   `terminal` inherits the host terminal, `grayscale` is the low-opinion
   black/white theme, and the named community presets apply across the TUI.
   Aliases such as `whale`, `mono`, `black-white`, `tokyonight`, and `gruvbox`

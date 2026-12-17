@@ -756,11 +756,20 @@ owner = "crates/tui/src/whats_new.rs"
 [[feature]]
 id = "themes"
 name = "Themes"
-summary = "/theme picks a built-in theme; user themes follow a JSON schema."
+summary = "/theme leads with Selfactor light/dark following machine appearance; pinned Selfactor and user themes follow."
 status = "stable"
 surfaces = { tui = "stable" }
 docs = "docs/schemas/user-theme.schema.json"
 owner = "crates/palette"
+
+[[feature]]
+id = "model-workloads"
+name = "Workload model picker"
+summary = "/model opens Selfactor workloads with chat selected; drill into a workload's models to switch this session."
+status = "experimental"
+surfaces = { tui = "preview" }
+docs = "docs/GUIDE.md"
+owner = "crates/tui/src/tui/selfactor_workloads.rs"
 
 [[feature]]
 id = "chat-color"

@@ -5,14 +5,16 @@ use super::adapt::{
 };
 use super::detect::{
     BackgroundSource, PaletteMode, palette_mode_for_background,
-    palette_mode_from_apple_interface_style, resolve_terminal_background,
+    palette_mode_from_apple_interface_style, palette_mode_from_gsettings_color_scheme,
+    palette_mode_from_windows_theme_value, resolve_terminal_background,
 };
 use super::ids::{SELECTABLE_THEMES, ThemeId, normalize_hex_rgb_color, normalize_theme_name};
 use super::rgb::*;
 use super::themes::{
     CATPPUCCIN_MOCHA_UI_THEME, GRAYSCALE_UI_THEME, LIGHT_UI_THEME, MATRIX_UI_THEME,
-    SOLARIZED_LIGHT_UI_THEME, TERMINAL_UI_THEME, TOKYO_NIGHT_UI_THEME, UI_THEME, UiTheme,
-    parse_hex_rgb_color, theme_label_for_mode, ui_theme_from_settings,
+    SELFACTOR_LIGHT_UI_THEME, SELFACTOR_UI_THEME, SOLARIZED_LIGHT_UI_THEME, TERMINAL_UI_THEME,
+    TOKYO_NIGHT_UI_THEME, UI_THEME, UiTheme, parse_hex_rgb_color, theme_label_for_mode,
+    ui_theme_from_settings,
 };
 use super::tokens::{
     ACCENT_REASONING_LIVE, DIFF_ADDED, DIFF_ADDED_BG, DIFF_DELETED_BG, GRAYSCALE_BORDER,
@@ -87,11 +89,49 @@ fn apple_interface_style_maps_dark_and_missing_key_to_expected_modes() {
 }
 
 #[test]
+fn windows_theme_value_maps_light_and_dark_dwords() {
+    assert_eq!(
+        palette_mode_from_windows_theme_value("    AppsUseLightTheme    REG_DWORD    0x1\r\n"),
+        Some(PaletteMode::Light)
+    );
+    assert_eq!(
+        palette_mode_from_windows_theme_value("    AppsUseLightTheme    REG_DWORD    0x0\r\n"),
+        Some(PaletteMode::Dark)
+    );
+    assert_eq!(palette_mode_from_windows_theme_value(""), None);
+    assert_eq!(
+        palette_mode_from_windows_theme_value("ERROR: not found"),
+        None
+    );
+}
+
+#[test]
+fn gsettings_color_scheme_maps_prefer_light_and_dark() {
+    assert_eq!(
+        palette_mode_from_gsettings_color_scheme("'prefer-light'\n"),
+        Some(PaletteMode::Light)
+    );
+    assert_eq!(
+        palette_mode_from_gsettings_color_scheme("'prefer-dark'\n"),
+        Some(PaletteMode::Dark)
+    );
+    assert_eq!(palette_mode_from_gsettings_color_scheme("'default'"), None);
+}
+
+#[test]
 fn ui_theme_selects_light_variant() {
     let theme = UiTheme::for_mode(PaletteMode::Light);
-    assert_eq!(theme, LIGHT_UI_THEME);
-    assert_eq!(theme.surface_bg, Color::Reset);
-    assert_eq!(theme.text_body, LIGHT_TEXT_BODY);
+    assert_eq!(theme, SELFACTOR_LIGHT_UI_THEME);
+    assert_eq!(theme.name, "selfactor-light");
+    assert_eq!(
+        theme.text_body,
+        Color::Rgb(
+            SELFACTOR_LIGHT_TEXT_BODY_RGB.0,
+            SELFACTOR_LIGHT_TEXT_BODY_RGB.1,
+            SELFACTOR_LIGHT_TEXT_BODY_RGB.2
+        )
+    );
+    assert_eq!(UiTheme::for_mode(PaletteMode::Dark), SELFACTOR_UI_THEME);
 }
 
 #[test]
@@ -279,7 +319,7 @@ fn dark_palette_uses_soft_body_text_and_warm_reasoning() {
 #[test]
 fn ui_theme_applies_custom_background_to_base_surfaces() {
     let custom = Color::Rgb(26, 27, 38);
-    let theme = UiTheme::for_mode(PaletteMode::Dark).with_background_color(custom);
+    let theme = ThemeId::Whale.ui_theme().with_background_color(custom);
 
     assert_eq!(theme.surface_bg, custom);
     assert_eq!(theme.header_bg, custom);
@@ -1003,11 +1043,11 @@ fn measured_background_outranks_env_hints_and_records_provenance() {
     assert_eq!(ansi.color(), None);
     assert_eq!(ansi.source(), BackgroundSource::ColorFgBg);
 
-    // macOS appearance describes the OS, not the terminal — no color.
+    // OS appearance describes the machine, not the terminal — no color.
     let macos = resolve_terminal_background(None, None, Some(PaletteMode::Light));
     assert_eq!(macos.mode(), PaletteMode::Light);
     assert_eq!(macos.color(), None);
-    assert_eq!(macos.source(), BackgroundSource::MacOsAppearance);
+    assert_eq!(macos.source(), BackgroundSource::OsAppearance);
 }
 
 #[test]
@@ -1125,9 +1165,9 @@ fn measured_light_background_selects_the_light_theme_end_to_end() {
     // Detection → mode → theme: an OSC 11 answer of white must reach the
     // light UiTheme, which is what actually repaints the frame.
     let measured = resolve_terminal_background(Some((0xFA, 0xFA, 0xFA)), None, None);
-    assert_eq!(UiTheme::for_mode(measured.mode()), LIGHT_UI_THEME);
+    assert_eq!(UiTheme::for_mode(measured.mode()), SELFACTOR_LIGHT_UI_THEME);
     let dark = resolve_terminal_background(Some((0x1E, 0x1E, 0x1E)), None, None);
-    assert_eq!(UiTheme::for_mode(dark.mode()), UI_THEME);
+    assert_eq!(UiTheme::for_mode(dark.mode()), SELFACTOR_UI_THEME);
 }
 
 // === #4813: cross-theme contrast audit ===
@@ -1228,10 +1268,10 @@ fn every_selectable_theme_clears_the_text_floor() {
             theme_id.name(),
         );
     }
-    // System resolves to one member of the built-in Whale pair. Those Flat
-    // shells and Terminal are intentionally host-owned; community themes stay
-    // painted and therefore remain fully auditable here.
-    assert_eq!(terminal_owned, ["system", "terminal", "dark", "light"]);
+    // System resolves to the painted Selfactor pair, so only the Whale
+    // pair's Flat shells and Terminal are intentionally host-owned;
+    // painted themes stay fully auditable here.
+    assert_eq!(terminal_owned, ["terminal", "dark", "light"]);
 }
 
 #[test]

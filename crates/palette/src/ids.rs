@@ -11,6 +11,8 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ThemeId {
     System,
+    Selfactor,
+    SelfactorLight,
     Terminal,
     Shoreline,
     ShorelineLight,
@@ -37,6 +39,8 @@ impl ThemeId {
     pub fn from_name(value: &str) -> Option<Self> {
         match normalize_theme_name(value)? {
             "system" => Some(Self::System),
+            "selfactor" => Some(Self::Selfactor),
+            "selfactor-light" => Some(Self::SelfactorLight),
             "terminal" => Some(Self::Terminal),
             "underwater" | "deepsea" => Some(Self::Underwater),
             "underwater-retro" | "retro" => Some(Self::UnderwaterRetro),
@@ -63,6 +67,8 @@ impl ThemeId {
     pub const fn name(self) -> &'static str {
         match self {
             Self::System => "system",
+            Self::Selfactor => "selfactor",
+            Self::SelfactorLight => "selfactor-light",
             Self::Terminal => "terminal",
             Self::Shoreline => "shoreline",
             Self::ShorelineLight => "shoreline-light",
@@ -86,7 +92,9 @@ impl ThemeId {
     #[must_use]
     pub const fn display_name(self) -> &'static str {
         match self {
-            Self::System => "System",
+            Self::System => "Selfactor",
+            Self::Selfactor => "Selfactor Dark",
+            Self::SelfactorLight => "Selfactor Light",
             Self::Terminal => "Terminal",
             Self::Shoreline => "Shoreline",
             Self::ShorelineLight => "Shoreline Light",
@@ -110,7 +118,11 @@ impl ThemeId {
     #[must_use]
     pub const fn tagline(self) -> &'static str {
         match self {
-            Self::System => "Follow terminal background (COLORFGBG / macOS appearance)",
+            Self::System => {
+                "Selfactor light or dark, following your machine appearance (terminal, then macOS / Windows / Linux)"
+            }
+            Self::Selfactor => "Selfactor lifted steel with the teal signal, pinned dark",
+            Self::SelfactorLight => "Selfactor steel paper with the teal signal, pinned light",
             Self::Terminal => "Inherit terminal colors fully (transparent surfaces, ANSI accents)",
             Self::Shoreline => "Warm charcoal, one restrained blue — the desktop client's palette",
             Self::ShorelineLight => "Shoreline on warm paper — the desktop client's light mode",
@@ -136,6 +148,8 @@ impl ThemeId {
 /// Themes shown in the `/theme` picker, in display order.
 pub const SELECTABLE_THEMES: &[ThemeId] = &[
     ThemeId::System,
+    ThemeId::Selfactor,
+    ThemeId::SelfactorLight,
     ThemeId::Terminal,
     ThemeId::Shoreline,
     ThemeId::ShorelineLight,
@@ -158,6 +172,8 @@ pub const SELECTABLE_THEMES: &[ThemeId] = &[
 pub fn normalize_theme_name(value: &str) -> Option<&'static str> {
     match value.trim().to_ascii_lowercase().as_str() {
         "" | "auto" | "system" | "default" => Some("system"),
+        "selfactor" | "selfactor-dark" => Some("selfactor"),
+        "selfactor-light" => Some("selfactor-light"),
         "terminal" | "term" | "transparent" | "follow-terminal" | "inherit" => Some("terminal"),
         "underwater" | "deepsea" | "deep-sea" | "ocean" | "ombre" => Some("underwater"),
         "underwater-retro" | "retro" | "uw-retro" => Some("underwater-retro"),

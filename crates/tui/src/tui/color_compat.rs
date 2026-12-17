@@ -28,10 +28,11 @@ pub(crate) struct ColorCompatBackend<W: Write> {
     inner: CrosstermBackend<W>,
     depth: ColorDepth,
     palette_mode: PaletteMode,
-    /// Currently active named theme. `System`/`Whale`/`WhaleLight` make the
-    /// theme remap a no-op (those rely on the dark/light pipeline); the
-    /// community presets (Catppuccin, Tokyo Night, Dracula, Gruvbox) trigger
-    /// a per-cell rewrite of dark-palette constants → preset slots.
+    /// Currently active named theme. `Whale`/`WhaleLight` make the theme
+    /// remap a no-op (those rely on the dark/light pipeline); `System`
+    /// (the painted Selfactor pair), the pinned Selfactor themes, and the
+    /// community presets (Catppuccin, Tokyo Night, Dracula, Gruvbox)
+    /// trigger a per-cell rewrite of dark-palette constants → preset slots.
     theme_id: ThemeId,
     /// Resolved active `UiTheme`, *including* any user `background_color`
     /// override (`UiTheme::with_background_color`). The cell remap reads
@@ -1306,12 +1307,23 @@ mod tests {
     ) -> Color {
         let mut cell = Cell::default();
         cell.set_symbol(symbol).set_fg(fg).set_bg(bg);
+        // Production resolves the adaptive theme from the measured
+        // background at startup; mirror that here instead of consulting
+        // detect() again, which would disagree with the measurement
+        // passed in by the caller.
+        let theme = match (
+            theme_id,
+            detected_background.and_then(palette::palette_mode_for_background),
+        ) {
+            (ThemeId::System, Some(mode)) => UiTheme::for_mode(mode),
+            _ => theme_id.ui_theme(),
+        };
         adapt_cell_colors(
             &mut cell,
             ColorDepth::TrueColor,
             palette_mode,
             theme_id,
-            &theme_id.ui_theme(),
+            &theme,
             detected_background,
         );
         cell.fg
@@ -1345,25 +1357,27 @@ mod tests {
         );
     }
 
-    /// The no-regression half of #4833: on a measured dark terminal every
-    /// rendered cell comes out byte-identical to what v0.9.1 emitted.
+    /// The no-regression half of #4833, updated for the painted Selfactor
+    /// pair: on a measured dark terminal the adaptive theme resolves to
+    /// the Selfactor dark slots, with no further contrast rewriting.
     #[test]
-    fn measured_dark_background_changes_nothing() {
+    fn measured_dark_background_resolves_to_selfactor_dark_slots() {
+        let theme = palette::SELFACTOR_UI_THEME;
         for surface in [
             Color::Rgb(0x00, 0x00, 0x00),
             Color::Rgb(0x1E, 0x1E, 0x1E),
             palette::WHALE_BG,
         ] {
-            for token in [
-                palette::TEXT_BODY,
-                palette::TEXT_HINT,
-                palette::TEXT_TOOL_OUTPUT,
-                palette::WHALE_ACTION,
-                palette::WHALE_HUMAN,
-                palette::STATUS_ERROR,
-                palette::DIFF_ADDED,
+            for (token, expected) in [
+                (palette::TEXT_BODY, theme.text_body),
+                (palette::TEXT_HINT, theme.text_hint),
+                (palette::TEXT_TOOL_OUTPUT, theme.text_soft),
+                (palette::WHALE_ACTION, theme.accent_primary),
+                (palette::WHALE_HUMAN, theme.accent_action),
+                (palette::STATUS_ERROR, theme.error_fg),
+                (palette::DIFF_ADDED, theme.diff_added_fg),
                 // Frame chrome sits below 4.5:1 by design and must survive.
-                palette::BORDER_COLOR,
+                (palette::BORDER_COLOR, theme.border),
             ] {
                 let symbol = if token == palette::BORDER_COLOR {
                     "\u{2500}"
@@ -1379,17 +1393,18 @@ mod tests {
                         ThemeId::System,
                         Some(surface),
                     ),
-                    token,
-                    "{token:?} was rewritten on measured dark surface {surface:?}"
+                    expected,
+                    "{token:?} did not land on its Selfactor dark slot on {surface:?}"
                 );
             }
         }
     }
 
-    /// No measurement and no painted ground means the terminal's own ink is
-    /// the only colour guaranteed to read on the ground it actually drew.
+    /// With no measurement, the adaptive theme falls back to its dark
+    /// member (the evidence-free default) and body text lands on that
+    /// member's slot.
     #[test]
-    fn unknown_background_gives_unpainted_body_text_the_terminal_ink() {
+    fn unknown_background_defaults_to_selfactor_dark_slots() {
         assert_eq!(
             cell_fg_after_adaptation(
                 "x",
@@ -1399,7 +1414,7 @@ mod tests {
                 ThemeId::System,
                 None,
             ),
-            Color::Reset
+            palette::SELFACTOR_UI_THEME.text_body
         );
     }
 

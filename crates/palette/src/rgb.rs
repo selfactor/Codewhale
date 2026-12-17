@@ -206,5 +206,63 @@ pub const SHORELINE_LIGHT_DIFF_ADDED_BG_RGB: (u8, u8, u8) = (226, 242, 230); // 
 pub const SHORELINE_LIGHT_DIFF_DELETED_FG_RGB: (u8, u8, u8) = (168, 40, 80); // #A82850
 pub const SHORELINE_LIGHT_DIFF_DELETED_BG_RGB: (u8, u8, u8) = (251, 230, 236); // #FBE6EC
 
+// Selfactor suite palette (design.selfactor.io `--sx-*` tokens). Dark is
+// lifted steel, not black; the one teal signal is the live lane and the
+// periwinkle info lane carries general action, so both stay distinct
+// after ANSI adaptation.
+pub const SELFACTOR_SURFACE_RGB: (u8, u8, u8) = (12, 17, 23); // #0C1117 canvas
+pub const SELFACTOR_CHROME_RGB: (u8, u8, u8) = (15, 21, 28); // #0F151C rail
+pub const SELFACTOR_PANEL_RGB: (u8, u8, u8) = (19, 27, 35); // #131B23
+pub const SELFACTOR_ELEVATED_RGB: (u8, u8, u8) = (24, 34, 44); // #18222C raised
+pub const SELFACTOR_SELECTION_RGB: (u8, u8, u8) = (23, 58, 68); // #173A44 signal wash
+pub const SELFACTOR_TEXT_BODY_RGB: (u8, u8, u8) = (229, 237, 243); // #E5EDF3 ink
+pub const SELFACTOR_TEXT_SOFT_RGB: (u8, u8, u8) = (194, 204, 214); // #C2CCD6
+pub const SELFACTOR_TEXT_MUTED_RGB: (u8, u8, u8) = (153, 170, 186); // #99AABA ink-muted
+pub const SELFACTOR_TEXT_DIM_RGB: (u8, u8, u8) = (115, 135, 154); // #73879A ink-dim
+pub const SELFACTOR_BORDER_RGB: (u8, u8, u8) = (46, 61, 74); // #2E3D4A rule
+pub const SELFACTOR_ACTION_RGB: (u8, u8, u8) = (164, 184, 242); // #A4B8F2 info
+pub const SELFACTOR_SIGNAL_RGB: (u8, u8, u8) = (91, 213, 230); // #5BD5E6 signal
+pub const SELFACTOR_SIGNAL_STRONG_RGB: (u8, u8, u8) = (143, 228, 239); // #8FE4EF
+pub const SELFACTOR_HUMAN_RGB: (u8, u8, u8) = (255, 207, 153); // #FFCF99 warn family, distinct from warning
+pub const SELFACTOR_ERROR_RGB: (u8, u8, u8) = (255, 158, 171); // #FF9EAB fail
+pub const SELFACTOR_ERROR_HOVER_RGB: (u8, u8, u8) = (255, 179, 192); // #FFB3C0
+pub const SELFACTOR_ERROR_SURFACE_RGB: (u8, u8, u8) = (44, 29, 36); // #2C1D24 fail wash
+pub const SELFACTOR_ERROR_TEXT_RGB: (u8, u8, u8) = (255, 194, 207); // #FFC2CF
+pub const SELFACTOR_WARNING_RGB: (u8, u8, u8) = (246, 206, 140); // #F6CE8C
+pub const SELFACTOR_SUCCESS_RGB: (u8, u8, u8) = (133, 216, 173); // #85D8AD ok
+pub const SELFACTOR_MODE_AGENT_RGB: (u8, u8, u8) = (127, 176, 242); // #7FB0F2 info shade, distinct from action
+pub const SELFACTOR_MODE_YOLO_RGB: (u8, u8, u8) = (242, 139, 180); // #F28BB4
+pub const SELFACTOR_MODE_OPERATE_RGB: (u8, u8, u8) = (180, 154, 224); // #B49AE0
+pub const SELFACTOR_PERMISSION_ASK_RGB: (u8, u8, u8) = (217, 160, 91); // #D9A05B
+pub const SELFACTOR_DIFF_ADDED_BG_RGB: (u8, u8, u8) = (20, 42, 34); // #142A22 ok wash
+pub const SELFACTOR_DIFF_DELETED_BG_RGB: (u8, u8, u8) = (44, 29, 36); // #2C1D24 fail wash
+
+pub const SELFACTOR_LIGHT_SURFACE_RGB: (u8, u8, u8) = (238, 242, 245); // #EEF2F5 canvas
+pub const SELFACTOR_LIGHT_CHROME_RGB: (u8, u8, u8) = (228, 234, 239); // #E4EAEF rail
+pub const SELFACTOR_LIGHT_PANEL_RGB: (u8, u8, u8) = (249, 251, 252); // #F9FBFC
+pub const SELFACTOR_LIGHT_ELEVATED_RGB: (u8, u8, u8) = (255, 255, 255); // #FFFFFF raised
+pub const SELFACTOR_LIGHT_SELECTION_RGB: (u8, u8, u8) = (211, 238, 242); // #D3EEF2 signal wash
+pub const SELFACTOR_LIGHT_TEXT_BODY_RGB: (u8, u8, u8) = (12, 17, 23); // #0C1117 ink
+pub const SELFACTOR_LIGHT_TEXT_SOFT_RGB: (u8, u8, u8) = (61, 76, 92); // #3D4C5C
+pub const SELFACTOR_LIGHT_TEXT_MUTED_RGB: (u8, u8, u8) = (77, 93, 108); // #4D5D6C ink-muted
+pub const SELFACTOR_LIGHT_TEXT_DIM_RGB: (u8, u8, u8) = (103, 119, 134); // #677786 ink-dim
+pub const SELFACTOR_LIGHT_BORDER_RGB: (u8, u8, u8) = (169, 183, 195); // #A9B7C3 rule
+pub const SELFACTOR_LIGHT_ACTION_RGB: (u8, u8, u8) = (58, 80, 173); // #3A50AD info
+pub const SELFACTOR_LIGHT_SIGNAL_RGB: (u8, u8, u8) = (10, 116, 136); // #0A7488 signal
+pub const SELFACTOR_LIGHT_HUMAN_RGB: (u8, u8, u8) = (154, 98, 6); // #9A6206 warn family at AA, distinct from warning
+pub const SELFACTOR_LIGHT_ERROR_RGB: (u8, u8, u8) = (176, 33, 58); // #B0213A fail
+pub const SELFACTOR_LIGHT_ERROR_HOVER_RGB: (u8, u8, u8) = (143, 27, 48); // #8F1B30
+pub const SELFACTOR_LIGHT_ERROR_SURFACE_RGB: (u8, u8, u8) = (248, 223, 227); // #F8DFE3 fail wash
+pub const SELFACTOR_LIGHT_ERROR_TEXT_RGB: (u8, u8, u8) = (125, 22, 40); // #7D1628
+pub const SELFACTOR_LIGHT_WARNING_RGB: (u8, u8, u8) = (131, 86, 0); // #835600
+pub const SELFACTOR_LIGHT_SUCCESS_RGB: (u8, u8, u8) = (29, 112, 73); // #1D7049 ok
+pub const SELFACTOR_LIGHT_MODE_AGENT_RGB: (u8, u8, u8) = (46, 67, 150); // #2E4396 info shade, distinct from action
+pub const SELFACTOR_LIGHT_MODE_YOLO_RGB: (u8, u8, u8) = (181, 35, 90); // #B5235A
+pub const SELFACTOR_LIGHT_MODE_PLAN_RGB: (u8, u8, u8) = (11, 107, 125); // #0B6B7D signal shade, distinct from signal
+pub const SELFACTOR_LIGHT_MODE_OPERATE_RGB: (u8, u8, u8) = (95, 67, 178); // #5F43B2
+pub const SELFACTOR_LIGHT_PERMISSION_ASK_RGB: (u8, u8, u8) = (154, 98, 6); // #9A6206
+pub const SELFACTOR_LIGHT_DIFF_ADDED_BG_RGB: (u8, u8, u8) = (220, 241, 230); // #DCF1E6 ok wash
+pub const SELFACTOR_LIGHT_DIFF_DELETED_BG_RGB: (u8, u8, u8) = (248, 223, 227); // #F8DFE3 fail wash
+
 // Semantic colors
 pub const BORDER_COLOR_RGB: (u8, u8, u8) = WHALE_BORDER_RGB;

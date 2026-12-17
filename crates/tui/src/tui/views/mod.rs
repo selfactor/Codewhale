@@ -13543,13 +13543,13 @@ context_window = 131072
                 modifiers: KeyModifiers::NONE,
             })
         };
-        // Choice index 2 is shoreline (system, terminal, shoreline, …).
+        // Choice index 4 is shoreline (system, selfactor pair, terminal, shoreline, …).
         let (rect, _) = view
             .last_choice_hitboxes
             .borrow()
             .iter()
             .copied()
-            .find(|(_, idx)| *idx == 2)
+            .find(|(_, idx)| *idx == 4)
             .expect("rendered shoreline hitbox");
         match hover(&mut view, rect.x, rect.y) {
             ViewAction::Emit(ViewEvent::ConfigUpdated {
@@ -14364,7 +14364,7 @@ context_window = 131072
                 "{locale:?}: {theme_detail}"
             );
             assert!(
-                theme_detail.contains("options") && theme_detail.contains("system · terminal"),
+                theme_detail.contains("options") && theme_detail.contains("system · selfactor"),
                 "{locale:?}: {theme_detail}"
             );
             assert!(

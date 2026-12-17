@@ -664,8 +664,8 @@ mod tests {
         let mut v = ThemePickerView::new("system".to_string());
         let action = v.handle_key(key(KeyCode::Down));
         assert!(matches!(action, ViewAction::Emit(_)));
-        assert_eq!(selected_name(&action), Some(ThemeId::Terminal.name()));
-        assert_eq!(selected_values(&action), Some(("terminal", false)));
+        assert_eq!(selected_name(&action), Some(ThemeId::Selfactor.name()));
+        assert_eq!(selected_values(&action), Some(("selfactor", false)));
     }
 
     #[test]
@@ -678,7 +678,7 @@ mod tests {
             modifiers: KeyModifiers::NONE,
         });
         assert!(matches!(wheel, ViewAction::Emit(_)));
-        assert_eq!(selected_name(&wheel), Some(ThemeId::Terminal.name()));
+        assert_eq!(selected_name(&wheel), Some(ThemeId::Selfactor.name()));
 
         let area = Rect::new(0, 0, 100, 30);
         let mut buf = Buffer::empty(area);
@@ -769,7 +769,13 @@ mod tests {
     #[test]
     fn enter_commits_with_persist_true() {
         let mut v = ThemePickerView::new("system".to_string());
-        v.handle_key(key(KeyCode::Char('9'))); // -> Grayscale
+        let target = SELECTABLE_THEMES
+            .iter()
+            .position(|theme| *theme == ThemeId::Grayscale)
+            .expect("Grayscale row");
+        for _ in 0..target {
+            v.handle_key(key(KeyCode::Down));
+        }
         let action = v.handle_key(key(KeyCode::Enter));
         match action {
             ViewAction::EmitAndClose(ViewEvent::ThemeSelectionUpdated { theme, persist }) => {
@@ -865,8 +871,8 @@ mod tests {
     #[test]
     fn digit_jumps_to_shoreline_and_previews() {
         let mut v = ThemePickerView::new("system".to_string());
-        let action = v.handle_key(key(KeyCode::Char('3')));
-        // Shoreline follows System and Terminal.
+        let action = v.handle_key(key(KeyCode::Char('5')));
+        // Shoreline follows the Selfactor rows and Terminal.
         assert_eq!(selected_values(&action), Some(("shoreline", false)));
     }
 

@@ -120,7 +120,7 @@ const AUTO_MODEL_PICKER_EFFORTS: &[ReasoningEffort] = &[
 /// selection until the operator moves. "New" sorts by catalog refresh time;
 /// recency of *use* lives in the default view.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum ModelListView {
+pub(crate) enum ModelListView {
     Configured,
     Catalog,
     New,
@@ -139,7 +139,7 @@ impl ModelListView {
         Self::LongContext,
     ];
 
-    fn next(self) -> Self {
+    pub(crate) fn next(self) -> Self {
         let idx = Self::ALL.iter().position(|view| *view == self).unwrap_or(0);
         Self::ALL[(idx + 1) % Self::ALL.len()]
     }
@@ -169,7 +169,7 @@ impl ModelListView {
     }
 
     /// Short chrome / action label for this view.
-    fn title_label(self) -> &'static str {
+    pub(crate) fn title_label(self) -> &'static str {
         match self {
             Self::Configured => "configured",
             Self::Catalog => "catalog",
@@ -191,7 +191,7 @@ impl ModelListView {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Pane {
+pub(crate) enum Pane {
     Model,
     Effort,
     Context,
@@ -243,14 +243,14 @@ struct PaneRenderState {
 }
 
 pub struct ModelPickerView {
-    initial_model: String,
+    pub(crate) initial_model: String,
     /// Exact runtime value before the picker opened. Keep this raw so choosing
     /// the canonical replacement for a retired alias performs a real migration
     /// instead of being misclassified as "unchanged".
     previous_model: String,
-    initial_provider: ProviderKind,
-    initial_provider_identity: String,
-    initial_identity: Option<codewhale_runtime::config::ProviderIdentity>,
+    pub(crate) initial_provider: ProviderKind,
+    pub(crate) initial_provider_identity: String,
+    pub(crate) initial_identity: Option<codewhale_runtime::config::ProviderIdentity>,
     initial_external_agent_id: Option<String>,
     /// Raw preference before the picker opened. An absent explicit preference
     /// is represented by Auto so applying a visible fixed-route tier is still
@@ -260,27 +260,27 @@ pub struct ModelPickerView {
     /// projected into the visible route-specific effort rows.
     selected_effort_request: ReasoningEffort,
     active_accepts_custom_model_ids: bool,
-    query: String,
-    provider_filter: Option<String>,
+    pub(crate) query: String,
+    pub(crate) provider_filter: Option<String>,
     /// Working selection (separate from the initial values so we can offer a
     /// clean Esc-to-cancel without mutating App state).
-    selected_model_idx: usize,
+    pub(crate) selected_model_idx: usize,
     selected_effort_idx: usize,
     selected_context_idx: usize,
     initial_context_override: Option<u32>,
     custom_context_input: String,
     custom_context_error: Option<String>,
-    focus: Pane,
+    pub(crate) focus: Pane,
     /// True when the active model is one we don't list — we still show it
     /// so the picker doesn't quietly forget the user's chosen IDs.
-    show_custom_model_row: bool,
-    model_rows: Vec<ModelPickerRow>,
+    pub(crate) show_custom_model_row: bool,
+    pub(crate) model_rows: Vec<ModelPickerRow>,
     /// Static route facts used to validate custom/current rows at apply time.
-    route_config: Config,
+    pub(crate) route_config: Config,
     /// Session-local provider checks used by custom/current rows. Catalog rows
     /// resolve the same snapshot during construction.
-    provider_health: codewhale_engine::provider_readiness::ProviderReadinessSnapshot,
-    view: ModelListView,
+    pub(crate) provider_health: codewhale_engine::provider_readiness::ProviderReadinessSnapshot,
+    pub(crate) view: ModelListView,
     /// Other providers considered "configured" (#3830), shown by default
     /// alongside `initial_provider`'s own rows without requiring the user to
     /// type a search query first. Uses the same definition as the
@@ -295,7 +295,7 @@ pub struct ModelPickerView {
     last_mouse_selected: Option<(Pane, usize)>,
     hovered_row: Option<(Pane, usize)>,
     /// UI locale captured from the app at construction (#4057 wave 2).
-    locale: Locale,
+    pub(crate) locale: Locale,
     pinned_models: Vec<PinnedModel>,
     personal_pins: Vec<PinnedModel>,
     startup_route: Option<(String, String)>,
@@ -303,8 +303,8 @@ pub struct ModelPickerView {
     hovered_action: Option<ModelRowAction>,
     // Navigation only changes selection. Catalog projections are rebuilt when
     // the query, view, sort, pins or readiness/catalog snapshot changes.
-    projection: RefCell<Option<ModelPickerProjection>>,
-    sort: Option<ModelSort>,
+    pub(crate) projection: RefCell<Option<ModelPickerProjection>>,
+    pub(crate) sort: Option<ModelSort>,
     column_hitboxes: RefCell<Vec<(Rect, ModelSortColumn)>>,
     pane_hitboxes: RefCell<Vec<(Rect, Pane)>>,
     catalog_action_hitbox: RefCell<Option<Rect>>,
@@ -317,6 +317,8 @@ pub struct ModelPickerView {
     notice: Option<(String, StatusToastLevel)>,
     /// Theme the notice resolves its semantic ink through.
     theme: codewhale_palette::UiTheme,
+    pub(crate) workload_tree: Option<crate::tui::selfactor_workloads::WorkloadTreeState>,
+    pub(crate) saved_rows: Option<Vec<ModelPickerRow>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -326,41 +328,41 @@ enum ModelRowAction {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum ModelSortColumn {
+pub(crate) enum ModelSortColumn {
     Model,
     Provider,
     Context,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct ModelSort {
-    column: ModelSortColumn,
-    descending: bool,
+pub(crate) struct ModelSort {
+    pub(crate) column: ModelSortColumn,
+    pub(crate) descending: bool,
 }
 
-struct ModelPickerProjection {
-    query: String,
-    provider_filter: Option<String>,
-    view: ModelListView,
-    sort: Option<ModelSort>,
-    indices: Vec<usize>,
-    rows: Vec<PaneRow>,
-    custom: Option<(String, codewhale_runtime::config::ProviderIdentity)>,
+pub(crate) struct ModelPickerProjection {
+    pub(crate) query: String,
+    pub(crate) provider_filter: Option<String>,
+    pub(crate) view: ModelListView,
+    pub(crate) sort: Option<ModelSort>,
+    pub(crate) indices: Vec<usize>,
+    pub(crate) rows: Vec<PaneRow>,
+    pub(crate) custom: Option<(String, codewhale_runtime::config::ProviderIdentity)>,
 }
 
-struct VisibleModelRows<'a> {
-    catalog: &'a [ModelPickerRow],
-    indices: Ref<'a, [usize]>,
+pub(crate) struct VisibleModelRows<'a> {
+    pub(crate) catalog: &'a [ModelPickerRow],
+    pub(crate) indices: Ref<'a, [usize]>,
 }
 
 impl<'a> VisibleModelRows<'a> {
-    fn len(&self) -> usize {
+    pub(crate) fn len(&self) -> usize {
         self.indices.len()
     }
-    fn get(&self, index: usize) -> Option<&'a ModelPickerRow> {
+    pub(crate) fn get(&self, index: usize) -> Option<&'a ModelPickerRow> {
         self.indices.get(index).map(|index| &self.catalog[*index])
     }
-    fn iter(&self) -> impl ExactSizeIterator<Item = &'a ModelPickerRow> + '_ {
+    pub(crate) fn iter(&self) -> impl ExactSizeIterator<Item = &'a ModelPickerRow> + '_ {
         self.indices.iter().map(|index| &self.catalog[*index])
     }
 }
@@ -373,7 +375,7 @@ impl std::ops::Index<usize> for VisibleModelRows<'_> {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct ExternalAgentRowInfo {
+pub(crate) struct ExternalAgentRowInfo {
     agent_id: String,
     agent_name: String,
     transport: Option<String>,
@@ -391,35 +393,35 @@ struct ExternalAgentRowInfo {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct ModelPickerRow {
-    id: String,
-    provider: Option<ProviderKind>,
+pub(crate) struct ModelPickerRow {
+    pub(crate) id: String,
+    pub(crate) provider: Option<ProviderKind>,
     /// Concrete persistence identity. `Custom` alone cannot identify a named
     /// custom route, so pins must carry this exact key when present.
-    provider_identity: Option<String>,
-    admitted_identity: Option<codewhale_runtime::config::ProviderIdentity>,
-    route_selection: Option<codewhale_engine::model_inventory::RouteSelection>,
-    hint: String,
-    metadata: EffectivePickerMetadata,
-    selectable: bool,
+    pub(crate) provider_identity: Option<String>,
+    pub(crate) admitted_identity: Option<codewhale_runtime::config::ProviderIdentity>,
+    pub(crate) route_selection: Option<codewhale_engine::model_inventory::RouteSelection>,
+    pub(crate) hint: String,
+    pub(crate) metadata: EffectivePickerMetadata,
+    pub(crate) selectable: bool,
     /// Why this route cannot be attempted, kept structured so the scannable
     /// row can show the reason without re-parsing the prose `hint`. `None`
     /// whenever the route is attemptable.
-    blocked_reason: Option<String>,
+    pub(crate) blocked_reason: Option<String>,
     /// Where this row sits in the default view (#6533); `None` keeps it
     /// behind search and the catalog views.
-    default_rank: Option<(DefaultSection, usize)>,
+    pub(crate) default_rank: Option<(DefaultSection, usize)>,
     /// The route holds a credential (saved key, imported token, or an
     /// observed success), as opposed to merely being routable.
-    credentialed: bool,
+    pub(crate) credentialed: bool,
     /// The route's fresh live roster does not list this id.
-    not_listed: Option<NotListed>,
-    external_agent: Option<ExternalAgentRowInfo>,
+    pub(crate) not_listed: Option<NotListed>,
+    pub(crate) external_agent: Option<ExternalAgentRowInfo>,
 }
 
 /// Sections of the default view, in display order (#6533).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum DefaultSection {
+pub(crate) enum DefaultSection {
     Current,
     Pinned,
     Recent,
@@ -444,48 +446,48 @@ const ROUTE_ROSTER_ROWS_IN_DEFAULT_VIEW: usize = 20;
 /// roster may say so: a stale one lags the provider (and would condemn ids it
 /// simply never saw). The row stays selectable and nothing is rewritten.
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct NotListed {
+pub(crate) struct NotListed {
     provider: String,
     /// `YYYY-MM-DD` of the roster fetch.
     checked: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
-struct EffectivePickerMetadata {
-    display_name: Option<String>,
-    declared_usd_input_price: Option<String>,
-    context_window: Option<u32>,
-    context_window_override: bool,
+pub(crate) struct EffectivePickerMetadata {
+    pub(crate) display_name: Option<String>,
+    pub(crate) declared_usd_input_price: Option<String>,
+    pub(crate) context_window: Option<u32>,
+    pub(crate) context_window_override: bool,
     /// The context window came through the legacy provider fallback rather
     /// than an offering, catalog row, roster, or operator override — shown,
     /// but never as a verified capability (#5239, #5441).
-    context_window_unverified: bool,
-    max_output: Option<u32>,
+    pub(crate) context_window_unverified: bool,
+    pub(crate) max_output: Option<u32>,
     /// The output ceiling is an assumed floor for a route that publishes no
     /// ceiling we can stand behind (unknown Anthropic-family models),
     /// clamped but never labeled "documented" (#5440).
-    max_output_unverified: bool,
-    tool_calls: Option<bool>,
-    reasoning: bool,
-    reasoning_unknown: bool,
-    vision: SupportState,
-    pricing: PickerPricing,
-    price_basis: Option<PriceBasis>,
-    wire_model_id: Option<String>,
-    canonical_model: Option<String>,
-    source: Option<CatalogSource>,
-    model_type: Option<String>,
-    codex_efforts: Vec<String>,
+    pub(crate) max_output_unverified: bool,
+    pub(crate) tool_calls: Option<bool>,
+    pub(crate) reasoning: bool,
+    pub(crate) reasoning_unknown: bool,
+    pub(crate) vision: SupportState,
+    pub(crate) pricing: PickerPricing,
+    pub(crate) price_basis: Option<PriceBasis>,
+    pub(crate) wire_model_id: Option<String>,
+    pub(crate) canonical_model: Option<String>,
+    pub(crate) source: Option<CatalogSource>,
+    pub(crate) model_type: Option<String>,
+    pub(crate) codex_efforts: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct PriceBasis {
+pub(crate) struct PriceBasis {
     short: &'static str,
     detail: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
-enum PickerPricing {
+pub(crate) enum PickerPricing {
     /// The route explicitly does not expose authoritative token pricing.
     Unavailable,
     Known(String),
@@ -552,6 +554,7 @@ impl ModelPickerView {
         selection: FleetRouteSelection,
     ) -> Self {
         let mut picker = Self::new(app, config);
+        picker.deactivate_workload_tree();
         picker.purpose = purpose;
         // Session browsing memory is unrelated to the row being edited.
         picker.query.clear();
@@ -797,7 +800,10 @@ impl ModelPickerView {
             assignment_context: None,
             notice: None,
             theme: app.ui_theme,
+            workload_tree: None,
+            saved_rows: None,
         };
+        view.activate_workload_tree();
         view.restore_memory(app.model_picker_memory.as_ref());
         view.select_context_for_current_model();
         view
@@ -808,7 +814,7 @@ impl ModelPickerView {
     /// that view, the highlighted row. The active model remains the selection
     /// when nothing was remembered or the row is gone.
     fn restore_memory(&mut self, memory: Option<&crate::tui::app::ModelPickerMemory>) {
-        let Some(memory) = memory else {
+        let Some(memory) = memory.filter(|_| self.workload_tree.is_none()) else {
             return;
         };
         if let Some(view_name) = memory.view.as_deref() {
@@ -856,6 +862,10 @@ impl ModelPickerView {
                 && cached.view == self.view
                 && cached.sort == self.sort
         }) {
+            return;
+        }
+        if self.workload_tree.is_some() {
+            self.build_tree_projection();
             return;
         }
         let query = self.query.trim();
@@ -1146,7 +1156,7 @@ impl ModelPickerView {
         });
     }
 
-    fn visible_model_rows(&self) -> VisibleModelRows<'_> {
+    pub(crate) fn visible_model_rows(&self) -> VisibleModelRows<'_> {
         self.ensure_projection();
         VisibleModelRows {
             catalog: &self.model_rows,
@@ -1471,7 +1481,7 @@ impl ModelPickerView {
             || codewhale_config::route::resolve_model(identity.provider, model, None).is_ok()
     }
 
-    fn clamp_model_selection(&mut self) {
+    pub(crate) fn clamp_model_selection(&mut self) {
         let count = self.model_row_count();
         if count == 0 {
             self.selected_model_idx = 0;
@@ -1487,7 +1497,7 @@ impl ModelPickerView {
         self.select_effort_for_current_model();
     }
 
-    fn select_effort_for_current_model(&mut self) {
+    pub(crate) fn select_effort_for_current_model(&mut self) {
         let provider = self.resolved_provider().unwrap_or(self.initial_provider);
         let model = self.resolved_model();
         let model_is_auto = model.trim().eq_ignore_ascii_case("auto");
@@ -1539,7 +1549,7 @@ impl ModelPickerView {
     }
 
     fn can_edit_context(&self) -> bool {
-        if self.purpose != ModelPickerPurpose::Session {
+        if self.in_workload_list() || self.purpose != ModelPickerPurpose::Session {
             return false;
         }
         if self
@@ -1730,14 +1740,14 @@ impl ModelPickerView {
         };
     }
 
-    fn broaden_search(&self) -> bool {
+    pub(crate) fn broaden_search(&self) -> bool {
         self.provider_filter.is_some()
             && !self.query.trim().is_empty()
             && self.model_row_count() == 0
     }
 
     fn toggle_view(&mut self) {
-        if self.broaden_search() {
+        if self.workload_tree.is_some() || self.broaden_search() {
             self.set_provider_filter(None);
             return;
         }
@@ -1851,11 +1861,7 @@ impl ModelPickerView {
     }
 
     fn can_edit_effort(&self) -> bool {
-        if self
-            .visible_model_rows()
-            .get(self.selected_model_idx)
-            .is_some_and(|row| row.external_agent.is_some())
-        {
+        if self.selected_is_external_or_in_workload_list() {
             return false;
         }
         match self.purpose {
@@ -1870,6 +1876,9 @@ impl ModelPickerView {
     }
 
     fn set_sort(&mut self, sort: Option<ModelSort>) {
+        if self.workload_tree.is_some() {
+            return;
+        }
         let selected = self
             .visible_model_rows()
             .indices
@@ -1939,7 +1948,7 @@ impl ModelPickerView {
         self.set_sort(next);
     }
 
-    fn effective_view(&self) -> ModelListView {
+    pub(crate) fn effective_view(&self) -> ModelListView {
         if self.view == ModelListView::Configured
             && self
                 .sort
@@ -1967,6 +1976,7 @@ impl ModelPickerView {
         identity: &codewhale_runtime::config::ProviderIdentity,
         preferred: Option<&str>,
     ) {
+        self.deactivate_workload_tree();
         self.view = ModelListView::Catalog;
         self.query.clear();
         self.set_provider_filter(Some(identity.key.to_string()));
@@ -1985,6 +1995,9 @@ impl ModelPickerView {
     }
 
     fn cycle_provider_filter(&mut self) {
+        if self.workload_tree.is_some() {
+            return;
+        }
         let choices = self.provider_filter_choices();
         let next = match self.provider_filter.as_deref() {
             None => choices.first().cloned(),
@@ -2477,15 +2490,15 @@ fn widen_model_pane(layout: ListDetailLayout) -> ListDetailLayout {
 /// that actually vary between neighbouring rows (`meta`). Thinking-effort rows
 /// leave `route` empty and keep their descriptive `meta`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-struct PaneRow {
-    primary: String,
-    route: String,
-    meta: Vec<String>,
-    group: Option<String>,
-    group_scoped_by_route: bool,
-    active: bool,
-    locked: bool,
-    dim: bool,
+pub(crate) struct PaneRow {
+    pub(crate) primary: String,
+    pub(crate) route: String,
+    pub(crate) meta: Vec<String>,
+    pub(crate) group: Option<String>,
+    pub(crate) group_scoped_by_route: bool,
+    pub(crate) active: bool,
+    pub(crate) locked: bool,
+    pub(crate) dim: bool,
 }
 
 impl PaneRow {
@@ -3414,7 +3427,7 @@ fn route_provider_config<'a>(
     config.provider_config_for(&identity)
 }
 
-fn push_provider_model_rows(
+pub(crate) fn push_provider_model_rows(
     rows: &mut Vec<ModelPickerRow>,
     admitted: &codewhale_runtime::config::ProviderIdentity,
     model_ids: Vec<String>,
@@ -3783,7 +3796,7 @@ fn provider_query_splits(query: &str) -> Vec<(&str, &str)> {
     splits
 }
 
-fn push_model_row(
+pub(crate) fn push_model_row(
     rows: &mut Vec<ModelPickerRow>,
     id: String,
     provider: Option<ProviderKind>,
@@ -4147,7 +4160,7 @@ fn catalog_family_for_identity(
         .and_then(|offering| offering.family)
 }
 
-fn model_row_meta_chips(row: &ModelPickerRow) -> Vec<String> {
+pub(crate) fn model_row_meta_chips(row: &ModelPickerRow) -> Vec<String> {
     if row.metadata.source == Some(CatalogSource::ConfigOverride) {
         // The qualifier comes first so compact rows cannot shed it while
         // keeping an unverified declaration visible as a provider fact.
@@ -4328,7 +4341,11 @@ fn model_row_visible_by_default(row: &ModelPickerRow) -> bool {
     row.provider.is_none() || row.default_rank.is_some()
 }
 
-fn model_row_matches_route(row: &ModelPickerRow, provider: ProviderKind, identity: &str) -> bool {
+pub(crate) fn model_row_matches_route(
+    row: &ModelPickerRow,
+    provider: ProviderKind,
+    identity: &str,
+) -> bool {
     row.provider.is_none()
         || (row.provider == Some(provider) && row_provider_identity(row) == Some(identity))
 }
@@ -4662,7 +4679,7 @@ fn effective_picker_metadata(
     effective_picker_metadata_for_identity(config, provider, None, id)
 }
 
-fn effective_picker_metadata_for_identity(
+pub(crate) fn effective_picker_metadata_for_identity(
     config: &Config,
     provider: Option<ProviderKind>,
     provider_identity: Option<&str>,
@@ -5253,6 +5270,9 @@ impl ModelPickerView {
     /// Exact route of the highlighted catalog row: the target of ⇧P, ⇧F and
     /// Alt+↑↓. `None` on provider-less rows (`auto`) and the custom row.
     fn highlighted_route(&self) -> Option<(ProviderKind, Option<String>, String)> {
+        if self.in_workload_list() {
+            return None;
+        }
         let rows = self.visible_model_rows();
         let row = rows.get(self.selected_model_idx)?;
         Some((row.provider?, row.provider_identity.clone(), row.id.clone()))
@@ -5321,6 +5341,9 @@ impl ModalView for ModelPickerView {
         self.last_mouse_selected = None;
         self.hovered_row = None;
         self.notice = None;
+        if let Some(action) = self.tree_key_intercept(key) {
+            return action;
+        }
         // Movement keys come from the shared vocabulary (#6290); the match
         // below owns only the picker's own verbs. The live filter means the
         // typing-safe set — no letter aliases to eat the query.
@@ -5630,7 +5653,9 @@ impl ModalView for ModelPickerView {
                     }
                 }
                 self.last_mouse_selected = Some((pane, idx));
-                if apply && self.selected_model_is_selectable() {
+                if self.tree_mouse_drill(pane, apply) {
+                    ViewAction::None
+                } else if apply && self.selected_model_is_selectable() {
                     if self.resolved_context_override_change().is_err() {
                         return ViewAction::None;
                     }
@@ -5658,19 +5683,9 @@ impl ModelPickerView {
         self.pane_hitboxes.borrow_mut().clear();
         *self.catalog_action_hitbox.borrow_mut() = None;
         let view = self.effective_view();
-        let view_action: std::borrow::Cow<'static, str> = match view {
-            _ if self.broaden_search() => tr(self.locale, MessageId::RouteActionSearchAnyModel),
-            ModelListView::Configured => format!(
-                "{} ({})",
-                tr(self.locale, MessageId::RouteBrowseCatalog),
-                self.model_rows
-                    .iter()
-                    .filter(|row| row.provider.is_some())
-                    .count()
-            )
-            .into(),
-            other => other.next().title_label().into(),
-        };
+        let view_action: std::borrow::Cow<'static, str> = self
+            .tree_view_action()
+            .unwrap_or_else(|| self.catalog_view_action(view));
         let title = self
             .assignment_context
             .as_ref()
@@ -5687,6 +5702,7 @@ impl ModelPickerView {
             Some(key) => format!("{title} · {}", provider_filter_label(key)),
             None => title,
         };
+        let title = self.tree_title(title);
         let accent = active_modal_accent_color();
         let action_style = if self.catalog_action_hovered {
             menu_style::hovered_row_style().fg(accent)
@@ -5731,51 +5747,34 @@ impl ModelPickerView {
             ));
         }
         if self.model_row_count() > 0 {
-            let action: std::borrow::Cow<'static, str> = if !self.selected_model_is_selectable() {
-                tr(self.locale, MessageId::PickerActionUnavailable)
-            } else if self.purpose == ModelPickerPurpose::Session {
-                format!(
-                    "{} · {}",
-                    tr(self.locale, self.apply_action_id()),
-                    tr(self.locale, MessageId::ConfigSourceSession)
-                )
-                .into()
-            } else {
-                tr(self.locale, self.apply_action_id())
-            };
+            let action: std::borrow::Cow<'static, str> =
+                if let Some(open) = self.tree_enter_action() {
+                    open
+                } else if !self.selected_model_is_selectable() {
+                    tr(self.locale, MessageId::PickerActionUnavailable)
+                } else if self.purpose == ModelPickerPurpose::Session {
+                    format!(
+                        "{} · {}",
+                        tr(self.locale, self.apply_action_id()),
+                        tr(self.locale, MessageId::ConfigSourceSession)
+                    )
+                    .into()
+                } else {
+                    tr(self.locale, self.apply_action_id())
+                };
             footer_hints.push(ActionHint::new("Enter", action));
         }
-        if !searching && inner.height >= 12 {
+        if !searching && inner.height >= 12 && self.workload_tree.is_none() {
             footer_hints.push(ActionHint::new("⇧A", view_action));
         }
-        footer_hints.push(ActionHint::new(
-            "Esc",
-            tr(
-                self.locale,
-                if self.broaden_search() {
-                    MessageId::RouteActionSearchAnyModel
-                } else if searching {
-                    MessageId::PickerActionClearSearch
-                } else if self.provider_filter.is_some() {
-                    MessageId::PickerActionBrowseAll
-                } else {
-                    MessageId::PickerActionCancel
-                },
-            ),
-        ));
+        let esc_label: std::borrow::Cow<'static, str> = self
+            .tree_esc_label(searching)
+            .unwrap_or_else(|| self.catalog_esc_label(searching));
+        footer_hints.push(ActionHint::new("Esc", esc_label));
         let content = render_modal_footer(inner, buf, &footer_hints);
 
         self.ensure_projection();
-        let total_models = self
-            .model_rows
-            .iter()
-            .filter(|row| row.provider.is_some())
-            .count();
-        let visible_count = self
-            .projection
-            .borrow()
-            .as_ref()
-            .map_or(0, |p| p.rows.len());
+        let (total_models, visible_count) = self.model_picker_counts();
 
         let show_rule = content.height >= 10;
         let show_filter_bar = content.height >= 6;
@@ -5974,11 +5973,9 @@ impl ModelPickerView {
 
         let projection = self.projection.borrow();
         let model_rows = &projection.as_ref().unwrap().rows;
-        let model_title = if self.query.trim().is_empty() {
-            format!("Model · {}", self.effective_view().title_label())
-        } else {
-            format!("Model: {}", self.query.trim())
-        };
+        let model_title = self
+            .tree_model_title()
+            .unwrap_or_else(|| self.catalog_model_title());
         self.render_pane(
             layout.list,
             buf,
@@ -6821,6 +6818,8 @@ mod tests {
             assignment_context: None,
             notice: None,
             theme: codewhale_palette::UI_THEME,
+            workload_tree: None,
+            saved_rows: None,
         }
     }
 

@@ -338,6 +338,433 @@ pub const LIGHT_UI_THEME: UiTheme = UiTheme {
 }
 .with_terminal_native_shell();
 
+/// Selfactor dark: the suite palette from design.selfactor.io (lifted
+/// steel, one teal signal). Painted like Shoreline so the adaptive
+/// `system` theme owns its ground on every terminal. The info lane
+/// carries general action and the signal lane carries live state, which
+/// keeps both identities intact under ANSI16 adaptation.
+pub const SELFACTOR_UI_THEME: UiTheme = UiTheme {
+    name: "selfactor",
+    mode: PaletteMode::Dark,
+    surface_bg: Color::Rgb(
+        SELFACTOR_SURFACE_RGB.0,
+        SELFACTOR_SURFACE_RGB.1,
+        SELFACTOR_SURFACE_RGB.2,
+    ),
+    panel_bg: Color::Rgb(
+        SELFACTOR_PANEL_RGB.0,
+        SELFACTOR_PANEL_RGB.1,
+        SELFACTOR_PANEL_RGB.2,
+    ),
+    elevated_bg: Color::Rgb(
+        SELFACTOR_ELEVATED_RGB.0,
+        SELFACTOR_ELEVATED_RGB.1,
+        SELFACTOR_ELEVATED_RGB.2,
+    ),
+    composer_bg: Color::Rgb(
+        SELFACTOR_PANEL_RGB.0,
+        SELFACTOR_PANEL_RGB.1,
+        SELFACTOR_PANEL_RGB.2,
+    ),
+    selection_bg: Color::Rgb(
+        SELFACTOR_SELECTION_RGB.0,
+        SELFACTOR_SELECTION_RGB.1,
+        SELFACTOR_SELECTION_RGB.2,
+    ),
+    header_bg: Color::Rgb(
+        SELFACTOR_CHROME_RGB.0,
+        SELFACTOR_CHROME_RGB.1,
+        SELFACTOR_CHROME_RGB.2,
+    ),
+    footer_bg: Color::Rgb(
+        SELFACTOR_CHROME_RGB.0,
+        SELFACTOR_CHROME_RGB.1,
+        SELFACTOR_CHROME_RGB.2,
+    ),
+    text_dim: Color::Rgb(
+        SELFACTOR_TEXT_DIM_RGB.0,
+        SELFACTOR_TEXT_DIM_RGB.1,
+        SELFACTOR_TEXT_DIM_RGB.2,
+    ),
+    text_hint: Color::Rgb(
+        SELFACTOR_TEXT_MUTED_RGB.0,
+        SELFACTOR_TEXT_MUTED_RGB.1,
+        SELFACTOR_TEXT_MUTED_RGB.2,
+    ),
+    text_muted: Color::Rgb(
+        SELFACTOR_TEXT_MUTED_RGB.0,
+        SELFACTOR_TEXT_MUTED_RGB.1,
+        SELFACTOR_TEXT_MUTED_RGB.2,
+    ),
+    text_body: Color::Rgb(
+        SELFACTOR_TEXT_BODY_RGB.0,
+        SELFACTOR_TEXT_BODY_RGB.1,
+        SELFACTOR_TEXT_BODY_RGB.2,
+    ),
+    text_soft: Color::Rgb(
+        SELFACTOR_TEXT_SOFT_RGB.0,
+        SELFACTOR_TEXT_SOFT_RGB.1,
+        SELFACTOR_TEXT_SOFT_RGB.2,
+    ),
+    border: Color::Rgb(
+        SELFACTOR_BORDER_RGB.0,
+        SELFACTOR_BORDER_RGB.1,
+        SELFACTOR_BORDER_RGB.2,
+    ),
+    accent_primary: Color::Rgb(
+        SELFACTOR_ACTION_RGB.0,
+        SELFACTOR_ACTION_RGB.1,
+        SELFACTOR_ACTION_RGB.2,
+    ),
+    accent_secondary: Color::Rgb(
+        SELFACTOR_SIGNAL_RGB.0,
+        SELFACTOR_SIGNAL_RGB.1,
+        SELFACTOR_SIGNAL_RGB.2,
+    ),
+    accent_action: Color::Rgb(
+        SELFACTOR_HUMAN_RGB.0,
+        SELFACTOR_HUMAN_RGB.1,
+        SELFACTOR_HUMAN_RGB.2,
+    ),
+    error_fg: Color::Rgb(
+        SELFACTOR_ERROR_RGB.0,
+        SELFACTOR_ERROR_RGB.1,
+        SELFACTOR_ERROR_RGB.2,
+    ),
+    error_hover: Color::Rgb(
+        SELFACTOR_ERROR_HOVER_RGB.0,
+        SELFACTOR_ERROR_HOVER_RGB.1,
+        SELFACTOR_ERROR_HOVER_RGB.2,
+    ),
+    error_surface: Color::Rgb(
+        SELFACTOR_ERROR_SURFACE_RGB.0,
+        SELFACTOR_ERROR_SURFACE_RGB.1,
+        SELFACTOR_ERROR_SURFACE_RGB.2,
+    ),
+    error_border: Color::Rgb(
+        SELFACTOR_ERROR_RGB.0,
+        SELFACTOR_ERROR_RGB.1,
+        SELFACTOR_ERROR_RGB.2,
+    ),
+    error_text: Color::Rgb(
+        SELFACTOR_ERROR_TEXT_RGB.0,
+        SELFACTOR_ERROR_TEXT_RGB.1,
+        SELFACTOR_ERROR_TEXT_RGB.2,
+    ),
+    warning: Color::Rgb(
+        SELFACTOR_WARNING_RGB.0,
+        SELFACTOR_WARNING_RGB.1,
+        SELFACTOR_WARNING_RGB.2,
+    ),
+    success: Color::Rgb(
+        SELFACTOR_SUCCESS_RGB.0,
+        SELFACTOR_SUCCESS_RGB.1,
+        SELFACTOR_SUCCESS_RGB.2,
+    ),
+    info: Color::Rgb(
+        SELFACTOR_ACTION_RGB.0,
+        SELFACTOR_ACTION_RGB.1,
+        SELFACTOR_ACTION_RGB.2,
+    ),
+    mode_agent: Color::Rgb(
+        SELFACTOR_MODE_AGENT_RGB.0,
+        SELFACTOR_MODE_AGENT_RGB.1,
+        SELFACTOR_MODE_AGENT_RGB.2,
+    ),
+    mode_yolo: Color::Rgb(
+        SELFACTOR_MODE_YOLO_RGB.0,
+        SELFACTOR_MODE_YOLO_RGB.1,
+        SELFACTOR_MODE_YOLO_RGB.2,
+    ),
+    mode_plan: Color::Rgb(
+        SELFACTOR_SIGNAL_STRONG_RGB.0,
+        SELFACTOR_SIGNAL_STRONG_RGB.1,
+        SELFACTOR_SIGNAL_STRONG_RGB.2,
+    ),
+    mode_operate: Color::Rgb(
+        SELFACTOR_MODE_OPERATE_RGB.0,
+        SELFACTOR_MODE_OPERATE_RGB.1,
+        SELFACTOR_MODE_OPERATE_RGB.2,
+    ),
+    permission_ask: Color::Rgb(
+        SELFACTOR_PERMISSION_ASK_RGB.0,
+        SELFACTOR_PERMISSION_ASK_RGB.1,
+        SELFACTOR_PERMISSION_ASK_RGB.2,
+    ),
+    permission_auto_review: Color::Rgb(
+        SELFACTOR_WARNING_RGB.0,
+        SELFACTOR_WARNING_RGB.1,
+        SELFACTOR_WARNING_RGB.2,
+    ),
+    permission_full_access: Color::Rgb(
+        SELFACTOR_ERROR_RGB.0,
+        SELFACTOR_ERROR_RGB.1,
+        SELFACTOR_ERROR_RGB.2,
+    ),
+    status_ready: Color::Rgb(
+        SELFACTOR_TEXT_MUTED_RGB.0,
+        SELFACTOR_TEXT_MUTED_RGB.1,
+        SELFACTOR_TEXT_MUTED_RGB.2,
+    ),
+    status_working: Color::Rgb(
+        SELFACTOR_SIGNAL_RGB.0,
+        SELFACTOR_SIGNAL_RGB.1,
+        SELFACTOR_SIGNAL_RGB.2,
+    ),
+    status_warning: Color::Rgb(
+        SELFACTOR_WARNING_RGB.0,
+        SELFACTOR_WARNING_RGB.1,
+        SELFACTOR_WARNING_RGB.2,
+    ),
+    diff_added_fg: Color::Rgb(
+        SELFACTOR_SUCCESS_RGB.0,
+        SELFACTOR_SUCCESS_RGB.1,
+        SELFACTOR_SUCCESS_RGB.2,
+    ),
+    diff_deleted_fg: Color::Rgb(
+        SELFACTOR_ERROR_RGB.0,
+        SELFACTOR_ERROR_RGB.1,
+        SELFACTOR_ERROR_RGB.2,
+    ),
+    diff_added_bg: Color::Rgb(
+        SELFACTOR_DIFF_ADDED_BG_RGB.0,
+        SELFACTOR_DIFF_ADDED_BG_RGB.1,
+        SELFACTOR_DIFF_ADDED_BG_RGB.2,
+    ),
+    diff_deleted_bg: Color::Rgb(
+        SELFACTOR_DIFF_DELETED_BG_RGB.0,
+        SELFACTOR_DIFF_DELETED_BG_RGB.1,
+        SELFACTOR_DIFF_DELETED_BG_RGB.2,
+    ),
+    tool_running: Color::Rgb(
+        SELFACTOR_SIGNAL_RGB.0,
+        SELFACTOR_SIGNAL_RGB.1,
+        SELFACTOR_SIGNAL_RGB.2,
+    ),
+    tool_success: Color::Rgb(
+        SELFACTOR_SUCCESS_RGB.0,
+        SELFACTOR_SUCCESS_RGB.1,
+        SELFACTOR_SUCCESS_RGB.2,
+    ),
+    tool_failed: Color::Rgb(
+        SELFACTOR_ERROR_RGB.0,
+        SELFACTOR_ERROR_RGB.1,
+        SELFACTOR_ERROR_RGB.2,
+    ),
+};
+
+/// Selfactor light: the same suite tokens on steel paper (see
+/// [`SELFACTOR_UI_THEME`]).
+pub const SELFACTOR_LIGHT_UI_THEME: UiTheme = UiTheme {
+    name: "selfactor-light",
+    mode: PaletteMode::Light,
+    surface_bg: Color::Rgb(
+        SELFACTOR_LIGHT_SURFACE_RGB.0,
+        SELFACTOR_LIGHT_SURFACE_RGB.1,
+        SELFACTOR_LIGHT_SURFACE_RGB.2,
+    ),
+    panel_bg: Color::Rgb(
+        SELFACTOR_LIGHT_PANEL_RGB.0,
+        SELFACTOR_LIGHT_PANEL_RGB.1,
+        SELFACTOR_LIGHT_PANEL_RGB.2,
+    ),
+    elevated_bg: Color::Rgb(
+        SELFACTOR_LIGHT_ELEVATED_RGB.0,
+        SELFACTOR_LIGHT_ELEVATED_RGB.1,
+        SELFACTOR_LIGHT_ELEVATED_RGB.2,
+    ),
+    composer_bg: Color::Rgb(
+        SELFACTOR_LIGHT_PANEL_RGB.0,
+        SELFACTOR_LIGHT_PANEL_RGB.1,
+        SELFACTOR_LIGHT_PANEL_RGB.2,
+    ),
+    selection_bg: Color::Rgb(
+        SELFACTOR_LIGHT_SELECTION_RGB.0,
+        SELFACTOR_LIGHT_SELECTION_RGB.1,
+        SELFACTOR_LIGHT_SELECTION_RGB.2,
+    ),
+    header_bg: Color::Rgb(
+        SELFACTOR_LIGHT_CHROME_RGB.0,
+        SELFACTOR_LIGHT_CHROME_RGB.1,
+        SELFACTOR_LIGHT_CHROME_RGB.2,
+    ),
+    footer_bg: Color::Rgb(
+        SELFACTOR_LIGHT_CHROME_RGB.0,
+        SELFACTOR_LIGHT_CHROME_RGB.1,
+        SELFACTOR_LIGHT_CHROME_RGB.2,
+    ),
+    text_dim: Color::Rgb(
+        SELFACTOR_LIGHT_TEXT_DIM_RGB.0,
+        SELFACTOR_LIGHT_TEXT_DIM_RGB.1,
+        SELFACTOR_LIGHT_TEXT_DIM_RGB.2,
+    ),
+    text_hint: Color::Rgb(
+        SELFACTOR_LIGHT_TEXT_DIM_RGB.0,
+        SELFACTOR_LIGHT_TEXT_DIM_RGB.1,
+        SELFACTOR_LIGHT_TEXT_DIM_RGB.2,
+    ),
+    text_muted: Color::Rgb(
+        SELFACTOR_LIGHT_TEXT_MUTED_RGB.0,
+        SELFACTOR_LIGHT_TEXT_MUTED_RGB.1,
+        SELFACTOR_LIGHT_TEXT_MUTED_RGB.2,
+    ),
+    text_body: Color::Rgb(
+        SELFACTOR_LIGHT_TEXT_BODY_RGB.0,
+        SELFACTOR_LIGHT_TEXT_BODY_RGB.1,
+        SELFACTOR_LIGHT_TEXT_BODY_RGB.2,
+    ),
+    text_soft: Color::Rgb(
+        SELFACTOR_LIGHT_TEXT_SOFT_RGB.0,
+        SELFACTOR_LIGHT_TEXT_SOFT_RGB.1,
+        SELFACTOR_LIGHT_TEXT_SOFT_RGB.2,
+    ),
+    border: Color::Rgb(
+        SELFACTOR_LIGHT_BORDER_RGB.0,
+        SELFACTOR_LIGHT_BORDER_RGB.1,
+        SELFACTOR_LIGHT_BORDER_RGB.2,
+    ),
+    accent_primary: Color::Rgb(
+        SELFACTOR_LIGHT_ACTION_RGB.0,
+        SELFACTOR_LIGHT_ACTION_RGB.1,
+        SELFACTOR_LIGHT_ACTION_RGB.2,
+    ),
+    accent_secondary: Color::Rgb(
+        SELFACTOR_LIGHT_SIGNAL_RGB.0,
+        SELFACTOR_LIGHT_SIGNAL_RGB.1,
+        SELFACTOR_LIGHT_SIGNAL_RGB.2,
+    ),
+    accent_action: Color::Rgb(
+        SELFACTOR_LIGHT_HUMAN_RGB.0,
+        SELFACTOR_LIGHT_HUMAN_RGB.1,
+        SELFACTOR_LIGHT_HUMAN_RGB.2,
+    ),
+    error_fg: Color::Rgb(
+        SELFACTOR_LIGHT_ERROR_RGB.0,
+        SELFACTOR_LIGHT_ERROR_RGB.1,
+        SELFACTOR_LIGHT_ERROR_RGB.2,
+    ),
+    error_hover: Color::Rgb(
+        SELFACTOR_LIGHT_ERROR_HOVER_RGB.0,
+        SELFACTOR_LIGHT_ERROR_HOVER_RGB.1,
+        SELFACTOR_LIGHT_ERROR_HOVER_RGB.2,
+    ),
+    error_surface: Color::Rgb(
+        SELFACTOR_LIGHT_ERROR_SURFACE_RGB.0,
+        SELFACTOR_LIGHT_ERROR_SURFACE_RGB.1,
+        SELFACTOR_LIGHT_ERROR_SURFACE_RGB.2,
+    ),
+    error_border: Color::Rgb(
+        SELFACTOR_LIGHT_ERROR_RGB.0,
+        SELFACTOR_LIGHT_ERROR_RGB.1,
+        SELFACTOR_LIGHT_ERROR_RGB.2,
+    ),
+    error_text: Color::Rgb(
+        SELFACTOR_LIGHT_ERROR_TEXT_RGB.0,
+        SELFACTOR_LIGHT_ERROR_TEXT_RGB.1,
+        SELFACTOR_LIGHT_ERROR_TEXT_RGB.2,
+    ),
+    warning: Color::Rgb(
+        SELFACTOR_LIGHT_WARNING_RGB.0,
+        SELFACTOR_LIGHT_WARNING_RGB.1,
+        SELFACTOR_LIGHT_WARNING_RGB.2,
+    ),
+    success: Color::Rgb(
+        SELFACTOR_LIGHT_SUCCESS_RGB.0,
+        SELFACTOR_LIGHT_SUCCESS_RGB.1,
+        SELFACTOR_LIGHT_SUCCESS_RGB.2,
+    ),
+    info: Color::Rgb(
+        SELFACTOR_LIGHT_ACTION_RGB.0,
+        SELFACTOR_LIGHT_ACTION_RGB.1,
+        SELFACTOR_LIGHT_ACTION_RGB.2,
+    ),
+    mode_agent: Color::Rgb(
+        SELFACTOR_LIGHT_MODE_AGENT_RGB.0,
+        SELFACTOR_LIGHT_MODE_AGENT_RGB.1,
+        SELFACTOR_LIGHT_MODE_AGENT_RGB.2,
+    ),
+    mode_yolo: Color::Rgb(
+        SELFACTOR_LIGHT_MODE_YOLO_RGB.0,
+        SELFACTOR_LIGHT_MODE_YOLO_RGB.1,
+        SELFACTOR_LIGHT_MODE_YOLO_RGB.2,
+    ),
+    mode_plan: Color::Rgb(
+        SELFACTOR_LIGHT_MODE_PLAN_RGB.0,
+        SELFACTOR_LIGHT_MODE_PLAN_RGB.1,
+        SELFACTOR_LIGHT_MODE_PLAN_RGB.2,
+    ),
+    mode_operate: Color::Rgb(
+        SELFACTOR_LIGHT_MODE_OPERATE_RGB.0,
+        SELFACTOR_LIGHT_MODE_OPERATE_RGB.1,
+        SELFACTOR_LIGHT_MODE_OPERATE_RGB.2,
+    ),
+    permission_ask: Color::Rgb(
+        SELFACTOR_LIGHT_PERMISSION_ASK_RGB.0,
+        SELFACTOR_LIGHT_PERMISSION_ASK_RGB.1,
+        SELFACTOR_LIGHT_PERMISSION_ASK_RGB.2,
+    ),
+    permission_auto_review: Color::Rgb(
+        SELFACTOR_LIGHT_WARNING_RGB.0,
+        SELFACTOR_LIGHT_WARNING_RGB.1,
+        SELFACTOR_LIGHT_WARNING_RGB.2,
+    ),
+    permission_full_access: Color::Rgb(
+        SELFACTOR_LIGHT_ERROR_RGB.0,
+        SELFACTOR_LIGHT_ERROR_RGB.1,
+        SELFACTOR_LIGHT_ERROR_RGB.2,
+    ),
+    status_ready: Color::Rgb(
+        SELFACTOR_LIGHT_TEXT_MUTED_RGB.0,
+        SELFACTOR_LIGHT_TEXT_MUTED_RGB.1,
+        SELFACTOR_LIGHT_TEXT_MUTED_RGB.2,
+    ),
+    status_working: Color::Rgb(
+        SELFACTOR_LIGHT_SIGNAL_RGB.0,
+        SELFACTOR_LIGHT_SIGNAL_RGB.1,
+        SELFACTOR_LIGHT_SIGNAL_RGB.2,
+    ),
+    status_warning: Color::Rgb(
+        SELFACTOR_LIGHT_WARNING_RGB.0,
+        SELFACTOR_LIGHT_WARNING_RGB.1,
+        SELFACTOR_LIGHT_WARNING_RGB.2,
+    ),
+    diff_added_fg: Color::Rgb(
+        SELFACTOR_LIGHT_SUCCESS_RGB.0,
+        SELFACTOR_LIGHT_SUCCESS_RGB.1,
+        SELFACTOR_LIGHT_SUCCESS_RGB.2,
+    ),
+    diff_deleted_fg: Color::Rgb(
+        SELFACTOR_LIGHT_ERROR_RGB.0,
+        SELFACTOR_LIGHT_ERROR_RGB.1,
+        SELFACTOR_LIGHT_ERROR_RGB.2,
+    ),
+    diff_added_bg: Color::Rgb(
+        SELFACTOR_LIGHT_DIFF_ADDED_BG_RGB.0,
+        SELFACTOR_LIGHT_DIFF_ADDED_BG_RGB.1,
+        SELFACTOR_LIGHT_DIFF_ADDED_BG_RGB.2,
+    ),
+    diff_deleted_bg: Color::Rgb(
+        SELFACTOR_LIGHT_DIFF_DELETED_BG_RGB.0,
+        SELFACTOR_LIGHT_DIFF_DELETED_BG_RGB.1,
+        SELFACTOR_LIGHT_DIFF_DELETED_BG_RGB.2,
+    ),
+    tool_running: Color::Rgb(
+        SELFACTOR_LIGHT_SIGNAL_RGB.0,
+        SELFACTOR_LIGHT_SIGNAL_RGB.1,
+        SELFACTOR_LIGHT_SIGNAL_RGB.2,
+    ),
+    tool_success: Color::Rgb(
+        SELFACTOR_LIGHT_SUCCESS_RGB.0,
+        SELFACTOR_LIGHT_SUCCESS_RGB.1,
+        SELFACTOR_LIGHT_SUCCESS_RGB.2,
+    ),
+    tool_failed: Color::Rgb(
+        SELFACTOR_LIGHT_ERROR_RGB.0,
+        SELFACTOR_LIGHT_ERROR_RGB.1,
+        SELFACTOR_LIGHT_ERROR_RGB.2,
+    ),
+};
+
 /// Shoreline — the warm charcoal alternative and the terminal's half of the
 /// product-client palette. Fresh 0.10.0 terminal installs use Underwater.
 ///
@@ -1329,6 +1756,8 @@ impl ThemeId {
     pub fn ui_theme(self) -> UiTheme {
         match self {
             Self::System => UiTheme::detect(),
+            Self::Selfactor => SELFACTOR_UI_THEME,
+            Self::SelfactorLight => SELFACTOR_LIGHT_UI_THEME,
             Self::Terminal => TERMINAL_UI_THEME,
             Self::Shoreline => SHORELINE_UI_THEME,
             Self::ShorelineLight => SHORELINE_LIGHT_UI_THEME,
@@ -1368,8 +1797,8 @@ impl UiTheme {
     #[must_use]
     pub fn for_mode(mode: PaletteMode) -> Self {
         match mode {
-            PaletteMode::Dark => UI_THEME,
-            PaletteMode::Light => LIGHT_UI_THEME,
+            PaletteMode::Dark => SELFACTOR_UI_THEME,
+            PaletteMode::Light => SELFACTOR_LIGHT_UI_THEME,
             PaletteMode::Grayscale => GRAYSCALE_UI_THEME,
             PaletteMode::SolarizedLight => SOLARIZED_LIGHT_UI_THEME,
         }
@@ -1436,6 +1865,8 @@ mod tests {
             names,
             [
                 "system",
+                "selfactor",
+                "selfactor-light",
                 "terminal",
                 "shoreline",
                 "shoreline-light",

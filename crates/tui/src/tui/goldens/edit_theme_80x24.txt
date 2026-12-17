@@ -7,17 +7,17 @@
  │                                                                            │
  │ Choose:                                                                    │
  │      1. system                                                           ┃ │
- │      2. terminal                                                         ┃ │
- │      3. shoreline                                                        ┃ │
- │      4. shoreline-light                                                  ┃ │
- │   ▸  5. underwater                                                       ┃ │
- │      6. underwater-retro                                                 ┃ │
- │      7. dark                                                             ┃ │
- │      8. light                                                            ┃ │
- │      9. grayscale                                                        ┃ │
- │     10. catppuccin-mocha                                                 │ │
- │     11. tokyo-night                                                      │ │
- │     12. dracula                                                          │ │
+ │      2. selfactor                                                        ┃ │
+ │      3. selfactor-light                                                  ┃ │
+ │      4. terminal                                                         ┃ │
+ │      5. shoreline                                                        ┃ │
+ │      6. shoreline-light                                                  ┃ │
+ │   ▸  7. underwater                                                       ┃ │
+ │      8. underwater-retro                                                 ┃ │
+ │      9. dark                                                             │ │
+ │     10. light                                                            │ │
+ │     11. grayscale                                                        │ │
+ │     12. catppuccin-mocha                                                 │ │
  │ [ Apply ]  [ Cancel ]                                                      │
  │ ↑/↓ or click choose · Enter/Apply · Esc/Cancel · 1-9 jump                  │
  ╰────────────────────────────────────────────────────────────────────────────╯

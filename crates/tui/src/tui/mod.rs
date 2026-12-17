@@ -90,6 +90,7 @@ pub mod provider_picker;
 pub mod redaction_gate;
 pub(crate) mod saved_agent_picker;
 pub mod selection;
+pub(crate) mod selfactor_workloads;
 pub mod session_boot;
 pub mod session_metrics;
 pub mod session_picker;
