@@ -10,7 +10,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({}),
 }));
 
-const BASE = "https://downloads.stui.net/desktop";
+const BASE = "https://downloads.selfactor.io/desktop";
 const SHA = "a".repeat(64);
 const FIXTURE = parseDesktopRelease({
   tag: "v1.2.3",

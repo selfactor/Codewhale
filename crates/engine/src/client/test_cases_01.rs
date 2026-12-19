@@ -40,7 +40,7 @@ fn openrouter_routes_carry_app_attribution_headers() {
     .expect("headers");
     assert_eq!(
         headers.get("http-referer").and_then(|v| v.to_str().ok()),
-        Some("https://stui.net")
+        Some("https://tui.selfactor.io")
     );
     assert_eq!(
         headers.get("x-title").and_then(|v| v.to_str().ok()),

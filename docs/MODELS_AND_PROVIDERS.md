@@ -283,7 +283,7 @@ models-and-providers registry without waiting for a binary release
   [Signed cloud facts](CLOUD_FACTS.md) for the byte-level signature format and
   pinned trust table (`crates/config/src/cloud_facts/keys.rs` and
   `web/lib/cloud-facts/keys.ts`).
-- **Source URL:** defaults to `https://stui.net/api/facts/v1/registry` (or
+- **Source URL:** defaults to `https://tui.selfactor.io/api/facts/v1/registry` (or
   `STUI_CLOUD_FACTS_URL` when it contains `{channel}`), overridable with
   `STUI_REGISTRY_URL` or a local signed envelope at
   `STUI_REGISTRY_PATH`. Network fetches are suppressed automatically in CI.

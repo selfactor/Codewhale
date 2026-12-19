@@ -381,7 +381,7 @@ const MODEL_RE = /^[a-z0-9][a-z0-9._:/@+-]{0,127}$/;
 /** Derived contract for CWC's product-only ingress; runtime events stay here. */
 export const CWC_PRODUCT_SCHEMA = {
   $schema: "http://json-schema.org/draft-07/schema#",
-  $id: "https://stui.net/schemas/cwc-product-telemetry-v3.json",
+  $id: "https://tui.selfactor.io/schemas/cwc-product-telemetry-v3.json",
   title: "Selfactor TUI CWC aggregate telemetry v3, notice v5",
   description: "Generated from telemetry-ingest/src/schema.ts; do not edit the JSON artifact. No content or identity fields.",
   type: "object",
@@ -436,7 +436,7 @@ const aggregateEventSchema = (event: string, fields: readonly string[]) => ({
 
 export const WEBSITE_FUNNEL_SCHEMA = {
   ...CWC_PRODUCT_SCHEMA,
-  $id: "https://stui.net/schemas/website-funnel-telemetry-v5.json",
+  $id: "https://tui.selfactor.io/schemas/website-funnel-telemetry-v5.json",
   title: "Selfactor TUI website aggregate telemetry v5, notice v7",
   properties: {
     ...CWC_PRODUCT_SCHEMA.properties,

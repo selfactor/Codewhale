@@ -8,10 +8,10 @@
 
 **Selfactor TUI 是一款用 Rust 编写的开源编程智能体，可在桌面应用或终端中使用。它支持任意模型，可将一项任务拆分给多个智能体协作完成，智能体的每一行代码都对你开放。**
 
-可下载适用于 macOS（Apple silicon 或 Intel）或 Linux x64 的[桌面应用](https://stui.net/install#desktop)，也可用以下命令在 macOS 或 Linux 上安装终端应用（Windows 请使用 winget，参见[安装](#安装)）：
+可下载适用于 macOS（Apple silicon 或 Intel）或 Linux x64 的[桌面应用](https://tui.selfactor.io/install#desktop)，也可用以下命令在 macOS 或 Linux 上安装终端应用（Windows 请使用 winget，参见[安装](#安装)）：
 
 ```bash
-curl -fsSL https://stui.net/install.sh | sh
+curl -fsSL https://tui.selfactor.io/install.sh | sh
 ```
 
 [![Latest release](https://img.shields.io/github/v/release/selfactor/stui?label=release)](https://github.com/selfactor/stui/releases/latest)
@@ -22,7 +22,7 @@ curl -fsSL https://stui.net/install.sh | sh
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](../../LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/37gfS3ksug)
 
-[网站](https://stui.net) · [文档](../README.md) · [更新日志](../../CHANGELOG.md) · [参与贡献](../../CONTRIBUTING.md)
+[网站](https://tui.selfactor.io) · [文档](../README.md) · [更新日志](../../CHANGELOG.md) · [参与贡献](../../CONTRIBUTING.md)
 
 [English](../../README.md) · [日本語](README.ja-JP.md) · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md) · [한국어](README.ko-KR.md) · [Español](README.es-419.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [繁體中文](README.zh-TW.md) · [हिन्दी](README.hi.md) · [Türkçe](README.tr.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [العربية](README.ar.md) · [Català](README.ca.md)
 
@@ -38,7 +38,7 @@ curl -fsSL https://stui.net/install.sh | sh
 
 ### 桌面应用
 
-Selfactor TUI Desktop 在 macOS（Apple silicon 或 Intel）上以经过签名和公证的磁盘映像提供，在 Linux x64 上以 apt 软件包或 AppImage 提供。请从 [stui.net/install](https://stui.net/install#desktop) 下载。它自带引擎，因此无需安装终端应用，也不会在终端中添加 `stui` 命令。Selfactor TUI Desktop 没有 Windows 版下载。在 Windows 上，请安装终端应用。
+Selfactor TUI Desktop 在 macOS（Apple silicon 或 Intel）上以经过签名和公证的磁盘映像提供，在 Linux x64 上以 apt 软件包或 AppImage 提供。请从 [tui.selfactor.io/install](https://tui.selfactor.io/install#desktop) 下载。它自带引擎，因此无需安装终端应用，也不会在终端中添加 `stui` 命令。Selfactor TUI Desktop 没有 Windows 版下载。在 Windows 上，请安装终端应用。
 
 ### 终端应用
 

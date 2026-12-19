@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://stui.net/schemas/cwc-product-telemetry-v2.json",
+  "$id": "https://tui.selfactor.io/schemas/cwc-product-telemetry-v2.json",
   "title": "Selfactor TUI CWC aggregate telemetry v2, consent v4",
   "description": "Generated from telemetry-ingest/src/schema.ts; do not edit the JSON artifact. No content or identity fields.",
   "type": "object",

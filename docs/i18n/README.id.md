@@ -8,10 +8,10 @@
 
 **Selfactor TUI adalah agen pemrograman bersumber terbuka yang ditulis dengan Rust, yang dapat Anda gunakan di aplikasi desktop atau di terminal. Selfactor TUI bekerja dengan model apa pun, dapat membagi satu tugas ke beberapa agen, dan setiap baris kode agennya dapat Anda baca.**
 
-Unduh [aplikasi desktop](https://stui.net/install#desktop) untuk macOS (Apple silicon atau Intel) atau Linux x64, atau pasang aplikasi terminal di macOS atau Linux dengan perintah ini (di Windows, gunakan winget; lihat [Pemasangan](#pemasangan)):
+Unduh [aplikasi desktop](https://tui.selfactor.io/install#desktop) untuk macOS (Apple silicon atau Intel) atau Linux x64, atau pasang aplikasi terminal di macOS atau Linux dengan perintah ini (di Windows, gunakan winget; lihat [Pemasangan](#pemasangan)):
 
 ```bash
-curl -fsSL https://stui.net/install.sh | sh
+curl -fsSL https://tui.selfactor.io/install.sh | sh
 ```
 
 [![Latest release](https://img.shields.io/github/v/release/selfactor/stui?label=release)](https://github.com/selfactor/stui/releases/latest)
@@ -22,7 +22,7 @@ curl -fsSL https://stui.net/install.sh | sh
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](../../LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/37gfS3ksug)
 
-[Situs web](https://stui.net) · [Dokumentasi](../README.md) · [Catatan perubahan](../../CHANGELOG.md) · [Berkontribusi](../../CONTRIBUTING.md)
+[Situs web](https://tui.selfactor.io) · [Dokumentasi](../README.md) · [Catatan perubahan](../../CHANGELOG.md) · [Berkontribusi](../../CONTRIBUTING.md)
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja-JP.md) · [Tiếng Việt](README.vi.md) · [한국어](README.ko-KR.md) · [Español](README.es-419.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [繁體中文](README.zh-TW.md) · [हिन्दी](README.hi.md) · [Türkçe](README.tr.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [العربية](README.ar.md) · [Català](README.ca.md)
 
@@ -38,7 +38,7 @@ curl -fsSL https://stui.net/install.sh | sh
 
 ### Aplikasi desktop
 
-Selfactor TUI Desktop tersedia sebagai disk image yang ditandatangani dan dinotarisasi untuk macOS (Apple silicon atau Intel), serta sebagai paket apt atau AppImage untuk Linux x64. Unduh dari [stui.net/install](https://stui.net/install#desktop). Aplikasi ini menyertakan mesinnya sendiri, jadi tidak memerlukan aplikasi terminal, dan tidak menambahkan perintah `stui` ke terminal Anda. Selfactor TUI Desktop tidak memiliki unduhan untuk Windows. Di Windows, pasang aplikasi terminal.
+Selfactor TUI Desktop tersedia sebagai disk image yang ditandatangani dan dinotarisasi untuk macOS (Apple silicon atau Intel), serta sebagai paket apt atau AppImage untuk Linux x64. Unduh dari [tui.selfactor.io/install](https://tui.selfactor.io/install#desktop). Aplikasi ini menyertakan mesinnya sendiri, jadi tidak memerlukan aplikasi terminal, dan tidak menambahkan perintah `stui` ke terminal Anda. Selfactor TUI Desktop tidak memiliki unduhan untuk Windows. Di Windows, pasang aplikasi terminal.
 
 ### Aplikasi terminal
 

@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 import { middleware } from "../middleware";
 
 /**
- * `www.stui.net` and `stui.net` are both bound to this worker as
+ * `stui.selfactor.io` and `tui.selfactor.io` are both bound to this worker as
  * custom domains, so without a canonical-host redirect the whole site is
  * reachable — and indexable — twice.
  */
@@ -15,33 +15,33 @@ function request(url: string, host: string, headers: Record<string, string> = {}
 }
 
 describe("canonical host", () => {
-  it("permanently redirects www to the apex, preserving path and query", () => {
+  it("permanently redirects stui.selfactor.io to the primary host, preserving path and query", () => {
     const res = middleware(
-      request("https://www.stui.net/en/docs/hooks?x=1", "www.stui.net"),
+      request("https://stui.selfactor.io/en/docs/hooks?x=1", "stui.selfactor.io"),
     );
     expect(res.status).toBe(308);
-    expect(res.headers.get("location")).toBe("https://stui.net/en/docs/hooks?x=1");
+    expect(res.headers.get("location")).toBe("https://tui.selfactor.io/en/docs/hooks?x=1");
   });
 
-  it("redirects assets and API routes too, so a moved document stops pulling from www", () => {
+  it("redirects assets and API routes too, so a moved document stops pulling from the redirect host", () => {
     for (const path of ["/_next/static/chunk.js", "/api/curated", "/opengraph-image"]) {
-      const res = middleware(request(`https://www.stui.net${path}`, "www.stui.net"));
+      const res = middleware(request(`https://stui.selfactor.io${path}`, "stui.selfactor.io"));
       expect(res.status, path).toBe(308);
-      expect(res.headers.get("location"), path).toBe(`https://stui.net${path}`);
+      expect(res.headers.get("location"), path).toBe(`https://tui.selfactor.io${path}`);
     }
   });
 
   it("keeps an admin form POST a POST across the host move", () => {
     // A 301 lets clients replay a POST as a body-less GET (#6561 W01-07).
     for (const path of ["/api/admin/login", "/api/admin/post"]) {
-      const res = middleware(request(`https://www.stui.net${path}`, "www.stui.net", {}, "POST"));
+      const res = middleware(request(`https://stui.selfactor.io${path}`, "stui.selfactor.io", {}, "POST"));
       expect(res.status, path).toBe(308);
-      expect(res.headers.get("location"), path).toBe(`https://stui.net${path}`);
+      expect(res.headers.get("location"), path).toBe(`https://tui.selfactor.io${path}`);
     }
   });
 
-  it("leaves the apex host alone", () => {
-    const res = middleware(request("https://stui.net/en", "stui.net"));
+  it("leaves the primary host alone", () => {
+    const res = middleware(request("https://tui.selfactor.io/en", "tui.selfactor.io"));
     expect(res.status).not.toBe(308);
   });
 
@@ -53,7 +53,7 @@ describe("canonical host", () => {
   });
 
   it("still applies security headers to the redirect", () => {
-    const res = middleware(request("https://www.stui.net/en", "www.stui.net"));
+    const res = middleware(request("https://stui.selfactor.io/en", "stui.selfactor.io"));
     expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(res.headers.get("Strict-Transport-Security")).toContain("max-age=");
   });
@@ -61,7 +61,7 @@ describe("canonical host", () => {
 
 describe("dotted well-known paths", () => {
   it("does not locale-prefix /llms.txt", () => {
-    const res = middleware(request("https://stui.net/llms.txt", "stui.net"));
+    const res = middleware(request("https://tui.selfactor.io/llms.txt", "tui.selfactor.io"));
     expect(res.status).not.toBe(307);
     expect(res.status).not.toBe(308);
     expect(res.headers.get("location")).toBeNull();
@@ -71,52 +71,52 @@ describe("dotted well-known paths", () => {
 describe("public auth aliases (#5767)", () => {
   it("does not locale-prefix /auth/callback into a 404", () => {
     const res = middleware(
-      request("https://stui.net/auth/callback?code=abc&state=1", "stui.net"),
+      request("https://tui.selfactor.io/auth/callback?code=abc&state=1", "tui.selfactor.io"),
     );
     expect(res.status).toBe(307);
     expect(res.headers.get("location")).toBe(
-      "https://app.stui.net/auth/callback?code=abc&state=1",
+      "https://app.selfactor.io/auth/callback?code=abc&state=1",
     );
   });
 
   it("hops an already-localized callback to the CWC app", () => {
     const res = middleware(
-      request("https://stui.net/en/auth/callback?code=abc", "stui.net"),
+      request("https://tui.selfactor.io/en/auth/callback?code=abc", "tui.selfactor.io"),
     );
     expect(res.status).toBe(307);
     expect(res.headers.get("location")).toBe(
-      "https://app.stui.net/auth/callback?code=abc",
+      "https://app.selfactor.io/auth/callback?code=abc",
     );
   });
 
   it("folds /login onto /signin before locale prefixing", () => {
-    const res = middleware(request("https://stui.net/login", "stui.net"));
+    const res = middleware(request("https://tui.selfactor.io/login", "tui.selfactor.io"));
     expect(res.status).toBe(308);
-    expect(res.headers.get("location")).toBe("https://stui.net/signin");
+    expect(res.headers.get("location")).toBe("https://tui.selfactor.io/signin");
   });
 
   it("folds a localized /register onto /signin", () => {
-    const res = middleware(request("https://stui.net/zh/register", "stui.net"));
+    const res = middleware(request("https://tui.selfactor.io/zh/register", "tui.selfactor.io"));
     expect(res.status).toBe(308);
-    expect(res.headers.get("location")).toBe("https://stui.net/zh/signin");
+    expect(res.headers.get("location")).toBe("https://tui.selfactor.io/zh/signin");
   });
 
   it("locale-prefixes /signin and the /signup redirect", () => {
     const signin = middleware(
-      request("https://stui.net/signin", "stui.net", {
+      request("https://tui.selfactor.io/signin", "tui.selfactor.io", {
         "accept-language": "ja,en;q=0.8",
       }),
     );
     expect(signin.status).toBe(307);
-    expect(signin.headers.get("location")).toBe("https://stui.net/ja/signin");
+    expect(signin.headers.get("location")).toBe("https://tui.selfactor.io/ja/signin");
 
-    const signup = middleware(request("https://stui.net/signup", "stui.net"));
+    const signup = middleware(request("https://tui.selfactor.io/signup", "tui.selfactor.io"));
     expect(signup.status).toBe(307);
-    expect(signup.headers.get("location")).toBe("https://stui.net/en/signup");
+    expect(signup.headers.get("location")).toBe("https://tui.selfactor.io/en/signup");
   });
 
   it("leaves an already-localized sign-in page unprefixed", () => {
-    const res = middleware(request("https://stui.net/en/signin", "stui.net"));
+    const res = middleware(request("https://tui.selfactor.io/en/signin", "tui.selfactor.io"));
     expect(res.status).not.toBe(307);
     expect(res.headers.get("location")).toBeNull();
   });
@@ -125,17 +125,17 @@ describe("public auth aliases (#5767)", () => {
 describe("locale prefix", () => {
   it("prefixes a bare path with the detected locale", () => {
     const res = middleware(
-      request("https://stui.net/install", "stui.net", {
+      request("https://tui.selfactor.io/install", "tui.selfactor.io", {
         "accept-language": "ja,en;q=0.8",
       }),
     );
     expect(res.status).toBe(307);
-    expect(res.headers.get("location")).toBe("https://stui.net/ja/install");
+    expect(res.headers.get("location")).toBe("https://tui.selfactor.io/ja/install");
   });
 
   it("leaves an already-localized path, including pt-BR, unprefixed", () => {
     for (const path of ["/zh/install", "/pt-BR/docs/guide", "/de"]) {
-      const res = middleware(request(`https://stui.net${path}`, "stui.net"));
+      const res = middleware(request(`https://tui.selfactor.io${path}`, "tui.selfactor.io"));
       expect(res.status, path).not.toBe(307);
       expect(res.headers.get("location"), path).toBeNull();
     }
@@ -145,14 +145,14 @@ describe("locale prefix", () => {
     // Without this the segment reads as bare and the request lands on
     // `/en/pt-br/install`, which is a 404 rather than the Portuguese page.
     const res = middleware(
-      request("https://stui.net/pt-br/install?x=1", "stui.net"),
+      request("https://tui.selfactor.io/pt-br/install?x=1", "tui.selfactor.io"),
     );
     expect(res.status).toBe(308);
-    expect(res.headers.get("location")).toBe("https://stui.net/pt-BR/install?x=1");
+    expect(res.headers.get("location")).toBe("https://tui.selfactor.io/pt-BR/install?x=1");
   });
 
   it("settles after one canonicalizing redirect", () => {
-    const res = middleware(request("https://stui.net/pt-BR/install", "stui.net"));
+    const res = middleware(request("https://tui.selfactor.io/pt-BR/install", "tui.selfactor.io"));
     expect(res.status).not.toBe(308);
     expect(res.headers.get("location")).toBeNull();
   });
@@ -166,29 +166,29 @@ describe("locale prefix", () => {
       ["/zh-CN/install?x=1", "/zh/install?x=1"],
       ["/ZH-HANS/docs/guide", "/zh/docs/guide"],
     ]) {
-      const res = middleware(request(`https://stui.net${path}`, "stui.net"));
+      const res = middleware(request(`https://tui.selfactor.io${path}`, "tui.selfactor.io"));
       expect(res.status, path).toBe(308);
-      expect(res.headers.get("location"), path).toBe(`https://stui.net${want}`);
+      expect(res.headers.get("location"), path).toBe(`https://tui.selfactor.io${want}`);
     }
-    const proto = middleware(request("https://stui.net/constructor", "stui.net"));
+    const proto = middleware(request("https://tui.selfactor.io/constructor", "tui.selfactor.io"));
     expect(proto.status).toBe(307);
-    expect(proto.headers.get("location")).toBe("https://stui.net/en/constructor");
+    expect(proto.headers.get("location")).toBe("https://tui.selfactor.io/en/constructor");
   });
 });
 
 describe("install aliases (M2, UX-13)", () => {
   it("sends bare /download and /desktop to the app page and /pricing to install, in one hop", () => {
-    const res = middleware(request("https://stui.net/desktop?ref=x", "stui.net", { "accept-language": "ja,en;q=0.8" }));
+    const res = middleware(request("https://tui.selfactor.io/desktop?ref=x", "tui.selfactor.io", { "accept-language": "ja,en;q=0.8" }));
     expect(res.status).toBe(307);
-    expect(res.headers.get("location")).toBe("https://stui.net/ja/app?ref=x");
+    expect(res.headers.get("location")).toBe("https://tui.selfactor.io/ja/app?ref=x");
     for (const [path, want] of [["/download", "/ja/app"], ["/pricing", "/ja/install"]]) {
       const res = middleware(
-        request(`https://stui.net${path}?ref=x`, "stui.net", {
+        request(`https://tui.selfactor.io${path}?ref=x`, "tui.selfactor.io", {
           "accept-language": "ja,en;q=0.8",
         }),
       );
       expect(res.status, path).toBe(307);
-      expect(res.headers.get("location"), path).toBe(`https://stui.net${want}?ref=x`);
+      expect(res.headers.get("location"), path).toBe(`https://tui.selfactor.io${want}?ref=x`);
     }
   });
 
@@ -199,9 +199,9 @@ describe("install aliases (M2, UX-13)", () => {
       ["/pt-br/desktop", "/pt-BR/app"],
       ["/zh-cn/pricing", "/zh/install"],
     ]) {
-      const res = middleware(request(`https://stui.net${path}`, "stui.net"));
+      const res = middleware(request(`https://tui.selfactor.io${path}`, "tui.selfactor.io"));
       expect(res.status, path).toBe(307);
-      expect(res.headers.get("location"), path).toBe(`https://stui.net${want}`);
+      expect(res.headers.get("location"), path).toBe(`https://tui.selfactor.io${want}`);
     }
   });
 
@@ -212,14 +212,14 @@ describe("install aliases (M2, UX-13)", () => {
       ["/zh/security", "/zh/docs/trust"],
       ["/zh-CN/trust", "/zh/docs/trust"],
     ]) {
-      const res = middleware(request(`https://stui.net${path}`, "stui.net"));
+      const res = middleware(request(`https://tui.selfactor.io${path}`, "tui.selfactor.io"));
       expect(res.status, path).toBe(308);
-      expect(res.headers.get("location"), path).toBe(`https://stui.net${want}`);
+      expect(res.headers.get("location"), path).toBe(`https://tui.selfactor.io${want}`);
     }
   });
 
   it("leaves deeper paths that merely start with an alias alone", () => {
-    const res = middleware(request("https://stui.net/en/docs/pricing", "stui.net"));
+    const res = middleware(request("https://tui.selfactor.io/en/docs/pricing", "tui.selfactor.io"));
     expect(res.headers.get("location")).toBeNull();
   });
 });

@@ -11848,7 +11848,7 @@ async fn runtime_info_reports_bind_state() -> Result<()> {
     assert_eq!(info["capabilities"]["worker_runtime"], true);
     assert_eq!(info["account"]["schema_version"], 1);
     assert_eq!(info["account"]["state"], "signed_out");
-    assert_eq!(info["account"]["api_base"], "https://api.stui.net");
+    assert_eq!(info["account"]["api_base"], "https://api.selfactor.io");
     assert_eq!(info["account"]["scopes"], json!([]));
     assert!(info["account"].get("access_token").is_none());
     assert!(info["account"].get("refresh_token").is_none());
@@ -11871,12 +11871,12 @@ fn unauthenticated_runtime_info_redacts_secure_account_identity_without_loading_
     use stui_secrets::account::{AccountSessionState, RuntimeAccountInfo};
 
     let loaded = std::cell::Cell::new(false);
-    let info = runtime_account_info_for_request(false, "https://api.stui.net", || {
+    let info = runtime_account_info_for_request(false, "https://api.selfactor.io", || {
         loaded.set(true);
         RuntimeAccountInfo {
             schema_version: 1,
             state: AccountSessionState::Authenticated,
-            api_base: "https://api.stui.net".to_string(),
+            api_base: "https://api.selfactor.io".to_string(),
             account_id: Some("acct-private".to_string()),
             session_id: Some("session-private".to_string()),
             scopes: vec!["identity:read".to_string()],
@@ -11898,9 +11898,9 @@ fn unauthenticated_runtime_info_redacts_secure_account_identity_without_loading_
 fn runtime_account_api_origin_rejects_credentials_paths_and_non_loopback_http() {
     assert_eq!(
         stui_engine::profile_constitution::normalize_runtime_account_api_base(
-            "https://api.stui.net/"
+            "https://api.selfactor.io/"
         ),
-        Some("https://api.stui.net".to_string())
+        Some("https://api.selfactor.io".to_string())
     );
     assert_eq!(
         stui_engine::profile_constitution::normalize_runtime_account_api_base(
@@ -11912,7 +11912,7 @@ fn runtime_account_api_origin_rejects_credentials_paths_and_non_loopback_http() 
         "https://user:secret@example.test",
         "https://example.test/account",
         "https://example.test?token=secret",
-        "http://api.stui.net",
+        "http://api.selfactor.io",
     ] {
         assert_eq!(
             stui_engine::profile_constitution::normalize_runtime_account_api_base(invalid),
@@ -32518,7 +32518,7 @@ async fn anthropic_browser_connect_links_the_claude_org_and_selects_it() -> Resu
 async fn saving_an_anthropic_key_switches_off_claude_org() -> Result<()> {
     let _env_lock = lock_test_env();
     let tmp = tempfile::tempdir()?;
-    let _env = claude_org_test_env(&tmp, "https://api.stui.net")?;
+    let _env = claude_org_test_env(&tmp, "https://api.selfactor.io")?;
     let config_path = tmp.path().join("config.toml");
     fs::write(
         &config_path,

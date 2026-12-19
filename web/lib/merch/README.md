@@ -10,7 +10,7 @@ The form offers 12 item choices: four cotton tees, an ombré polyester/spandex t
 
 Records are private, unverified email opt-ins under `private:merch-interest:v1:<email-sha256>`. Each submission replaces that email's choices and expires after 180 days. Email, country/region, consent, locale, currency and validated item/budget choices are stored; no address/payment is requested. `GET /api/admin/merch/interest?limit=50` and JSON `DELETE /api/admin/merch/interest` with `{ "id": "email-hash-from-list" }` use the existing maintainer-token/session authentication. Deletion also requires the allowed site Origin. No public list/count or email delivery service is connected; future mail must include working opt-out handling.
 
-Production origins are `https://stui.net` and `https://www.stui.net`. `MERCH_INTEREST_SITE_ORIGIN` can explicitly select a reviewed origin, including confined local preview. Do not add public HTTP origins or arbitrary CORS. See [shared research choices](./interest-options.ts), [signup and administrative handlers](./interest.ts), and [validation tests](./interest.test.ts).
+Production origins are `https://tui.selfactor.io` and `https://tui.selfactor.io`. `MERCH_INTEREST_SITE_ORIGIN` can explicitly select a reviewed origin, including confined local preview. Do not add public HTTP origins or arbitrary CORS. See [shared research choices](./interest-options.ts), [signup and administrative handlers](./interest.ts), and [validation tests](./interest.test.ts).
 
 ## What is implemented
 

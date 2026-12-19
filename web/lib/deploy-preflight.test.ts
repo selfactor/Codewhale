@@ -220,8 +220,8 @@ describe("web workflow deploy trigger contract", () => {
     ]);
     expect(config.exports).toEqual({ DraftClaimLock: { type: "durable-object", storage: "sqlite" } });
     expect(config.routes).toEqual([
-      { pattern: "stui.net", custom_domain: true },
-      { pattern: "www.stui.net", custom_domain: true },
+      { pattern: "tui.selfactor.io", custom_domain: true },
+      { pattern: "tui.selfactor.io", custom_domain: true },
     ]);
     expect(config.services).toEqual([{ binding: "WORKER_SELF_REFERENCE", service: "stui-web" }]);
   });

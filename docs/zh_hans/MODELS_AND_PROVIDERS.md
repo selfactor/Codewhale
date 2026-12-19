@@ -139,7 +139,7 @@
 ### 通道、端点与缓存
 
 - **信封与通道：** `registry.json` 的 UTF-8 JSON 字节封装在标准 Ed25519 `facts/v1` 信封内签名（`channel: "registry"`、`envelope: 1`、`alg: "ed25519"`，最大负载 `8 MiB`）。字节级签名格式与固定信任表（`crates/config/src/cloud_facts/keys.rs` 与 `web/lib/cloud-facts/keys.ts`）见[签名云端事实（Signed cloud facts）](../CLOUD_FACTS.md)。
-- **源 URL：** 默认为 `https://stui.net/api/facts/v1/registry`（或包含 `{channel}` 的 `STUI_CLOUD_FACTS_URL`），可通过 `STUI_REGISTRY_URL` 或本地签名信封路径 `STUI_REGISTRY_PATH` 覆盖。CI 环境中会自动抑制网络拉取。
+- **源 URL：** 默认为 `https://tui.selfactor.io/api/facts/v1/registry`（或包含 `{channel}` 的 `STUI_CLOUD_FACTS_URL`），可通过 `STUI_REGISTRY_URL` 或本地签名信封路径 `STUI_REGISTRY_PATH` 覆盖。CI 环境中会自动抑制网络拉取。
 - **磁盘缓存与回滚下限：** 验证通过的信封会原子写入 `$STUI_HOME/facts/registry-cache.json`；当源地址变更时缓存会重置。没有任何内置 `registry.json` 设定初始下限：下限就是本客户端曾经缓存过的最高修订号。启动时会加载已验证的本地缓存副本而不阻塞于网络；后台刷新和 `/model refresh` 负责更新。校验要求：`envelope.facts_version` 必须等于 `registry.revision`（`>= 1`），`envelope.published_at` 必须等于 `registry.generated_at`（以 `Z` 结尾的 RFC 3339 UTC 时间，且不得超出时钟容差指向未来），`sha256` 必须匹配，且 `revision` 必须大于或等于此前接受过的最高修订号。拉取失败或被拒绝时会保留当前生效副本；被拒绝的缓存文件会被清除，但仍保留其修订号下限。禁用 `[cloud_facts]`、设置 `STUI_DISABLE_CLOUD_FACTS=1`、超过 `not_after` 过期时间或配置了无效的 facts 源都会丢弃当前生效的注册表覆盖层。
 
 ### 负载结构（`stui.registry.v1`）

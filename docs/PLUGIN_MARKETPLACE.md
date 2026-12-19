@@ -98,7 +98,7 @@ user-plugin commands.
 Computer Use has its own [published releases](https://github.com/selfactor/stui-cu-plugin/releases)
 and [contribution guide](https://github.com/selfactor/stui-cu-plugin/blob/main/CONTRIBUTING.md).
 Install the native Mac helper separately using the
-[setup guide](https://stui.net/computer-use) for system permissions and
+[setup guide](https://tui.selfactor.io/computer-use) for system permissions and
 Pause/Stop controls. A helper release, a plugin bundle and an Engine release
 have separate versions; their presence alone does not qualify a combination.
 

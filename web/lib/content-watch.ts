@@ -132,8 +132,8 @@ export async function runLinkCheck(env: WatchEnv): Promise<{ ok: boolean; checke
       id,
       type: "linkcheck",
       targetUrl: b.url,
-      bodyEn: `**Broken link** (auto-detected by daily watch cron)\n\n- Label: **${b.label}**\n- URL: ${b.url}\n- HTTP status: ${b.status}\n- Latency: ${b.ms}ms\n\nThis URL is referenced in stui.net copy. Update the source page or fix the destination.\n\n— drafted by community assistant, pending maintainer review`,
-      bodyZh: `**链接失效**（每日巡检自动发现）\n\n- 名称：**${b.label}**\n- 地址：${b.url}\n- HTTP 状态：${b.status}\n- 延迟：${b.ms}ms\n\n该地址被 stui.net 文案引用，请更新源页面或修复目标。\n\n— 由社区助理草拟，待维护者审阅`,
+      bodyEn: `**Broken link** (auto-detected by daily watch cron)\n\n- Label: **${b.label}**\n- URL: ${b.url}\n- HTTP status: ${b.status}\n- Latency: ${b.ms}ms\n\nThis URL is referenced in tui.selfactor.io copy. Update the source page or fix the destination.\n\n— drafted by community assistant, pending maintainer review`,
+      bodyZh: `**链接失效**（每日巡检自动发现）\n\n- 名称：**${b.label}**\n- 地址：${b.url}\n- HTTP 状态：${b.status}\n- 延迟：${b.ms}ms\n\n该地址被 tui.selfactor.io 文案引用，请更新源页面或修复目标。\n\n— 由社区助理草拟，待维护者审阅`,
       generatedAt: new Date().toISOString(),
       posted: false,
     };
@@ -148,7 +148,7 @@ export async function runLinkCheck(env: WatchEnv): Promise<{ ok: boolean; checke
 
 // --- Semantic drift ---
 
-const SEMANTIC_DRIFT_PROMPT = `You are reviewing copy on a community website (stui.net) for the open-source Selfactor TUI project.
+const SEMANTIC_DRIFT_PROMPT = `You are reviewing copy on a community website (tui.selfactor.io) for the open-source Selfactor TUI project.
 
 Given:
 1. The CHANGELOG entries below (most recent first)
@@ -288,8 +288,8 @@ export async function runSemanticDrift(env: WatchEnv): Promise<{ ok: boolean; dr
   const [changelog, commits, homepageHtml, docsHtml] = await Promise.all([
     fetchBoundedText("https://raw.githubusercontent.com/selfactor/stui/main/CHANGELOG.md", { headers: agent }).then((r) => r.text).catch(() => ""),
     withPublicFallback(env.GITHUB_TOKEN, (auth) => fetchBoundedText("https://api.github.com/repos/selfactor/stui/commits?per_page=30", { headers: { ...agent, Accept: "application/vnd.github+json", ...auth } })).then((r) => r.ok ? JSON.parse(r.text) as { commit: { message: string }; sha: string }[] : []).catch(() => []),
-    fetchBoundedText("https://stui.net/en", { headers: { "User-Agent": "stui-watch" } }).then((r) => r.text).catch(() => ""),
-    fetchBoundedText("https://stui.net/en/docs", { headers: { "User-Agent": "stui-watch" } }).then((r) => r.text).catch(() => ""),
+    fetchBoundedText("https://tui.selfactor.io/en", { headers: { "User-Agent": "stui-watch" } }).then((r) => r.text).catch(() => ""),
+    fetchBoundedText("https://tui.selfactor.io/en/docs", { headers: { "User-Agent": "stui-watch" } }).then((r) => r.text).catch(() => ""),
   ]);
 
   if (!changelog && (!commits || commits.length === 0)) {
@@ -349,7 +349,7 @@ ${docsText}`;
     const draft: AgentDraft = {
       id,
       type: "semantic-drift",
-      targetUrl: `https://stui.net/en/${d.page === "homepage" ? "" : d.page}`,
+      targetUrl: `https://tui.selfactor.io/en/${d.page === "homepage" ? "" : d.page}`,
       bodyEn: body,
       bodyZh: body,
       generatedAt: new Date().toISOString(),

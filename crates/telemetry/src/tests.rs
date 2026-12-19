@@ -1095,11 +1095,11 @@ fn telemetry_network_policy_covers_default_custom_and_local_routes() {
     assert!(!allowed(default, "[network]\ndefault = 'deny'"));
     assert!(!allowed(
         default,
-        "[network]\ndefault = 'allow'\ndeny = ['*.stui.net']"
+        "[network]\ndefault = 'allow'\ndeny = ['*.selfactor.io']"
     ));
     assert!(allowed(
         default,
-        "[network]\nallow = ['telemetry.stui.net']"
+        "[network]\nallow = ['telemetry.selfactor.io']"
     ));
     assert!(!allowed(
         "https://a.example.com./",

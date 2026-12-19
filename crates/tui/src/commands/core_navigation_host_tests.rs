@@ -214,10 +214,10 @@ fn test_stui_links() {
     assert!(result.message.is_some());
     let msg = result.message.unwrap();
     assert!(msg.contains("Selfactor TUI & community"));
-    assert!(msg.contains("https://stui.net/en/docs"));
-    assert!(msg.contains("https://stui.net/en/community"));
+    assert!(msg.contains("https://tui.selfactor.io/en/docs"));
+    assert!(msg.contains("https://tui.selfactor.io/en/community"));
     assert!(msg.contains("https://github.com/selfactor/stui"));
-    assert!(msg.contains("https://app.stui.net"));
+    assert!(msg.contains("https://app.selfactor.io"));
     assert!(msg.contains("separate sign-in"));
     assert!(msg.contains("not connected to the current local session"));
     assert!(msg.contains("Provider Links"));
@@ -281,9 +281,9 @@ fn project_links_follow_the_available_public_site_locale() {
         .message
         .expect("links should return a message");
 
-    assert!(msg.contains("`https://stui.net/zh/docs`"));
-    assert!(msg.contains("`https://stui.net/zh/community`"));
-    assert!(msg.contains("`https://app.stui.net`"));
+    assert!(msg.contains("`https://tui.selfactor.io/zh/docs`"));
+    assert!(msg.contains("`https://tui.selfactor.io/zh/community`"));
+    assert!(msg.contains("`https://app.selfactor.io`"));
 }
 
 #[test]

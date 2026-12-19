@@ -50,14 +50,14 @@ this one cover the terminal app.
 ### Desktop app on macOS
 
 Download the disk image for your Mac, Apple silicon or Intel, from
-[stui.net/install](https://stui.net/install#desktop). Both disk
+[tui.selfactor.io/install](https://tui.selfactor.io/install#desktop). Both disk
 images are signed with a Developer ID and notarized by Apple. The app needs
 macOS 13 or later.
 
 ### Desktop app on Linux (x64)
 
 The Linux x64 desktop app comes as an apt package and as an AppImage.
-[stui.net/install](https://stui.net/install#desktop) shows the lines
+[tui.selfactor.io/install](https://tui.selfactor.io/install#desktop) shows the lines
 that add the apt repository and its signing key, and links the AppImage. Copy
 them from that page, not from this guide, so they match the current release.
 The apt package updates with your other packages.
@@ -119,7 +119,7 @@ Lighthouse README has the steps.
 
 ```bash
 # 1. Install. Downloads two checksum-verified binaries into ~/.local/bin (no sudo).
-curl -fsSL https://stui.net/install.sh | sh
+curl -fsSL https://tui.selfactor.io/install.sh | sh
 
 # 2. The installer adds ~/.local/bin to your shell profile (it prints what it added and
 #    how to undo it; --no-modify-path skips that). Shells that are already open do not
@@ -203,7 +203,7 @@ Pick **one**. Several installs on one machine end up fighting over PATH (see
 [Troubleshooting](#13-troubleshooting)).
 
 **Privacy note:** Selfactor TUI sends aggregate usage counts to Selfactor TUI's
-first-party endpoint (`https://telemetry.stui.net/v1/telemetry`) **by
+first-party endpoint (`https://telemetry.selfactor.io/v1/telemetry`) **by
 default**. To turn this off permanently:
 `stui config set telemetry false`, or export `STUI_TELEMETRY=0`,
 which always wins. The TUI also checks GitHub for updates at startup
@@ -219,7 +219,7 @@ which always wins. The TUI also checks GitHub for updates at startup
 a writable home directory. No sudo, no Node, no Rust.
 
 ```bash
-curl -fsSL https://stui.net/install.sh | sh
+curl -fsSL https://tui.selfactor.io/install.sh | sh
 ```
 
 What it does (verified):
@@ -300,7 +300,7 @@ Re-checked on macOS 26.1, Apple silicon (`macos-arm64`), with a fresh `HOME`:
 ### Put it on your PATH
 
 If the installer says `PATH selects no stui command`, `~/.local/bin` isn't
-on your PATH **in this shell**. Both `stui.net/install.sh` and the
+on your PATH **in this shell**. Both `tui.selfactor.io/install.sh` and the
 `install.sh` inside release archives add one marked three-line block to
 the profile of your `$SHELL` by default, print the file and the three lines, and
 print the command that removes them:
@@ -316,7 +316,7 @@ Only those three lines are appended (after a newline if the file did not end in 
 no other line is rewritten or reordered. The installer does not edit anything when:
 
 * you pass `--no-modify-path` (or set `STUI_NO_MODIFY_PATH=1`); with the web installer
-  write `curl -fsSL https://stui.net/install.sh | sh -s -- --no-modify-path`. It then
+  write `curl -fsSL https://tui.selfactor.io/install.sh | sh -s -- --no-modify-path`. It then
   prints the `printf` command for you to run yourself;
 * the install directory is already on `PATH`;
 * the profile is a symlink, is not a writable regular file, or its folder is missing. The
@@ -357,11 +357,11 @@ The three-line block is marked so `stui uninstall` can remove exactly it. A bare
 
 ```bash
 # Choose the directory (must be absolute; created if missing)
-curl -fsSL https://stui.net/install.sh | STUI_INSTALL_DIR="$HOME/.local/stui/bin" sh
+curl -fsSL https://tui.selfactor.io/install.sh | STUI_INSTALL_DIR="$HOME/.local/stui/bin" sh
 # Install a specific release
-curl -fsSL https://stui.net/install.sh | STUI_VERSION=v0.9.13 sh
+curl -fsSL https://tui.selfactor.io/install.sh | STUI_VERSION=v0.9.13 sh
 # Show help
-curl -fsSL https://stui.net/install.sh | sh -s -- --help
+curl -fsSL https://tui.selfactor.io/install.sh | sh -s -- --help
 ```
 
 ### Verify
@@ -727,7 +727,7 @@ Release-binary installs update themselves:
 3. The next time you start `stui`, before any session opens, the staged
    binary replaces the installed one. A running session is never touched.
    You see one line:
-   `Updated to v0.10.5 · What's new: https://stui.net/en/changelog/0.10.5 · Undo: stui update --rollback (back to v0.10.4)`.
+   `Updated to v0.10.5 · What's new: https://tui.selfactor.io/en/changelog/0.10.5 · Undo: stui update --rollback (back to v0.10.4)`.
    The Undo part appears only when the kept version can be rolled back to.
    v0.10.3 and later refuse to roll back to v0.10.3 or earlier, because
    workspace state they migrated cannot be checked against those releases;
@@ -815,7 +815,7 @@ It moves your current `stui` and `codew` to
 
 ```bash
 dir="$(dirname "$(command -v stui)")"
-curl -fsSL https://stui.net/install.sh | STUI_VERSION=v0.9.13 STUI_INSTALL_DIR="$dir" sh
+curl -fsSL https://tui.selfactor.io/install.sh | STUI_VERSION=v0.9.13 STUI_INSTALL_DIR="$dir" sh
 hash -r; stui --version
 ```
 
@@ -828,7 +828,7 @@ or archive installs, never for an npm, Cargo or Homebrew directory.
 Or keep both versions side by side, and put the old one first on PATH:
 
 ```bash
-curl -fsSL https://stui.net/install.sh | STUI_VERSION=v0.9.13 STUI_INSTALL_DIR="$HOME/.local/stui-0.9.13" sh
+curl -fsSL https://tui.selfactor.io/install.sh | STUI_VERSION=v0.9.13 STUI_INSTALL_DIR="$HOME/.local/stui-0.9.13" sh
 export PATH="$HOME/.local/stui-0.9.13:$PATH"; hash -r
 ```
 
@@ -1429,7 +1429,7 @@ when you want to keep every existing installation exactly as it is:
 ```bash
 mkdir -p "$HOME/.local"
 stui_install_dir="$(mktemp -d "$HOME/.local/stui-release.XXXXXX")"
-curl -fsSL https://stui.net/install.sh | STUI_INSTALL_DIR="$stui_install_dir" sh -s -- --no-modify-path
+curl -fsSL https://tui.selfactor.io/install.sh | STUI_INSTALL_DIR="$stui_install_dir" sh -s -- --no-modify-path
 "$stui_install_dir/stui" --version
 export PATH="$stui_install_dir:$PATH"
 hash -r
@@ -1897,7 +1897,7 @@ To check the latest release without downloading or replacing binaries, run
 `stui update --check`.
 
 ```bash
-cargo install --git https://cnb.cool/stui.net/stui --tag vX.Y.Z stui-cli --locked --force   # single binary
+cargo install --git https://cnb.cool/tui.selfactor.io/stui --tag vX.Y.Z stui-cli --locked --force   # single binary
 ```
 
 If you operate a binary asset mirror, `stui update` can use it directly:

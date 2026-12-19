@@ -114,7 +114,7 @@ reasoning_effort = "max"
 enabled = false
 channel = "stable"
 ttl_hours = 6
-# url = "https://stui.net/api/facts/v1/{channel}"
+# url = "https://tui.selfactor.io/api/facts/v1/{channel}"
 
 # ─────────────────────────────────────────────────────────────────────────────────
 # Startup update check
@@ -304,7 +304,7 @@ memory_path = "~/.stui/memory.md"
 # Where batches are POSTed. Leaving this unset selects the shipped default,
 # the first-party ingest service:
 #
-#   https://telemetry.stui.net/v1/telemetry
+#   https://telemetry.selfactor.io/v1/telemetry
 #
 # That default is only ever consulted for a session that is already enabled —
 # it decides where a batch goes, never whether one exists. Nothing is sent
@@ -324,7 +324,7 @@ memory_path = "~/.stui/memory.md"
 #
 # `https://` is required; plain `http://` is accepted only for loopback, and no
 # environment variable overrides that refusal.
-# telemetry_endpoint = "https://telemetry.stui.net/v1/telemetry"
+# telemetry_endpoint = "https://telemetry.selfactor.io/v1/telemetry"
 
 # ─────────────────────────────────────────────────────────────────────────────────
 # Security
@@ -996,7 +996,7 @@ max_subagents = 10 # optional (default 64, clamped to 1-128)
 # base_url = "https://api.openmodel.ai"
 # model = "deepseek-v4-flash"
 
-# Selfactor TUI API (https://app.stui.net/settings?section=api)
+# Selfactor TUI API (https://app.selfactor.io/settings?section=api)
 # Account-backed model access over the provider keys connected to the
 # customer's Selfactor TUI account. The account's authenticated `GET /v1/models`
 # listing is the catalog authority: each `provider/model` row states its wire
@@ -1008,7 +1008,7 @@ max_subagents = 10 # optional (default 64, clamped to 1-128)
 #           the generic STUI_MODEL override also applies.
 [providers.stui]
 # api_key = "cwc_key_..."                   # or `stui account api-keys create --name <name> --use`
-# base_url = "https://api.stui.net/v1"
+# base_url = "https://api.selfactor.io/v1"
 # model = "deepseek/deepseek-v4-pro"        # provider/model exactly as the account catalog returns it
 
 # ─────────────────────────────────────────────────────────────────────────────────

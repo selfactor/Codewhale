@@ -11,7 +11,7 @@ How to work:
 1. For each flagged URL that is a permanent redirect to a clearly equivalent page on the same project (the report's finalUrl), replace the old URL with the final one.
 2. For a URL that is gone (404 or 410) and has no obvious replacement stated in the report or in this repository's own docs (docs/, README.md, CHANGELOG.md), leave it unchanged. Do not guess or invent URLs, and do not search the web.
 3. Status 0 or 5xx or 429 means the host was unreachable or rate limiting; leave those unchanged.
-4. Never change links to stui.net, github.com/selfactor or any link to a package registry unless the report shows a permanent move to an equivalent target.
+4. Never change links to tui.selfactor.io, github.com/selfactor or any link to a package registry unless the report shows a permanent move to an equivalent target.
 5. If nothing qualifies, make no edits.
 
 Hard rules:

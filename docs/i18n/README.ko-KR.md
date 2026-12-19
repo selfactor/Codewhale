@@ -8,10 +8,10 @@
 
 **Selfactor TUI은 Rust로 작성된 오픈 소스 코딩 에이전트로, 데스크톱 앱이나 터미널에서 사용할 수 있습니다. 어떤 모델과도 함께 작동하고, 하나의 작업을 여러 에이전트에 나눠 맡길 수 있으며, 에이전트의 모든 코드를 직접 읽을 수 있습니다.**
 
-macOS(Apple silicon 또는 Intel)나 Linux x64용 [데스크톱 앱](https://stui.net/install#desktop)을 내려받거나, 다음 명령으로 macOS 또는 Linux에 터미널 앱을 설치하세요(Windows에서는 winget을 사용하세요. [설치](#설치) 참고):
+macOS(Apple silicon 또는 Intel)나 Linux x64용 [데스크톱 앱](https://tui.selfactor.io/install#desktop)을 내려받거나, 다음 명령으로 macOS 또는 Linux에 터미널 앱을 설치하세요(Windows에서는 winget을 사용하세요. [설치](#설치) 참고):
 
 ```bash
-curl -fsSL https://stui.net/install.sh | sh
+curl -fsSL https://tui.selfactor.io/install.sh | sh
 ```
 
 [![Latest release](https://img.shields.io/github/v/release/selfactor/stui?label=release)](https://github.com/selfactor/stui/releases/latest)
@@ -22,7 +22,7 @@ curl -fsSL https://stui.net/install.sh | sh
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](../../LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/37gfS3ksug)
 
-[웹사이트](https://stui.net) · [문서](../README.md) · [변경 기록](../../CHANGELOG.md) · [기여하기](../../CONTRIBUTING.md)
+[웹사이트](https://tui.selfactor.io) · [문서](../README.md) · [변경 기록](../../CHANGELOG.md) · [기여하기](../../CONTRIBUTING.md)
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja-JP.md) · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md) · [Español](README.es-419.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [繁體中文](README.zh-TW.md) · [हिन्दी](README.hi.md) · [Türkçe](README.tr.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [العربية](README.ar.md) · [Català](README.ca.md)
 
@@ -38,7 +38,7 @@ curl -fsSL https://stui.net/install.sh | sh
 
 ### 데스크톱 앱
 
-Selfactor TUI Desktop은 macOS(Apple silicon 또는 Intel)용으로는 서명 및 공증을 마친 디스크 이미지로, Linux x64용으로는 apt 패키지나 AppImage로 제공됩니다. [stui.net/install](https://stui.net/install#desktop)에서 내려받으세요. 자체 엔진을 포함하므로 터미널 앱이 필요 없으며, 터미널에 `stui` 명령을 추가하지 않습니다. Selfactor TUI Desktop은 Windows용 다운로드를 제공하지 않습니다. Windows에서는 터미널 앱을 설치하세요.
+Selfactor TUI Desktop은 macOS(Apple silicon 또는 Intel)용으로는 서명 및 공증을 마친 디스크 이미지로, Linux x64용으로는 apt 패키지나 AppImage로 제공됩니다. [tui.selfactor.io/install](https://tui.selfactor.io/install#desktop)에서 내려받으세요. 자체 엔진을 포함하므로 터미널 앱이 필요 없으며, 터미널에 `stui` 명령을 추가하지 않습니다. Selfactor TUI Desktop은 Windows용 다운로드를 제공하지 않습니다. Windows에서는 터미널 앱을 설치하세요.
 
 ### 터미널 앱
 

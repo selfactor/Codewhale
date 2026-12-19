@@ -25,7 +25,7 @@ model-visible link resolution remain follow-up work.
    telemetry subject: the anonymous usage counting in `docs/TELEMETRY.md`
    collects counts and closed enums only, and no workroom id, title, link, or
    body may ever be added to its schema. That telemetry now has a live ingest
-   endpoint (`https://telemetry.stui.net/v1/telemetry`, source in
+   endpoint (`https://telemetry.selfactor.io/v1/telemetry`, source in
    `telemetry-ingest/`), which makes the rule enforced rather than merely
    stated: the endpoint validates against a **closed** field set and rejects an
    entire batch carrying any key the published schema does not name, so a

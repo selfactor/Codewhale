@@ -230,7 +230,7 @@ fn registry_uses_default_https_endpoint_stays_off_by_default_and_clears_on_disab
     assert!(derived.active());
     assert_eq!(
         derived.url.as_deref(),
-        Some("https://stui.net/api/facts/v1/registry")
+        Some("https://tui.selfactor.io/api/facts/v1/registry")
     );
     assert_eq!(
         derived.cache_path,
@@ -254,7 +254,7 @@ fn registry_uses_default_https_endpoint_stays_off_by_default_and_clears_on_disab
     });
     assert_eq!(
         fixed_channel.url.as_deref(),
-        Some("https://stui.net/api/facts/v1/registry")
+        Some("https://tui.selfactor.io/api/facts/v1/registry")
     );
 
     let ticket = overlay::configure(true, "registry-inert-test").expect("ticket");

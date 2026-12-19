@@ -315,7 +315,7 @@ A reproducible headless launch uses only existing generic surfaces:
   usage counting on with an opt-out. Every sealed harness explicitly
   sets the run-scoped kill switch so a test cannot collect or send from a
   fresh or reused home. Ordinary enabled sessions send aggregate counts to an endpoint
-  (`https://telemetry.stui.net/v1/telemetry`, the shipped default) rather
+  (`https://telemetry.selfactor.io/v1/telemetry`, the shipped default) rather
   than to a local file. It is a hard floor — an explicit "off" in the
   environment beats `--telemetry true` and `telemetry = true` in config. Set
   `STUI_TELEMETRY_ENDPOINT=` (empty) instead if a harness wants an enabled

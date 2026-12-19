@@ -1,5 +1,5 @@
 /**
- * getting-started.ts — the canonical new-user path for stui.net.
+ * getting-started.ts — the canonical new-user path for tui.selfactor.io.
  *
  * Four steps, in order: install → provider connection → first task → verify the answer
  * → optional fleet setup. The /docs/guide page renders from this module.
@@ -44,7 +44,7 @@ export const GETTING_STARTED_STEPS: GuideStep[] = [
       en: "Download the desktop app for macOS or Linux from the install page, or install the terminal app with the command below. Selfactor TUI Desktop has no Windows download. On Windows, install the terminal app.",
       zh: "从安装页面下载 macOS 或 Linux 版桌面应用，或用下方命令安装终端应用。Selfactor TUI Desktop 没有 Windows 版下载。在 Windows 上，请安装终端应用。",
     },
-    commands: ["curl -fsSL https://stui.net/install.sh | sh", "stui --version"],
+    commands: ["curl -fsSL https://tui.selfactor.io/install.sh | sh", "stui --version"],
     link: {
       href: "/install",
       label: { en: "Full install guide", zh: "完整安装指南" },

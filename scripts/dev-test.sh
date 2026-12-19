@@ -88,6 +88,7 @@ tui-integration   cargo test -p stui-tui --test integration --locked
 tui-cucumber      cargo test -p stui-tui --test cucumber --locked
 workflow          cargo test -p stui-workflow --lib --locked
 workflow-py       cargo test -p stui-workflow-py --lib --locked
+hosts             bash scripts/check-stui-rebrand.sh
 
 path prefix                         area / extra filter
 -----------                         -------------------
@@ -261,6 +262,9 @@ case $area in
     pkg=stui-tui
     target=--test
     harness=cucumber
+    ;;
+  hosts)
+    exec bash "$repo_root/scripts/check-stui-rebrand.sh"
     ;;
   *)
     printf '%s\n' "dev-test: unknown area: $area (try --list)" >&2

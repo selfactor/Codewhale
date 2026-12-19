@@ -9,7 +9,7 @@ const readWeb = (relativePath: string) => readFileSync(new URL(relativePath, web
 
 describe("InstallCodeBlock", () => {
   it("renders a single-line piped install command without splitting the pipe segment", () => {
-    const cmd = "curl -fsSL https://stui.net/install.sh | sh";
+    const cmd = "curl -fsSL https://tui.selfactor.io/install.sh | sh";
     const html = renderToStaticMarkup(<InstallCodeBlock cmd={cmd} />);
     expect(html).toContain('class="code-block code-block-single"');
     expect(html).toContain(cmd);

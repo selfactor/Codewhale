@@ -43,7 +43,7 @@ describe("/api/product-telemetry", () => {
 
   it("answers an empty POST without a server error", async () => {
     const post = () =>
-      new Request("https://stui.net/api/product-telemetry", {
+      new Request("https://tui.selfactor.io/api/product-telemetry", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: "{}",
@@ -54,7 +54,7 @@ describe("/api/product-telemetry", () => {
     expect(await disabled.json()).toEqual({ accepted: false, reason: "disabled" });
 
     const enabled = await handleProductTelemetry(post(), {
-      ingestUrl: "https://telemetry.stui.net/v1/telemetry",
+      ingestUrl: "https://telemetry.selfactor.io/v1/telemetry",
       forward: async () => {
         throw new Error("an invalid envelope must not be forwarded");
       },

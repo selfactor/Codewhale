@@ -86,7 +86,7 @@ export const docsFirstTime: DocsFirstTimeDict = {
         {
           p: "在 Mac 或 Linux 上，粘贴下面这条命令并按回车键。它会下载 Selfactor TUI、校验下载内容，并把 Selfactor TUI 加入 PATH，也就是终端查找命令时会搜索的文件夹列表。",
         },
-        { code: "curl -fsSL https://stui.net/install.sh | sh", lang: "macOS · Linux" },
+        { code: "curl -fsSL https://tui.selfactor.io/install.sh | sh", lang: "macOS · Linux" },
         { p: "在 Windows 上，粘贴下面这条命令并按回车键：" },
         { code: "winget install --id HunterBown.Stui --exact --source winget", lang: "Windows" },
         {

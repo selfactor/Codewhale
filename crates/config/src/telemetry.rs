@@ -15,7 +15,7 @@ use crate::display_redaction::parse_bool;
 /// endpoint at all, which is the local dry-run sink: batches are serialized
 /// exactly as a server would see them and appended to
 /// `$STUI_HOME/telemetry/dryrun.jsonl`, and no HTTP client is constructed.
-pub const DEFAULT_TELEMETRY_ENDPOINT: &str = "https://telemetry.stui.net/v1/telemetry";
+pub const DEFAULT_TELEMETRY_ENDPOINT: &str = "https://telemetry.selfactor.io/v1/telemetry";
 
 /// Provider-neutral credential value forwarded from the CLI dispatcher to the
 /// in-process TUI when `--api-key` must survive profile-late route selection.

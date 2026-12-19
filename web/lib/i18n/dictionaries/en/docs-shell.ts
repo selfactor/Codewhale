@@ -41,7 +41,7 @@ export const docsShell: DocsShellDict = {
     "Try a different word — searches match English and Chinese — or browse the complete docs directory on GitHub.",
   emptyCta: "GitHub docs directory ↗",
   indexNote:
-    "Web guides open on stui.net. Source docs open the full reference in the GitHub repository.",
+    "Web guides open on tui.selfactor.io. Source docs open the full reference in the GitHub repository.",
 
   sidebarHeading: "Documentation",
   sidebarAria: "Documentation index",

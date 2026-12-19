@@ -8,10 +8,10 @@
 
 **Selfactor TUI, Rust में लिखा एक ओपन-सोर्स कोडिंग एजेंट है, जिसे आप डेस्कटॉप ऐप में या अपने टर्मिनल में इस्तेमाल कर सकते हैं। यह किसी भी मॉडल के साथ काम करता है, एक काम को कई एजेंटों में बाँट सकता है, और एजेंट की हर पंक्ति आप पढ़ सकते हैं।**
 
-macOS (Apple silicon या Intel) या Linux x64 के लिए [डेस्कटॉप ऐप](https://stui.net/install#desktop) डाउनलोड करें, या इस कमांड से macOS या Linux पर टर्मिनल ऐप इंस्टॉल करें (Windows पर winget का उपयोग करें; देखें [इंस्टॉल करें](#इंस्टॉल-करें)):
+macOS (Apple silicon या Intel) या Linux x64 के लिए [डेस्कटॉप ऐप](https://tui.selfactor.io/install#desktop) डाउनलोड करें, या इस कमांड से macOS या Linux पर टर्मिनल ऐप इंस्टॉल करें (Windows पर winget का उपयोग करें; देखें [इंस्टॉल करें](#इंस्टॉल-करें)):
 
 ```bash
-curl -fsSL https://stui.net/install.sh | sh
+curl -fsSL https://tui.selfactor.io/install.sh | sh
 ```
 
 [![Latest release](https://img.shields.io/github/v/release/selfactor/stui?label=release)](https://github.com/selfactor/stui/releases/latest)
@@ -22,7 +22,7 @@ curl -fsSL https://stui.net/install.sh | sh
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](../../LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/37gfS3ksug)
 
-[वेबसाइट](https://stui.net) · [दस्तावेज़](../README.md) · [बदलाव सूची](../../CHANGELOG.md) · [योगदान](../../CONTRIBUTING.md)
+[वेबसाइट](https://tui.selfactor.io) · [दस्तावेज़](../README.md) · [बदलाव सूची](../../CHANGELOG.md) · [योगदान](../../CONTRIBUTING.md)
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja-JP.md) · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md) · [한국어](README.ko-KR.md) · [Español](README.es-419.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [繁體中文](README.zh-TW.md) · [Türkçe](README.tr.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [العربية](README.ar.md) · [Català](README.ca.md)
 
@@ -36,7 +36,7 @@ curl -fsSL https://stui.net/install.sh | sh
 
 ### डेस्कटॉप ऐप
 
-Selfactor TUI Desktop, macOS (Apple silicon या Intel) के लिए साइन और नोटराइज़ की गई डिस्क इमेज के रूप में, और Linux x64 के लिए apt पैकेज या AppImage के रूप में आता है। इसे [stui.net/install](https://stui.net/install#desktop) से डाउनलोड करें। इसमें इसका अपना इंजन शामिल है, इसलिए इसे टर्मिनल ऐप की ज़रूरत नहीं है, और यह आपके टर्मिनल में `stui` कमांड नहीं जोड़ता। Selfactor TUI Desktop का कोई Windows डाउनलोड नहीं है। Windows पर टर्मिनल ऐप इंस्टॉल करें।
+Selfactor TUI Desktop, macOS (Apple silicon या Intel) के लिए साइन और नोटराइज़ की गई डिस्क इमेज के रूप में, और Linux x64 के लिए apt पैकेज या AppImage के रूप में आता है। इसे [tui.selfactor.io/install](https://tui.selfactor.io/install#desktop) से डाउनलोड करें। इसमें इसका अपना इंजन शामिल है, इसलिए इसे टर्मिनल ऐप की ज़रूरत नहीं है, और यह आपके टर्मिनल में `stui` कमांड नहीं जोड़ता। Selfactor TUI Desktop का कोई Windows डाउनलोड नहीं है। Windows पर टर्मिनल ऐप इंस्टॉल करें।
 
 ### टर्मिनल ऐप
 

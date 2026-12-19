@@ -5,7 +5,7 @@ import { publicAuthAppDestination } from "@/lib/public-auth-routes";
 import { WhalePose } from "./whale-pose";
 
 /**
- * The public sign-in door. stui.net is not the signed-in app: one
+ * The public sign-in door. tui.selfactor.io is not the signed-in app: one
  * primary action sends the reader to it and one secondary action installs
  * locally (no account needed). The whale listens.
  */

@@ -2,5 +2,5 @@ Contact: https://github.com/selfactor/stui/security/advisories/new
 Contact: mailto:hunter@shannonlabs.dev
 Expires: 2027-10-19T00:00:00.000Z
 Preferred-Languages: en, zh
-Canonical: https://stui.net/.well-known/security.txt
+Canonical: https://tui.selfactor.io/.well-known/security.txt
 Policy: https://github.com/selfactor/stui/blob/main/.github/SECURITY.md

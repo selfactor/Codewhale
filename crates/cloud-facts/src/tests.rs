@@ -431,7 +431,7 @@ fn settings_resolve_url_template_and_channel_validation() {
         channel: "beta".into(),
         ..Settings::default()
     };
-    assert_eq!(s.url(), "https://stui.net/api/facts/v1/beta");
+    assert_eq!(s.url(), "https://tui.selfactor.io/api/facts/v1/beta");
     assert!(valid_channel("stable"));
     assert!(valid_channel("beta-2"));
     assert!(!valid_channel("-bad"));

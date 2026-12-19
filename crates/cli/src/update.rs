@@ -4445,11 +4445,11 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *stui-windows-
     fn cnb_release_base_url_includes_tag_directory() {
         assert_eq!(
             stui_release::cnb_release_base_url("0.8.47"),
-            "https://cnb.cool/stui.net/stui/-/releases/download/v0.8.47"
+            "https://cnb.cool/tui.selfactor.io/stui/-/releases/download/v0.8.47"
         );
         assert_eq!(
             stui_release::cnb_release_base_url("v0.8.47"),
-            "https://cnb.cool/stui.net/stui/-/releases/download/v0.8.47"
+            "https://cnb.cool/tui.selfactor.io/stui/-/releases/download/v0.8.47"
         );
     }
 
@@ -4696,7 +4696,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *stui-windows-
                 UpdateReleaseSource::Cnb {
                     base_url: cnb_release_base_url("v9.9.9"),
                 },
-                "https://cnb.cool/stui.net/stui/-/releases/download/v9.9.9/stui-linux-x64"
+                "https://cnb.cool/tui.selfactor.io/stui/-/releases/download/v9.9.9/stui-linux-x64"
                     .to_string()
             )]
         );
@@ -4753,11 +4753,11 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *stui-windows-
         );
         assert_eq!(
             candidate.manifest_url,
-            "https://cnb.cool/stui.net/stui/-/releases/download/v0.9.0-beta.2/stui-artifacts-sha256.txt"
+            "https://cnb.cool/tui.selfactor.io/stui/-/releases/download/v0.9.0-beta.2/stui-artifacts-sha256.txt"
         );
         assert_eq!(
             candidate.binary_url,
-            "https://cnb.cool/stui.net/stui/-/releases/download/v0.9.0-beta.2/stui-linux-x64"
+            "https://cnb.cool/tui.selfactor.io/stui/-/releases/download/v0.9.0-beta.2/stui-linux-x64"
         );
         assert_eq!(candidate.binary_name, "stui-linux-x64");
     }
@@ -5163,7 +5163,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *stui-windows-
         };
         assert_eq!(
             cnb.describe(),
-            "CNB mirror (https://cnb.cool/stui.net/stui/-/releases/download/v9.9.9)"
+            "CNB mirror (https://cnb.cool/tui.selfactor.io/stui/-/releases/download/v9.9.9)"
         );
         assert!(cnb.is_pinned_mirror());
 
@@ -5347,7 +5347,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *stui-windows-
             "https://api.github.com/repos/selfactor/stui/releases/latest",
             "https://release-assets.githubusercontent.com/x",
             "https://objects.githubusercontent.com/x",
-            "https://cnb.cool/stui.net/stui/-/releases/download/v1/a",
+            "https://cnb.cool/tui.selfactor.io/stui/-/releases/download/v1/a",
         ] {
             strict.check_url(&url(allowed)).expect(allowed);
         }

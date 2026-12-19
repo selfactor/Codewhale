@@ -2842,7 +2842,7 @@
       "kind": "Stui",
       "id": "stui",
       "label": "Selfactor TUI",
-      "base_url": "https://api.stui.net/v1",
+      "base_url": "https://api.selfactor.io/v1",
       "default_model": "deepseek/deepseek-v4-pro",
       "env_vars": [
         "STUI_API_KEY"
@@ -2857,9 +2857,9 @@
       "wire_policy": "model_aware",
       "credential_help": {
         "acquisition": "api_key",
-        "credential_url": "https://app.stui.net/settings?section=api",
-        "docs_url": "https://app.stui.net/settings?section=api",
-        "guidance": "Create an API key with the models:infer scope at https://app.stui.net/settings?section=api"
+        "credential_url": "https://app.selfactor.io/settings?section=api",
+        "docs_url": "https://app.selfactor.io/settings?section=api",
+        "guidance": "Create an API key with the models:infer scope at https://app.selfactor.io/settings?section=api"
       },
       "selectable": true,
       "retired": false,

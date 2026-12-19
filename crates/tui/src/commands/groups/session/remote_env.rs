@@ -182,7 +182,7 @@ mod tests {
     #[test]
     fn remote_env_open_composes_exact_url_message_and_action() {
         let mut control = fake_control(Some(HostedWorkTarget {
-            url: "https://app.stui.net/work?repo=A%2FB&branch=main".to_string(),
+            url: "https://app.selfactor.io/work?repo=A%2FB&branch=main".to_string(),
             repo: "A/B".to_string(),
             branch: "main".to_string(),
         }));
@@ -191,12 +191,12 @@ mod tests {
         assert!(!result.is_error);
         assert_eq!(
             message(&result),
-            "Opening A/B/main from origin at https://app.stui.net/work?repo=A%2FB&branch=main"
+            "Opening A/B/main from origin at https://app.selfactor.io/work?repo=A%2FB&branch=main"
         );
         assert!(matches!(
             result.action,
             Some(stui_command_contract::outcome::SessionAction::OpenExternalUrl { ref url, ref label })
-                if url == "https://app.stui.net/work?repo=A%2FB&branch=main" && label == "Label"
+                if url == "https://app.selfactor.io/work?repo=A%2FB&branch=main" && label == "Label"
         ));
         assert_eq!(
             control.calls.borrow().as_slice(),

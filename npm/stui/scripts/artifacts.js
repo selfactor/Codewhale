@@ -137,7 +137,7 @@ function openHarmonyDirections() {
   return [
     "On a HarmonyOS PC, install Selfactor TUI inside the Linux subsystem (融合开发引擎, openEuler):",
     "",
-    "  curl -fsSL https://stui.net/install.sh | sh",
+    "  curl -fsSL https://tui.selfactor.io/install.sh | sh",
     "",
     "Or build the native aarch64-unknown-linux-ohos binary from source by following",
     "\"Cross-Compiling To OpenHarmony\" in docs/HarmonyOS.md of selfactor/stui.",
@@ -168,7 +168,7 @@ function githubReleaseBaseUrl(version, repo = "selfactor/stui") {
 }
 
 function cnbReleaseBaseUrl(version) {
-  return `https://cnb.cool/stui.net/stui/-/releases/download/v${version}/`;
+  return `https://cnb.cool/tui.selfactor.io/stui/-/releases/download/v${version}/`;
 }
 
 function releaseAssetUrlFromBase(baseName, baseUrl) {

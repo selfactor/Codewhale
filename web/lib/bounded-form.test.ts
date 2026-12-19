@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readBoundedUrlEncodedForm } from "./bounded-form";
 
 function request(body: string, headers: Record<string, string> = {}): Request {
-  return new Request("https://stui.net/api/admin/login", {
+  return new Request("https://tui.selfactor.io/api/admin/login", {
     method: "POST",
     headers: {
       "content-type": "application/x-www-form-urlencoded",
@@ -37,7 +37,7 @@ describe("readBoundedUrlEncodedForm", () => {
 
   it("preserves a split multibyte form value exactly at the byte limit", async () => {
     const bytes = new TextEncoder().encode("token=鲸");
-    const makeRequest = () => new Request("https://stui.net/api/admin/login", {
+    const makeRequest = () => new Request("https://tui.selfactor.io/api/admin/login", {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded" },
       body: new ReadableStream<Uint8Array>({ start(controller) {

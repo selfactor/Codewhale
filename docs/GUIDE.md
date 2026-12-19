@@ -53,7 +53,7 @@ The installer verifies the release checksums and provides the same runtime
 under the `stui` and `codew` command names:
 
 ```bash
-curl -fsSL https://stui.net/install.sh | sh
+curl -fsSL https://tui.selfactor.io/install.sh | sh
 ```
 
 Windows users should choose the matching installer or archive from
@@ -915,7 +915,7 @@ with `stui rc`. Approve the one-time code in the system browser. While the
 lease is active, the browser owns new prompts and approvals and the terminal is
 a readable safety surface. Once connected, the banner and a transcript note
 show the live session link; `/rc open` opens it in your browser and `/rc link`
-prints it. The hosted browser app at app.stui.net is not open yet. `/rc status`
+prints it. The hosted browser app at app.selfactor.io is not open yet. `/rc status`
 shows ownership, `/rc stop` returns it to the terminal, and interrupt remains
 available. A dropped connection keeps local input locked until the last web
 lease expires so two controllers never race. Every folder you enroll from one
@@ -926,8 +926,8 @@ If remote control fails, the reason remains in the current terminal transcript
 and TUI log after the error toast expires. The footer then shows `/rc status`;
 run it to inspect the failure and whether retrying must wait for a prior lease.
 
-> Note: the hosted browser app at app.stui.net is not open yet. The
-> desktop app is released, and `stui.net/app` lists its downloads. The
+> Note: the hosted browser app at app.selfactor.io is not open yet. The
+> desktop app is released, and `tui.selfactor.io/app` lists its downloads. The
 > local browser client, `stui web`, is released and needs no account.
 
 ### What should I do when the model gets confused?

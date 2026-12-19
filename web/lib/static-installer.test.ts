@@ -23,7 +23,7 @@ describe("static installer route", () => {
     );
 
     const response = await fetchWithStaticInstaller(
-      new Request("https://stui.net/install.sh"),
+      new Request("https://tui.selfactor.io/install.sh"),
       { ASSETS: { fetch: assetFetch } },
       ctx(),
       fallbackFetch,
@@ -40,7 +40,7 @@ describe("static installer route", () => {
     const assetFetch = vi.fn();
 
     const response = await fetchWithStaticInstaller(
-      new Request("https://stui.net/install"),
+      new Request("https://tui.selfactor.io/install"),
       { ASSETS: { fetch: assetFetch } },
       ctx(),
       fallbackFetch,

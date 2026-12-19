@@ -8,7 +8,7 @@ use super::*;
 
 pub mod runner;
 
-pub const ACCOUNT_CONNECTOR_URL: &str = "https://api.stui.net/api/plugins/mcp";
+pub const ACCOUNT_CONNECTOR_URL: &str = "https://api.selfactor.io/api/plugins/mcp";
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct ConnectorOwner {
@@ -456,7 +456,7 @@ mod tests {
             (
                 "profile",
                 DEFAULT_API_BASE,
-                "https://api.stui.net/api/plugins/mcp?next=abc",
+                "https://api.selfactor.io/api/plugins/mcp?next=abc",
             ),
         ] {
             assert!(

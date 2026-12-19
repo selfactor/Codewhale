@@ -23,7 +23,7 @@ ARM64 版本，或者为 OpenHarmony 用户态原生构建一份 ARM64 程序。
 在子系统里打开终端，用官方安装器：
 
 ```bash
-curl -fsSL https://stui.net/install.sh | sh
+curl -fsSL https://tui.selfactor.io/install.sh | sh
 "$HOME/.local/bin/stui" --version
 ```
 

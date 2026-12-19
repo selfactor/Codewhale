@@ -8,10 +8,10 @@
 
 **Selfactor TUI — агент для программирования с открытым исходным кодом, написанный на Rust, которым можно пользоваться в десктопном приложении или в терминале. Он работает с любой моделью, может разделить одну задачу между несколькими агентами, и каждую строку кода агента вы можете прочитать.**
 
-Скачайте [десктопное приложение](https://stui.net/install#desktop) для macOS (Apple silicon или Intel) или Linux x64 либо установите терминальное приложение на macOS или Linux этой командой (в Windows используйте winget; см. [Установка](#установка)):
+Скачайте [десктопное приложение](https://tui.selfactor.io/install#desktop) для macOS (Apple silicon или Intel) или Linux x64 либо установите терминальное приложение на macOS или Linux этой командой (в Windows используйте winget; см. [Установка](#установка)):
 
 ```bash
-curl -fsSL https://stui.net/install.sh | sh
+curl -fsSL https://tui.selfactor.io/install.sh | sh
 ```
 
 [![Latest release](https://img.shields.io/github/v/release/selfactor/stui?label=release)](https://github.com/selfactor/stui/releases/latest)
@@ -22,7 +22,7 @@ curl -fsSL https://stui.net/install.sh | sh
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](../../LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/37gfS3ksug)
 
-[Сайт](https://stui.net) · [Документация](../README.md) · [Журнал изменений](../../CHANGELOG.md) · [Участие](../../CONTRIBUTING.md)
+[Сайт](https://tui.selfactor.io) · [Документация](../README.md) · [Журнал изменений](../../CHANGELOG.md) · [Участие](../../CONTRIBUTING.md)
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja-JP.md) · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md) · [한국어](README.ko-KR.md) · [Español](README.es-419.md) · [Português](README.pt-BR.md) · [Українська](README.uk.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [繁體中文](README.zh-TW.md) · [हिन्दी](README.hi.md) · [Türkçe](README.tr.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [العربية](README.ar.md) · [Català](README.ca.md)
 
@@ -36,7 +36,7 @@ curl -fsSL https://stui.net/install.sh | sh
 
 ### Десктопное приложение
 
-Selfactor TUI Desktop поставляется в виде подписанного и нотаризованного образа диска для macOS (Apple silicon или Intel) и в виде apt-пакета или AppImage для Linux x64. Скачайте его на [stui.net/install](https://stui.net/install#desktop). В него встроен собственный движок, поэтому терминальное приложение ему не нужно, и он не добавляет команду `stui` в ваш терминал. У Selfactor TUI Desktop нет загрузки для Windows. В Windows установите терминальное приложение.
+Selfactor TUI Desktop поставляется в виде подписанного и нотаризованного образа диска для macOS (Apple silicon или Intel) и в виде apt-пакета или AppImage для Linux x64. Скачайте его на [tui.selfactor.io/install](https://tui.selfactor.io/install#desktop). В него встроен собственный движок, поэтому терминальное приложение ему не нужно, и он не добавляет команду `stui` в ваш терминал. У Selfactor TUI Desktop нет загрузки для Windows. В Windows установите терминальное приложение.
 
 ### Терминальное приложение
 

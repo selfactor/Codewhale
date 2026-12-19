@@ -63,7 +63,7 @@ export const docsTrust: DocsTrustDict = {
           rows: [
             ["Never sent", "Prompts, responses, code, diffs, file contents, file or repository or branch names, paths, model ids outside the bundled public catalog, MCP server names, API keys or tokens, error message text, keystrokes, or any per-turn or per-tool timeline."],
             ["Sent while on", "Version and platform classes, session length and outcome, built-in provider IDs, bundled public-catalog model IDs (custom/private/local models map to \"other\"), aggregate token totals, built-in tool call and error counts, feature and error counts as fixed categories, and a random install id that changes every 90 days."],
-            ["Where it goes", "`https://telemetry.stui.net/v1/telemetry`, a first-party service whose source is in the repository. It stores no IP address, country, or location, keeps no request logs, and holds raw data for three months; only aggregate daily totals with no install id are kept longer."],
+            ["Where it goes", "`https://telemetry.selfactor.io/v1/telemetry`, a first-party service whose source is in the repository. It stores no IP address, country, or location, keeps no request logs, and holds raw data for three months; only aggregate daily totals with no install id are kept longer."],
             ["First-party only", "Counts are stored only in Selfactor TUI's Cloudflare Analytics Engine ingest; no third-party analytics processor is used."],
           ],
         },

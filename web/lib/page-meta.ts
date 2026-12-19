@@ -3,7 +3,7 @@ import { DESKTOP_RELEASE, desktopDownloads, type DesktopReleaseFact } from "./de
 import { canonicalLocaleForPath, contentLocalesForPath } from "./i18n/content-locales";
 
 /** Canonical origin for the production site (no trailing slash). */
-export const SITE_URL = "https://stui.net";
+export const SITE_URL = "https://tui.selfactor.io";
 
 export const SITE_NAME = "Selfactor TUI";
 
@@ -11,8 +11,8 @@ export const SITE_NAME = "Selfactor TUI";
  * The project's public mailboxes, in one copy: the footer renders them and
  * the trust page links the security one, so the two surfaces cannot drift.
  */
-export const SITE_CONTACT_EMAIL = "help@stui.net";
-export const SITE_SECURITY_EMAIL = "hunter@stui.net";
+export const SITE_CONTACT_EMAIL = "help@tui.selfactor.io";
+export const SITE_SECURITY_EMAIL = "hunter@tui.selfactor.io";
 
 export function identityPhrase(release: DesktopReleaseFact | null = DESKTOP_RELEASE): string {
   return desktopDownloads(release).length > 0

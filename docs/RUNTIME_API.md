@@ -433,7 +433,7 @@ The response also includes a token-free account receipt:
   "account": {
     "schema_version": 1,
     "state": "authenticated",
-    "api_base": "https://api.stui.net",
+    "api_base": "https://api.selfactor.io",
     "account_id": "acct_...",
     "session_id": "session_...",
     "scopes": [],

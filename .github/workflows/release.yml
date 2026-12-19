@@ -733,7 +733,7 @@ jobs:
           title="chore(web): record ${recorded} as the published release"
 
           git config user.name "Stui Bot"
-          git config user.email "bot@stui.net"
+          git config user.email "bot@tui.selfactor.io"
           git switch --quiet -c "${branch}"
           git add -- "${paths[@]}"
           git commit --quiet \
@@ -853,9 +853,9 @@ jobs:
           expected="Version ${VERSION} is released"
           page=""
           for attempt in $(seq 1 24); do
-            if page="$(curl -fsSL --max-time 15 -H 'User-Agent: stui-release-verify' https://stui.net/en 2>/dev/null)" \
+            if page="$(curl -fsSL --max-time 15 -H 'User-Agent: stui-release-verify' https://tui.selfactor.io/en 2>/dev/null)" \
               && grep -Fq "${expected}" <<< "${page}"; then
-              echo "Verified https://stui.net/en prints '${expected}' (attempt ${attempt})." | tee -a "${GITHUB_STEP_SUMMARY}"
+              echo "Verified https://tui.selfactor.io/en prints '${expected}' (attempt ${attempt})." | tee -a "${GITHUB_STEP_SUMMARY}"
               exit 0
             fi
             if [[ "${attempt}" -lt 24 ]]; then
@@ -863,5 +863,5 @@ jobs:
             fi
           done
           observed="$(grep -Eo 'Version [0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)? is released' <<< "${page}" | head -n1 || true)"
-          echo "::error::https://stui.net/en did not print '${expected}' within 120s after deploy (observed: '${observed:-none}')." >&2
+          echo "::error::https://tui.selfactor.io/en did not print '${expected}' within 120s after deploy (observed: '${observed:-none}')." >&2
           exit 1

@@ -2062,10 +2062,10 @@ mod tests {
         for cmd in ["/links", "/api", "/lianjie"] {
             let result = execute(cmd, &mut app);
             let msg = result.message.expect("links commands should return text");
-            assert!(msg.contains("https://stui.net/en/docs"));
-            assert!(msg.contains("https://stui.net/en/community"));
+            assert!(msg.contains("https://tui.selfactor.io/en/docs"));
+            assert!(msg.contains("https://tui.selfactor.io/en/community"));
             assert!(msg.contains("https://github.com/selfactor/stui"));
-            assert!(msg.contains("https://app.stui.net"));
+            assert!(msg.contains("https://app.selfactor.io"));
             assert!(msg.contains("separate sign-in"));
             assert!(msg.contains("not connected to the current local session"));
             assert!(msg.contains("https://platform.deepseek.com"));

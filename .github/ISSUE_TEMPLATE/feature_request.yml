@@ -45,7 +45,7 @@ body:
         - TUI (terminal interface)
         - CLI command (stui exec, ...)
         - Desktop app
-        - Web (stui web or app.stui.net)
+        - Web (stui web or app.selfactor.io)
         - Plugins / plugin host
         - MCP
         - Providers and models

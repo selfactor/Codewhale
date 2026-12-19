@@ -309,8 +309,8 @@ pub fn changelog_url_for_locale(site_locale: &str, version: Option<&str>) -> Str
         .map(|value| value.trim().trim_start_matches('v'))
         .filter(|value| !value.is_empty())
     {
-        Some(version) => format!("https://stui.net/{site_locale}/changelog/{version}"),
-        None => format!("https://stui.net/{site_locale}/changelog"),
+        Some(version) => format!("https://tui.selfactor.io/{site_locale}/changelog/{version}"),
+        None => format!("https://tui.selfactor.io/{site_locale}/changelog"),
     }
 }
 

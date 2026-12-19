@@ -144,6 +144,6 @@ offline installs, set `STUI_DISABLE_INSTALL=1` or point
 ## Links
 
 - Repository: <https://github.com/selfactor/stui>
-- Website: <https://stui.net/>
+- Website: <https://tui.selfactor.io/>
 - Provider registry: [docs/PROVIDERS.md](https://github.com/selfactor/stui/blob/main/docs/PROVIDERS.md)
 - Changelog: [CHANGELOG.md](https://github.com/selfactor/stui/blob/main/CHANGELOG.md)

@@ -378,14 +378,14 @@ fn parses_cloud_command_matrix_and_rejects_inline_keys() {
 #[test]
 fn api_base_requires_https_or_literal_loopback_http() {
     assert_eq!(
-        validate_api_base("https://api.stui.net/")
+        validate_api_base("https://api.selfactor.io/")
             .unwrap()
             .display,
-        "https://api.stui.net"
+        "https://api.selfactor.io"
     );
     assert!(validate_api_base("http://127.0.0.1:8787").is_ok());
     assert!(validate_api_base("http://[::1]:8787").is_ok());
-    assert!(validate_api_base("http://api.stui.net").is_err());
+    assert!(validate_api_base("http://api.selfactor.io").is_err());
     assert!(validate_api_base("https://user:secret@example.test").is_err());
     assert!(validate_api_base("https://example.test/prefix").is_err());
 }
@@ -393,14 +393,14 @@ fn api_base_requires_https_or_literal_loopback_http() {
 #[test]
 fn verification_urls_are_pinned_to_the_app_or_loopback() {
     const CODE: &str = "ABCD-EFGH-JKLM";
-    const API: &str = "https://api.stui.net";
+    const API: &str = "https://api.selfactor.io";
     assert!(
-        validate_verification_url("https://app.stui.net/cli/authorize", API, CODE, false,)
+        validate_verification_url("https://app.selfactor.io/cli/authorize", API, CODE, false,)
             .is_ok()
     );
     assert!(
         validate_verification_url(
-            "https://app.stui.net/cli/authorize?user_code=ABCD-EFGH-JKLM",
+            "https://app.selfactor.io/cli/authorize?user_code=ABCD-EFGH-JKLM",
             API,
             CODE,
             true,
@@ -409,13 +409,13 @@ fn verification_urls_are_pinned_to_the_app_or_loopback() {
     );
     for unsafe_url in [
         "https://attacker.example/cli/authorize",
-        "https://user@app.stui.net/cli/authorize",
-        "https://app.stui.net/cli/authorize#continue",
-        "https://app.stui.net/cli/authorize/extra",
-        "https://app.stui.net/cli/other/../authorize",
-        "https://app.stui.net/cli/%61uthorize",
-        "https://app.stui.net/cli/authorize?next=https%3A%2F%2Fattacker.example",
-        "https://app.stui.net/cli/authorize?user_code=ABCD-EFGH-JKLM&next=evil",
+        "https://user@app.selfactor.io/cli/authorize",
+        "https://app.selfactor.io/cli/authorize#continue",
+        "https://app.selfactor.io/cli/authorize/extra",
+        "https://app.selfactor.io/cli/other/../authorize",
+        "https://app.selfactor.io/cli/%61uthorize",
+        "https://app.selfactor.io/cli/authorize?next=https%3A%2F%2Fattacker.example",
+        "https://app.selfactor.io/cli/authorize?user_code=ABCD-EFGH-JKLM&next=evil",
     ] {
         assert!(
             validate_verification_url(unsafe_url, API, CODE, unsafe_url.contains("user_code"))
@@ -498,8 +498,8 @@ fn device_flow_handles_pending_then_authorized_without_printing_tokens() {
                 json!({
                     "deviceCode": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
                     "userCode": "ABCD-EFGH-JKLM",
-                    "verificationUri": "https://app.stui.net/cli/authorize",
-                    "verificationUriComplete": "https://app.stui.net/cli/authorize?user_code=ABCD-EFGH-JKLM",
+                    "verificationUri": "https://app.selfactor.io/cli/authorize",
+                    "verificationUriComplete": "https://app.selfactor.io/cli/authorize?user_code=ABCD-EFGH-JKLM",
                     "expiresIn": 600,
                     "interval": 1
                 }),
@@ -527,7 +527,7 @@ fn device_flow_handles_pending_then_authorized_without_printing_tokens() {
                 &["stui", "cloud", "login"]
             }),
             "work",
-            "https://api.stui.net",
+            "https://api.selfactor.io",
             &mut config,
             &secrets,
             &secrets,
@@ -543,7 +543,7 @@ fn device_flow_handles_pending_then_authorized_without_printing_tokens() {
         let output = String::from_utf8(output).unwrap();
         assert_eq!(
             output.lines().find(|line| line.starts_with("Open: ")),
-            Some("Open: https://app.stui.net/cli/authorize?user_code=ABCD-EFGH-JKLM")
+            Some("Open: https://app.selfactor.io/cli/authorize?user_code=ABCD-EFGH-JKLM")
         );
         assert!(output.contains("ABCD-EFGH-JKLM"));
         assert!(output.contains("Account ID: acct-123"));
@@ -562,7 +562,7 @@ fn device_flow_handles_pending_then_authorized_without_printing_tokens() {
         } else {
             assert_eq!(
                 opened,
-                ["https://app.stui.net/cli/authorize?user_code=ABCD-EFGH-JKLM"]
+                ["https://app.selfactor.io/cli/authorize?user_code=ABCD-EFGH-JKLM"]
             );
         }
         assert_eq!(
@@ -584,8 +584,8 @@ fn login_responses() -> Vec<CloudResponse> {
             json!({
                 "deviceCode": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
                 "userCode": "ABCD-EFGH-JKLM",
-                "verificationUri": "https://app.stui.net/cli/authorize",
-                "verificationUriComplete": "https://app.stui.net/cli/authorize?user_code=ABCD-EFGH-JKLM",
+                "verificationUri": "https://app.selfactor.io/cli/authorize",
+                "verificationUriComplete": "https://app.selfactor.io/cli/authorize?user_code=ABCD-EFGH-JKLM",
                 "expiresIn": 600,
                 "interval": 1
             }),
@@ -608,7 +608,7 @@ fn run_login(config: &mut ConfigStore, secrets: &Secrets) -> String {
         None,
         command(&["stui", "cloud", "login", "--no-open"]),
         "work",
-        "https://api.stui.net",
+        "https://api.selfactor.io",
         config,
         secrets,
         secrets,
@@ -689,8 +689,8 @@ fn login_keeps_the_default_route_when_it_has_a_local_key() {
 fn cloud_sessions_are_isolated_by_profile_and_api_origin() {
     let (secrets, _) = test_secrets();
     let transport = FakeTransport::new(vec![]);
-    let default = CloudClient::new(&transport, &secrets, "default", "https://api.stui.net");
-    let work = CloudClient::new(&transport, &secrets, "work", "https://api.stui.net");
+    let default = CloudClient::new(&transport, &secrets, "default", "https://api.selfactor.io");
+    let work = CloudClient::new(&transport, &secrets, "work", "https://api.selfactor.io");
     let local = CloudClient::new(&transport, &secrets, "default", "http://127.0.0.1:8787");
     default
         .save_auth(auth("a-default", "r-default", "acct-default"))
@@ -735,7 +735,7 @@ fn status_refreshes_once_on_unauthorized_and_never_displays_tokens() {
         ),
         response(200, account("acct-refresh")),
     ]);
-    CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
+    CloudClient::new(&transport, &secrets, "default", "https://api.selfactor.io")
         .save_auth(auth(
             "access-old-secret",
             "refresh-old-secret",
@@ -750,7 +750,7 @@ fn status_refreshes_once_on_unauthorized_and_never_displays_tokens() {
         None,
         CloudCommand::Status,
         "default",
-        "https://api.stui.net",
+        "https://api.selfactor.io",
         &mut config,
         &secrets,
         &secrets,
@@ -793,7 +793,7 @@ fn account_pull_refuses_to_claim_unimplemented_local_import() {
         None,
         command(&["stui", "account", "pull"]),
         "default",
-        "https://api.stui.net",
+        "https://api.selfactor.io",
         &mut config,
         &secrets,
         &secrets,
@@ -829,7 +829,7 @@ fn account_pull_dry_run_is_truthful_and_read_only() {
     let config_path = config.path().to_path_buf();
     let (secrets, _) = test_secrets();
     let transport = FakeTransport::new(vec![response(200, account("acct-pull"))]);
-    CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
+    CloudClient::new(&transport, &secrets, "default", "https://api.selfactor.io")
         .save_auth(auth("access-secret", "refresh-secret", "acct-pull"))
         .unwrap();
     let mut output = Vec::new();
@@ -841,7 +841,7 @@ fn account_pull_dry_run_is_truthful_and_read_only() {
         None,
         command(&["stui", "account", "pull", "--dry-run"]),
         "default",
-        "https://api.stui.net",
+        "https://api.selfactor.io",
         &mut config,
         &secrets,
         &secrets,
@@ -879,7 +879,7 @@ fn non_terminal_refresh_responses_preserve_the_local_session() {
             response(401, json!({ "code": "access_token_expired" })),
             response(status, json!({ "code": "temporarily_unavailable" })),
         ]);
-        let client = CloudClient::new(&transport, &secrets, "default", "https://api.stui.net");
+        let client = CloudClient::new(&transport, &secrets, "default", "https://api.selfactor.io");
         client
             .save_auth(auth(
                 "access-old-secret",
@@ -931,7 +931,7 @@ fn a_rate_limited_revoke_waits_the_server_named_interval_and_replays() {
             json!({ "ok": true, "apiKey": { "id": "3f2a9c1e4b7d8a0f5c6e2b91", "revokedAt": "2026-02-02T00:00:00Z" } }),
         ),
     ]);
-    let client = CloudClient::new(&transport, &secrets, "default", "https://api.stui.net");
+    let client = CloudClient::new(&transport, &secrets, "default", "https://api.selfactor.io");
     client
         .save_auth(auth("access-secret", "refresh-secret", "acct-1"))
         .unwrap();
@@ -966,7 +966,7 @@ fn a_rate_limited_create_is_never_replayed() {
         }),
         4,
     )]);
-    let client = CloudClient::new(&transport, &secrets, "default", "https://api.stui.net");
+    let client = CloudClient::new(&transport, &secrets, "default", "https://api.selfactor.io");
     client
         .save_auth(auth("access-secret", "refresh-secret", "acct-1"))
         .unwrap();
@@ -991,7 +991,7 @@ fn refresh_transport_failure_preserves_the_local_session() {
         401,
         json!({ "code": "access_token_expired" }),
     )]);
-    let client = CloudClient::new(&transport, &secrets, "default", "https://api.stui.net");
+    let client = CloudClient::new(&transport, &secrets, "default", "https://api.selfactor.io");
     client
         .save_auth(auth(
             "access-old-secret",
@@ -1027,7 +1027,7 @@ fn terminal_refresh_auth_failures_clear_the_local_session() {
         response(401, json!({ "code": "access_token_expired" })),
         response(401, json!({ "code": "invalid_refresh_token" })),
     ]);
-    let client = CloudClient::new(&transport, &secrets, "default", "https://api.stui.net");
+    let client = CloudClient::new(&transport, &secrets, "default", "https://api.selfactor.io");
     client
         .save_auth(auth(
             "access-old-secret",
@@ -1113,7 +1113,7 @@ fn set_list_and_remove_use_account_routes_without_secret_output() {
         response(200, catalog()),
         response(204, json!(null)),
     ]);
-    CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
+    CloudClient::new(&transport, &secrets, "default", "https://api.selfactor.io")
         .save_auth(auth("access-secret", "refresh-secret", "acct-keys"))
         .unwrap();
     let mut output = Vec::new();
@@ -1138,7 +1138,7 @@ fn set_list_and_remove_use_account_routes_without_secret_output() {
             None,
             cmd,
             "default",
-            "https://api.stui.net",
+            "https://api.selfactor.io",
             &mut config,
             &secrets,
             &secrets,
@@ -1189,7 +1189,7 @@ fn from_local_uses_config_without_printing_or_requiring_an_inline_key() {
         response(200, catalog()),
         response(200, json!({ "ok": true })),
     ]);
-    CloudClient::new(&transport, &secrets, "work", "https://api.stui.net")
+    CloudClient::new(&transport, &secrets, "work", "https://api.selfactor.io")
         .save_auth(auth("access", "refresh", "acct-local"))
         .unwrap();
     let mut output = Vec::new();
@@ -1207,7 +1207,7 @@ fn from_local_uses_config_without_printing_or_requiring_an_inline_key() {
             "--from-local",
         ]),
         "work",
-        "https://api.stui.net",
+        "https://api.selfactor.io",
         &mut config,
         &secrets,
         &secrets,
@@ -1245,7 +1245,7 @@ fn catalog_ids_map_to_local_providers_through_the_catalog_not_a_compiled_table()
         response(200, catalog()),
         response(200, json!({ "ok": true })),
     ]);
-    CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
+    CloudClient::new(&transport, &secrets, "default", "https://api.selfactor.io")
         .save_auth(auth("access", "refresh", "acct-map"))
         .unwrap();
     let mut output = Vec::new();
@@ -1263,7 +1263,7 @@ fn catalog_ids_map_to_local_providers_through_the_catalog_not_a_compiled_table()
             "--from-local",
         ]),
         "default",
-        "https://api.stui.net",
+        "https://api.selfactor.io",
         &mut config,
         &secrets,
         &secrets,
@@ -1295,7 +1295,7 @@ fn an_id_outside_the_account_catalog_is_refused_and_names_what_is_available() {
         response(200, account("acct-unknown")),
         response(200, catalog()),
     ]);
-    CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
+    CloudClient::new(&transport, &secrets, "default", "https://api.selfactor.io")
         .save_auth(auth("access", "refresh", "acct-unknown"))
         .unwrap();
     let mut output = Vec::new();
@@ -1306,7 +1306,7 @@ fn an_id_outside_the_account_catalog_is_refused_and_names_what_is_available() {
         None,
         command(&["stui", "cloud", "keys", "remove", "not-a-provider"]),
         "default",
-        "https://api.stui.net",
+        "https://api.selfactor.io",
         &mut config,
         &secrets,
         &secrets,
@@ -1376,7 +1376,7 @@ fn logout_recovers_from_a_corrupt_local_session_record() {
     let (temp, mut config) = test_config();
     let _keep_temp = temp;
     let (secrets, store) = test_secrets();
-    let slot = cloud_auth_slot("default", "https://api.stui.net");
+    let slot = cloud_auth_slot("default", "https://api.selfactor.io");
     store.set(&slot, "not-json-and-not-a-token").unwrap();
     let transport = FakeTransport::new(vec![]);
     let mut output = Vec::new();
@@ -1387,7 +1387,7 @@ fn logout_recovers_from_a_corrupt_local_session_record() {
         None,
         CloudCommand::Logout,
         "default",
-        "https://api.stui.net",
+        "https://api.selfactor.io",
         &mut config,
         &secrets,
         &secrets,
@@ -1412,7 +1412,7 @@ fn logout_recovers_from_a_corrupt_local_session_record() {
 
 #[test]
 fn logout_clears_obsolete_or_wrong_origin_session_records() {
-    let canonical_api_base = "https://api.stui.net";
+    let canonical_api_base = "https://api.selfactor.io";
     for (case, schema_version, stored_api_base) in [
         (
             "obsolete schema",
@@ -1422,7 +1422,7 @@ fn logout_clears_obsolete_or_wrong_origin_session_records() {
         (
             "wrong origin",
             ACCOUNT_SESSION_SCHEMA_VERSION,
-            "https://other.stui.net",
+            "https://other.selfactor.io",
         ),
     ] {
         let (secrets, store) = test_secrets();
@@ -1468,12 +1468,12 @@ fn server_errors_never_echo_response_messages() {
 
 #[test]
 fn cloud_auth_slot_does_not_embed_profile_or_origin() {
-    let slot = cloud_auth_slot("private-profile", "https://api.stui.net");
+    let slot = cloud_auth_slot("private-profile", "https://api.selfactor.io");
     assert!(!slot.contains("private-profile"));
-    assert!(!slot.contains("api.stui.net"));
+    assert!(!slot.contains("api.selfactor.io"));
     assert_ne!(
         slot,
-        cloud_auth_slot("other-profile", "https://api.stui.net")
+        cloud_auth_slot("other-profile", "https://api.selfactor.io")
     );
 }
 
@@ -1505,8 +1505,8 @@ fn account_login_timeout_fails_the_command() {
                     json!({
                         "deviceCode": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
                         "userCode": "ABCD-EFGH-JKLM",
-                        "verificationUri": "https://app.stui.net/cli/authorize",
-                        "verificationUriComplete": "https://app.stui.net/cli/authorize?user_code=ABCD-EFGH-JKLM",
+                        "verificationUri": "https://app.selfactor.io/cli/authorize",
+                        "verificationUriComplete": "https://app.selfactor.io/cli/authorize?user_code=ABCD-EFGH-JKLM",
                         "expiresIn": 600,
                         "interval": 1
                     }),
@@ -1535,7 +1535,7 @@ fn account_login_timeout_fails_the_command() {
             "1",
         ]),
         "default",
-        "https://api.stui.net",
+        "https://api.selfactor.io",
         &mut config,
         &secrets,
         &secrets,
@@ -1584,7 +1584,7 @@ fn run_account(
         None,
         command(argv),
         "default",
-        "https://api.stui.net",
+        "https://api.selfactor.io",
         &mut config,
         secrets,
         secrets,
@@ -1650,7 +1650,7 @@ fn a_rejected_machine_key_never_falls_back_to_the_stored_session() {
         }),
     )]);
     // A perfectly good interactive session exists alongside the bad key.
-    CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
+    CloudClient::new(&transport, &secrets, "default", "https://api.selfactor.io")
         .save_auth(auth("access-secret", "refresh-secret", "acct-human"))
         .unwrap();
     let (result, output) = run_account(
@@ -1673,7 +1673,7 @@ fn a_rejected_machine_key_never_falls_back_to_the_stored_session() {
     assert!(err.to_string().contains("is not valid"), "{err}");
     // The human session is untouched: a bad key is not a reason to log anyone out.
     assert!(
-        CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
+        CloudClient::new(&transport, &secrets, "default", "https://api.selfactor.io")
             .load_auth()
             .unwrap()
             .is_some()
@@ -1723,7 +1723,7 @@ fn create_use_saves_the_key_only_in_the_local_stui_slot() {
             "secret": MACHINE_TOKEN
         }),
     )]);
-    CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
+    CloudClient::new(&transport, &secrets, "default", "https://api.selfactor.io")
         .save_auth(auth("access-secret", "refresh-secret", "acct-human"))
         .unwrap();
     let (result, output) = run_account(
@@ -1775,7 +1775,7 @@ fn creating_a_key_prints_the_secret_exactly_once_and_saves_it_nowhere() {
             "secret": MACHINE_TOKEN
         }),
     )]);
-    CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
+    CloudClient::new(&transport, &secrets, "default", "https://api.selfactor.io")
         .save_auth(auth("access-secret", "refresh-secret", "acct-human"))
         .unwrap();
     let (result, output) = run_account(
@@ -1818,7 +1818,7 @@ fn creating_a_key_prints_the_secret_exactly_once_and_saves_it_nowhere() {
     // The plaintext exists in one response and nowhere else, ever: creating a
     // key must not write it into the session record on its way past.
     let stored = keyring
-        .get(&cloud_auth_slot("default", "https://api.stui.net"))
+        .get(&cloud_auth_slot("default", "https://api.selfactor.io"))
         .unwrap()
         .expect("the session record is still there");
     assert!(
@@ -1831,7 +1831,7 @@ fn creating_a_key_prints_the_secret_exactly_once_and_saves_it_nowhere() {
 fn a_bad_key_name_is_rejected_locally_without_a_round_trip() {
     let (secrets, _) = test_secrets();
     let transport = FakeTransport::new(Vec::new());
-    CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
+    CloudClient::new(&transport, &secrets, "default", "https://api.selfactor.io")
         .save_auth(auth("access-secret", "refresh-secret", "acct-human"))
         .unwrap();
     let (result, _) = run_account(
@@ -1889,7 +1889,7 @@ fn the_agent_precondition_surfaces_the_409_with_its_own_exit_class() {
 fn the_agent_command_has_no_session_fallback() {
     let (secrets, _) = test_secrets();
     let transport = FakeTransport::new(Vec::new());
-    CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
+    CloudClient::new(&transport, &secrets, "default", "https://api.selfactor.io")
         .save_auth(auth("access-secret", "refresh-secret", "acct-human"))
         .unwrap();
     let (result, _) = run_account(
@@ -1907,7 +1907,7 @@ fn the_agent_command_has_no_session_fallback() {
 fn whoami_without_a_machine_key_still_reports_the_interactive_session() {
     let (secrets, _) = test_secrets();
     let transport = FakeTransport::new(vec![response(200, account("acct-human"))]);
-    CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
+    CloudClient::new(&transport, &secrets, "default", "https://api.selfactor.io")
         .save_auth(auth("access-secret", "refresh-secret", "acct-human"))
         .unwrap();
     let (result, output) = run_account(
@@ -5221,7 +5221,7 @@ fn run_claude_org_link(transport: &FakeTransport, opened: &mut Vec<String>) -> R
     let (temp, mut config) = test_config();
     let _keep_temp = temp;
     let (secrets, _) = test_secrets();
-    CloudClient::new(transport, &secrets, "default", "https://api.stui.net")
+    CloudClient::new(transport, &secrets, "default", "https://api.selfactor.io")
         .save_auth(auth("access-secret", "refresh-secret", "acct-org"))
         .unwrap();
     let mut output = Vec::new();
@@ -5235,7 +5235,7 @@ fn run_claude_org_link(transport: &FakeTransport, opened: &mut Vec<String>) -> R
         None,
         command(&["stui", "account", "claude-org", "link"]),
         "default",
-        "https://api.stui.net",
+        "https://api.selfactor.io",
         &mut config,
         &secrets,
         &secrets,
@@ -5257,7 +5257,7 @@ fn claude_org_link_pins_the_start_url_and_tolerates_one_poll_error() {
             json!({"available": true, "linked": false, "linkedAt": null}),
         )
     };
-    let start = "https://api.stui.net/api/claude-billing/start?ticket=t1";
+    let start = "https://api.selfactor.io/api/claude-billing/start?ticket=t1";
     let transport = FakeTransport::new(vec![
         unlinked(),
         response(
@@ -5288,11 +5288,11 @@ fn claude_org_link_pins_the_start_url_and_tolerates_one_poll_error() {
 
     for hostile in [
         "https://auth.claude.com/oauth/authorize?x=1",
-        "http://api.stui.net/api/claude-billing/start?ticket=t",
-        "https://api.stui.net/api/claude-billing/other?ticket=t",
-        "https://user@api.stui.net/api/claude-billing/start?ticket=t",
-        "https://api.stui.net/api/claude-billing/start?ticket=t#frag",
-        "https://api.stui.net.evil.test/api/claude-billing/start",
+        "http://api.selfactor.io/api/claude-billing/start?ticket=t",
+        "https://api.selfactor.io/api/claude-billing/other?ticket=t",
+        "https://user@api.selfactor.io/api/claude-billing/start?ticket=t",
+        "https://api.selfactor.io/api/claude-billing/start?ticket=t#frag",
+        "https://api.selfactor.io.evil.test/api/claude-billing/start",
     ] {
         let transport = FakeTransport::new(vec![
             unlinked(),

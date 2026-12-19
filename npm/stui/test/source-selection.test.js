@@ -179,7 +179,7 @@ test("first-party source URLs stay pinned to the exact package version", () => {
   );
   assert.equal(
     cnbReleaseBaseUrl(VERSION),
-    `https://cnb.cool/stui.net/stui/-/releases/download/v${VERSION}/`,
+    `https://cnb.cool/tui.selfactor.io/stui/-/releases/download/v${VERSION}/`,
   );
 });
 

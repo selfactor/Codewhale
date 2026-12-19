@@ -55,12 +55,12 @@ fn render_links(
     );
     let _ = writeln!(
         message,
-        "{} `https://stui.net/{site_locale}/docs`",
+        "{} `https://tui.selfactor.io/{site_locale}/docs`",
         label("links_documentation")?
     );
     let _ = writeln!(
         message,
-        "{} `https://stui.net/{site_locale}/community`",
+        "{} `https://tui.selfactor.io/{site_locale}/community`",
         label("links_community")?
     );
     let _ = writeln!(
@@ -70,7 +70,7 @@ fn render_links(
     );
     let _ = writeln!(
         message,
-        "{} `https://app.stui.net`",
+        "{} `https://app.selfactor.io`",
         label("links_managed_app")?
     );
     let _ = writeln!(message, "{}", label("links_managed_app_note")?);

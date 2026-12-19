@@ -1,5 +1,5 @@
 /**
- * Locale configuration for stui.net.
+ * Locale configuration for tui.selfactor.io.
  *
  * This is the single canonical website locale registry — the locale
  * switcher, Next.js route generation, middleware detection, and content

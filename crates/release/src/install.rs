@@ -35,7 +35,7 @@ pub const INSTALL_METHOD_ENV: &str = "STUI_INSTALL_METHOD";
 pub const GITHUB_MIGRATION_HELP: &str = r#"Install the official GitHub release into a fresh user directory (macOS/Linux):
   mkdir -p "$HOME/.local"
   stui_install_dir="$(mktemp -d "$HOME/.local/stui-release.XXXXXX")"
-  curl -fsSL https://stui.net/install.sh | STUI_INSTALL_DIR="$stui_install_dir" sh
+  curl -fsSL https://tui.selfactor.io/install.sh | STUI_INSTALL_DIR="$stui_install_dir" sh
   "$stui_install_dir/stui" --version
   export PATH="$stui_install_dir:$PATH"
   hash -r

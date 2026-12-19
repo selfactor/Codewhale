@@ -9,7 +9,7 @@ It lives here and not in `web/` because the site is a separate deploy with its
 own build (Next.js via OpenNext); this is a single 13 KiB script with no assets,
 and coupling the two would mean a telemetry change rebuilding the marketing site.
 
-**Deployed and live** at `https://telemetry.stui.net/v1/telemetry`, which
+**Deployed and live** at `https://telemetry.selfactor.io/v1/telemetry`, which
 is the shipped default for `telemetry_endpoint`. workers.dev is disabled; that
 hostname is the only way in.
 
@@ -186,9 +186,9 @@ npx wrangler deploy --dry-run --outdir=.wrangler/dry-run   # no account touched
 npx wrangler deploy         # <- the only command that publishes anything
 ```
 
-The `routes` block in `wrangler.jsonc` binds it to `telemetry.stui.net` as
+The `routes` block in `wrangler.jsonc` binds it to `telemetry.selfactor.io` as
 a custom domain, so the endpoint URL is
-`https://telemetry.stui.net/v1/telemetry`. The workers.dev subdomain is
+`https://telemetry.selfactor.io/v1/telemetry`. The workers.dev subdomain is
 disabled: that hostname is the only way in.
 
 Verified against the live endpoint before the client default was changed: the

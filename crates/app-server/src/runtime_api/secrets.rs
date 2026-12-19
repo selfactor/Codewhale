@@ -1850,7 +1850,7 @@ mod tests {
         config
             .provider_config_for_mut(&config.test_identity_for_kind(ProviderKind::Stui))
             .unwrap()
-            .base_url = Some("https://api.stui.net/other/v1".into());
+            .base_url = Some("https://api.selfactor.io/other/v1".into());
         assert!(install_account_model_access(&config, None, account_request(None)).is_err());
         config
             .provider_config_for_mut(&config.test_identity_for_kind(ProviderKind::Stui))
@@ -1909,7 +1909,7 @@ mod tests {
         config
             .provider_config_for_mut(&config.test_identity_for_kind(ProviderKind::Stui))
             .unwrap()
-            .base_url = Some("https://api.stui.net/other/v1".into());
+            .base_url = Some("https://api.selfactor.io/other/v1".into());
         assert!(
             config
                 .account_model_api_key(&config.test_identity_for_kind(ProviderKind::Stui))

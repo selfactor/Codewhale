@@ -244,7 +244,7 @@ Envelope and transport rules shared with cloud facts:
 - Follows `[cloud_facts]` opt-in (`enabled = false` by default) and
   `STUI_DISABLE_CLOUD_FACTS=1` hard disable; CI suppresses network pulls.
   When enabled, the source defaults to
-  `https://stui.net/api/facts/v1/registry` (or `STUI_CLOUD_FACTS_URL`
+  `https://tui.selfactor.io/api/facts/v1/registry` (or `STUI_CLOUD_FACTS_URL`
   when templated with `{channel}`), overridable via `STUI_REGISTRY_URL` or
   `STUI_REGISTRY_PATH`.
 - `envelope.facts_version` must equal `registry.revision` (`>= 1`),

@@ -62,7 +62,7 @@ cat <<EOF
 New macOS/Linux install (checksummed binaries from this release):
 
 \`\`\`bash
-curl -fsSL https://stui.net/install.sh | STUI_VERSION="${tag}" sh
+curl -fsSL https://tui.selfactor.io/install.sh | STUI_VERSION="${tag}" sh
 "\$HOME/.local/bin/stui" --version
 \`\`\`
 

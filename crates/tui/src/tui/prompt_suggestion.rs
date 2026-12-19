@@ -451,7 +451,7 @@ pub async fn generate_suggestion(
     // does not grow a provider enum of its own.
     if endpoint_identity(&url).contains("openrouter.ai") {
         request = request
-            .header("HTTP-Referer", "https://stui.net")
+            .header("HTTP-Referer", "https://tui.selfactor.io")
             .header("X-Title", "Selfactor TUI");
     }
     let response = match request.send().await {

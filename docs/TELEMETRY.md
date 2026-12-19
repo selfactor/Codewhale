@@ -28,7 +28,7 @@ session duration/outcome, feature/error counters, and a random install id that
 rotates every 90 days.
 
 **There is now a real endpoint.** An enabled session sends its batches to the
-first-party ingest service at `https://telemetry.stui.net/v1/telemetry`,
+first-party ingest service at `https://telemetry.selfactor.io/v1/telemetry`,
 which is the shipped default for `telemetry_endpoint`. What that service is,
 what it stores, and what it structurally cannot store is spelled out in "What
 the endpoint does" below.
@@ -167,7 +167,7 @@ another terminal stops the flush of a session that is already running, including
 one that is being terminated.
 
 A flush is **one `POST`** to the resolved endpoint — by default
-`https://telemetry.stui.net/v1/telemetry`. The request carries a
+`https://telemetry.selfactor.io/v1/telemetry`. The request carries a
 `content-type: application/json` header, a
 `user-agent: stui-telemetry/<app_version>`, and the batch body. That is
 all: no cookies (the HTTP client is built without a cookie jar to disable), no
@@ -533,7 +533,7 @@ arguments.
 
 This section was a gate on configuring any non-loopback endpoint. The endpoint is now configured by default, so this is a description of a service that exists rather than a promise about one that might.
 
-**What it is.** `https://telemetry.stui.net/v1/telemetry` — a Cloudflare Worker named `stui-telemetry-ingest`, whose complete source is in this repository at [`telemetry-ingest/`](../telemetry-ingest/). It is the single schema and storage authority; browser applications may use a same-origin proxy that forwards only the body. There is no telemetry queue or additional runtime collector. It is write-only: nothing in the Worker can read back what was stored, and querying happens out of band: the owner's token against Cloudflare's SQL API, or the separate private [`telemetry-stats/`](../telemetry-stats/) Worker, which reads the dataset in place through an account binding with no token. The hostname is deliberately self-describing, so anyone inspecting their own network traffic can tell what it is from the name alone.
+**What it is.** `https://telemetry.selfactor.io/v1/telemetry` — a Cloudflare Worker named `stui-telemetry-ingest`, whose complete source is in this repository at [`telemetry-ingest/`](../telemetry-ingest/). It is the single schema and storage authority; browser applications may use a same-origin proxy that forwards only the body. There is no telemetry queue or additional runtime collector. It is write-only: nothing in the Worker can read back what was stored, and querying happens out of band: the owner's token against Cloudflare's SQL API, or the separate private [`telemetry-stats/`](../telemetry-stats/) Worker, which reads the dataset in place through an account binding with no token. The hostname is deliberately self-describing, so anyone inspecting their own network traffic can tell what it is from the name alone.
 
 **What it stores.** Everything in this document and nothing else, in Workers Analytics Engine — one row per event. The validator in `telemetry-ingest/src/schema.ts` is a **closed** field set: an unknown key anywhere in a batch rejects the whole batch with `400`. A future client bug that starts attaching a path, a prompt, or a provider table name gets refused by the server rather than quietly stored. `telemetry-ingest/test/schema-doc.test.ts` parses the field names and enum spellings back out of *this file* and asserts set equality against the validator, and `telemetry-ingest/test/ingest.test.ts` posts the Rust client's own pinned golden batch and asserts it is accepted byte for byte — so this document, the client, and the endpoint cannot drift apart without a red test.
 

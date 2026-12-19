@@ -12377,7 +12377,7 @@ fn stui_route_without_a_key_fails_before_any_request() -> Result<()> {
         "{text}"
     );
     assert!(
-        text.contains("https://app.stui.net/settings?section=api"),
+        text.contains("https://app.selfactor.io/settings?section=api"),
         "{text}"
     );
     // The only `cwc_key_` in the message is the placeholder in the export

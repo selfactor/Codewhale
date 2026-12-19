@@ -196,17 +196,17 @@ fn base_url_precedence_is_flag_then_machine_env_then_device_env_then_default() {
     );
 }
 
-const DEFAULT_BASE_FOR_TEST: &str = "https://api.stui.net";
+const DEFAULT_BASE_FOR_TEST: &str = "https://api.selfactor.io";
 
 #[test]
 fn plaintext_to_a_remote_host_is_a_hard_error_and_loopback_is_allowed() {
     // A warning in CI is a line nobody reads, so this must fail closed.
-    let err = require_secure_base("http://api.stui.net")
+    let err = require_secure_base("http://api.selfactor.io")
         .expect_err("cleartext to a remote host must be refused");
     let text = format!("{err:#}");
     assert!(text.contains("STUI_API_KEY"), "{text}");
 
-    require_secure_base("https://api.stui.net").expect("https is fine");
+    require_secure_base("https://api.selfactor.io").expect("https is fine");
     for loopback in [
         "http://localhost:8787",
         "http://127.0.0.1:8787",
@@ -587,7 +587,7 @@ fn whoami_prints_the_account_and_only_the_key_head() {
     write_whoami(
         &mut out,
         &whoami_fixture(true),
-        "https://api.stui.net",
+        "https://api.selfactor.io",
         key.head(),
     )
     .unwrap();
@@ -609,7 +609,7 @@ fn an_unconfigured_agent_is_a_distinct_line_on_a_successful_whoami() {
     write_whoami(
         &mut out,
         &whoami_fixture(false),
-        "https://api.stui.net",
+        "https://api.selfactor.io",
         "cwc_key_x",
     )
     .unwrap();

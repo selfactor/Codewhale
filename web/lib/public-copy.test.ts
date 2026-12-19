@@ -31,7 +31,7 @@ describe("public website copy contracts", () => {
     const footer = readFileSync(new URL("../components/footer.tsx", import.meta.url), "utf8");
 
     expect(footer).not.toContain("App preview");
-    expect(footer).not.toContain("app.stui.net");
+    expect(footer).not.toContain("app.selfactor.io");
 
     // Account entry is a real, working flow (sign-in and registration), so
     // the chrome may name it. It must never call the app a "preview" or bake
@@ -41,7 +41,7 @@ describe("public website copy contracts", () => {
       "fr", "de", "ca", "hi", "tr", "it", "pl", "ar",
     ]) {
       const values = Object.values(getChrome(locale)).join("\n");
-      expect(values, `${locale} chrome`).not.toContain("app.stui.net");
+      expect(values, `${locale} chrome`).not.toContain("app.selfactor.io");
       expect(values, `${locale} chrome`).not.toMatch(/App preview/);
     }
     expect(EN_CHROME.footerLicense).toBe("MIT license");

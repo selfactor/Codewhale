@@ -52,7 +52,7 @@ Selfactor TUI 不会轮询公开仓库。如果要使用单独审查过的目录
 
 较早的 CLI 版本（例如 `v0.10.2`）内置了较旧的 Computer Use 副本。在这些旧版本上，请按[直接 MCP 配置指南](https://github.com/selfactor/stui-cu-plugin#stui-cli-setup)操作（先禁用已启用的内置插件），或升级 Selfactor TUI 以从目录安装插件包。内置插件包不能通过用户插件命令进行更新或卸载。
 
-Computer Use 拥有独立的[发布版本](https://github.com/selfactor/stui-cu-plugin/releases)和[贡献指南](https://github.com/selfactor/stui-cu-plugin/blob/main/CONTRIBUTING.md)。请按[安装配置指南](https://stui.net/computer-use)单独安装原生 Mac 助手，以配置系统权限及暂停／停止（Pause/Stop）控制。助手版本、插件包版本与引擎版本各自独立；它们同时存在并不代表该组合已通过适配验证。
+Computer Use 拥有独立的[发布版本](https://github.com/selfactor/stui-cu-plugin/releases)和[贡献指南](https://github.com/selfactor/stui-cu-plugin/blob/main/CONTRIBUTING.md)。请按[安装配置指南](https://tui.selfactor.io/computer-use)单独安装原生 Mac 助手，以配置系统权限及暂停／停止（Pause/Stop）控制。助手版本、插件包版本与引擎版本各自独立；它们同时存在并不代表该组合已通过适配验证。
 
 ## Chromewhale
 

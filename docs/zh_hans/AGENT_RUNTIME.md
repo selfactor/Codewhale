@@ -150,7 +150,7 @@ Selfactor TUI 应当在**形态**上与 Claude Code 收敛，而不是在品牌�
 - `STUI_HOME` 设为每次运行全新的目录；
 - `STUI_SECRET_BACKEND=file`；
 - `STUI_MCP_CONFIG` 指向一个为每次运行生成的 MCP JSON 文件，其中只包含 harness 提供的任务服务器（`{"mcpServers":{"task-tools":{"url":""}}}`；`mcpServers` 别名以及基于 URL 的 Streamable HTTP / SSE 传输已经存在）；
-- `STUI_MEMORY=false` 和 `STUI_TELEMETRY=false`。0.9.12 的源码默认开启用量计数，并提供退出开关。每个封闭的 harness 都要显式设置这个运行级的关闭开关，这样测试就不会从全新或复用的 home 中采集或发送数据。普通的已启用会话会把聚合计数发送到一个端点（`https://telemetry.stui.net/v1/telemetry`，即随发行版附带的默认值），而不是本地文件。这是一条硬底线：环境变量中显式的 "off" 优先于 `--telemetry true` 和配置里的 `telemetry = true`。如果 harness 希望已启用的 home 继续在本地缓冲、而不联系任何地方，请改为设置 `STUI_TELEMETRY_ENDPOINT=`（留空）。参见 [`docs/TELEMETRY.md`](./TELEMETRY.md)；
+- `STUI_MEMORY=false` 和 `STUI_TELEMETRY=false`。0.9.12 的源码默认开启用量计数，并提供退出开关。每个封闭的 harness 都要显式设置这个运行级的关闭开关，这样测试就不会从全新或复用的 home 中采集或发送数据。普通的已启用会话会把聚合计数发送到一个端点（`https://telemetry.selfactor.io/v1/telemetry`，即随发行版附带的默认值），而不是本地文件。这是一条硬底线：环境变量中显式的 "off" 优先于 `--telemetry true` 和配置里的 `telemetry = true`。如果 harness 希望已启用的 home 继续在本地缓冲、而不联系任何地方，请改为设置 `STUI_TELEMETRY_ENDPOINT=`（留空）。参见 [`docs/TELEMETRY.md`](./TELEMETRY.md)；
 - 仅当 harness 提供受信任的 `http://` 拦截端点时，才设置 `STUI_ALLOW_INSECURE_HTTP=1`（容器/隧道端点并不总是回环地址）；
 - 调用方提供时，再加上 `--append-system-prompt` 和 `--disallowed-tools`。
 

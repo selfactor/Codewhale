@@ -76,12 +76,12 @@ describe("public security boundaries", () => {
       MAINTAINER_TOKEN: "local-fixture-token-0123456789-abcdefghij",
     });
 
-    const response = await adminPost(new Request("https://stui.net/api/admin/post", {
+    const response = await adminPost(new Request("https://tui.selfactor.io/api/admin/post", {
       method: "POST",
       headers: {
         "content-type": "application/json",
         cookie: "mt_sid=test-session",
-        origin: "https://stui.net",
+        origin: "https://tui.selfactor.io",
       },
       body: JSON.stringify({ action: "discard", draftKey: "agent:state:latest" }),
     }));
@@ -126,12 +126,12 @@ describe("public security boundaries", () => {
       GITHUB_REPO: "selfactor/stui",
     });
 
-    const response = await adminPost(new Request("https://stui.net/api/admin/post", {
+    const response = await adminPost(new Request("https://tui.selfactor.io/api/admin/post", {
       method: "POST",
       headers: {
         "content-type": "application/json",
         cookie: "mt_sid=test-session",
-        origin: "https://stui.net",
+        origin: "https://tui.selfactor.io",
       },
       body: JSON.stringify({
         action: "post",

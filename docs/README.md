@@ -1,7 +1,7 @@
 # Selfactor TUI documentation
 
 Start with the [user guide](GUIDE.md). The website renders a subset of these
-pages at [stui.net/docs](https://stui.net/en/docs); the Markdown here
+pages at [tui.selfactor.io/docs](https://tui.selfactor.io/en/docs); the Markdown here
 is the source. Translations live in [`id/`](id) and [`zh_hans/`](zh_hans).
 
 ## Get started

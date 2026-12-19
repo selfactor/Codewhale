@@ -2,7 +2,7 @@
 
 > 阅读简体中文版：[zh_hans/CNB_MIRROR.md](zh_hans/CNB_MIRROR.md)。
 
-`cnb.cool/stui.net/stui` is a one-way mirror of this
+`cnb.cool/tui.selfactor.io/stui` is a one-way mirror of this
 GitHub repository for users on networks where GitHub is slow or blocked
 (primarily mainland China). The mirror receives every push to `main` and
 each `v*` release tag after its complete GitHub Release is published. The
@@ -115,12 +115,12 @@ should have both the new commit on `main` and the new tag:
 
 ```bash
 # Quick check: does the new tag exist on CNB?
-git ls-remote https://cnb.cool/stui.net/stui.git \
+git ls-remote https://cnb.cool/tui.selfactor.io/stui.git \
     refs/tags/vX.Y.Z
 
 # Quick check: is CNB's main at the same commit as origin/main?
 gh_main=$(git ls-remote https://github.com/selfactor/stui.git refs/heads/main | awk '{print $1}')
-cnb_main=$(git ls-remote https://cnb.cool/stui.net/stui.git refs/heads/main | awk '{print $1}')
+cnb_main=$(git ls-remote https://cnb.cool/tui.selfactor.io/stui.git refs/heads/main | awk '{print $1}')
 test "$gh_main" = "$cnb_main" && echo "in sync" || echo "DIVERGED: gh=$gh_main cnb=$cnb_main"
 ```
 
@@ -228,7 +228,7 @@ Users behind GitHub-blocking networks can also select a source explicitly:
 
 - **`cargo install`** from the CNB mirror:
   ```bash
-  cargo install --git https://cnb.cool/stui.net/stui --tag vX.Y.Z stui-cli --locked
+  cargo install --git https://cnb.cool/tui.selfactor.io/stui --tag vX.Y.Z stui-cli --locked
   ```
   The current `stui` binary runs the TUI in-process. Cargo users who want
   the optional short command can add a `codew` symlink beside it; a separate
@@ -264,7 +264,7 @@ Users behind GitHub-blocking networks can also select a source explicitly:
 For a stable install, clone `main` or a release tag from:
 
 ```bash
-https://cnb.cool/stui.net/stui.git
+https://cnb.cool/tui.selfactor.io/stui.git
 ```
 
 The mirror receives `main` and release tags. GitHub

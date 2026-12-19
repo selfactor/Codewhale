@@ -33,7 +33,7 @@ const EN: DocsPageDict = {
       title: "Sign in on the web",
       blocks: [
         {
-          p: "With an existing account, open `app.stui.net/login` and choose how to continue: Continue with GitHub, Continue with Google, or Continue with email. For email, Selfactor TUI sends a code or a link to your address, depending on how sign-in is set up; follow it to finish. The page needs JavaScript.",
+          p: "With an existing account, open `app.selfactor.io/login` and choose how to continue: Continue with GitHub, Continue with Google, or Continue with email. For email, Selfactor TUI sends a code or a link to your address, depending on how sign-in is set up; follow it to finish. The page needs JavaScript.",
         },
         {
           note: "The hosted browser app is closed. Its sign-in page is available to approve a request from the desktop app.",
@@ -129,7 +129,7 @@ const EN: DocsPageDict = {
           p: "Today you do this in one of two places. In the desktop app, open Settings, Account, Data & privacy. Press Export my data to save a copy, or Schedule account deletion to start deletion. After 30 days Selfactor TUI can permanently delete the account, and you can cancel before deletion starts. Files on your computer stay there.",
         },
         {
-          p: "From any surface, you can also email help@stui.net and ask for an export or a deletion.",
+          p: "From any surface, you can also email help@tui.selfactor.io and ask for an export or a deletion.",
         },
       ],
     },
@@ -138,7 +138,7 @@ const EN: DocsPageDict = {
       title: "The full app guide",
       blocks: [
         {
-          p: "The step-by-step guide to the desktop app, including everything it shows when you sign in, is at [docs.stui.net](https://docs.stui.net).",
+          p: "The step-by-step guide to the desktop app, including everything it shows when you sign in, is at [docs.selfactor.io](https://docs.selfactor.io).",
         },
       ],
     },
@@ -216,7 +216,7 @@ const ZH: DocsPageDict = {
       title: "在网页登录",
       blocks: [
         {
-          p: "已有账户时，打开 `app.stui.net/login`，选择登录方式：使用 GitHub 继续、使用 Google 继续，或使用邮箱继续。选择邮箱时，Selfactor TUI 会根据登录的设置向你的地址发送验证码或链接，按提示完成即可。该页面需要 JavaScript。",
+          p: "已有账户时，打开 `app.selfactor.io/login`，选择登录方式：使用 GitHub 继续、使用 Google 继续，或使用邮箱继续。选择邮箱时，Selfactor TUI 会根据登录的设置向你的地址发送验证码或链接，按提示完成即可。该页面需要 JavaScript。",
         },
         {
           note: "托管的浏览器应用尚未开放。你仍可在网页登录页批准从桌面应用发起的登录请求。",
@@ -312,7 +312,7 @@ const ZH: DocsPageDict = {
           p: "目前有两个途径。在桌面应用中打开设置、账户、数据与隐私：点击导出我的数据可保存一份副本，点击安排账户删除即可开始删除。30 天后 Selfactor TUI 可以永久删除账户，在删除开始前你可以取消。你电脑上的文件会保留。",
         },
         {
-          p: "你也可以在任何入口发邮件到 help@stui.net，请求导出或删除。",
+          p: "你也可以在任何入口发邮件到 help@tui.selfactor.io，请求导出或删除。",
         },
       ],
     },
@@ -321,7 +321,7 @@ const ZH: DocsPageDict = {
       title: "完整的应用指南",
       blocks: [
         {
-          p: "桌面应用的分步指南，包括登录时界面显示的所有内容，见 [docs.stui.net](https://docs.stui.net)。",
+          p: "桌面应用的分步指南，包括登录时界面显示的所有内容，见 [docs.selfactor.io](https://docs.selfactor.io)。",
         },
       ],
     },

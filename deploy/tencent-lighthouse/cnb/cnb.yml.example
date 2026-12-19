@@ -40,7 +40,7 @@ main:
 
             LIGHTHOUSE_SSH_PORT="${LIGHTHOUSE_SSH_PORT:-22}"
             STUI_REPO_BRANCH="${STUI_REPO_BRANCH:-main}"
-            STUI_REPO_URL="${STUI_REPO_URL:-https://cnb.cool/stui.net/stui.git}"
+            STUI_REPO_URL="${STUI_REPO_URL:-https://cnb.cool/tui.selfactor.io/stui.git}"
 
             install -m 700 -d ~/.ssh
             printf '%s\n' "$LIGHTHOUSE_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519

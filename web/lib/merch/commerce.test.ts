@@ -221,7 +221,7 @@ describe("checkout and durable payment receipts", () => {
 
 describe("manual supplier handoff", () => {
   async function paid(live = false) {
-    if (live) { config.mode = "live"; config.siteOrigin = "https://stui.net"; env.MERCH_CONFIG_JSON = JSON.stringify(config); env.MERCH_STRIPE_KEY = "sk_live_fixture"; currentSession.livemode = true; }
+    if (live) { config.mode = "live"; config.siteOrigin = "https://tui.selfactor.io"; env.MERCH_CONFIG_JSON = JSON.stringify(config); env.MERCH_STRIPE_KEY = "sk_live_fixture"; currentSession.livemode = true; }
     const quote = await checkout(); currentSession.payment_status = "paid"; await event(); return quote;
   }
   it("refuses unpaid and test-mode supplier creation", async () => {
@@ -229,7 +229,7 @@ describe("manual supplier handoff", () => {
     await expect(operatorAction(env, { action: "submit", orderId: quote.quoteId })).rejects.toThrow();
     currentSession.payment_status = "paid"; await event();
     await expect(operatorAction(env, { action: "submit", orderId: quote.quoteId, confirmation: "CREATE_UNPAID_SUPPLIER_ORDER" })).rejects.toThrow();
-    config.mode = "live"; config.siteOrigin = "https://stui.net"; config.supplierSubmissionEnabled = true; env.MERCH_CONFIG_JSON = JSON.stringify(config);
+    config.mode = "live"; config.siteOrigin = "https://tui.selfactor.io"; config.supplierSubmissionEnabled = true; env.MERCH_CONFIG_JSON = JSON.stringify(config);
     await expect(operatorAction(env, { action: "submit", orderId: quote.quoteId, confirmation: "CREATE_UNPAID_SUPPLIER_ORDER" })).rejects.toThrow();
   });
   it("previews frozen SKU/art/address without forwarding contributor identity", async () => {

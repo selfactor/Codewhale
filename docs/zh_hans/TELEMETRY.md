@@ -11,7 +11,7 @@
 
 Selfactor TUI 不会收集对话、代码、提示词、文件、文件/仓库/分支名称、自定义/私有模型名称或凭据。它不发送任何按回合或按工具的时间线。它只发送封闭的聚合 schema v4：版本和平台类别、会话时长/结果、内置提供商 ID、`model_usage`（仅限内置公开目录中的模型 ID，自定义/私有/本地模型映射为 `"other"`，以及汇总 token 数量与回合耗时分桶）、`tool_usage`（封闭列表中的内置工具名或 `"mcp"`/`"other"` 及调用/错误计数；`Git`、`Run`、`Web`、`tasks`、`automation`、`github` 等操作族调用按具体操作名上报，例如 `git_status` 或 `task_gate_run`）、功能/错误计数器，以及一个每 90 天轮换一次的随机安装 id。完整字段定义见英文原文 [TELEMETRY.md](../TELEMETRY.md)。
 
-**现在有了一个真实的端点。** 已启用的会话会将其批次发送到第一方采集服务 `https://telemetry.stui.net/v1/telemetry`，这也是 `telemetry_endpoint` 的出厂默认值。该服务是什么、存储什么、结构上不可能存储什么，都在下面的"端点做什么"一节中说明。
+**现在有了一个真实的端点。** 已启用的会话会将其批次发送到第一方采集服务 `https://telemetry.selfactor.io/v1/telemetry`，这也是 `telemetry_endpoint` 的出厂默认值。该服务是什么、存储什么、结构上不可能存储什么，都在下面的"端点做什么"一节中说明。
 
 **要想不向任何地方发送任何内容，请关闭遥测**（见"关闭遥测"）。想保持启用但不联系任何人，请设置 `telemetry_endpoint = ""`：此时批次会被追加到你本机的 `$STUI_HOME/telemetry/dryrun.jsonl`，与服务器本会收到的内容逐字节一致，而且永远不会构造任何 HTTP 客户端。这个文件就是你对照现实审计本文档的方式。
 
@@ -66,7 +66,7 @@ Selfactor TUI 没有恢复出厂设置命令，因此本文档也不会声称有
 
 没有启动时 flush、会话中途 flush、按回合 flush 或按工具调用 flush。每次网络关闭 flush 都会在执行前立即从磁盘重新解析你的设置，因此从另一个终端写入的 `stui config set telemetry false` 会阻止一个已经在运行的会话的 flush。
 
-一次 flush 就是对已解析端点的一次 **`POST`**——默认是 `https://telemetry.stui.net/v1/telemetry`。请求携带 `content-type: application/json` 头、`user-agent: stui-telemetry/<app_version>` 头，以及批次主体。仅此而已：没有 cookie（HTTP 客户端在构建时就没有可禁用的 cookie jar）、没有重定向（直接拒绝）、没有 `Authorization` 头、没有自定义头、没有查询字符串。响应主体被丢弃不读；只查看状态类别。
+一次 flush 就是对已解析端点的一次 **`POST`**——默认是 `https://telemetry.selfactor.io/v1/telemetry`。请求携带 `content-type: application/json` 头、`user-agent: stui-telemetry/<app_version>` 头，以及批次主体。仅此而已：没有 cookie（HTTP 客户端在构建时就没有可禁用的 cookie jar）、没有重定向（直接拒绝）、没有 `Authorization` 头、没有自定义头、没有查询字符串。响应主体被丢弃不读；只查看状态类别。
 
 远程端点必须使用 `https://`。要在本机记录请求，请直接使用回环 IP 地址，例如 `http://127.0.0.1:8080/` 或 `http://[::1]:8080/`。客户端拒绝 `localhost` 等本地主机名，也拒绝带凭据、查询字符串或片段的 URL。端点被拒绝后不会改用其他地址。
 
@@ -279,7 +279,7 @@ Selfactor TUI 没有恢复出厂设置命令，因此本文档也不会声称有
 
 本节曾是配置任何非回环端点的门槛。端点现在默认已配置，因此这是对已存在服务的描述，而不是对可能存在的服务的承诺。
 
-**它是什么。** `https://telemetry.stui.net/v1/telemetry` ——一个名为 `stui-telemetry-ingest` 的 Cloudflare Worker，其完整源码就在本仓库的 [`telemetry-ingest/`](../../telemetry-ingest/) 中。它是唯一的 schema 与存储权威；浏览器应用可使用只转发主体的同源代理。没有遥测队列或第二套运行时采集器。它只写：Worker 中没有任何东西能回读已存储的内容，查询带外进行：所有者用令牌访问 Cloudflare 的 SQL API，或通过独立的私有 [`telemetry-stats/`](../../telemetry-stats/) Worker，它经账号绑定就地读取数据集，不使用令牌。主机名刻意自描述，因此任何检查自己网络流量的人光看名字就能知道它是什么。
+**它是什么。** `https://telemetry.selfactor.io/v1/telemetry` ——一个名为 `stui-telemetry-ingest` 的 Cloudflare Worker，其完整源码就在本仓库的 [`telemetry-ingest/`](../../telemetry-ingest/) 中。它是唯一的 schema 与存储权威；浏览器应用可使用只转发主体的同源代理。没有遥测队列或第二套运行时采集器。它只写：Worker 中没有任何东西能回读已存储的内容，查询带外进行：所有者用令牌访问 Cloudflare 的 SQL API，或通过独立的私有 [`telemetry-stats/`](../../telemetry-stats/) Worker，它经账号绑定就地读取数据集，不使用令牌。主机名刻意自描述，因此任何检查自己网络流量的人光看名字就能知道它是什么。
 
 **它存储什么。** 本文档中的一切，仅此而已，存放在 Workers Analytics Engine——每个事件一行。`telemetry-ingest/src/schema.ts` 中的校验器是一个**封闭**字段集：批次任意位置的未知键都会以 `400` 拒绝整个批次。未来某个客户端 bug 开始附带路径、提示词或提供商表名时，会被服务器拒绝，而不是被悄悄存储。`telemetry-ingest/test/schema-doc.test.ts` 会从*本文件*中解析出字段名和枚举拼写，并断言与校验器的集合相等；`telemetry-ingest/test/ingest.test.ts` 会发布 Rust 客户端自己钉住的 golden 批次，并断言它被逐字节接受——因此本文档、客户端和端点不会在没有红色测试的情况下彼此漂移。
 

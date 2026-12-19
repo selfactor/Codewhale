@@ -1,6 +1,6 @@
 # stui-web
 
-Documentation and community site for [Selfactor TUI](https://github.com/selfactor/stui) — lives at **stui.net**.
+Documentation and community site for [Selfactor TUI](https://github.com/selfactor/stui) — lives at **tui.selfactor.io**.
 
 Next.js 16 (App Router) + Tailwind, deployed to Cloudflare Workers via [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare). Scheduled upkeep runs as pull requests from `.github/workflows/web-maintainer.yml` (see `maintainer/README.md`).
 

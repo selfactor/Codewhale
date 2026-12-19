@@ -210,7 +210,7 @@ base_url = "https://your-gateway.example/v1"`}
         Turning it off is a saved choice that later versions keep; showing the notice
         never records any acceptance on your behalf. While on, a
         session posts aggregate session, feature, and error counts
-        and closed enums to a first-party endpoint at telemetry.stui.net,
+        and closed enums to a first-party endpoint at telemetry.selfactor.io,
         a Cloudflare Worker whose full source is in the repository. Its storage has no IP,
         country, or geo column, records no request logs,
         and retains records for three months. Counts stay first-party only and are not
@@ -277,11 +277,11 @@ registry = "sparse+https://mirrors.tuna.tsinghua.edu.cn/crates.io-index/"`}
     ),
   },
   {
-    q: "Is stui.net the official site? What about mirrors?",
+    q: "Is tui.selfactor.io the official site? What about mirrors?",
     a: (
       <>
         <p className="mb-2">
-          <strong>stui.net</strong> and <strong>www.stui.net</strong> are the
+          <strong>tui.selfactor.io</strong> and <strong>tui.selfactor.io</strong> are the
           official Selfactor TUI sites, deployed on Cloudflare. The website source is open
           and lives under <code className="inline">web/</code> in the{" "}
           <code className="inline">selfactor/stui</code> repository — anyone can
@@ -518,7 +518,7 @@ base_url = "https://your-gateway.example/v1"`}
     a: (
       <>
         Selfactor TUI 运行时、工作区状态与审计日志保留在你的机器上。Selfactor TUI 默认统计匿名使用量，并在首次启动时告知你。
-        关闭是会被后续版本保留的选择；显示告知绝不会代你记录任何同意。开启时，会话只会把聚合的会话、功能与错误计数以及封闭枚举 POST 到 telemetry.stui.net 上的第一方端点，
+        关闭是会被后续版本保留的选择；显示告知绝不会代你记录任何同意。开启时，会话只会把聚合的会话、功能与错误计数以及封闭枚举 POST 到 telemetry.selfactor.io 上的第一方端点，
         那是一个 Cloudflare Worker，完整源码就在仓库里。
         它的存储中没有 IP、国家或地理位置列，不记录请求日志，保留期固定为三个月。
         计数仅保留在第一方，不转发给任何第三方分析处理方。
@@ -578,11 +578,11 @@ registry = "sparse+https://mirrors.tuna.tsinghua.edu.cn/crates.io-index/"`}
     ),
   },
   {
-    q: "stui.net 是官方网站吗？镜像站点呢？",
+    q: "tui.selfactor.io 是官方网站吗？镜像站点呢？",
     a: (
       <>
         <p className="mb-2">
-          <strong>stui.net</strong> 和 <strong>www.stui.net</strong> 是
+          <strong>tui.selfactor.io</strong> 和 <strong>tui.selfactor.io</strong> 是
           Selfactor TUI 的官方站点，部署在 Cloudflare 上。网站源码存放于{" "}
           <code className="inline">selfactor/stui</code> 仓库的{" "}
           <code className="inline">web/</code> 目录下，任何人都可自行部署为镜像。

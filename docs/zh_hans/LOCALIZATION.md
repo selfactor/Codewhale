@@ -25,7 +25,7 @@
 
 | 状态 | 含义 |
 |--------|---------|
-| **shipped** | 已发布到 stui.net 和/或作为独立 README 发布，或 TUI 语言包与 `en.json` 完全对等 |
+| **shipped** | 已发布到 tui.selfactor.io 和/或作为独立 README 发布，或 TUI 语言包与 `en.json` 完全对等 |
 | **partial** | 已发布但有意不完整；缺的范围回退到英文，且 partial 状态可见 |
 | **planned** | 明确排进下一波 |
 | **deferred** | 承认需要但尚未排期；需要布局 QA、桥接支持或社区推动者 |

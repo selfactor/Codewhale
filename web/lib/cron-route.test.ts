@@ -8,7 +8,7 @@ vi.mock("@/lib/content-watch", () => ({ runLinkCheck: vi.fn(), runSemanticDrift:
 import { GET } from "@/app/api/cron/route";
 
 function request(secret = "wrong", ip = "127.0.0.1") {
-  return new Request("https://stui.net/api/cron?task=nope", {
+  return new Request("https://tui.selfactor.io/api/cron?task=nope", {
     headers: { "x-cron-secret": secret, "CF-Connecting-IP": ip },
   });
 }

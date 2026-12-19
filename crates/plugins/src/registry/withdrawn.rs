@@ -5,7 +5,7 @@ use super::PluginRegistry;
 use crate::types::{LoadedPlugin, PluginScope};
 
 const DESKTOP_ACCOUNT_PLUGINS: &str = "stui-desktop-account-plugins";
-const DESKTOP_ACCOUNT_PLUGINS_MCP_URL: &str = "https://api.stui.net/api/plugins/mcp";
+const DESKTOP_ACCOUNT_PLUGINS_MCP_URL: &str = "https://api.selfactor.io/api/plugins/mcp";
 
 fn is_withdrawn_desktop_bundle(plugin: &LoadedPlugin, expected_root: &Path) -> bool {
     if plugin.scope != PluginScope::User
@@ -117,7 +117,7 @@ mod tests {
 
     use crate::discovery::{DiscoveryConfig, discover_with_config};
 
-    const LEGACY_MCP: &str = r#"{"mcpServers":{"stui-plugins":{"type":"streamable-http","url":"https://api.stui.net/api/plugins/mcp"}}}"#;
+    const LEGACY_MCP: &str = r#"{"mcpServers":{"stui-plugins":{"type":"streamable-http","url":"https://api.selfactor.io/api/plugins/mcp"}}}"#;
 
     fn write_bundle(plugins: &Path, name: &str, mcp: &str, host: &str, marker: bool) {
         let root = plugins.join(name);
@@ -153,10 +153,10 @@ mod tests {
             &plugins,
             super::DESKTOP_ACCOUNT_PLUGINS,
             LEGACY_MCP,
-            "api.stui.net",
+            "api.selfactor.io",
             true,
         );
-        write_bundle(&plugins, "keep-me", LEGACY_MCP, "api.stui.net", true);
+        write_bundle(&plugins, "keep-me", LEGACY_MCP, "api.selfactor.io", true);
         let mut registry = discover_with_config(&config);
         registry.disable(super::DESKTOP_ACCOUNT_PLUGINS).unwrap();
         registry.disable("keep-me").unwrap();
@@ -211,7 +211,7 @@ mod tests {
             &plugins,
             super::DESKTOP_ACCOUNT_PLUGINS,
             LEGACY_MCP,
-            "api.stui.net",
+            "api.selfactor.io",
             false,
         );
         let mut registry = discover_with_config(&config);
@@ -238,7 +238,7 @@ mod tests {
         fs::write(
             renamed.join("plugin.json"),
             format!(
-                r#"{{"$schema":"https://agent-plugins.org/schemas/plugin.json","name":"{}","version":"1.0.0","description":"test","extensions":{{"net.stui":{{"capabilities":{{"network_hosts":["api.stui.net"]}}}}}}}}"#,
+                r#"{{"$schema":"https://agent-plugins.org/schemas/plugin.json","name":"{}","version":"1.0.0","description":"test","extensions":{{"net.stui":{{"capabilities":{{"network_hosts":["api.selfactor.io"]}}}}}}}}"#,
                 super::DESKTOP_ACCOUNT_PLUGINS
             ),
         )
@@ -261,7 +261,7 @@ mod tests {
             &plugins,
             super::DESKTOP_ACCOUNT_PLUGINS,
             LEGACY_MCP,
-            "api.stui.net",
+            "api.selfactor.io",
             true,
         );
         let skill_dir = plugins

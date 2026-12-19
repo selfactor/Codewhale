@@ -8,10 +8,10 @@
 
 **Selfactor TUI, Rust ile yazılmış, bir masaüstü uygulamasında veya terminalinizde kullanabileceğiniz açık kaynaklı bir kodlama ajanıdır. Her modelle çalışır, tek bir görevi birkaç ajana bölebilir ve ajanın her satırını okuyabilirsiniz.**
 
-macOS (Apple silicon veya Intel) ya da Linux x64 için [masaüstü uygulamasını](https://stui.net/install#desktop) indirin veya terminal uygulamasını macOS ya da Linux'a şu komutla kurun (Windows'ta winget kullanın; bkz. [Kurulum](#kurulum)):
+macOS (Apple silicon veya Intel) ya da Linux x64 için [masaüstü uygulamasını](https://tui.selfactor.io/install#desktop) indirin veya terminal uygulamasını macOS ya da Linux'a şu komutla kurun (Windows'ta winget kullanın; bkz. [Kurulum](#kurulum)):
 
 ```bash
-curl -fsSL https://stui.net/install.sh | sh
+curl -fsSL https://tui.selfactor.io/install.sh | sh
 ```
 
 [![Latest release](https://img.shields.io/github/v/release/selfactor/stui?label=release)](https://github.com/selfactor/stui/releases/latest)
@@ -22,7 +22,7 @@ curl -fsSL https://stui.net/install.sh | sh
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](../../LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/37gfS3ksug)
 
-[Web sitesi](https://stui.net) · [Belgeler](../README.md) · [Değişiklik günlüğü](../../CHANGELOG.md) · [Katkıda bulunma](../../CONTRIBUTING.md)
+[Web sitesi](https://tui.selfactor.io) · [Belgeler](../README.md) · [Değişiklik günlüğü](../../CHANGELOG.md) · [Katkıda bulunma](../../CONTRIBUTING.md)
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja-JP.md) · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md) · [한국어](README.ko-KR.md) · [Español](README.es-419.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [繁體中文](README.zh-TW.md) · [हिन्दी](README.hi.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [العربية](README.ar.md) · [Català](README.ca.md)
 
@@ -36,7 +36,7 @@ curl -fsSL https://stui.net/install.sh | sh
 
 ### Masaüstü uygulaması
 
-Selfactor TUI Desktop, macOS (Apple silicon veya Intel) için imzalı ve noter onaylı (notarized) bir disk imajı, Linux x64 için ise bir apt paketi veya AppImage olarak gelir. [stui.net/install](https://stui.net/install#desktop) adresinden indirin. Kendi motorunu içerdiği için terminal uygulamasına ihtiyaç duymaz ve terminalinize bir `stui` komutu eklemez. Selfactor TUI Desktop'ın Windows için indirmesi yoktur. Windows'ta terminal uygulamasını kurun.
+Selfactor TUI Desktop, macOS (Apple silicon veya Intel) için imzalı ve noter onaylı (notarized) bir disk imajı, Linux x64 için ise bir apt paketi veya AppImage olarak gelir. [tui.selfactor.io/install](https://tui.selfactor.io/install#desktop) adresinden indirin. Kendi motorunu içerdiği için terminal uygulamasına ihtiyaç duymaz ve terminalinize bir `stui` komutu eklemez. Selfactor TUI Desktop'ın Windows için indirmesi yoktur. Windows'ta terminal uygulamasını kurun.
 
 ### Terminal uygulaması
 

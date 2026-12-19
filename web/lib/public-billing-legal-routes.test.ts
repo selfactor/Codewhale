@@ -72,7 +72,7 @@ describe("public legal routes and retired pricing", () => {
         expect(document).toContain(locale === "en" ? "October 4, 2026" : "2026年10月4日");
         expect(document).not.toMatch(/Not yet in effect|尚未生效|\[SELLER|\[SUPPORT/);
         expect(document).toContain("Shannon Labs, Inc.");
-        expect(document).toContain('href="mailto:help@stui.net"');
+        expect(document).toContain('href="mailto:help@tui.selfactor.io"');
         expect(document).toContain(`href="/${locale}/legal/terms"`);
         expect(document).toContain(`href="/${locale}/legal/privacy"`);
       }

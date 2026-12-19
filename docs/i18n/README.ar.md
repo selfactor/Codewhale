@@ -8,10 +8,10 @@
 
 **Selfactor TUI وكيل برمجة مفتوح المصدر، مكتوب بلغة Rust، يمكنك استخدامه في تطبيق سطح مكتب أو في طرفيتك. يعمل مع أي نموذج، ويستطيع تقسيم مهمة واحدة على عدة وكلاء، وكل سطر من الوكيل متاح لك لتقرأه.**
 
-نزّل [تطبيق سطح المكتب](https://stui.net/install#desktop) لنظام macOS (Apple silicon أو Intel) أو Linux x64، أو ثبّت تطبيق الطرفية على macOS أو Linux بهذا الأمر (على Windows استخدم winget؛ راجع [التثبيت](#التثبيت)):
+نزّل [تطبيق سطح المكتب](https://tui.selfactor.io/install#desktop) لنظام macOS (Apple silicon أو Intel) أو Linux x64، أو ثبّت تطبيق الطرفية على macOS أو Linux بهذا الأمر (على Windows استخدم winget؛ راجع [التثبيت](#التثبيت)):
 
 ```bash
-curl -fsSL https://stui.net/install.sh | sh
+curl -fsSL https://tui.selfactor.io/install.sh | sh
 ```
 
 [![Latest release](https://img.shields.io/github/v/release/selfactor/stui?label=release)](https://github.com/selfactor/stui/releases/latest)
@@ -22,7 +22,7 @@ curl -fsSL https://stui.net/install.sh | sh
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](../../LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/37gfS3ksug)
 
-[الموقع](https://stui.net) · [التوثيق](../README.md) · [سجل التغييرات](../../CHANGELOG.md) · [المساهمة](../../CONTRIBUTING.md)
+[الموقع](https://tui.selfactor.io) · [التوثيق](../README.md) · [سجل التغييرات](../../CHANGELOG.md) · [المساهمة](../../CONTRIBUTING.md)
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja-JP.md) · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md) · [한국어](README.ko-KR.md) · [Español](README.es-419.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [繁體中文](README.zh-TW.md) · [हिन्दी](README.hi.md) · [Türkçe](README.tr.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Català](README.ca.md)
 
@@ -36,7 +36,7 @@ curl -fsSL https://stui.net/install.sh | sh
 
 ### تطبيق سطح المكتب
 
-يأتي Selfactor TUI Desktop بصورة قرص موقّعة وموثّقة (notarized) لنظام macOS (Apple silicon أو Intel)، وبحزمة apt أو AppImage لنظام Linux x64. نزّله من [stui.net/install](https://stui.net/install#desktop). يتضمن محركه الخاص، فلا يحتاج إلى تطبيق الطرفية، ولا يضيف الأمر `stui` إلى طرفيتك. لا يتوفر تنزيل من Selfactor TUI Desktop لنظام Windows. على Windows، ثبّت تطبيق الطرفية.
+يأتي Selfactor TUI Desktop بصورة قرص موقّعة وموثّقة (notarized) لنظام macOS (Apple silicon أو Intel)، وبحزمة apt أو AppImage لنظام Linux x64. نزّله من [tui.selfactor.io/install](https://tui.selfactor.io/install#desktop). يتضمن محركه الخاص، فلا يحتاج إلى تطبيق الطرفية، ولا يضيف الأمر `stui` إلى طرفيتك. لا يتوفر تنزيل من Selfactor TUI Desktop لنظام Windows. على Windows، ثبّت تطبيق الطرفية.
 
 ### تطبيق الطرفية
 

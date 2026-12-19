@@ -203,7 +203,7 @@ describe("public surface contracts", () => {
     expect(matrix.product.license).toBe("MIT");
     expect(matrix.product.description).toBe(npmPackage.description);
     expect(license).toContain("MIT License");
-    expect(matrix.install.recommended).toBe("curl -fsSL https://stui.net/install.sh | sh");
+    expect(matrix.install.recommended).toBe("curl -fsSL https://tui.selfactor.io/install.sh | sh");
     expect(readme).toContain(matrix.install.recommended);
     expect(Object.keys(npmPackage.bin)).toEqual(matrix.install.binaries);
     expect(matrix.install.channels).toEqual({
@@ -524,7 +524,7 @@ done
     // The destination is now named, and named exactly — a trust claim that says
     // "an endpoint" without saying which one is not a trust claim.
     expect(matrix.trust.telemetry).toContain(
-      "https://telemetry.stui.net/v1/telemetry",
+      "https://telemetry.selfactor.io/v1/telemetry",
     );
     expect(matrix.trust.telemetry).toContain("no IP, country, or geo column");
     expect(matrix.trust.telemetry).toContain("three-month retention");

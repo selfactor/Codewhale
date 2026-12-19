@@ -3581,12 +3581,12 @@ fn validate_verification_url(
 
     let api = Url::parse(api_base).context("invalid Selfactor TUI account API base URL")?;
     let canonical_api = api.scheme() == "https"
-        && api.host_str() == Some("api.stui.net")
+        && api.host_str() == Some("api.selfactor.io")
         && api.port_or_known_default() == Some(443);
     let loopback_api = api.host_str().is_some_and(is_loopback_host);
     if canonical_api {
         if url.scheme() != "https"
-            || !host.eq_ignore_ascii_case("app.stui.net")
+            || !host.eq_ignore_ascii_case("app.selfactor.io")
             || url.port_or_known_default() != Some(443)
         {
             bail!("The Selfactor TUI service returned an untrusted verification origin");

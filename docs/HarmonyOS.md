@@ -24,7 +24,7 @@ want no virtual machine between Selfactor TUI and the device.
 Open a terminal in the subsystem and use the official installer:
 
 ```bash
-curl -fsSL https://stui.net/install.sh | sh
+curl -fsSL https://tui.selfactor.io/install.sh | sh
 "$HOME/.local/bin/stui" --version
 ```
 

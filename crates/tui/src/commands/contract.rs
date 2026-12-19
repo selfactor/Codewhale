@@ -1060,7 +1060,7 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
 // future movable group never names them).
 // ---------------------------------------------------------------------------
 
-const HOSTED_WORK_URL: &str = "https://app.stui.net/work";
+const HOSTED_WORK_URL: &str = "https://app.selfactor.io/work";
 const MAX_GIT_VALUE_BYTES: usize = 4 * 1024;
 
 /// Validated hosted-work Git target (repo slug + checked-out branch).
@@ -8447,7 +8447,7 @@ mod tests {
             assert_eq!(target.branch, "main");
             assert_eq!(
                 target.url,
-                "https://app.stui.net/work?repo=selfactor%2FStui&branch=main"
+                "https://app.selfactor.io/work?repo=selfactor%2FStui&branch=main"
             );
             assert!(!target.url.contains(secret));
             assert!(!target.repo.contains(secret));
@@ -8835,8 +8835,8 @@ mod tests {
 
         // A live advertised link composes without spawning a browser.
         app.remote_control.install_live_link_for_test(
-            "https://app.stui.net/session?run=run-1",
-            Some("https://app.stui.net/settings"),
+            "https://app.selfactor.io/session?run=run-1",
+            Some("https://app.selfactor.io/settings"),
         );
         let link = {
             let mut bundle = app.command_contexts();
@@ -8844,10 +8844,10 @@ mod tests {
             let facet = parts.control.as_deref_mut().expect("control slot");
             facet.remote_link().expect("live link")
         };
-        assert_eq!(link.url, "https://app.stui.net/session?run=run-1");
+        assert_eq!(link.url, "https://app.selfactor.io/session?run=run-1");
         assert_eq!(
             link.computer_url.as_deref(),
-            Some("https://app.stui.net/settings")
+            Some("https://app.selfactor.io/settings")
         );
     }
 
@@ -8877,7 +8877,7 @@ mod tests {
 
     #[test]
     fn control_browser_open_outcome_mapping_is_exact() {
-        let url = "https://app.stui.net/session?run=run-9".to_string();
+        let url = "https://app.selfactor.io/session?run=run-9".to_string();
         assert!(matches!(
             map_browser_open_result(url.clone(), true),
             RemoteOpenOutcome::Opened { url: u } if u == url

@@ -1,5 +1,5 @@
 /**
- * docs-map.ts — canonical documentation registry for stui.net.
+ * docs-map.ts — canonical documentation registry for tui.selfactor.io.
  *
  * Maps every first-class documentation topic area to its repo source file(s)
  * and website route. This is the single source of truth for the docs hub
@@ -491,7 +491,7 @@ export function docTopicHref(topic: DocTopic, locale: string): string {
   return `${REPO_DOCS_BASE}/${source}`;
 }
 
-/** Whether following a topic leaves stui.net for the source document. */
+/** Whether following a topic leaves tui.selfactor.io for the source document. */
 export function docTopicIsExternal(topic: DocTopic): boolean {
   return !topic.hasPage;
 }

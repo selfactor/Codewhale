@@ -37,7 +37,7 @@ describe("FAQPage structured data", () => {
     expect(schema).toEqual({
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      url: "https://stui.net/en/faq",
+      url: "https://tui.selfactor.io/en/faq",
       inLanguage: "en",
       mainEntity: [
         {

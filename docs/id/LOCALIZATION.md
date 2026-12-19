@@ -10,7 +10,7 @@ Dokumen pelacakan kanonik untuk setiap bahasa yang didukung, sedang dibangun, di
 
 | Status | Arti |
 |--------|------|
-| **shipped** | Aktif di stui.net dan/atau diterbitkan sebagai README mandiri / paket TUI |
+| **shipped** | Aktif di tui.selfactor.io dan/atau diterbitkan sebagai README mandiri / paket TUI |
 | **partial** | Rilis tetapi belum mencakup seluruh bagian; dalam proses pengisian |
 | **planned** | Diprioritaskan secara eksplisit untuk gelombang rilis berikutnya |
 | **deferred** | Diakui tetapi belum dijadwalkan; memerlukan pengujian tata letak, dukungan jembatan, atau kontributor komunitas |

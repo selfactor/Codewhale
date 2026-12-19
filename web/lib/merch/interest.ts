@@ -68,7 +68,7 @@ export function interestOriginAllowed(request: Request, env: MerchInterestEnv, d
       if (loopback(configured)) return ["http:", "https:"].includes(configured.protocol) && requestUrl.origin === configured.origin;
       return configured.protocol === "https:";
     }
-    return origin === "https://stui.net" || origin === "https://www.stui.net";
+    return origin === "https://tui.selfactor.io" || origin === "https://tui.selfactor.io";
   } catch { return false; }
 }
 function requireOrigin(request: Request, env: MerchInterestEnv) {

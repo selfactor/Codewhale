@@ -280,7 +280,7 @@ describe("cloud facts transport", () => {
 });
 
 describe("facts response protocol", () => {
-  const req = (headers: Record<string, string> = {}) => new Request("https://stui.net/api/facts/v1/stable", { headers });
+  const req = (headers: Record<string, string> = {}) => new Request("https://tui.selfactor.io/api/facts/v1/stable", { headers });
   async function ok(): Promise<CloudFactsResult> { return { kind: "ok", envelope: fixture, body: JSON.stringify(fixture), etag: await etagFor(fixture), source: "supabase", verified: "verified", keyId: TEST_KEY.keyId }; }
 
   it("serves cacheable GET, conditional 304 and bodyless successful HEAD", async () => {

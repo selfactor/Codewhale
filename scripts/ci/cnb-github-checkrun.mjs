@@ -3,7 +3,7 @@
 // authenticating as the stui-cnb-bridge GitHub App.
 //
 // Secret custody: the App credentials live in the CNB KeyStore repo
-// stui.net/stui-ci-secrets (github-bridge.yml) and are injected as
+// tui.selfactor.io/stui-ci-secrets (github-bridge.yml) and are injected as
 // environment variables via `imports:` in .cnb.yml
 // (https://docs.cnb.cool/en/repo/secret.html). This script reads them from the
 // environment and never logs them. Accepted variable names (first match wins):

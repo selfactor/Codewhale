@@ -178,15 +178,15 @@ test("CNB mirror URLs use the repository that publishes release assets", () => {
       ]);
       assert.equal(
         releaseBaseUrl("0.8.68"),
-        "https://cnb.cool/stui.net/stui/-/releases/download/v0.8.68/",
+        "https://cnb.cool/tui.selfactor.io/stui/-/releases/download/v0.8.68/",
       );
       assert.equal(
         releaseAssetUrl("stui-linux-x64", "0.8.68"),
-        "https://cnb.cool/stui.net/stui/-/releases/download/v0.8.68/stui-linux-x64",
+        "https://cnb.cool/tui.selfactor.io/stui/-/releases/download/v0.8.68/stui-linux-x64",
       );
       assert.equal(
         checksumManifestUrl("0.8.68"),
-        "https://cnb.cool/stui.net/stui/-/releases/download/v0.8.68/stui-artifacts-sha256.txt",
+        "https://cnb.cool/tui.selfactor.io/stui/-/releases/download/v0.8.68/stui-artifacts-sha256.txt",
       );
     } finally {
       for (const key of keys) {

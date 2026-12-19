@@ -73,7 +73,7 @@ export interface DesktopDownload {
   url: string;
 }
 
-const DOWNLOAD_ORIGINS = ["https://github.com/selfactor/", "https://downloads.stui.net/"];
+const DOWNLOAD_ORIGINS = ["https://github.com/selfactor/", "https://downloads.selfactor.io/"];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -91,7 +91,7 @@ const SAFE_URL = /^https:\/\/[A-Za-z0-9.-]+(?::\d+)?(?:\/[A-Za-z0-9._~%+\-/]*)?$
 const APT_TOKEN = /^[a-z0-9][a-z0-9+.-]*$/;
 const KEY_FILE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const KEY_FINGERPRINT = /^[0-9A-F]{40}$/;
-const REPOSITORY_ORIGIN = "https://downloads.stui.net/";
+const REPOSITORY_ORIGIN = "https://downloads.selfactor.io/";
 
 function hasExactKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {
   const actual = Object.keys(value);

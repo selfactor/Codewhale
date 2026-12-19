@@ -40,7 +40,7 @@ What is still open: the largest crates still need to be split
 [#5586](https://github.com/selfactor/stui/issues/5586)), and the desktop
 app is still being completed
 ([#4986](https://github.com/selfactor/stui/issues/4986)); Desktop is
-downloadable for macOS and Linux from `stui.net/app`.
+downloadable for macOS and Linux from `tui.selfactor.io/app`.
 
 ### 2. Every model is a peer
 

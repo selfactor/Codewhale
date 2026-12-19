@@ -106,12 +106,12 @@ function inputUrl(input: string | URL | Request): string {
 }
 
 function adminRequest(body: BodyInit, headers: Record<string, string> = {}): Request {
-  return new Request("https://stui.net/api/admin/post", {
+  return new Request("https://tui.selfactor.io/api/admin/post", {
     method: "POST",
     headers: {
       "content-type": "application/json",
       cookie: "mt_sid=test-session",
-      origin: "https://stui.net",
+      origin: "https://tui.selfactor.io",
       ...headers,
     },
     body,

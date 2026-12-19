@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({}),
 }));
 
-const BASE = "https://downloads.stui.net/desktop";
+const BASE = "https://downloads.selfactor.io/desktop";
 const props: DesktopHeroDownloadProps = {
   mac: [
     { url: `${BASE}/Selfactor TUI-1.2.3-arm64.dmg`, label: "Download for macOS · Apple silicon" },

@@ -6658,7 +6658,7 @@ impl Config {
                     .provider()
                     .credential_help()
                     .credential_url
-                    .unwrap_or("https://app.stui.net/settings?section=api")
+                    .unwrap_or("https://app.selfactor.io/settings?section=api")
             ),
             ProviderKind::Deepseek => {
                 anyhow::bail!(deepseek_missing_key_message())

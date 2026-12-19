@@ -71,7 +71,7 @@ pub const RELEASES_URL: &str =
     "https://api.github.com/repos/selfactor/stui/releases?per_page=100";
 
 /// Base URL of the Stui repository on the CNB mirror platform.
-pub const CNB_REPO_URL: &str = "https://cnb.cool/stui.net/stui";
+pub const CNB_REPO_URL: &str = "https://cnb.cool/tui.selfactor.io/stui";
 
 /// Environment variable that overrides the base URL for release asset downloads.
 pub const RELEASE_BASE_URL_ENV: &str = "STUI_RELEASE_BASE_URL";
@@ -97,7 +97,7 @@ pub const LEGACY_UPDATE_VERSION_ENV: &str = "DEEPSEEK_VERSION";
 /// User-Agent header sent with release metadata requests.
 pub const UPDATE_USER_AGENT: &str = "stui-updater";
 
-const CNB_RELEASE_ASSET_BASE: &str = "https://cnb.cool/stui.net/stui/-/releases/download";
+const CNB_RELEASE_ASSET_BASE: &str = "https://cnb.cool/tui.selfactor.io/stui/-/releases/download";
 const RELEASE_METADATA_TIMEOUT: Duration = Duration::from_secs(5);
 const RELEASE_METADATA_MAX_BYTES: usize = 8 * 1024 * 1024;
 const ERROR_BODY_MAX_BYTES: usize = 4 * 1024;
@@ -857,7 +857,7 @@ mod tests {
 
         assert_eq!(
             release_base_url_from_env("v1.2.3"),
-            Some("https://cnb.cool/stui.net/stui/-/releases/download/v1.2.3".to_string())
+            Some("https://cnb.cool/tui.selfactor.io/stui/-/releases/download/v1.2.3".to_string())
         );
 
         set_release_env(RELEASE_BASE_URL_ENV, "https://explicit.example.com");
@@ -1099,11 +1099,11 @@ mod tests {
     fn cnb_release_base_url_includes_tag_directory() {
         assert_eq!(
             cnb_release_base_url("0.8.47"),
-            "https://cnb.cool/stui.net/stui/-/releases/download/v0.8.47"
+            "https://cnb.cool/tui.selfactor.io/stui/-/releases/download/v0.8.47"
         );
         assert_eq!(
             cnb_release_base_url("v0.8.47"),
-            "https://cnb.cool/stui.net/stui/-/releases/download/v0.8.47"
+            "https://cnb.cool/tui.selfactor.io/stui/-/releases/download/v0.8.47"
         );
     }
 

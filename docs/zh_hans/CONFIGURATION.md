@@ -561,11 +561,11 @@ update_uri = "https://internal.mirror.example/stui/releases/latest"
 
 #### 更新后的新内容提示
 
-Selfactor TUI 版本升级后第一次启动时，会提示一次，并链接到 stui.net 上该版本的发布说明：
+Selfactor TUI 版本升级后第一次启动时，会提示一次，并链接到 tui.selfactor.io 上该版本的发布说明：
 
 ```text
 已更新到 0.10.2。包含 12 项新功能、31 项修复和 8 项其他改动。
-发布说明：https://stui.net/zh/changelog/0.10.2
+发布说明：https://tui.selfactor.io/zh/changelog/0.10.2
 ```
 
 数量来自编译进二进制的更新日志。Added 或 New 下的条目计为新功能；Fixed、Security 和 Latest fixes 计为修复；Contributors、Thanks、Community 以及 Known limits/issues 不计入；其余各节计为其他改动。链接使用你的界面语言(中文为 `zh`)，网站没有该语言时使用英文。
@@ -886,7 +886,7 @@ stui config migrate --prefer table       # resolve a conflict: keep the table va
 - `STUI_MEMORY`(`1|on|true|yes|y|enabled` 开启用户记忆)
 - `STUI_MEMORY_PATH`
 - `STUI_TELEMETRY` / `DEEPSEEK_TELEMETRY`(旧别名)——匿名使用计数在当前源码中默认开启，并附有说明 Selfactor TUI 为唯一第一方收集方的告知，以及简便且持久的退出方式。此前已明确拒绝的选择继续保持关闭。接受 `0|1|true|false|yes|no|on|off|enabled|disabled`。显式 "off" 是**底线**：它胜过 `--telemetry true` 和配置里的 `telemetry = true`，而此列表无法读取的值也解析为 off，因为杀开关(kill switch)里的拼写错误绝不能解析为 "on"。见 [`TELEMETRY.md`](TELEMETRY.md)。
-- `STUI_TELEMETRY_ENDPOINT` / `DEEPSEEK_TELEMETRY_ENDPOINT`(旧别名)——`https://`,或仅对 loopback 的普通 `http://`。覆盖配置文件。未设置时选择随附默认 `https://telemetry.stui.net/v1/telemetry`;设置为**空字符串**会把批次路由到本地 dry-run 文件，不联系任何人。无论哪种方式，它只决定会话发送到哪里——不能覆盖选择退出。
+- `STUI_TELEMETRY_ENDPOINT` / `DEEPSEEK_TELEMETRY_ENDPOINT`(旧别名)——`https://`,或仅对 loopback 的普通 `http://`。覆盖配置文件。未设置时选择随附默认 `https://telemetry.selfactor.io/v1/telemetry`;设置为**空字符串**会把批次路由到本地 dry-run 文件，不联系任何人。无论哪种方式，它只决定会话发送到哪里——不能覆盖选择退出。
 - `STUI_ALLOW_SHELL`(`1`/`true` 启用)
 - `STUI_APPROVAL_POLICY`(`on-request|untrusted|never`)
 - `STUI_SANDBOX_MODE`(`read-only|workspace-write|danger-full-access|external-sandbox`)
@@ -1279,7 +1279,7 @@ DeepSeek V4 前缀缓存让 token 标签变得重要。这些数量保持分离�
 
 - `edenai` 网关：选择 `provider = "edenai"`；`[providers.edenai]` 默认 `https://api.edenai.run/v3` 和 `deepseek/deepseek-v4-pro`。接受 `EDENAI_API_KEY`、`EDENAI_BASE_URL` 和 `EDENAI_MODEL`。Eden AI 记录的欧盟端点用 `EDENAI_BASE_URL = "https://api.eu.edenai.run/v3"`；默认 `deepseek/deepseek-v4-pro` 只列在全局目录中，所以把欧盟端点与欧盟列表中的模型(如通过 `EDENAI_MODEL` 或 `model` 的 `qwen/deepseek-v4-pro`)配对。该提供商刷新 Eden AI 的 `/models` 目录，但保留模型特有的推理控制不动，因为网关横跨多个模型家族。
 
-- `stui`（Selfactor TUI API）：选择 `provider = "stui"`；`[providers.stui]` 默认 `https://api.stui.net/v1` 和 `deepseek/deepseek-v4-pro`。凭据是带有 `models:infer` 作用域的 Selfactor TUI 账号 API key（`cwc_key_…`），读取自 `STUI_API_KEY` 或 `stui` 机密存储槽位；`stui account api-keys create --name <name> --use` 会创建一个并保存到本地。`STUI_API_BASE` 覆盖源地址，除 loopback 外必须是 HTTPS。模型目录是该账号自己经认证的 `GET /v1/models`：id 形如 `provider/model`，每一行都会声明它的线协议（`chat-completions` → `/v1/chat/completions`，`anthropic-messages` → `/v1/messages`，`responses` → `/v1/responses`）。用 `stui account keys set <provider>` 连接底层提供商的 key。
+- `stui`（Selfactor TUI API）：选择 `provider = "stui"`；`[providers.stui]` 默认 `https://api.selfactor.io/v1` 和 `deepseek/deepseek-v4-pro`。凭据是带有 `models:infer` 作用域的 Selfactor TUI 账号 API key（`cwc_key_…`），读取自 `STUI_API_KEY` 或 `stui` 机密存储槽位；`stui account api-keys create --name <name> --use` 会创建一个并保存到本地。`STUI_API_BASE` 覆盖源地址，除 loopback 外必须是 HTTPS。模型目录是该账号自己经认证的 `GET /v1/models`：id 形如 `provider/model`，每一行都会声明它的线协议（`chat-completions` → `/v1/chat/completions`，`anthropic-messages` → `/v1/messages`，`responses` → `/v1/responses`）。用 `stui account keys set <provider>` 连接底层提供商的 key。
 
 - `concentrate` 网关：选择 `provider = "concentrate"`；`[providers.concentrate]` 默认 `https://api.concentrate.ai/v1` 和 `deepseek-v4-pro`，使用 OpenAI Responses 线协议。接受 `CONCENTRATE_API_KEY`、`CONCENTRATE_BASE_URL` 和 `CONCENTRATE_MODEL`。模型 id 原样透传（`gpt-5.6-sol`、`openai/gpt-5.6-sol`，或网关路由器用的 `concentrate/auto`）。仅支持 BYOK；见 [PROVIDERS.md](PROVIDERS.md)。
 
@@ -1304,7 +1304,7 @@ DeepSeek V4 前缀缓存让 token 标签变得重要。这些数量保持分离�
 
 - `telemetry`（bool，可选）：匿名使用计数，**默认 `true`**。第 `6` 版告知说明 Selfactor TUI 为唯一第一方收集方，并说明退出策略；不会替默认用户虚构一次同意。此前已明确退出的选择继续保持关闭。这里的显式 `false` 是持久的*退出*：它会删除随机的安装 id、清空缓冲的和 dry-run 的事件，并留下一个只要该设置为 false 就会被重新声明的 tombstone。它是底线：`--telemetry true` 和 `STUI_TELEMETRY=1` 都会输给它。用 `/settings` 或 `stui config set telemetry true`，可以经由现有的隐私转换流程为新会话显式重新开启计数。`STUI_TELEMETRY`（旧别名 `DEEPSEEK_TELEMETRY`）和 `--telemetry false` 提供作用于单次运行的关闭开关，停止采集和发送，但不擦除所有者的状态。仓库本地的 `.stui/config.toml` 不能设置这个偏好。`stui config telemetry` 显示告知，`stui config get telemetry` 报告偏好和隐私状态。完整 schema 和退出行为：[`TELEMETRY.md`](TELEMETRY.md)。
 
-- `telemetry_endpoint`(字符串，可选)：批次 POST 到哪。保持未设置会选择随附默认 **`https://telemetry.stui.net/v1/telemetry`**——[`TELEMETRY.md`](TELEMETRY.md) 中描述的第一方接入服务，其源码在 `telemetry-ingest/`。这个键只决定*被允许的会话*发送到哪里；它不能覆盖选择退出。把它设为**空字符串**是保持启用且不联系任何人的方式：每个批次随后写入 `$STUI_HOME/telemetry/dryrun.jsonl`，完全不构造 HTTP 客户端，所以你可以读到原本会发送的确切内容。任何其他值直接替换默认值。要求 `https://`;普通 `http://` 只接受直接写出的回环 IP 地址，并且没有环境变量可以覆盖该拒绝。被拒绝的端点会让遥测在本次运行关闭，而不是回退到明文或默认值。用 `STUI_TELEMETRY_ENDPOINT`(旧别名 `DEEPSEEK_TELEMETRY_ENDPOINT`)按进程覆盖，其中空值意味着同样的"不联系任何人"。仓库本地的 `.stui/config.toml` 不能设置它。
+- `telemetry_endpoint`(字符串，可选)：批次 POST 到哪。保持未设置会选择随附默认 **`https://telemetry.selfactor.io/v1/telemetry`**——[`TELEMETRY.md`](TELEMETRY.md) 中描述的第一方接入服务，其源码在 `telemetry-ingest/`。这个键只决定*被允许的会话*发送到哪里；它不能覆盖选择退出。把它设为**空字符串**是保持启用且不联系任何人的方式：每个批次随后写入 `$STUI_HOME/telemetry/dryrun.jsonl`，完全不构造 HTTP 客户端，所以你可以读到原本会发送的确切内容。任何其他值直接替换默认值。要求 `https://`;普通 `http://` 只接受直接写出的回环 IP 地址，并且没有环境变量可以覆盖该拒绝。被拒绝的端点会让遥测在本次运行关闭，而不是回退到明文或默认值。用 `STUI_TELEMETRY_ENDPOINT`(旧别名 `DEEPSEEK_TELEMETRY_ENDPOINT`)按进程覆盖，其中空值意味着同样的"不联系任何人"。仓库本地的 `.stui/config.toml` 不能设置它。
 
 - `allow_shell`(bool，可选)：在交互式 TUI 智能体会话中，省略它会保持 shell 工具可用但带审批提示；设为 `false` 会隐藏 shell 工具。无头、持久任务和其他非交互 profiles 保持保守的省略字段默认，需要 `allow_shell = true` 才暴露 shell。Plan 模式总是隐藏 shell;Full Access 启用 shell 和自动批准。
 

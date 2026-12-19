@@ -22,7 +22,7 @@ import { MAX_ENVELOPE_BYTES, privacySignalHeader, validateEnvelope } from "@/lib
 // deployed route behaved while it was declared has not been checked. The
 // default runtime already has fetch, Request, and TextDecoder.
 
-export const CANONICAL_INGEST_URL = "https://telemetry.stui.net/v1/telemetry";
+export const CANONICAL_INGEST_URL = "https://telemetry.selfactor.io/v1/telemetry";
 const FORWARD_TIMEOUT_MS = 1500;
 
 export function ingestUrl(env: Record<string, string | undefined> = process.env): string | null {

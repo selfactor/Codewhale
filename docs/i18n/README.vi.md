@@ -8,10 +8,10 @@
 
 **Selfactor TUI là agent lập trình mã nguồn mở viết bằng Rust, dùng được trong ứng dụng desktop hoặc trong terminal. Nó hoạt động với mọi mô hình, có thể chia một tác vụ cho nhiều agent, và bạn có thể đọc từng dòng mã của agent.**
 
-Tải [ứng dụng desktop](https://stui.net/install#desktop) cho macOS (Apple silicon hoặc Intel) hoặc Linux x64, hoặc cài ứng dụng terminal trên macOS hay Linux bằng lệnh sau (trên Windows, dùng winget; xem [Cài đặt](#cài-đặt)):
+Tải [ứng dụng desktop](https://tui.selfactor.io/install#desktop) cho macOS (Apple silicon hoặc Intel) hoặc Linux x64, hoặc cài ứng dụng terminal trên macOS hay Linux bằng lệnh sau (trên Windows, dùng winget; xem [Cài đặt](#cài-đặt)):
 
 ```bash
-curl -fsSL https://stui.net/install.sh | sh
+curl -fsSL https://tui.selfactor.io/install.sh | sh
 ```
 
 [![Latest release](https://img.shields.io/github/v/release/selfactor/stui?label=release)](https://github.com/selfactor/stui/releases/latest)
@@ -22,7 +22,7 @@ curl -fsSL https://stui.net/install.sh | sh
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](../../LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/37gfS3ksug)
 
-[Trang web](https://stui.net) · [Tài liệu](../README.md) · [Nhật ký thay đổi](../../CHANGELOG.md) · [Đóng góp](../../CONTRIBUTING.md)
+[Trang web](https://tui.selfactor.io) · [Tài liệu](../README.md) · [Nhật ký thay đổi](../../CHANGELOG.md) · [Đóng góp](../../CONTRIBUTING.md)
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja-JP.md) · [Bahasa Indonesia](README.id.md) · [한국어](README.ko-KR.md) · [Español](README.es-419.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [繁體中文](README.zh-TW.md) · [हिन्दी](README.hi.md) · [Türkçe](README.tr.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [العربية](README.ar.md) · [Català](README.ca.md)
 
@@ -38,7 +38,7 @@ curl -fsSL https://stui.net/install.sh | sh
 
 ### Ứng dụng desktop
 
-Selfactor TUI Desktop được phát hành dưới dạng ảnh đĩa đã ký và notarize cho macOS (Apple silicon hoặc Intel), và dưới dạng gói apt hoặc AppImage cho Linux x64. Tải về từ [stui.net/install](https://stui.net/install#desktop). Ứng dụng có engine riêng nên không cần ứng dụng terminal, và không thêm lệnh `stui` vào terminal của bạn. Selfactor TUI Desktop không có bản tải cho Windows. Trên Windows, hãy cài ứng dụng terminal.
+Selfactor TUI Desktop được phát hành dưới dạng ảnh đĩa đã ký và notarize cho macOS (Apple silicon hoặc Intel), và dưới dạng gói apt hoặc AppImage cho Linux x64. Tải về từ [tui.selfactor.io/install](https://tui.selfactor.io/install#desktop). Ứng dụng có engine riêng nên không cần ứng dụng terminal, và không thêm lệnh `stui` vào terminal của bạn. Selfactor TUI Desktop không có bản tải cho Windows. Trên Windows, hãy cài ứng dụng terminal.
 
 ### Ứng dụng terminal
 

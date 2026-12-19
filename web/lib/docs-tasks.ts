@@ -1,5 +1,5 @@
 /**
- * docs-tasks.ts — the task-based index of stui.net documentation.
+ * docs-tasks.ts — the task-based index of tui.selfactor.io documentation.
  *
  * `docs-map.ts` answers "what topics exist"; this registry answers "I am
  * trying to do X — where do I go". Every task points at a first-party route

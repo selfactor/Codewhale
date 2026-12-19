@@ -19,7 +19,7 @@ export const REPO_LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`;
 export const DISCORD_URL = "https://discord.gg/37gfS3ksug";
 
 /** The hosted Selfactor TUI app (account sign-in / sign-up). */
-export const APP_URL = "https://app.stui.net";
+export const APP_URL = "https://app.selfactor.io";
 export const APP_LOGIN_URL = `${APP_URL}/login`;
 export const APP_SIGNUP_URL = `${APP_URL}/signup`;
 

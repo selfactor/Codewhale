@@ -53,8 +53,8 @@ const fixture: DesktopReleaseFact = {
 };
 
 const APT = {
-  repository: "https://downloads.stui.net/desktop/apt",
-  keyUrl: "https://downloads.stui.net/desktop/apt/stui-archive-keyring.asc",
+  repository: "https://downloads.selfactor.io/desktop/apt",
+  keyUrl: "https://downloads.selfactor.io/desktop/apt/stui-archive-keyring.asc",
   suite: "stable",
   component: "main",
   architecture: "amd64" as const,
@@ -69,7 +69,7 @@ const deb = {
   arch: "x64",
   size: 98_000_000,
   sha256: "d".repeat(64),
-  url: "https://downloads.stui.net/apt/pool/main/c/stui-desktop/stui-desktop_1.2.3_amd64.deb",
+  url: "https://downloads.selfactor.io/apt/pool/main/c/stui-desktop/stui-desktop_1.2.3_amd64.deb",
   apt: APT,
 } as const;
 const appImage = {
@@ -79,7 +79,7 @@ const appImage = {
   arch: "x64",
   size: 105_300_000,
   sha256: APPIMAGE_SHA,
-  url: "https://downloads.stui.net/desktop/Selfactor TUI-1.2.3-x64.AppImage",
+  url: "https://downloads.selfactor.io/desktop/Selfactor TUI-1.2.3-x64.AppImage",
 } as const;
 const withLinux = { ...fixture, assets: [...fixture.assets, deb, appImage] } as DesktopReleaseFact;
 
@@ -286,9 +286,9 @@ describe("the Linux desktop download", () => {
       { ...deb, sha256: "abc" },
       { ...deb, apt: undefined },
       { ...deb, apt: { ...APT, repository: "https://example.com/apt" } },
-      { ...deb, apt: { ...APT, repository: "http://downloads.stui.net/apt" } },
-      { ...deb, apt: { ...APT, keyUrl: "http://downloads.stui.net/k.asc" } },
-      { ...deb, apt: { ...APT, keyUrl: "https://downloads.stui.net/k.asc; rm -rf ~" } },
+      { ...deb, apt: { ...APT, repository: "http://downloads.selfactor.io/apt" } },
+      { ...deb, apt: { ...APT, keyUrl: "http://downloads.selfactor.io/k.asc" } },
+      { ...deb, apt: { ...APT, keyUrl: "https://downloads.selfactor.io/k.asc; rm -rf ~" } },
       { ...deb, apt: { ...APT, package: "stui desktop" } },
       { ...deb, apt: { ...APT, suite: "$(id)" } },
       { ...deb, apt: { ...APT, extra: "x" } },
@@ -300,8 +300,8 @@ describe("the Linux desktop download", () => {
       { ...deb, apt: { ...APT, keyFingerprint: APT.keyFingerprint.slice(1) } },
       { ...deb, apt: { ...APT, keyFingerprint: `${APT.keyFingerprint}0` } },
       { ...deb, apt: { ...APT, keyFingerprint: `${APT.keyFingerprint.slice(0, 39)}G` } },
-      { ...deb, apt: { ...APT, keyUrl: "https://downloads.stui.net/desktop/apt/" } },
-      { ...deb, apt: { ...APT, keyUrl: "https://downloads.stui.net/desktop/apt/.asc" } },
+      { ...deb, apt: { ...APT, keyUrl: "https://downloads.selfactor.io/desktop/apt/" } },
+      { ...deb, apt: { ...APT, keyUrl: "https://downloads.selfactor.io/desktop/apt/.asc" } },
       { ...deb, arch: "arm64" },
       { ...appImage, arch: undefined },
       { ...appImage, kind: "rpm" },
@@ -333,8 +333,8 @@ describe("the Linux desktop download", () => {
     const lines = aptInstallLines(linux.apt!).split("\n");
     expect(lines).toEqual([
       "sudo install -d -m 0755 /etc/apt/keyrings",
-      "curl -fsSL https://downloads.stui.net/desktop/apt/stui-archive-keyring.asc | sudo tee /etc/apt/keyrings/stui-archive-keyring.asc >/dev/null",
-      'echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/stui-archive-keyring.asc] https://downloads.stui.net/desktop/apt stable main" | sudo tee /etc/apt/sources.list.d/stui.list >/dev/null',
+      "curl -fsSL https://downloads.selfactor.io/desktop/apt/stui-archive-keyring.asc | sudo tee /etc/apt/keyrings/stui-archive-keyring.asc >/dev/null",
+      'echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/stui-archive-keyring.asc] https://downloads.selfactor.io/desktop/apt stable main" | sudo tee /etc/apt/sources.list.d/stui.list >/dev/null',
       "sudo apt update && sudo apt install stui-desktop",
     ]);
     expect(lines.join("\n")).not.toContain("gpg");
@@ -497,12 +497,12 @@ describe("no page links to a missing or gone route", () => {
 
   it.each(["", "/en", "/zh", "/ar"])("redirects every merged route permanently to a page that exists, under %s", (prefix) => {
     for (const [segment, target] of Object.entries(PERMANENT_ROUTE_REDIRECTS)) {
-      const res = middleware(new NextRequest(new URL(`https://stui.net${prefix}/${segment}`), {
-        headers: new Headers({ host: "stui.net", "accept-language": "ar" }),
+      const res = middleware(new NextRequest(new URL(`https://tui.selfactor.io${prefix}/${segment}`), {
+        headers: new Headers({ host: "tui.selfactor.io", "accept-language": "ar" }),
       }));
       const locale = prefix.slice(1) || "ar";
       expect(res.status, `${prefix}/${segment}`).toBe(308);
-      expect(res.headers.get("location"), `${prefix}/${segment}`).toBe(`https://stui.net/${locale}${target}`);
+      expect(res.headers.get("location"), `${prefix}/${segment}`).toBe(`https://tui.selfactor.io/${locale}${target}`);
       expect(routeExists(target.replace(/#.*$/, "")), `${target} exists`).toBe(true);
     }
   });

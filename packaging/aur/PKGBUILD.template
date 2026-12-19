@@ -6,7 +6,7 @@ pkgver=@PKGVER@
 pkgrel=@PKGREL@
 pkgdesc='Provider-neutral coding agent for the terminal (prebuilt binary)'
 arch=('x86_64' 'aarch64')
-url='https://stui.net'
+url='https://tui.selfactor.io'
 license=('MIT')
 if [[ "${STUI_INSTALL_COMPILED_HOST:-}" == 1 ]]; then
     license+=('custom:compiled-Bun-runtime')

@@ -57,7 +57,7 @@ body:
         - TUI (terminal interface)
         - CLI command (stui exec, stui doctor, ...)
         - Desktop app
-        - Web (stui web or app.stui.net)
+        - Web (stui web or app.selfactor.io)
         - Plugins / plugin host
         - MCP
         - Other / not sure
@@ -84,7 +84,7 @@ body:
     attributes:
       label: How did you get Selfactor TUI? 获取方式
       options:
-        - Official script (stui.net/install.sh)
+        - Official script (tui.selfactor.io/install.sh)
         - GitHub Releases download
         - Desktop app download
         - npm

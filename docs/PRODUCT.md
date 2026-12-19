@@ -43,7 +43,7 @@ Runtime model: source readiness is not deployment or customer acceptance.
 ## Operating Context
 
 - Install: official GitHub Releases first. New macOS/Linux installs use
-  `curl -fsSL https://stui.net/install.sh | sh`; Windows uses the matching
+  `curl -fsSL https://tui.selfactor.io/install.sh | sh`; Windows uses the matching
   GitHub installer/archive. Existing direct installs use `stui update`.
   npm and Cargo are secondary packaging routes; migration and PATH handling
   follow `docs/INSTALL.md`. `latest` selects a published release, not the source

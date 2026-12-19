@@ -8,10 +8,10 @@
 
 **Selfactor TUI は Rust で書かれたオープンソースのコーディングエージェントで、デスクトップアプリでもターミナルでも使えます。あらゆるモデルで動作し、1 つのタスクを複数のエージェントに分担でき、エージェントのコードはすべて自分で読めます。**
 
-[デスクトップアプリ](https://stui.net/install#desktop) を macOS（Apple silicon または Intel）または Linux x64 向けにダウンロードするか、次のコマンドで macOS または Linux にターミナルアプリをインストールしてください（Windows では winget を使います。[インストール](#インストール)を参照）：
+[デスクトップアプリ](https://tui.selfactor.io/install#desktop) を macOS（Apple silicon または Intel）または Linux x64 向けにダウンロードするか、次のコマンドで macOS または Linux にターミナルアプリをインストールしてください（Windows では winget を使います。[インストール](#インストール)を参照）：
 
 ```bash
-curl -fsSL https://stui.net/install.sh | sh
+curl -fsSL https://tui.selfactor.io/install.sh | sh
 ```
 
 [![Latest release](https://img.shields.io/github/v/release/selfactor/stui?label=release)](https://github.com/selfactor/stui/releases/latest)
@@ -22,7 +22,7 @@ curl -fsSL https://stui.net/install.sh | sh
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](../../LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/37gfS3ksug)
 
-[ウェブサイト](https://stui.net) · [ドキュメント](../README.md) · [変更履歴](../../CHANGELOG.md) · [コントリビュート](../../CONTRIBUTING.md)
+[ウェブサイト](https://tui.selfactor.io) · [ドキュメント](../README.md) · [変更履歴](../../CHANGELOG.md) · [コントリビュート](../../CONTRIBUTING.md)
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md) · [한국어](README.ko-KR.md) · [Español](README.es-419.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [繁體中文](README.zh-TW.md) · [हिन्दी](README.hi.md) · [Türkçe](README.tr.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [العربية](README.ar.md) · [Català](README.ca.md)
 
@@ -38,7 +38,7 @@ curl -fsSL https://stui.net/install.sh | sh
 
 ### デスクトップアプリ
 
-Selfactor TUI Desktop は、macOS（Apple silicon または Intel）向けには署名・公証済みのディスクイメージとして、Linux x64 向けには apt パッケージまたは AppImage として提供されます。[stui.net/install](https://stui.net/install#desktop) からダウンロードしてください。独自のエンジンを内蔵しているためターミナルアプリは不要で、ターミナルに `stui` コマンドも追加しません。Selfactor TUI Desktop には Windows 版のダウンロードはありません。Windows ではターミナルアプリをインストールしてください。
+Selfactor TUI Desktop は、macOS（Apple silicon または Intel）向けには署名・公証済みのディスクイメージとして、Linux x64 向けには apt パッケージまたは AppImage として提供されます。[tui.selfactor.io/install](https://tui.selfactor.io/install#desktop) からダウンロードしてください。独自のエンジンを内蔵しているためターミナルアプリは不要で、ターミナルに `stui` コマンドも追加しません。Selfactor TUI Desktop には Windows 版のダウンロードはありません。Windows ではターミナルアプリをインストールしてください。
 
 ### ターミナルアプリ
 

@@ -2986,7 +2986,7 @@ fn build_default_headers(
         // identifier, and without it OpenRouter creates no app page at all.
         headers.insert(
             HeaderName::from_static("http-referer"),
-            HeaderValue::from_static("https://stui.net"),
+            HeaderValue::from_static("https://tui.selfactor.io"),
         );
         // `X-OpenRouter-Title` is the current display-name header. `X-Title`
         // is only kept for backwards compatibility — OpenRouter still honours

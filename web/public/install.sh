@@ -12,7 +12,7 @@ It also upgrades an earlier Selfactor TUI in the install directory; the old file
 move to ~/.stui/recovery and are kept for 30 days.
 
 Usage:
-  curl -fsSL https://stui.net/install.sh | sh
+  curl -fsSL https://tui.selfactor.io/install.sh | sh
 
 Options:
   --no-modify-path         Do not add the install directory to your shell profile.
@@ -37,9 +37,9 @@ Environment:
                            Skip Linux arm64 glibc compatibility preflight
 
 Examples:
-  curl -fsSL https://stui.net/install.sh | STUI_INSTALL_DIR="$HOME/.local/stui/bin" sh
-  curl -fsSL https://stui.net/install.sh | STUI_VERSION=vX.Y.Z sh
-  curl -fsSL https://stui.net/install.sh | sh -s -- --no-modify-path
+  curl -fsSL https://tui.selfactor.io/install.sh | STUI_INSTALL_DIR="$HOME/.local/stui/bin" sh
+  curl -fsSL https://tui.selfactor.io/install.sh | STUI_VERSION=vX.Y.Z sh
+  curl -fsSL https://tui.selfactor.io/install.sh | sh -s -- --no-modify-path
 USAGE
 }
 
@@ -461,9 +461,9 @@ check_destination() {
 stui install: $destination is not a Selfactor TUI release file this installer can upgrade
 (it is a symlink, belongs to another user, or is a different program). It was not changed.
 To install beside it, choose a fresh directory:
-  curl -fsSL https://stui.net/install.sh | STUI_INSTALL_DIR="\$HOME/.local/stui/bin" sh
+  curl -fsSL https://tui.selfactor.io/install.sh | STUI_INSTALL_DIR="\$HOME/.local/stui/bin" sh
 To move a regular file you own aside and install anyway (it goes to ~/.stui/recovery, not deleted):
-  curl -fsSL https://stui.net/install.sh | STUI_FORCE_REINSTALL=1 sh
+  curl -fsSL https://tui.selfactor.io/install.sh | STUI_FORCE_REINSTALL=1 sh
 EOF
     exit 1
   fi

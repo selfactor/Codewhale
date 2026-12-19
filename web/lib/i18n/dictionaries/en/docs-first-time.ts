@@ -86,7 +86,7 @@ export const docsFirstTime: DocsFirstTimeDict = {
         {
           p: "On a Mac or Linux, paste this command and press Return. It downloads Selfactor TUI, checks the download, and adds Selfactor TUI to your PATH, the list of folders your terminal searches for commands.",
         },
-        { code: "curl -fsSL https://stui.net/install.sh | sh", lang: "macOS · Linux" },
+        { code: "curl -fsSL https://tui.selfactor.io/install.sh | sh", lang: "macOS · Linux" },
         { p: "On Windows, paste this command and press Enter:" },
         { code: "winget install --id HunterBown.Stui --exact --source winget", lang: "Windows" },
         {

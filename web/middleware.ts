@@ -23,16 +23,18 @@ function applySecurityHeaders(res: NextResponse): NextResponse {
 }
 
 /**
- * The one host this site is indexed under. `www` is also bound to this worker
- * as a custom domain, so without this guard the entire site answers on two
- * hosts and every page has a duplicate URL a crawler can reach.
+ * The one host this site is indexed under. `stui.selfactor.io` is also bound
+ * to this worker as a custom domain and redirects here, so without this
+ * guard the entire site answers on two hosts and every page has a duplicate
+ * URL a crawler can reach.
  *
  * This runs before the locale and static-asset branches on purpose: the
- * canonical host has to win for assets and API routes too, or a `www` page
- * keeps pulling subresources from `www` after the document moved.
+ * canonical host has to win for assets and API routes too, or a page on the
+ * redirect host keeps pulling subresources from that host after the
+ * document moved.
  */
-const CANONICAL_HOST = "stui.net";
-const SITE_HOSTS = new Set([CANONICAL_HOST, `www.${CANONICAL_HOST}`]);
+const CANONICAL_HOST = "tui.selfactor.io";
+const SITE_HOSTS = new Set([CANONICAL_HOST, "stui.selfactor.io"]);
 
 function canonicalOriginRedirect(req: NextRequest): NextResponse | null {
   const host = req.headers.get("host");

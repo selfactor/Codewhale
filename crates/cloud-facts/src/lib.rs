@@ -1,4 +1,4 @@
-//! Cloud facts client: fetch `https://stui.net/api/facts/v1/<channel>`,
+//! Cloud facts client: fetch `https://tui.selfactor.io/api/facts/v1/<channel>`,
 //! verify the Ed25519 envelope against the keys pinned in
 //! `stui_config::cloud_facts::keys`, cache it under
 //! `$STUI_HOME/facts/cloud-facts.json`, and install the scoped view as the
@@ -32,7 +32,7 @@ pub mod registry;
 pub use registry::RegistrySettings;
 
 /// `{channel}` is replaced with the channel slug.
-pub const DEFAULT_URL_TEMPLATE: &str = "https://stui.net/api/facts/v1/{channel}";
+pub const DEFAULT_URL_TEMPLATE: &str = "https://tui.selfactor.io/api/facts/v1/{channel}";
 /// Refresh interval for a verified payload (6 h).
 pub const DEFAULT_TTL_SECS: u64 = 6 * 60 * 60;
 /// Bounded HTTP budget.

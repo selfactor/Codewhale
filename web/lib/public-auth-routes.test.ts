@@ -57,13 +57,13 @@ describe("CWC destinations", () => {
   it("hops auth callbacks to the CWC app and preserves the query string", () => {
     expect(APP_AUTH_CALLBACK_URL).toBe(`${APP_URL}/auth/callback`);
     expect(
-      publicAuthCallbackDestination(new URL("https://stui.net/auth/callback?code=abc&state=1")),
+      publicAuthCallbackDestination(new URL("https://tui.selfactor.io/auth/callback?code=abc&state=1")),
     ).toBe(`${APP_AUTH_CALLBACK_URL}?code=abc&state=1`);
     expect(
-      publicAuthCallbackDestination(new URL("https://stui.net/en/auth/callback?code=abc")),
+      publicAuthCallbackDestination(new URL("https://tui.selfactor.io/en/auth/callback?code=abc")),
     ).toBe(`${APP_AUTH_CALLBACK_URL}?code=abc`);
     expect(
-      publicAuthCallbackDestination(new URL("https://stui.net/en/signin")),
+      publicAuthCallbackDestination(new URL("https://tui.selfactor.io/en/signin")),
     ).toBeNull();
   });
 });

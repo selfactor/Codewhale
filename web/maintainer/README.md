@@ -1,7 +1,7 @@
 # Web maintainer
 
 A scheduled GitHub workflow (`.github/workflows/web-maintainer.yml`) that keeps
-stui.net current by opening pull requests. It never pushes to `main`, never
+tui.selfactor.io current by opening pull requests. It never pushes to `main`, never
 deploys and never posts to issues. It is off until the founder enables it.
 
 ## What runs

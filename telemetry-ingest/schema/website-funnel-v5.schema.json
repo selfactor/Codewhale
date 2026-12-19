@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://stui.net/schemas/website-funnel-telemetry-v5.json",
+  "$id": "https://tui.selfactor.io/schemas/website-funnel-telemetry-v5.json",
   "title": "Selfactor TUI website aggregate telemetry v5, notice v7",
   "description": "Generated from telemetry-ingest/src/schema.ts; do not edit the JSON artifact. No content or identity fields.",
   "type": "object",

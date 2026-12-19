@@ -32,14 +32,14 @@ use stui_engine::{
 mod runner_account;
 use runner_account::{Binding, enroll_device};
 
-const PRODUCTION_CONTROL_PLANE: &str = "https://api.stui.net/";
+const PRODUCTION_CONTROL_PLANE: &str = "https://api.selfactor.io/";
 const ENROLLMENT_SECRET_SLOT: &str = "cwc-remote-control-enrollment-v1";
 /// Machine-stable device identity. It outlives individual enrollments so the
 /// control plane can fold every folder enrolled from this terminal into one
 /// computer instead of one row per `/rc`.
 const DEVICE_IDENTITY_SECRET_SLOT: &str = "cwc-remote-control-device-v1";
 /// The only web origin whose session links the terminal will surface or open.
-const APP_ORIGIN_HOST: &str = "app.stui.net";
+const APP_ORIGIN_HOST: &str = "app.selfactor.io";
 const HEARTBEAT_INTERVAL: Duration = Duration::from_secs(25);
 const SYNC_INTERVAL: Duration = Duration::from_millis(1_200);
 const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
@@ -214,9 +214,9 @@ pub struct RemoteAttachment {
 /// they are ever displayed or opened; the terminal never invents one.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RemoteLinks {
-    /// `https://app.stui.net/session?run=<runId>` for the live run.
+    /// `https://app.selfactor.io/session?run=<runId>` for the live run.
     pub run_url: Option<String>,
-    /// `https://app.stui.net/settings?section=workspaces` for this computer.
+    /// `https://app.selfactor.io/settings?section=workspaces` for this computer.
     pub computer_url: Option<String>,
 }
 
@@ -5150,7 +5150,7 @@ fn validate_authorization_url(value: &str, user_code: &str) -> Result<(), String
         .map_err(|_| "Selfactor TUI returned an invalid authorization URL.".to_string())?;
     let pairs = url.query_pairs().collect::<Vec<_>>();
     if url.scheme() != "https"
-        || url.host_str() != Some("app.stui.net")
+        || url.host_str() != Some("app.selfactor.io")
         || url.path() != "/runner/authorize"
         || url.port().is_some()
         || !url.username().is_empty()
@@ -5385,7 +5385,7 @@ mod tests {
 
     #[test]
     fn connect_body_can_carry_an_observed_repo_without_a_path() {
-        let enrollment = fixture_enrollment("https://api.stui.net/");
+        let enrollment = fixture_enrollment("https://api.selfactor.io/");
         let mut start = fixture_start();
         start.git_remote = Some("git@github.com:selfactor/stui.git".to_string());
         let body = connect_runner_body(&enrollment, &start);
@@ -5397,7 +5397,7 @@ mod tests {
     #[test]
     fn live_worker_rejects_reenrollment_authority_switch_before_assignment() {
         let start = fixture_start();
-        let mut current = fixture_enrollment("https://api.stui.net/");
+        let mut current = fixture_enrollment("https://api.selfactor.io/");
         let original_access_token = current.access_token.clone();
         let mut other_account = current.clone();
         other_account.persisted.account_ref = "account_other".to_string();
@@ -6328,7 +6328,7 @@ mod tests {
 
     #[test]
     fn connection_without_links_yields_no_urls() {
-        let enrollment = fixture_enrollment("https://api.stui.net/");
+        let enrollment = fixture_enrollment("https://api.selfactor.io/");
         let start = fixture_start();
         let connection =
             parse_runner_connection(&fixture_connection_response(), &enrollment, &start)
@@ -6340,38 +6340,38 @@ mod tests {
 
     #[test]
     fn connection_links_are_parsed_from_the_runner_lease() {
-        let enrollment = fixture_enrollment("https://api.stui.net/");
+        let enrollment = fixture_enrollment("https://api.selfactor.io/");
         let start = fixture_start();
         let mut value = fixture_connection_response();
-        value["runner"]["runUrl"] = json!("https://app.stui.net/session?run=run_fixture");
+        value["runner"]["runUrl"] = json!("https://app.selfactor.io/session?run=run_fixture");
         value["runner"]["computerUrl"] =
-            json!("https://app.stui.net/settings?section=workspaces");
+            json!("https://app.selfactor.io/settings?section=workspaces");
         let connection = parse_runner_connection(&value, &enrollment, &start)
             .expect("lease with links attaches");
         assert_eq!(
             connection.links.run_url.as_deref(),
-            Some("https://app.stui.net/session?run=run_fixture")
+            Some("https://app.selfactor.io/session?run=run_fixture")
         );
         assert_eq!(
             connection.links.computer_url.as_deref(),
-            Some("https://app.stui.net/settings?section=workspaces")
+            Some("https://app.selfactor.io/settings?section=workspaces")
         );
     }
 
     #[test]
     fn connection_links_off_origin_or_for_another_run_are_dropped_not_fatal() {
-        let enrollment = fixture_enrollment("https://api.stui.net/");
+        let enrollment = fixture_enrollment("https://api.selfactor.io/");
         let start = fixture_start();
         for spoofed in [
-            "http://app.stui.net/session?run=run_fixture",
-            "https://app.stui.net.evil.example/session?run=run_fixture",
+            "http://app.selfactor.io/session?run=run_fixture",
+            "https://app.selfactor.io.evil.example/session?run=run_fixture",
             "https://evil.example/session?run=run_fixture",
-            "https://user:pw@app.stui.net/session?run=run_fixture",
-            "https://app.stui.net:8443/session?run=run_fixture",
-            "https://app.stui.net/session?run=run_fixture#token=abc",
-            "https://app.stui.net/session?run=run_other",
-            "https://app.stui.net/session?run=run_fixture&next=https://evil.example",
-            "https://app.stui.net/logout?run=run_fixture",
+            "https://user:pw@app.selfactor.io/session?run=run_fixture",
+            "https://app.selfactor.io:8443/session?run=run_fixture",
+            "https://app.selfactor.io/session?run=run_fixture#token=abc",
+            "https://app.selfactor.io/session?run=run_other",
+            "https://app.selfactor.io/session?run=run_fixture&next=https://evil.example",
+            "https://app.selfactor.io/logout?run=run_fixture",
             "",
             "not a url",
         ] {
@@ -6401,11 +6401,11 @@ mod tests {
         let with_link = remote_control_banner(
             "account_fixture",
             "runner_fixture",
-            Some("https://app.stui.net/session?run=run_fixture"),
+            Some("https://app.selfactor.io/session?run=run_fixture"),
         );
         assert_eq!(
             with_link,
-            "WEB MIRROR · https://app.stui.net/session?run=run_fixture · /rc stop"
+            "WEB MIRROR · https://app.selfactor.io/session?run=run_fixture · /rc stop"
         );
         let without_link = remote_control_banner("account_fixture", "runner_fixture", None);
         assert_eq!(
@@ -6413,9 +6413,9 @@ mod tests {
             "WEB MIRROR · account account_fixture · runner runner_fixture · /rc stop"
         );
         let notice =
-            remote_control_link_notice("https://app.stui.net/session?run=run_fixture");
+            remote_control_link_notice("https://app.selfactor.io/session?run=run_fixture");
         assert!(notice.starts_with(
-            "Remote control is live at https://app.stui.net/session?run=run_fixture"
+            "Remote control is live at https://app.selfactor.io/session?run=run_fixture"
         ));
         assert!(notice.contains("/rc open"));
         assert!(notice.contains("/rc link"));
@@ -6443,9 +6443,9 @@ mod tests {
                     runtime_chat_relay_challenge: "a".repeat(32),
                 },
                 links: RemoteLinks {
-                    run_url: Some("https://app.stui.net/session?run=run_fixture".to_string()),
+                    run_url: Some("https://app.selfactor.io/session?run=run_fixture".to_string()),
                     computer_url: Some(
-                        "https://app.stui.net/settings?section=workspaces".to_string(),
+                        "https://app.selfactor.io/settings?section=workspaces".to_string(),
                     ),
                 },
             })
@@ -6453,16 +6453,16 @@ mod tests {
         controller.try_next_event().unwrap();
         assert_eq!(
             controller.run_url(),
-            Some("https://app.stui.net/session?run=run_fixture")
+            Some("https://app.selfactor.io/session?run=run_fixture")
         );
         assert_eq!(
             controller.computer_url(),
-            Some("https://app.stui.net/settings?section=workspaces")
+            Some("https://app.selfactor.io/settings?section=workspaces")
         );
         assert!(
             controller
                 .status_line()
-                .contains("open https://app.stui.net/session?run=run_fixture")
+                .contains("open https://app.selfactor.io/session?run=run_fixture")
         );
 
         event_tx.send(RemoteEvent::Stopped).unwrap();
@@ -6545,7 +6545,7 @@ mod tests {
 
     #[test]
     fn attachment_response_validation_fails_closed() {
-        let enrollment = fixture_enrollment("https://api.stui.net/");
+        let enrollment = fixture_enrollment("https://api.selfactor.io/");
         let start = fixture_start();
         let valid = fixture_connection_response();
         assert!(parse_runner_connection(&valid, &enrollment, &start).is_ok());
@@ -7488,16 +7488,16 @@ mod tests {
     fn authorization_url_is_exact_and_cannot_redirect_or_add_parameters() {
         assert!(
             validate_authorization_url(
-                "https://app.stui.net/runner/authorize?user_code=ABCD-EFGH-JKLM",
+                "https://app.selfactor.io/runner/authorize?user_code=ABCD-EFGH-JKLM",
                 "ABCD-EFGH-JKLM",
             )
             .is_ok()
         );
         for spoofed in [
-            "http://app.stui.net/runner/authorize?user_code=ABCD-EFGH-JKLM",
-            "https://app.stui.net.evil.example/runner/authorize?user_code=ABCD-EFGH-JKLM",
-            "https://app.stui.net/runner/authorize?user_code=ABCD-EFGH-JKLM&next=https://evil.example",
-            "https://app.stui.net/runner/authorize?user_code=WRONG-CODE",
+            "http://app.selfactor.io/runner/authorize?user_code=ABCD-EFGH-JKLM",
+            "https://app.selfactor.io.evil.example/runner/authorize?user_code=ABCD-EFGH-JKLM",
+            "https://app.selfactor.io/runner/authorize?user_code=ABCD-EFGH-JKLM&next=https://evil.example",
+            "https://app.selfactor.io/runner/authorize?user_code=WRONG-CODE",
         ] {
             assert!(validate_authorization_url(spoofed, "ABCD-EFGH-JKLM").is_err());
         }

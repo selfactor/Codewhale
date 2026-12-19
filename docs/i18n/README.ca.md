@@ -8,10 +8,10 @@
 
 **Selfactor TUI és un agent de programació de codi obert, escrit en Rust, que pots fer servir en una aplicació d’escriptori o al teu terminal. Funciona amb qualsevol model, pot repartir una tasca entre diversos agents i cada línia de l’agent és teva per llegir-la.**
 
-Baixa l’[aplicació d’escriptori](https://stui.net/install#desktop) per a macOS (Apple silicon o Intel) o Linux x64, o instal·la l’aplicació de terminal a macOS o Linux amb aquesta ordre (a Windows, fes servir winget; consulta [Instal·lació](#installació)):
+Baixa l’[aplicació d’escriptori](https://tui.selfactor.io/install#desktop) per a macOS (Apple silicon o Intel) o Linux x64, o instal·la l’aplicació de terminal a macOS o Linux amb aquesta ordre (a Windows, fes servir winget; consulta [Instal·lació](#installació)):
 
 ```bash
-curl -fsSL https://stui.net/install.sh | sh
+curl -fsSL https://tui.selfactor.io/install.sh | sh
 ```
 
 [![Latest release](https://img.shields.io/github/v/release/selfactor/stui?label=release)](https://github.com/selfactor/stui/releases/latest)
@@ -22,7 +22,7 @@ curl -fsSL https://stui.net/install.sh | sh
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](../../LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/37gfS3ksug)
 
-[Lloc web](https://stui.net) · [Documentació](../README.md) · [Registre de canvis](../../CHANGELOG.md) · [Contribuir](../../CONTRIBUTING.md)
+[Lloc web](https://tui.selfactor.io) · [Documentació](../README.md) · [Registre de canvis](../../CHANGELOG.md) · [Contribuir](../../CONTRIBUTING.md)
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja-JP.md) · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md) · [한국어](README.ko-KR.md) · [Español](README.es-419.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [繁體中文](README.zh-TW.md) · [हिन्दी](README.hi.md) · [Türkçe](README.tr.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [العربية](README.ar.md) · Català
 
@@ -36,7 +36,7 @@ curl -fsSL https://stui.net/install.sh | sh
 
 ### Aplicació d’escriptori
 
-Selfactor TUI Desktop es distribueix com a imatge de disc signada i notaritzada per a macOS (Apple silicon o Intel) i com a paquet apt o AppImage per a Linux x64. Baixa-la des de [stui.net/install](https://stui.net/install#desktop). Inclou el seu propi motor, de manera que no necessita l’aplicació de terminal, i no afegeix cap ordre `stui` al teu terminal. Selfactor TUI Desktop no té baixada per a Windows. A Windows, instal·la l’aplicació de terminal.
+Selfactor TUI Desktop es distribueix com a imatge de disc signada i notaritzada per a macOS (Apple silicon o Intel) i com a paquet apt o AppImage per a Linux x64. Baixa-la des de [tui.selfactor.io/install](https://tui.selfactor.io/install#desktop). Inclou el seu propi motor, de manera que no necessita l’aplicació de terminal, i no afegeix cap ordre `stui` al teu terminal. Selfactor TUI Desktop no té baixada per a Windows. A Windows, instal·la l’aplicació de terminal.
 
 ### Aplicació de terminal
 

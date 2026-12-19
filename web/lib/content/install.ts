@@ -3,14 +3,14 @@
  * Code-owned shell, never translated.
  */
 export const INSTALL_COMMANDS = {
-  shell: "curl -fsSL https://stui.net/install.sh | sh",
+  shell: "curl -fsSL https://tui.selfactor.io/install.sh | sh",
   npm: "npm install -g stui",
   windows: "winget install --id HunterBown.Stui --exact --source winget",
   cargo: "cargo install stui-cli --locked",
 } as const;
 
 export const INSTALL_PAGE_COMMANDS = {
-  noModifyPath: "curl -fsSL https://stui.net/install.sh | sh -s -- --no-modify-path",
+  noModifyPath: "curl -fsSL https://tui.selfactor.io/install.sh | sh -s -- --no-modify-path",
   pathBlock: '# >>> stui PATH >>>\nexport PATH="$HOME/.local/bin:$PATH"\n# <<< stui PATH <<<',
   pathNow: 'export PATH="$HOME/.local/bin:$PATH"; hash -r',
   pathManualBash: "echo 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ~/.bashrc",

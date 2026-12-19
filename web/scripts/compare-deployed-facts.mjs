@@ -10,7 +10,7 @@ import { buildFacts, REPO_ROOT } from "./facts-lib.mjs";
 
 function parseArgs(argv) {
   const out = {
-    baseUrl: "https://stui.net",
+    baseUrl: "https://tui.selfactor.io",
     expectedRevision: process.env.STUI_SOURCE_REVISION || process.env.GITHUB_SHA || null,
     requireCurrent: false,
     attempts: null,

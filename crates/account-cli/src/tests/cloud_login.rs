@@ -414,7 +414,7 @@ fn clear_only_accepts_bound_running_owner_and_exact_memory_receipt() {
             response(200, read),
             response(200, reply),
         ]);
-        CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
+        CloudClient::new(&transport, &secrets, "default", "https://api.selfactor.io")
             .save_auth(auth("secret-access", "secret-refresh", "acct-123"))
             .unwrap();
         let (result, text) = run_account(
@@ -455,11 +455,11 @@ fn clear_only_accepts_bound_running_owner_and_exact_memory_receipt() {
 #[test]
 fn unified_sign_in_binds_the_device_and_version_without_a_silent_downgrade() {
     let (secrets, _) = test_secrets();
-    let base = "https://api.stui.net";
+    let base = "https://api.selfactor.io";
     let profile = "test";
     let store = AccountSessionStore::new(secrets.clone(), Some(profile), base);
     let id = store.device_id().unwrap();
-    let url = "https://app.stui.net/cli/authorize";
+    let url = "https://app.selfactor.io/cli/authorize";
     let code = "ABCD-EFGH-JKLM";
     for (enroll, version, device, suffix, ok) in [
         (true, Some(1), Some(id.as_str()), "&enrollment=1", true),
@@ -513,8 +513,8 @@ const MODEL_KEY: &str = "0123456789abcdef01234567";
 fn scoped_start(id: &str) -> serde_json::Value {
     json!({
         "deviceCode": "d".repeat(43), "userCode": "ABCD-EFGH-JKLM",
-        "verificationUri": "https://app.stui.net/cli/authorize",
-        "verificationUriComplete": "https://app.stui.net/cli/authorize?user_code=ABCD-EFGH-JKLM&enrollment=1",
+        "verificationUri": "https://app.selfactor.io/cli/authorize",
+        "verificationUriComplete": "https://app.selfactor.io/cli/authorize?user_code=ABCD-EFGH-JKLM&enrollment=1",
         "expiresIn": 600, "interval": 5, "enrollmentVersion": 1, "deviceId": id
     })
 }
@@ -1156,7 +1156,7 @@ const DEVICE_ID: &str = "53462187-c2d2-4b2f-b866-3f792871ab23";
 
 fn legacy_runner_fixture() -> serde_json::Value {
     json!({
-        "schemaVersion":1, "controlPlaneBase":"https://api.stui.net/",
+        "schemaVersion":1, "controlPlaneBase":"https://api.selfactor.io/",
         "accountRef":"acct-one", "runnerEnrollmentId":RUNNER_ID, "deviceId":"device-old",
         "targetRef":"folder-a", "targetGrantRef":"grant-a", "runtimeVersion":"0.10.5",
         "runtimeCommit":"a".repeat(40), "bootstrapSecret":"A".repeat(43),

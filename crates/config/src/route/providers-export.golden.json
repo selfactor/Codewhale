@@ -1329,7 +1329,7 @@
       "id": "stui",
       "family": "stui",
       "label": "Selfactor TUI",
-      "endpoint": "https://api.stui.net/v1",
+      "endpoint": "https://api.selfactor.io/v1",
       "wire": "model-aware",
       "defaultModel": "deepseek/deepseek-v4-pro",
       "envVars": [

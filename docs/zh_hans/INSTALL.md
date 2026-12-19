@@ -24,11 +24,11 @@ Selfactor TUI 不需要账号。你通过 `/provider` 或 `stui auth set` 保存
 
 ### macOS 桌面应用
 
-从 [stui.net/install](https://stui.net/install#desktop) 下载适合你的 Mac（Apple silicon 或 Intel）的磁盘映像。两个磁盘映像都使用 Developer ID 签名，并经过 Apple 公证。应用需要 macOS 13 或更高版本。
+从 [tui.selfactor.io/install](https://tui.selfactor.io/install#desktop) 下载适合你的 Mac（Apple silicon 或 Intel）的磁盘映像。两个磁盘映像都使用 Developer ID 签名，并经过 Apple 公证。应用需要 macOS 13 或更高版本。
 
 ### Linux 桌面应用（x64）
 
-Linux x64 桌面应用以 apt 软件包和 AppImage 两种形式提供。[stui.net/install](https://stui.net/install#desktop) 列出了添加 apt 仓库及其签名密钥的命令，并提供 AppImage 的下载链接。请从该页面复制这些命令，不要从本指南复制，这样才能与当前发布版本一致。apt 软件包会随你的其他软件包一起更新。
+Linux x64 桌面应用以 apt 软件包和 AppImage 两种形式提供。[tui.selfactor.io/install](https://tui.selfactor.io/install#desktop) 列出了添加 apt 仓库及其签名密钥的命令，并提供 AppImage 的下载链接。请从该页面复制这些命令，不要从本指南复制，这样才能与当前发布版本一致。apt 软件包会随你的其他软件包一起更新。
 
 ### Windows 桌面应用
 
@@ -78,7 +78,7 @@ target/release/stui --version
 
 ```bash
 # 1. Install. Downloads two checksum-verified binaries into ~/.local/bin (no sudo).
-curl -fsSL https://stui.net/install.sh | sh
+curl -fsSL https://tui.selfactor.io/install.sh | sh
 
 # 2. The installer adds ~/.local/bin to your shell profile (it prints what it added and
 #    how to undo it; --no-modify-path skips that). Shells that are already open do not
@@ -148,7 +148,7 @@ Selfactor TUI 会写出文件、给你看 diff，然后询问 **APPROVAL: bash p
 
 **只选一种。** 同一台机器上装了多份，最后会在 PATH 上互相打架（见[故障排查](#13-故障排查)）。
 
-**隐私说明：** Selfactor TUI **默认**会向 Selfactor TUI 第一方端点（`https://telemetry.stui.net/v1/telemetry`）发送聚合的使用次数统计。要永久关闭：运行 `stui config set telemetry false`，或者导出 `STUI_TELEMETRY=0`（它始终优先）。TUI 启动时还会检查 GitHub 上是否有更新（`~/.stui/config.toml` 中的 `[update] check_for_updates`）。
+**隐私说明：** Selfactor TUI **默认**会向 Selfactor TUI 第一方端点（`https://telemetry.selfactor.io/v1/telemetry`）发送聚合的使用次数统计。要永久关闭：运行 `stui config set telemetry false`，或者导出 `STUI_TELEMETRY=0`（它始终优先）。TUI 启动时还会检查 GitHub 上是否有更新（`~/.stui/config.toml` 中的 `[update] check_for_updates`）。
 
 ---
 
@@ -159,7 +159,7 @@ Selfactor TUI 会写出文件、给你看 diff，然后询问 **APPROVAL: bash p
 **前置条件：** curl、`sha256sum`（Linux）或 macOS 自带的 `shasum`，以及一个可写的主目录。不需要 sudo、Node 或 Rust。
 
 ```bash
-curl -fsSL https://stui.net/install.sh | sh
+curl -fsSL https://tui.selfactor.io/install.sh | sh
 ```
 
 它做了什么（已验证）：
@@ -216,7 +216,7 @@ PATH 代码块始终是安装器打印的最后内容。如果你的 PATH 已经
 
 ### 把它加入 PATH
 
-如果安装器提示 `PATH selects no stui command`，说明 `~/.local/bin` **在当前 shell 里**不在 PATH 上。此时 `stui.net/install.sh` 以及 0.10.3 起发布压缩包内的 `install.sh` 默认会向你的 `$SHELL` 对应的配置文件追加一个带标记的三行块，打印文件名和这三行，并打印移除它们的命令：
+如果安装器提示 `PATH selects no stui command`，说明 `~/.local/bin` **在当前 shell 里**不在 PATH 上。此时 `tui.selfactor.io/install.sh` 以及 0.10.3 起发布压缩包内的 `install.sh` 默认会向你的 `$SHELL` 对应的配置文件追加一个带标记的三行块，打印文件名和这三行，并打印移除它们的命令：
 
 | `$SHELL` | 修改的文件 |
 | --- | --- |
@@ -227,7 +227,7 @@ PATH 代码块始终是安装器打印的最后内容。如果你的 PATH 已经
 
 只会追加这三行（文件末尾没有换行时先补一个换行），不会改写或重排其他任何行。下列情况安装器不会修改任何文件：
 
-* 你传了 `--no-modify-path`（或设置 `STUI_NO_MODIFY_PATH=1`）；用网页安装器时写 `curl -fsSL https://stui.net/install.sh | sh -s -- --no-modify-path`。它会改为打印 `printf` 命令，由你自己运行；
+* 你传了 `--no-modify-path`（或设置 `STUI_NO_MODIFY_PATH=1`）；用网页安装器时写 `curl -fsSL https://tui.selfactor.io/install.sh | sh -s -- --no-modify-path`。它会改为打印 `printf` 命令，由你自己运行；
 * 安装目录已经在 `PATH` 上；
 * 配置文件是符号链接、不是可写的普通文件，或其所在目录不存在，此时改为打印命令；
 * 你的 shell 是 fish 或其他它没有对应配置文件的 shell、`$SHELL` 为空，或目录名含有引号、`$`、反引号或反斜杠。安装器会告诉你该自己添加什么（fish 用 `fish_add_path ~/.local/bin`）。
@@ -254,11 +254,11 @@ command -v stui codew
 
 ```bash
 # Choose the directory (must be absolute; created if missing)
-curl -fsSL https://stui.net/install.sh | STUI_INSTALL_DIR="$HOME/.local/stui/bin" sh
+curl -fsSL https://tui.selfactor.io/install.sh | STUI_INSTALL_DIR="$HOME/.local/stui/bin" sh
 # Install a specific release
-curl -fsSL https://stui.net/install.sh | STUI_VERSION=v0.9.13 sh
+curl -fsSL https://tui.selfactor.io/install.sh | STUI_VERSION=v0.9.13 sh
 # Show help
-curl -fsSL https://stui.net/install.sh | sh -s -- --help
+curl -fsSL https://tui.selfactor.io/install.sh | sh -s -- --help
 ```
 
 （注释含义：选择目录，必须是绝对路径，不存在则创建；安装指定版本；显示帮助。）
@@ -576,7 +576,7 @@ stui update --rollback
 
 ```bash
 dir="$(dirname "$(command -v stui)")"
-curl -fsSL https://stui.net/install.sh | STUI_VERSION=v0.9.13 STUI_INSTALL_DIR="$dir" sh
+curl -fsSL https://tui.selfactor.io/install.sh | STUI_VERSION=v0.9.13 STUI_INSTALL_DIR="$dir" sh
 hash -r; stui --version
 ```
 
@@ -585,7 +585,7 @@ hash -r; stui --version
 或者让两个版本并存，把旧版本放在 PATH 最前面：
 
 ```bash
-curl -fsSL https://stui.net/install.sh | STUI_VERSION=v0.9.13 STUI_INSTALL_DIR="$HOME/.local/stui-0.9.13" sh
+curl -fsSL https://tui.selfactor.io/install.sh | STUI_VERSION=v0.9.13 STUI_INSTALL_DIR="$HOME/.local/stui-0.9.13" sh
 export PATH="$HOME/.local/stui-0.9.13:$PATH"; hash -r
 ```
 
@@ -1006,7 +1006,7 @@ cargo install stui-cli --locked   # installs `stui`
 ```bash
 mkdir -p "$HOME/.local"
 stui_install_dir="$(mktemp -d "$HOME/.local/stui-release.XXXXXX")"
-curl -fsSL https://stui.net/install.sh | STUI_INSTALL_DIR="$stui_install_dir" sh -s -- --no-modify-path
+curl -fsSL https://tui.selfactor.io/install.sh | STUI_INSTALL_DIR="$stui_install_dir" sh -s -- --no-modify-path
 "$stui_install_dir/stui" --version
 export PATH="$stui_install_dir:$PATH"
 hash -r
@@ -1356,7 +1356,7 @@ Cargo 构建出的二进制位于 `target\release\stui.exe`。发布打包会另
 要在不下载、不替换二进制的情况下检查最新发布，运行 `stui update --check`。
 
 ```bash
-cargo install --git https://cnb.cool/stui.net/stui --tag vX.Y.Z stui-cli --locked --force   # single binary
+cargo install --git https://cnb.cool/tui.selfactor.io/stui --tag vX.Y.Z stui-cli --locked --force   # single binary
 ```
 
 如果你运营一个二进制资源镜像，`stui update` 可以直接使用它：

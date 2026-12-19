@@ -45,7 +45,7 @@ async function checkAuth(req: Request, env: CommunityAgentEnv): Promise<{ ok: bo
   return { ok: true };
 }
 
-const ALLOWED_ORIGINS = new Set(["https://stui.net", "https://www.stui.net"]);
+const ALLOWED_ORIGINS = new Set(["https://tui.selfactor.io", "https://tui.selfactor.io"]);
 const MAX_BODY_BYTES = 65_536;
 
 /** Refresh the ISR copy of /digest after its published set changes. */

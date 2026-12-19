@@ -388,7 +388,7 @@
                 "cwc_key_test",
                 &HashMap::new(),
                 ProviderKind::Stui,
-                "https://api.stui.net/v1",
+                "https://api.selfactor.io/v1",
                 wire,
                 false,
                 AuthHeaderSurface::Inference,

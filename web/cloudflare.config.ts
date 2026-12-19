@@ -13,8 +13,8 @@ export default defineConfig({
 			enabled: true,
 		},
 		domains: [
-			"stui.net",
-			"www.stui.net",
+			"tui.selfactor.io",
+			"stui.selfactor.io",
 		],
 		triggers: [
 			triggers.scheduled({

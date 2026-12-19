@@ -3,7 +3,7 @@
 > 英文原文：[CNB_MIRROR.md](../CNB_MIRROR.md)。
 > 最后与英文同步日期（last synced with English revision）：2026-10-06。
 
-`cnb.cool/stui.net/stui` 是这个 GitHub 仓库的单向镜像，服务那些
+`cnb.cool/tui.selfactor.io/stui` 是这个 GitHub 仓库的单向镜像，服务那些
 GitHub 慢或无法访问的网络环境（主要是中国大陆）。镜像会收到：`main` 的每一次
 推送，以及每个完整 GitHub Release 已发布后的 `v*` 发布标签。GitCode 镜像
 （`gitcode.com/HunterBown/Selfactor TUI`）通过
@@ -107,12 +107,12 @@ CNB 不会提前发布该版本。已有 CNB 标签必须与源码一致；恢�
 
 ```bash
 # Quick check: does the new tag exist on CNB?
-git ls-remote https://cnb.cool/stui.net/stui.git \
+git ls-remote https://cnb.cool/tui.selfactor.io/stui.git \
     refs/tags/vX.Y.Z
 
 # Quick check: is CNB's main at the same commit as origin/main?
 gh_main=$(git ls-remote https://github.com/selfactor/stui.git refs/heads/main | awk '{print $1}')
-cnb_main=$(git ls-remote https://cnb.cool/stui.net/stui.git refs/heads/main | awk '{print $1}')
+cnb_main=$(git ls-remote https://cnb.cool/tui.selfactor.io/stui.git refs/heads/main | awk '{print $1}')
 test "$gh_main" = "$cnb_main" && echo "in sync" || echo "DIVERGED: gh=$gh_main cnb=$cnb_main"
 ```
 
@@ -206,7 +206,7 @@ GitHub 仍是 macOS/Windows 的权威发布矩阵。
 
 - **从 CNB 镜像 `cargo install`：**
   ```bash
-  cargo install --git https://cnb.cool/stui.net/stui --tag vX.Y.Z stui-cli --locked
+  cargo install --git https://cnb.cool/tui.selfactor.io/stui --tag vX.Y.Z stui-cli --locked
   ```
   当前的 `stui` 二进制文件在进程内运行 TUI。Cargo 用户如果想要那个可选的
   短命令，可以在它旁边加一个 `codew` 符号链接；不需要另外安装 `stui-tui`。
@@ -236,7 +236,7 @@ GitHub 仍是 macOS/Windows 的权威发布矩阵。
 想要稳定的安装，请从下面这个地址克隆 `main` 或某个发布标签：
 
 ```bash
-https://cnb.cool/stui.net/stui.git
+https://cnb.cool/tui.selfactor.io/stui.git
 ```
 
 镜像会收到 `main` 和发布标签。当 CNB 工作流或凭据不健康时，

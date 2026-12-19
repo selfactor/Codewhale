@@ -86,7 +86,7 @@ impl AccountSessionStore {
         let user = bundle.user.as_ref().ok_or_else(invalid)?;
         let session = bundle.session.as_ref().ok_or_else(invalid)?;
         let saved: SavedRunner = serde_json::from_str(&raw).map_err(|_| invalid())?;
-        if saved.control_plane_base != "https://api.stui.net/" || saved.account_ref != user.id
+        if saved.control_plane_base != "https://api.selfactor.io/" || saved.account_ref != user.id
         {
             return Ok(None);
         }

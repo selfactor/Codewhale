@@ -15,7 +15,7 @@ bukan build kandidat dari kode sumber.
 Untuk instalasi baru di macOS dan Linux, gunakan installer resmi GitHub:
 
 ```bash
-curl -fsSL https://stui.net/install.sh | sh
+curl -fsSL https://tui.selfactor.io/install.sh | sh
 ```
 
 Skrip ini akan mengunduh biner rilis `stui` dan `codew` yang cocok, memverifikasinya terhadap `stui-artifacts-sha256.txt`, dan menginstalnya ke `~/.local/bin` secara bawaan. Nama aset `stui-tui-*` hanya dipertahankan untuk kompatibilitas updater lama dan bukan perintah ketiga.
@@ -43,7 +43,7 @@ buat direktori pengguna baru tanpa menghapus instalasi lama:
 ```bash
 mkdir -p "$HOME/.local"
 stui_install_dir="$(mktemp -d "$HOME/.local/stui-release.XXXXXX")"
-curl -fsSL https://stui.net/install.sh | STUI_INSTALL_DIR="$stui_install_dir" sh
+curl -fsSL https://tui.selfactor.io/install.sh | STUI_INSTALL_DIR="$stui_install_dir" sh
 "$stui_install_dir/stui" --version
 export PATH="$stui_install_dir:$PATH"
 hash -r

@@ -2799,7 +2799,7 @@ fn control_facet_is_object_safe_and_transports_every_outcome() {
         start_info: Some(RemoteStartInfo { connecting: true }),
         stop_refusal: Some(None),
         hosted: Some(Some(HostedWorkTarget {
-            url: "https://app.stui.net/work?repo=A%2FB".to_string(),
+            url: "https://app.selfactor.io/work?repo=A%2FB".to_string(),
             repo: "A/B".to_string(),
             branch: "main".to_string(),
         })),

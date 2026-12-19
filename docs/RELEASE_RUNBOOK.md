@@ -666,7 +666,7 @@ verification.
 ## CNB Cool mirror
 
 The `Sync to CNB` workflow mirrors `main` source pushes (and existing supported
-contributor branch patterns) to `cnb.cool/stui.net/stui` for source
+contributor branch patterns) to `cnb.cool/tui.selfactor.io/stui` for source
 access and Linux CI. These workflow patterns do not require an agent branch.
 Release-tag sync is called by `release.yml` after canonical GitHub publication;
 an ordinary GitHub tag push is not an independent CNB publication receipt.
@@ -674,7 +674,7 @@ After approved release publication, **verify the mirror caught the exact tag**
 before declaring that destination shipped:
 
 ```bash
-git ls-remote https://cnb.cool/stui.net/stui.git refs/tags/vX.Y.Z
+git ls-remote https://cnb.cool/tui.selfactor.io/stui.git refs/tags/vX.Y.Z
 ```
 
 If the workflow failed for the release tag, use the exact-tag rerun or
@@ -684,13 +684,13 @@ If the workflow failed for the release tag, use the exact-tag rerun or
 ## Website Deployment
 
 For a stable (`X.Y.Z`, non-prerelease) tag of `selfactor/stui`,
-`.github/workflows/release.yml`'s `web_deploy` job deploys `stui.net`
+`.github/workflows/release.yml`'s `web_deploy` job deploys `tui.selfactor.io`
 automatically once both the `release` (GitHub Release) and `npm` jobs succeed.
 The job holds only `actions: write` and `contents: read` (no Cloudflare
 credentials): it resolves `main`'s current 40-character SHA, confirms `main`
 contains the tagged release commit, dispatches `.github/workflows/web.yml` on
 `main` with `-f expected_sha=<main_sha>`, waits for both `Lint & Type Check` and
-`Deploy to Cloudflare` to succeed, and then polls `https://stui.net/en` for
+`Deploy to Cloudflare` to succeed, and then polls `https://tui.selfactor.io/en` for
 up to 120 seconds until the page prints `Version X.Y.Z is released`.
 
 `web.yml` keeps its existing `workflow_dispatch`-on-`main` contract,
@@ -698,7 +698,7 @@ up to 120 seconds until the page prints `Version X.Y.Z is released`.
 preflight, and post-deploy `check:deployed-facts` exact-SHA check. Before
 building the OpenNext bundle, `deploy` refreshes the published-release facts
 from GitHub's latest release (`sync-latest-release.mjs`, `derive-facts.mjs`,
-`derive-release-docs.mjs`) so `stui.net` serves `Version X.Y.Z is released`
+`derive-release-docs.mjs`) so `tui.selfactor.io` serves `Version X.Y.Z is released`
 immediately without waiting for `sync-release-record`'s pull request to merge.
 Prereleases skip `web_deploy`.
 
@@ -711,7 +711,7 @@ If `web_deploy` fails or a post-release website fix lands on `main`, dispatch
 git fetch origin main
 gh workflow run web.yml --repo selfactor/stui --ref main \
   -f expected_sha="$(git rev-parse origin/main)"
-curl -fsSL https://stui.net/en | grep -F "Version X.Y.Z is released"
+curl -fsSL https://tui.selfactor.io/en | grep -F "Version X.Y.Z is released"
 ```
 
 ## Recovery and Rollback
@@ -822,7 +822,7 @@ for that version — bump to the next patch instead.
   - inspect the dispatched `web.yml` run URL logged by `web_deploy`
   - rerun the failed `web_deploy` job once the underlying issue is resolved, or
     dispatch `gh workflow run web.yml --repo selfactor/stui --ref main -f expected_sha="$(git rev-parse origin/main)"`
-  - confirm `https://stui.net/en` prints `Version X.Y.Z is released`
+  - confirm `https://tui.selfactor.io/en` prints `Version X.Y.Z is released`
 - Workflow runner failure or hung release job:
   - every release-lane job carries an explicit `timeout-minutes` to contain
     unattended runs, but timeouts are containment rather than immediate recovery

@@ -1629,8 +1629,8 @@ fn stui_api_base_env_refuses_cleartext_off_loopback() {
     use crate::provider::stui_api_base;
 
     assert_eq!(
-        stui_api_base("https://api.stui.net/v1/").as_deref(),
-        Some("https://api.stui.net/v1")
+        stui_api_base("https://api.selfactor.io/v1/").as_deref(),
+        Some("https://api.selfactor.io/v1")
     );
     assert_eq!(
         stui_api_base("http://127.0.0.1:8787/v1").as_deref(),
@@ -1640,9 +1640,9 @@ fn stui_api_base_env_refuses_cleartext_off_loopback() {
     for refused in [
         "",
         "   ",
-        "http://api.stui.net/v1",
-        "https://user:pass@api.stui.net/v1",
-        "ftp://api.stui.net/v1",
+        "http://api.selfactor.io/v1",
+        "https://user:pass@api.selfactor.io/v1",
+        "ftp://api.selfactor.io/v1",
         "not a url",
     ] {
         assert!(stui_api_base(refused).is_none(), "{refused:?}");

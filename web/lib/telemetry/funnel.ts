@@ -20,7 +20,7 @@ export function funnelPath(pathname: string): { view: FunnelCounter | null; docu
 
 export function funnelExit(href: string): FunnelCounter | null {
   let url: URL;
-  try { url = new URL(href, "https://stui.net"); } catch { return null; }
+  try { url = new URL(href, "https://tui.selfactor.io"); } catch { return null; }
   if (url.hostname !== "github.com" || url.protocol !== "https:") return null;
   const path = url.pathname.toLowerCase().replace(/\/$/, "");
   if (path === "/selfactor/stui/issues/new" || path === "/selfactor/stui/issues/new/choose") return "issue_exit";

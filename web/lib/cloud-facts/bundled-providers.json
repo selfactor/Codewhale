@@ -714,15 +714,15 @@
         "cw-api",
         "stui-cloud"
       ],
-      "base_url": "https://api.stui.net/v1",
+      "base_url": "https://api.selfactor.io/v1",
       "catalog_id": "stui",
       "catalog_source_id": "stui",
       "config_key": "stui",
       "credential_help": {
         "acquisition": "api_key",
-        "credential_url": "https://app.stui.net/settings?section=api",
-        "docs_url": "https://app.stui.net/settings?section=api",
-        "guidance": "Create an API key with the models:infer scope at https://app.stui.net/settings?section=api"
+        "credential_url": "https://app.selfactor.io/settings?section=api",
+        "docs_url": "https://app.selfactor.io/settings?section=api",
+        "guidance": "Create an API key with the models:infer scope at https://app.selfactor.io/settings?section=api"
       },
       "env_vars": [
         "STUI_API_KEY"

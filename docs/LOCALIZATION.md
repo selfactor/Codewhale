@@ -29,7 +29,7 @@ Source-of-truth README: `README.md` (English, post-#3087).
 
 | Status | Meaning |
 |--------|---------|
-| **shipped** | Live on stui.net and/or published as a standalone README, or a TUI pack at exact `en.json` parity |
+| **shipped** | Live on tui.selfactor.io and/or published as a standalone README, or a TUI pack at exact `en.json` parity |
 | **partial** | Shipped but intentionally incomplete; missing scope falls back to English and the partial status is visible |
 | **planned** | Explicitly prioritized for the next wave |
 | **deferred** | Acknowledged as wanted but not yet scheduled; needs layout QA, bridge support, or community champion |

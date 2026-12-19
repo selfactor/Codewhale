@@ -93,7 +93,7 @@ describe("install page", () => {
       const order = ids(html);
       expect(order, locale).not.toContain("desktop");
       expect(order, locale).not.toContain("terminal");
-      expect(html).not.toContain("downloads.stui.net");
+      expect(html).not.toContain("downloads.selfactor.io");
       expect(html).not.toContain(".dmg");
       for (const copy of [INSTALL_COPY.desktopTitle, INSTALL_COPY.desktopNeed, INSTALL_COPY.desktopWindows, INSTALL_COPY.terminalTitle]) {
         expect(html, copy.en).not.toContain(locale === "zh" ? copy.zh : copy.en);

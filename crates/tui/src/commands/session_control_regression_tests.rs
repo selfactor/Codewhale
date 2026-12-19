@@ -456,7 +456,7 @@ fn remote_env_open_encodes_branch_and_never_echoes_credentials() {
     assert!(!result.is_error, "{result:?}");
     assert_eq!(
         external_url(&result),
-        "https://app.stui.net/work?repo=selfactor%2FStui&branch=feature%2Fmobile%26cloud-%7Burl%7D"
+        "https://app.selfactor.io/work?repo=selfactor%2FStui&branch=feature%2Fmobile%26cloud-%7Burl%7D"
     );
     assert!(result_text(&result).contains("feature/mobile&cloud-{url}"));
     assert!(!external_url(&result).contains(secret));

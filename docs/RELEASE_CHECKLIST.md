@@ -269,7 +269,7 @@ known limitations and publication approval. These proofs are separate.
 ## 5. Publication approval
 
 - [ ] Hunter explicitly approves the exact version/SHA and publication targets:
-      tag, GitHub Release, npm, website (`stui.net`), GHCR, CNB release
+      tag, GitHub Release, npm, website (`tui.selfactor.io`), GHCR, CNB release
       tag and legacy Homebrew automation, plus Cargo or other downstream
       publication where intended. Source readiness and build-only CI/RC do not
       authorize a tag, registry write, deployment or public launch.
@@ -373,7 +373,7 @@ authority.
 - [ ] `npm view deepseek-tui deprecated` is non-empty. The legacy npm package
       is deprecated and must not receive an `X.Y.Z` publish.
 - [ ] Distribution channels are canonical-first: the website install page
-      (stui.net/install) shows Selfactor TUI-native commands first (`npm install -g
+      (tui.selfactor.io/install) shows Selfactor TUI-native commands first (`npm install -g
       stui`, `curl .../install.sh | sh`); Homebrew is labeled as legacy
       compatibility; the shell installer uses stui-native names as documented
       in `docs/REBRAND.md#homebrew`.
@@ -389,10 +389,10 @@ authority.
 - [ ] Record every registry's verified result in the release packet: npm,
       crates.io, GHCR, CNB and Homebrew, including any still missing.
 - [ ] Confirm `release.yml`'s `Deploy website` (`web_deploy`) job succeeded and
-      `https://stui.net/en` names the released version (`curl -fsSL https://stui.net/en | grep -F "Version X.Y.Z is released"`).
+      `https://tui.selfactor.io/en` names the released version (`curl -fsSL https://tui.selfactor.io/en | grep -F "Version X.Y.Z is released"`).
       Manual fallback if `web_deploy` did not run or needs recovery after a fix
       on `main`: `gh workflow run web.yml --repo selfactor/stui --ref main -f expected_sha="$(git rev-parse origin/main)"`,
-      then re-verify `https://stui.net/en`.
+      then re-verify `https://tui.selfactor.io/en`.
 - [ ] Re-record the site's terminal captures (`web/lib/terminal-captures/released`)
       from the published binary; the live provider key step is Hunter's.
 - [ ] Published install/upgrade smoke has its own receipt; candidate installs

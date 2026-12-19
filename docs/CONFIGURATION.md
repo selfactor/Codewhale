@@ -536,7 +536,7 @@ after 30 idle days or 90 days from approval, whichever comes first.
 
 To use account connectors in the device preview, review a trusted project's
 `.stui/mcp.json`. The reserved server name is `stui-account` and its
-only supported URL is `https://api.stui.net/api/plugins/mcp`. Leave
+only supported URL is `https://api.selfactor.io/api/plugins/mcp`. Leave
 authentication and headers unset. Use `/mcp review`, check the complete file,
 then run `/mcp approve` with that exact digest and `/mcp reload`. An account,
 profile or device change requires fresh approval. The project never receives
@@ -1168,11 +1168,11 @@ instead of failing startup.
 #### What's new after an update
 
 The first time Selfactor TUI starts after its version goes up, it says so once and
-links that version's release notes on stui.net:
+links that version's release notes on tui.selfactor.io:
 
 ```text
 Updated to 0.10.2. Got 12 features, 31 fixes and 8 other changes.
-Release notes: https://stui.net/en/changelog/0.10.2
+Release notes: https://tui.selfactor.io/en/changelog/0.10.2
 ```
 
 The counts come from the changelog compiled into the binary. Entries under
@@ -1692,7 +1692,7 @@ the `STUI_*` value wins.
 - `STUI_TELEMETRY_ENDPOINT` / `DEEPSEEK_TELEMETRY_ENDPOINT` (legacy alias)
   — `https://`, or plain `http://` only for literal loopback IPs. Overrides the config file.
   Unset selects the shipped default,
-  `https://telemetry.stui.net/v1/telemetry`; setting it to the **empty
+  `https://telemetry.selfactor.io/v1/telemetry`; setting it to the **empty
   string** routes batches to a local dry-run file and contacts nobody. Either
   way it only decides where a session sends — it cannot override an opt-out.
 - `STUI_ALLOW_SHELL` (`1`/`true` enables)
@@ -2519,7 +2519,7 @@ deferred follow-up.
 - Legacy Ollama Cloud migration: a released `provider = "ollama"` config whose normalized `[providers.ollama].base_url` is exactly `https://ollama.com/v1` is upgraded to the `ollama-cloud` runtime identity in memory. Only that exact tuple may read its old `ollama` provider table and secret slot. The config and secrets are never rewritten, and neighboring paths, HTTP downgrades, lookalike hosts, or an explicit `ollama-cloud` selection never consume the fallback.
 - `telecomjs` base URL and catalog: `[providers.telecomjs]` defaults to `https://aigw.telecomjs.com/v1`; `TELECOMJS_BASE_URL` overrides it. With `TELECOMJS_API_KEY`, `/models` refreshes a key-scoped catalog without mixing rows into another provider.
 - `edenai` gateway: select `provider = "edenai"`; `[providers.edenai]` defaults to `https://api.edenai.run/v3` and `deepseek/deepseek-v4-pro`. `EDENAI_API_KEY`, `EDENAI_BASE_URL`, and `EDENAI_MODEL` are accepted. Use `EDENAI_BASE_URL = "https://api.eu.edenai.run/v3"` for Eden AI's documented EU endpoint; the default `deepseek/deepseek-v4-pro` is only listed on the global catalog, so pair the EU endpoint with an EU-listed model such as `qwen/deepseek-v4-pro` via `EDENAI_MODEL` or `model`. The provider refreshes Eden AI's `/models` catalog, but leaves model-specific reasoning controls untouched because the gateway spans multiple model families.
-- `stui` (Selfactor TUI API): select `provider = "stui"`; `[providers.stui]` defaults to `https://api.stui.net/v1` and `deepseek/deepseek-v4-pro`. The credential is a Selfactor TUI account API key (`cwc_key_…`) with the `models:infer` scope, read from `STUI_API_KEY` or the `stui` secret-store slot; `stui account api-keys create --name <name> --use` mints one and saves it locally. `STUI_API_BASE` overrides the origin and must be HTTPS except on loopback. The model catalog is the account's own authenticated `GET /v1/models`: ids are `provider/model` and each row states its wire (`chat-completions` → `/v1/chat/completions`, `anthropic-messages` → `/v1/messages`, `responses` → `/v1/responses`). Connect the underlying provider keys with `stui account keys set <provider>`.
+- `stui` (Selfactor TUI API): select `provider = "stui"`; `[providers.stui]` defaults to `https://api.selfactor.io/v1` and `deepseek/deepseek-v4-pro`. The credential is a Selfactor TUI account API key (`cwc_key_…`) with the `models:infer` scope, read from `STUI_API_KEY` or the `stui` secret-store slot; `stui account api-keys create --name <name> --use` mints one and saves it locally. `STUI_API_BASE` overrides the origin and must be HTTPS except on loopback. The model catalog is the account's own authenticated `GET /v1/models`: ids are `provider/model` and each row states its wire (`chat-completions` → `/v1/chat/completions`, `anthropic-messages` → `/v1/messages`, `responses` → `/v1/responses`). Connect the underlying provider keys with `stui account keys set <provider>`.
 - `concentrate` gateway: select `provider = "concentrate"`; `[providers.concentrate]` defaults to `https://api.concentrate.ai/v1` and `deepseek-v4-pro` over the OpenAI Responses wire. `CONCENTRATE_API_KEY`, `CONCENTRATE_BASE_URL`, and `CONCENTRATE_MODEL` are accepted. Model ids pass through verbatim (`gpt-5.6-sol`, `openai/gpt-5.6-sol`, or `concentrate/auto` for the gateway router). BYOK only; see [PROVIDERS.md](PROVIDERS.md#concentrate-notes).
 - `mistral` model and reasoning contract: `[providers.mistral]` defaults to `mistral-code-latest`; `MISTRAL_MODEL` overrides it and the generic `STUI_MODEL` override wins when both are set. The current picker also lists `mistral-medium-latest`, `mistral-small-latest`, and `mistral-large-latest`. On exact first-party HTTPS `/v1` routes, Medium and Small accept only `reasoning_effort = "none" | "high"` and replay polymorphic thinking blocks. Deprecated native Magistral IDs may still be configured explicitly, remain always-reasoning, and never receive the adjustable effort field.
 - `context_window` (integer, optional provider-table key): override the total context window for the active `[providers.<name>]` route when an OpenAI-compatible gateway, hosted model alias, or self-hosted runtime has a different limit than Selfactor TUI's static model table. For example, `[providers.openai] context_window = 1000000` lets an OpenAI-compatible DashScope/Qwen route budget against a 1M-token window instead of the conservative fallback. For Kimi Code K3, keep `model = "k3"` and set `[providers.moonshot] context_window = 1048576` only when the membership plan includes 1M access; otherwise omit it to retain the 262,144-token safe baseline. The value must be greater than 0 and affects prompt context notes, compaction thresholds, context-pressure checks, and request output caps. Full resolution order, and how to see which rung produced the current window: [Context length (context window)](#context-length-context-window).
@@ -2553,7 +2553,7 @@ deferred follow-up.
   behavior: [`TELEMETRY.md`](TELEMETRY.md).
 - `telemetry_endpoint` (string, optional): where batches are POSTed. Leaving it
   unset selects the shipped default,
-  **`https://telemetry.stui.net/v1/telemetry`** — the first-party ingest
+  **`https://telemetry.selfactor.io/v1/telemetry`** — the first-party ingest
   service described in [`TELEMETRY.md`](TELEMETRY.md), whose source is in
   `telemetry-ingest/`. This key decides only *where* a permitted session sends;
   it cannot override an opt-out. Setting it

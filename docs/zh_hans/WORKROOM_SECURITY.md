@@ -23,7 +23,7 @@
    工作间内容永远不是遥测对象：`docs/TELEMETRY.md` 里的匿名使用计数
    只收集计数和封闭枚举，任何工作间的 id、标题、链接或正文都不得加入其 schema。
    该遥测现在有一个已上线的摄取端点
-   （`https://telemetry.stui.net/v1/telemetry`，源码在 `telemetry-ingest/`），
+   （`https://telemetry.selfactor.io/v1/telemetry`，源码在 `telemetry-ingest/`），
    这让该规则从“仅仅声明”变成“实际强制”：端点按一个**封闭**字段集做校验，
    只要某一批里带有已发布 schema 未点名的键，整批都会被拒绝，
    所以意外加入的工作间字段会在摄取时被拒，而不是被存储。

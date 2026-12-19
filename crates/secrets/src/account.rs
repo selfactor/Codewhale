@@ -16,7 +16,7 @@ mod runner_migration;
 pub use runner_migration::LegacyRunnerProof;
 
 /// Production account API origin used when no override is configured.
-pub const DEFAULT_ACCOUNT_API_BASE: &str = "https://api.stui.net";
+pub const DEFAULT_ACCOUNT_API_BASE: &str = "https://api.selfactor.io";
 /// Environment variable that selects the account API origin.
 pub const ACCOUNT_API_BASE_ENV: &str = "STUI_CLOUD_API_BASE";
 /// Current serialized account-session record version.
@@ -1077,7 +1077,7 @@ mod tests {
     #[test]
     fn runtime_receipt_is_token_free_and_preserves_only_explicit_scopes() {
         let (secrets, _) = test_store();
-        let store = AccountSessionStore::new(secrets, Some("work"), "https://api.stui.net");
+        let store = AccountSessionStore::new(secrets, Some("work"), "https://api.selfactor.io");
         store
             .save(auth(
                 "acct-1",
@@ -1105,9 +1105,9 @@ mod tests {
     #[test]
     fn profiles_and_origins_preserve_same_account_and_cross_account_isolation() {
         let (secrets, _) = test_store();
-        let default = AccountSessionStore::new(secrets.clone(), None, "https://api.stui.net");
+        let default = AccountSessionStore::new(secrets.clone(), None, "https://api.selfactor.io");
         let work =
-            AccountSessionStore::new(secrets.clone(), Some("work"), "https://api.stui.net");
+            AccountSessionStore::new(secrets.clone(), Some("work"), "https://api.selfactor.io");
         let local = AccountSessionStore::new(secrets, None, "http://127.0.0.1:8787");
         default.save(auth("acct-a", "session-a", "", "")).unwrap();
         work.save(auth("acct-a", "session-b", "", "")).unwrap();

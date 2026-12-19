@@ -1,5 +1,5 @@
 /**
- * vocabulary.ts — shared, locale-aware product vocabulary for stui.net.
+ * vocabulary.ts — shared, locale-aware product vocabulary for tui.selfactor.io.
  *
  * This module is the single source of truth for the exact product nouns a new
  * user meets on the site: the Fleet/Workflow/Lane/Runtime execution nouns,

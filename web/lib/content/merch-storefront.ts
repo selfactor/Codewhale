@@ -12,7 +12,7 @@ const text = {
   lineupTitle: { en: "The first-drop shortlist.", zh: "首批款式候选。" },
   lineupBody: { en: "Six solid styles, the Ocean Wave mascot hoodie with a White alternative, and one ombré tee. Two proposed options per style: sixteen combinations before sizes. The doll is a separate planned product, with a prototype before orders.", zh: "六款纯色、海浪吉祥物卫衣（另有白色款），以及一款渐变 T 恤。每款提出两种选择，共十六种组合，再分别选择尺码。娃娃作为单独筹备的产品，先完成实物样品，再开放订购。" },
   mascotTitle: { en: "Ocean waves. Our blue-haired mascot.", zh: "海浪与星星，蓝发吉祥物。" },
-  mascotBody: { en: "The cobalt hoodie with flowing pale-blue waves and stars leads the mascot edition. Keep the original saluting character, 誓死效忠 Selfactor TUI badge and stui.net. A White hoodie and solid mascot tees complete the choices.", zh: "钴蓝衣身、浅蓝海浪与星星，是吉祥物系列的主打卫衣。保留原来的敬礼角色、「誓死效忠 Selfactor TUI」徽章与 stui.net。另有白色卫衣与纯色吉祥物 T 恤。" },
+  mascotBody: { en: "The cobalt hoodie with flowing pale-blue waves and stars leads the mascot edition. Keep the original saluting character, 誓死效忠 Selfactor TUI badge and tui.selfactor.io. A White hoodie and solid mascot tees complete the choices.", zh: "钴蓝衣身、浅蓝海浪与星星，是吉祥物系列的主打卫衣。保留原来的敬礼角色、「誓死效忠 Selfactor TUI」徽章与 tui.selfactor.io。另有白色卫衣与纯色吉祥物 T 恤。" },
   mascotAlt: { en: "Original Selfactor TUI mascot hoodie concepts: White and cobalt-blue Ocean Wave hoodies, with pale-blue waves and stars on the blue option and the centered saluting character badge on both.", zh: "原来的 Selfactor TUI 吉祥物卫衣概念：白色与钴蓝海浪款。蓝色款印有浅蓝海浪与星星，两款正中都保留敬礼角色徽章。" },
   mascotLink: { en: "Meet the mascot edition", zh: "看看吉祥物款" },
   mascotTee: { en: "Mascot Tee", zh: "吉祥物 T 恤" },

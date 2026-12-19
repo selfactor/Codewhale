@@ -52,11 +52,11 @@
   docker:
     image: rust:1.100.0-bookworm
   # stui-cnb-bridge GitHub App credentials from the CNB KeyStore
-  # (stui.net/stui-ci-secrets, github-bridge.yml), injected as
+  # (tui.selfactor.io/stui-ci-secrets, github-bridge.yml), injected as
   # environment variables. Values are never printed.
   # https://docs.cnb.cool/en/repo/secret.html
   imports:
-    - https://cnb.cool/stui.net/stui-ci-secrets/-/blob/main/github-bridge.yml
+    - https://cnb.cool/tui.selfactor.io/stui-ci-secrets/-/blob/main/github-bridge.yml
   stages:
     - name: install linux dependencies
       script: |

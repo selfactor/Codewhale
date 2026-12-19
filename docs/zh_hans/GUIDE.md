@@ -43,7 +43,7 @@ Selfactor TUI 是一个编码智能体（agent），可在桌面应用或终端�
 并在 `stui` 和 `codew` 两个命令名下提供同一运行时：
 
 ```bash
-curl -fsSL https://stui.net/install.sh | sh
+curl -fsSL https://tui.selfactor.io/install.sh | sh
 ```
 
 Windows 用户请选择 [GitHub Releases](https://github.com/selfactor/stui/releases/latest)
@@ -590,11 +590,11 @@ stui sessions trim <id-or-unique-prefix> --keep-mib 6 --apply
 
 运行 `--apply` 之前，请关闭所有打开的会话。如果还需要独立的 `.tar.xz` 备份，请先用 `stui sessions export <id>` 导出。
 
-要从网页应用继续当前正在运行的会话，输入 `/rc` 或用 `stui rc` 启动。在系统浏览器里批准一次性验证码。租约有效期间，浏览器拥有新的提示和审批，终端作为仍可查看的安全界面。连接后，横幅和对话记录中的一条提示会显示实时会话链接；`/rc open` 在浏览器里打开它，`/rc link` 打印它。app.stui.net 上的托管浏览器应用尚未开放。`/rc status` 显示归属，`/rc stop` 把它交回终端，interrupt 仍然可用。断开的连接会保持本地输入锁定，直到最后一个网页端租约过期，这样两个控制端永远不会互相抢占。从一个终端登记的每个文件夹共享同一个稳定的设备 id，因此网页应用每台机器列出一台电脑，而不是每个会话一台。
+要从网页应用继续当前正在运行的会话，输入 `/rc` 或用 `stui rc` 启动。在系统浏览器里批准一次性验证码。租约有效期间，浏览器拥有新的提示和审批，终端作为仍可查看的安全界面。连接后，横幅和对话记录中的一条提示会显示实时会话链接；`/rc open` 在浏览器里打开它，`/rc link` 打印它。app.selfactor.io 上的托管浏览器应用尚未开放。`/rc status` 显示归属，`/rc stop` 把它交回终端，interrupt 仍然可用。断开的连接会保持本地输入锁定，直到最后一个网页端租约过期，这样两个控制端永远不会互相抢占。从一个终端登记的每个文件夹共享同一个稳定的设备 id，因此网页应用每台机器列出一台电脑，而不是每个会话一台。
 
 远程控制失败时，错误提示消失后，原因仍可在当前终端的对话记录和 TUI 日志中查看。底栏随后会显示 `/rc status`；运行它可查询失败原因，以及重试是否需要等待先前的租约结束。
 
-> 注：app.stui.net 上的托管浏览器应用尚未开放。桌面应用已发布，可在 `stui.net/app` 查看下载。本地浏览器客户端 `stui web` 已发布，无需账号。
+> 注：app.selfactor.io 上的托管浏览器应用尚未开放。桌面应用已发布，可在 `tui.selfactor.io/app` 查看下载。本地浏览器客户端 `stui web` 已发布，无需账号。
 
 ### 模型糊涂了，我该怎么办？
 

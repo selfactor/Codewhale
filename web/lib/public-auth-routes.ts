@@ -1,7 +1,7 @@
 /**
  * Public-site account-entry aliases (#5767).
  *
- * stui.net is not the signed-in CWC app. `/signin`, `/signup`, and
+ * tui.selfactor.io is not the signed-in CWC app. `/signin`, `/signup`, and
  * `/auth/callback` used to locale-prefix into `/en/...` and 404. This module
  * is the one mapping: callback hops to the CWC app immediately (query
  * preserved); sign-in is a locale-aware public page and create-account

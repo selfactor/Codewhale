@@ -1,8 +1,8 @@
 /**
  * account-entry.ts — copy for the public sign-in page.
  *
- * stui.net is not the signed-in app; this page sends people to
- * app.stui.net, says that cloud computers are invite-only and that the
+ * tui.selfactor.io is not the signed-in app; this page sends people to
+ * app.selfactor.io, says that cloud computers are invite-only and that the
  * desktop app and the terminal need no account (CURRENT_DECISIONS §132, §316).
  */
 

@@ -9604,7 +9604,7 @@ fn an_unconfigured_endpoint_resolves_to_the_shipped_default() {
 
     assert_eq!(
         DEFAULT_TELEMETRY_ENDPOINT,
-        "https://telemetry.stui.net/v1/telemetry"
+        "https://telemetry.selfactor.io/v1/telemetry"
     );
     let resolved = ConfigToml::default().resolve_runtime_options(&CliRuntimeOverrides::default());
     assert_eq!(

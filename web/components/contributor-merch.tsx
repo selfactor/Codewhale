@@ -93,7 +93,7 @@ export function ContributorMerch({ locale }: { locale: string }) {
               <Image src="/brand/mark-mono.svg" alt="" width={56} height={56} unoptimized />
               <p className={styles.printPhrase} dir="auto">{d.phrases[phrase]}</p>
               {d.phrases[phrase].includes("Selfactor TUI") ? null : <span className={styles.brand}>Selfactor TUI</span>}
-              <span className={styles.site} dir="ltr">stui.net</span>
+              <span className={styles.site} dir="ltr">tui.selfactor.io</span>
             </div>
             <section className={styles.cost} aria-labelledby="merch-cost">
               <h2 id="merch-cost">{d.costTitle}</h2>

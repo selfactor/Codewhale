@@ -36,7 +36,7 @@ export const docsShell: DocsShellDict = {
   emptyTitle: "没有匹配的条目",
   emptyBody: "换一个关键词试试——中英文都可以搜索——或浏览 GitHub 上的完整文档目录。",
   emptyCta: "GitHub 文档目录 ↗",
-  indexNote: "“网页指南”条目在 stui.net 上打开；“源文档”条目会打开 GitHub 仓库中的完整参考资料。",
+  indexNote: "“网页指南”条目在 tui.selfactor.io 上打开；“源文档”条目会打开 GitHub 仓库中的完整参考资料。",
 
   sidebarHeading: "文档目录",
   sidebarAria: "文档目录",
