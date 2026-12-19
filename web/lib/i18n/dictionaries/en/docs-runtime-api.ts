@@ -7,26 +7,26 @@ import type { DocsRuntimeApiDict } from "../types";
  * crates/app-server/src/runtime_api.rs (`POST /v1/threads` → 201 ThreadRecord).
  */
 export const docsRuntimeApi: DocsRuntimeApiDict = {
-  metaTitle: "Automate with the Runtime API · Codewhale Docs",
+  metaTitle: "Automate with the Runtime API · Selfactor TUI Docs",
   metaDescription:
-    "Drive Codewhale from your own scripts and apps: run one-shot prompts in CI, or start the local HTTP API and send turns, stream events, and answer approvals.",
+    "Drive Selfactor TUI from your own scripts and apps: run one-shot prompts in CI, or start the local HTTP API and send turns, stream events, and answer approvals.",
   bodyClassName: "text-ink-soft leading-relaxed",
   title: "Automate with the Runtime API",
   lede:
-    "Use `codewhale exec` for a one-shot job, or follow this tutorial to create a thread and stream a turn through the local Runtime API. The [complete reference](/docs/runtime-reference), generated from the repository's main branch, covers routes, request fields, events and compatibility limits.",
+    "Use `stui exec` for a one-shot job, or follow this tutorial to create a thread and stream a turn through the local Runtime API. The [complete reference](/docs/runtime-reference), generated from the repository's main branch, covers routes, request fields, events and compatibility limits.",
   sections: [
     {
       id: "exec",
       title: "Run one job from a script",
       blocks: [
         {
-          code: `codewhale exec --no-tools "Reply with exactly: pong"
-codewhale exec --auto --sandbox workspace-write "fix the failing test and run it again"
-codewhale exec --auto --sandbox workspace-write --output-format stream-json "update the changelog"`,
+          code: `stui exec --no-tools "Reply with exactly: pong"
+stui exec --auto --sandbox workspace-write "fix the failing test and run it again"
+stui exec --auto --sandbox workspace-write --output-format stream-json "update the changelog"`,
           lang: "Terminal",
         },
         {
-          p: "Plain `exec` runs the agent with the normal tool surface under your configured sandbox and approval settings; `--no-tools` answers once without tools. By default, `--auto` enables Full Access: tools run without asking, shell commands have no Codewhale sandbox, and trust mode lets file tools write outside the workspace. Any `--sandbox` other than `danger-full-access` (or the equivalent `sandbox_mode` in config) keeps trust mode off. Add `--sandbox workspace-write` for the [shell sandbox, where available](/docs/sandbox), and file-tool workspace restrictions; `external-sandbox` relies on your own isolation. Put flags before the prompt, and use `--` before prompt text that starts with `-` or contains literal exec flags. Runs that offer tools are saved in every output format. `--output-format stream-json` prints one JSON event per line and also saves answer-only runs so `--continue` can pick them up. `--max-turns` and `--allowed-tools` put limits on a run.",
+          p: "Plain `exec` runs the agent with the normal tool surface under your configured sandbox and approval settings; `--no-tools` answers once without tools. By default, `--auto` enables Full Access: tools run without asking, shell commands have no Selfactor TUI sandbox, and trust mode lets file tools write outside the workspace. Any `--sandbox` other than `danger-full-access` (or the equivalent `sandbox_mode` in config) keeps trust mode off. Add `--sandbox workspace-write` for the [shell sandbox, where available](/docs/sandbox), and file-tool workspace restrictions; `external-sandbox` relies on your own isolation. Put flags before the prompt, and use `--` before prompt text that starts with `-` or contains literal exec flags. Runs that offer tools are saved in every output format. `--output-format stream-json` prints one JSON event per line and also saves answer-only runs so `--continue` can pick them up. `--max-turns` and `--allowed-tools` put limits on a run.",
         },
       ],
     },
@@ -34,12 +34,12 @@ codewhale exec --auto --sandbox workspace-write --output-format stream-json "upd
       id: "start",
       title: "Start the Runtime API",
       blocks: [
-        { p: "Use bash or zsh with `curl`, `jq` and `openssl`, and a Codewhale build that supports `app-server --http`. Run all steps in the same terminal so the token, server process id and thread id remain available." },
-        { note: "The commands on this page exist in the published release; check `codewhale --version` before comparing behavior. Connecting a provider is required for the turn below, and that request uses your provider's normal billing; starting the server and checking `/health` do not send a model request." },
+        { p: "Use bash or zsh with `curl`, `jq` and `openssl`, and a Selfactor TUI build that supports `app-server --http`. Run all steps in the same terminal so the token, server process id and thread id remain available." },
+        { note: "The commands on this page exist in the published release; check `stui --version` before comparing behavior. Connecting a provider is required for the turn below, and that request uses your provider's normal billing; starting the server and checking `/health` do not send a model request." },
         {
-          code: `export CODEWHALE_RUNTIME_TOKEN="$(openssl rand -hex 32)"
-codewhale app-server --http &
-CODEWHALE_RUNTIME_PID=$!
+          code: `export STUI_RUNTIME_TOKEN="$(openssl rand -hex 32)"
+stui app-server --http &
+STUI_RUNTIME_PID=$!
 curl --fail --silent --show-error --retry 10 --retry-connrefused \  --retry-delay 1 http://127.0.0.1:7878/health`,
           lang: "Terminal",
         },
@@ -54,7 +54,7 @@ curl --fail --silent --show-error --retry 10 --retry-connrefused \  --retry-dela
       blocks: [
         {
           code: `API=http://127.0.0.1:7878
-auth() { printf 'Authorization: Bearer %s\\n' "$CODEWHALE_RUNTIME_TOKEN"; }
+auth() { printf 'Authorization: Bearer %s\\n' "$STUI_RUNTIME_TOKEN"; }
 
 THREAD=$(curl -fsS -X POST "$API/v1/threads" -H @<(auth) \\
   -H "Content-Type: application/json" -d '{}' | jq -er .id)
@@ -86,7 +86,7 @@ curl -fN "$API/v1/threads/$THREAD/events?since_seq=0" -H @<(auth)`,
       title: "Stop the tutorial server",
       blocks: [
         { p: "Press Ctrl+C to close the event stream, then stop the server you started in this terminal. Closing the stream alone does not stop the server or interrupt an active model turn; use the interrupt endpoint above if needed." },
-        { code: 'kill "$CODEWHALE_RUNTIME_PID"\nunset CODEWHALE_RUNTIME_TOKEN CODEWHALE_RUNTIME_PID', lang: "Terminal" },
+        { code: 'kill "$STUI_RUNTIME_PID"\nunset STUI_RUNTIME_TOKEN STUI_RUNTIME_PID', lang: "Terminal" },
       ],
     },
     {
@@ -95,11 +95,11 @@ curl -fN "$API/v1/threads/$THREAD/events?since_seq=0" -H @<(auth)`,
       blocks: [
         {
           rows: [
-            ["codewhale app-server --stdio", "JSON-RPC over standard input and output, with no network listener. Good for an SDK or a local probe."],
-            ["codewhale serve --acp", "Agent Client Protocol for editors such as Zed."],
-            ["codewhale serve --mcp", "Offer Codewhale's tools to another MCP client. See [Connect tools with MCP](/docs/mcp)."],
-            ["codewhale web", "The built-in [browser client](/docs/web), on the same API."],
-            ["codewhale doctor --json", "Health and capabilities as JSON, with no secrets."],
+            ["stui app-server --stdio", "JSON-RPC over standard input and output, with no network listener. Good for an SDK or a local probe."],
+            ["stui serve --acp", "Agent Client Protocol for editors such as Zed."],
+            ["stui serve --mcp", "Offer Selfactor TUI's tools to another MCP client. See [Connect tools with MCP](/docs/mcp)."],
+            ["stui web", "The built-in [browser client](/docs/web), on the same API."],
+            ["stui doctor --json", "Health and capabilities as JSON, with no secrets."],
           ],
           codeTerms: true,
         },

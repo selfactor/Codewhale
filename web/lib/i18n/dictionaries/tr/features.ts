@@ -1,8 +1,8 @@
 import type { FeaturesDict } from "../types";
 
 export const features: FeaturesDict = {
-  title: "Codewhale özelliklerini inceleyin",
-  description: "Codewhale komutlarını, araçlarını ve Runtime özelliklerini kullanılabilirlik ve belgeleriyle inceleyin.",
+  title: "Selfactor TUI özelliklerini inceleyin",
+  description: "Selfactor TUI komutlarını, araçlarını ve Runtime özelliklerini kullanılabilirlik ve belgeleriyle inceleyin.",
   notice: "Katalog, kaynak v{version} sürümündeki {count} kaydı içerir. Adlar ve açıklamalar İngilizcedir; kurulu sürümünüzü kontrol edin.",
   stable: "Kararlı",
   flagged: "Bayrak gerekir",

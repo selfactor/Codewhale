@@ -29,18 +29,18 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
-use codewhale_plugins::host_services::{
+use stui_plugins::host_services::{
     HostServiceWireState, PersonVia, PluginApprover, PluginCohort, ReviewApproval, ReviewPeer,
     cohort_of, host_service_wire_state, offered,
 };
-use codewhale_plugins::marketplace::document::{
+use stui_plugins::marketplace::document::{
     CatalogInstallResolution, load_catalog_document, resolve_candidate_install,
 };
-use codewhale_plugins::marketplace::store::MarketplaceStore;
-use codewhale_plugins::mutation::{
+use stui_plugins::marketplace::store::MarketplaceStore;
+use stui_plugins::mutation::{
     PluginMutationContext, PluginMutationOutcome, PluginMutationRequest,
 };
-use codewhale_plugins::types::{
+use stui_plugins::types::{
     LoadedPlugin, PluginDiagnostic, PluginDiagnosticLevel, PluginReviewEntry, PluginScope,
 };
 
@@ -56,7 +56,7 @@ const PLUGIN_UI_SEATS: [&str; 6] = [
     "sidebar.section",
     "command.row",
 ];
-const DSH_BOOTSTRAP_ENTRY: &str = "__codewhale_dsh_bootstrap.js";
+const DSH_BOOTSTRAP_ENTRY: &str = "__stui_dsh_bootstrap.js";
 const DSH_FRAME_MODULES: [&str; 9] = [
     "react",
     "react-dom",
@@ -286,7 +286,7 @@ pub(super) struct PluginReviewPayload {
     pub(super) agents: Vec<String>,
     pub(super) hooks: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub(super) host_services: Option<codewhale_plugins::host_services::HostServiceReview>,
+    pub(super) host_services: Option<stui_plugins::host_services::HostServiceReview>,
 }
 
 #[derive(Debug, Serialize)]
@@ -403,7 +403,7 @@ pub(super) struct DshPreviewResponse {
     /// reviewed bundle.
     pub(super) install_source: String,
     pub(super) content_hash: String,
-    pub(super) conversion: codewhale_plugins::install::dsh::DshConversion,
+    pub(super) conversion: stui_plugins::install::dsh::DshConversion,
 }
 
 #[derive(Debug, Deserialize)]
@@ -418,7 +418,7 @@ pub(super) struct TrustPluginRequest {
 #[derive(Debug, Deserialize)]
 pub(super) struct AddMarketplaceRequest {
     pub(super) name: String,
-    /// LOCAL catalog document path (kimi/claude/codex/dsh/codewhale format,
+    /// LOCAL catalog document path (kimi/claude/codex/dsh/stui format,
     /// auto-detected). Never fetched over the network.
     pub(super) path: String,
 }
@@ -432,7 +432,7 @@ pub(super) struct InstallMarketplaceCandidateRequest {
 // Shared helpers
 // ---------------------------------------------------------------------------
 
-fn registry_for_state(state: &RuntimeApiState) -> Arc<codewhale_plugins::PluginRegistry> {
+fn registry_for_state(state: &RuntimeApiState) -> Arc<stui_plugins::PluginRegistry> {
     state
         .plugin_discovery
         .registry_for_workspace(&state.workspace)
@@ -470,7 +470,7 @@ fn inventory_summary(plugin: &LoadedPlugin) -> PluginInventorySummary {
 
 fn summary_host_services(
     plugin: &LoadedPlugin,
-    registry: Option<&codewhale_plugins::PluginRegistry>,
+    registry: Option<&stui_plugins::PluginRegistry>,
 ) -> Vec<PluginHostServiceEntry> {
     if let Some(review) = registry.and_then(|reg| match plugin.approved_by.as_ref() {
         Some(approver) => reg.host_service_review_for(plugin.id.as_str(), approver),
@@ -512,7 +512,7 @@ fn summary_host_services(
 }
 
 fn needs_native_review(plugin: &LoadedPlugin) -> bool {
-    codewhale_plugins::builtin::is_bundled_agent_teams(plugin.scope, plugin.name())
+    stui_plugins::builtin::is_bundled_agent_teams(plugin.scope, plugin.name())
         && plugin.trusted()
         && plugin.approved_by.is_none()
         && plugin.inventory.native > 0
@@ -520,7 +520,7 @@ fn needs_native_review(plugin: &LoadedPlugin) -> bool {
 
 fn plugin_summary(
     plugin: &LoadedPlugin,
-    registry: Option<&codewhale_plugins::PluginRegistry>,
+    registry: Option<&stui_plugins::PluginRegistry>,
 ) -> PluginSummaryEntry {
     let needs_native_review = needs_native_review(plugin);
     PluginSummaryEntry {
@@ -557,13 +557,13 @@ fn plugin_summary(
             if needs_native_review {
                 return "needs_review";
             }
-            if !plugin.active() || !codewhale_plugins::activation::extension_host_policy_enabled() {
+            if !plugin.active() || !stui_plugins::activation::extension_host_policy_enabled() {
                 return "disabled";
             }
             registry
                 .and_then(|registry| registry.authority_for(plugin.id.as_str()))
                 .map_or("not_started", |authority| {
-                    codewhale_engine::extension_host::manager().native_service_state(&authority)
+                    stui_engine::extension_host::manager().native_service_state(&authority)
                 })
         }),
         approved_by: plugin.approved_by.clone(),
@@ -582,7 +582,7 @@ fn plugin_summary(
 
 fn mcp_server_review(
     name: &str,
-    cfg: &codewhale_mcp::config::McpServerConfig,
+    cfg: &stui_mcp::config::McpServerConfig,
 ) -> PluginMcpServerReview {
     let mut env_keys: Vec<String> = cfg.env.keys().cloned().collect();
     env_keys.sort();
@@ -596,7 +596,7 @@ fn mcp_server_review(
         url: cfg
             .url
             .as_deref()
-            .map(codewhale_config::structural_url_authority),
+            .map(stui_config::structural_url_authority),
         env_keys,
         header_keys,
     }
@@ -607,14 +607,14 @@ async fn component_names(
     extension: Option<&str>,
     lowercase: bool,
 ) -> Vec<String> {
-    codewhale_plugins::runtime::component_file_names(paths, extension, lowercase, 512)
+    stui_plugins::runtime::component_file_names(paths, extension, lowercase, 512)
         .await
         .0
 }
 
 async fn review_payload(
     plugin: &LoadedPlugin,
-    registry: Option<&codewhale_plugins::PluginRegistry>,
+    registry: Option<&stui_plugins::PluginRegistry>,
 ) -> PluginReviewPayload {
     let mut mcp_servers: Vec<_> = plugin
         .manifest
@@ -665,12 +665,12 @@ async fn review_payload(
 
 async fn plugin_detail(
     plugin: &LoadedPlugin,
-    registry: Option<&codewhale_plugins::PluginRegistry>,
+    registry: Option<&stui_plugins::PluginRegistry>,
 ) -> PluginDetailResponse {
     let installed_from = if plugin.scope == PluginScope::User {
         let bundle_root = plugin.canonical_root.clone();
         tokio::task::spawn_blocking(move || {
-            codewhale_plugins::install::installed_from(&bundle_root)
+            stui_plugins::install::installed_from(&bundle_root)
         })
         .await
         .ok()
@@ -823,7 +823,7 @@ fn ui_asset_response(bytes: Vec<u8>, content_type: &'static str) -> Response {
 struct PluginUiGrant {
     service: Arc<tokio::sync::OnceCell<PluginRouteService>>,
     selector: String,
-    authority: codewhale_config::PluginAuthority,
+    authority: stui_config::PluginAuthority,
     state_file: Option<Arc<std::fs::File>>,
     root: PathBuf,
     root_file: Arc<std::fs::File>,
@@ -834,7 +834,7 @@ struct PluginUiGrant {
 }
 
 struct PluginRouteService {
-    _attachment: codewhale_engine::extension_host::HostAttachment,
+    _attachment: stui_engine::extension_host::HostAttachment,
     _expiry_cancel: tokio::sync::oneshot::Sender<()>,
 }
 
@@ -916,13 +916,13 @@ fn ui_file_refusal(plugin: &LoadedPlugin, display: &str, error: UiFileError) -> 
 fn ui_root_matches(grant: &PluginUiGrant) -> Result<(), UiFileError> {
     let metadata = std::fs::symlink_metadata(&grant.root)
         .map_err(|error| UiFileError::Internal(error.to_string()))?;
-    if !metadata.is_dir() || codewhale_util::path_identity::metadata_is_link_or_reparse(&metadata) {
+    if !metadata.is_dir() || stui_util::path_identity::metadata_is_link_or_reparse(&metadata) {
         return Err(UiFileError::Invalid("the staged root changed".into()));
     }
-    let (canonical, current) = codewhale_util::workspace_dir::open_workspace_directory(&grant.root)
+    let (canonical, current) = stui_util::workspace_dir::open_workspace_directory(&grant.root)
         .map_err(|error| UiFileError::Internal(error.to_string()))?;
     if canonical != grant.root
-        || !codewhale_util::files::same_file(&grant.root_file, &current)
+        || !stui_util::files::same_file(&grant.root_file, &current)
             .map_err(|error| UiFileError::Internal(error.to_string()))?
     {
         return Err(UiFileError::Invalid("the staged root changed".into()));
@@ -936,7 +936,7 @@ fn verified_ui_file(grant: &PluginUiGrant, relative: &FsPath) -> Result<Vec<u8>,
         .get(relative)
         .ok_or(UiFileError::Missing)?;
     ui_root_matches(grant)?;
-    let file = codewhale_util::fs_confined::open_read(&grant.root, &grant.root.join(relative))
+    let file = stui_util::fs_confined::open_read(&grant.root, &grant.root.join(relative))
         .map_err(|error| match error.kind() {
             std::io::ErrorKind::NotFound => UiFileError::Missing,
             _ => UiFileError::Invalid(error.to_string()),
@@ -955,7 +955,7 @@ fn verified_ui_file(grant: &PluginUiGrant, relative: &FsPath) -> Result<Vec<u8>,
         return Err(UiFileError::TooLarge);
     }
     let mut hash = Sha256::new();
-    hash.update(b"codewhale-plugin-file-bytes-v1\0");
+    hash.update(b"stui-plugin-file-bytes-v1\0");
     hash.update(&bytes);
     let actual = hash
         .finalize()
@@ -974,7 +974,7 @@ fn verified_ui_file(grant: &PluginUiGrant, relative: &FsPath) -> Result<Vec<u8>,
 fn admit_ui_grant(
     state: &RuntimeApiState,
     grant: &PluginUiGrant,
-) -> Result<Arc<codewhale_plugins::PluginRegistry>, ApiError> {
+) -> Result<Arc<stui_plugins::PluginRegistry>, ApiError> {
     if grant.expires <= std::time::Instant::now() {
         return Err(ui_stale_revision());
     }
@@ -986,7 +986,7 @@ fn admit_ui_grant(
     {
         return Err(ui_stale_revision());
     }
-    codewhale_plugins::registry::capture_plugin_state_authority(
+    stui_plugins::registry::capture_plugin_state_authority(
         &grant.authority,
         grant.state_file.as_deref(),
     )
@@ -1184,7 +1184,7 @@ fn admit_dsh_seat(
             DshSeat::Unsupported(reason) => Err(ApiError {
                 status: StatusCode::UNPROCESSABLE_ENTITY,
                 message: format!(
-                    "plugin '{}' declares '{key}', which has no Codewhale seat: {reason}",
+                    "plugin '{}' declares '{key}', which has no Selfactor TUI seat: {reason}",
                     plugin.name()
                 ),
                 code: Some("plugin_ui_seat_unsupported"),
@@ -1209,7 +1209,7 @@ fn admit_dsh_seat(
 }
 
 fn dsh_bridge() -> Result<PluginUiBridge, ApiError> {
-    let receipt: Value = serde_json::from_slice(codewhale_plugins::activation::DSH_COMPATIBILITY)
+    let receipt: Value = serde_json::from_slice(stui_plugins::activation::DSH_COMPATIBILITY)
         .map_err(|_| {
         ApiError::internal("the pinned DSH compatibility receipt is unreadable")
     })?;
@@ -1220,7 +1220,7 @@ fn dsh_bridge() -> Result<PluginUiBridge, ApiError> {
     Ok(PluginUiBridge {
         kind: "dsh-client",
         dsh_version: version.to_string(),
-        compatibility_digest: sha256_hex(codewhale_plugins::activation::DSH_COMPATIBILITY),
+        compatibility_digest: sha256_hex(stui_plugins::activation::DSH_COMPATIBILITY),
     })
 }
 
@@ -1344,12 +1344,12 @@ fn load_plugin_ui(state: &RuntimeApiState, selector: &str) -> Result<LoadedPlugi
     let authority = registry
         .authority_for(selector)
         .ok_or_else(|| ApiError::bad_request("plugin UI has no reviewed authority"))?;
-    let state_file = codewhale_plugins::registry::capture_plugin_state_authority(&authority, None)
+    let state_file = stui_plugins::registry::capture_plugin_state_authority(&authority, None)
         .map_err(|_| ui_stale_revision())?;
-    codewhale_plugins::registry::verify_plugin_authority(&authority)
+    stui_plugins::registry::verify_plugin_authority(&authority)
         .map_err(|_| ui_stale_revision())?;
     let validated =
-        codewhale_plugins::manifest::PluginManifest::validate_from_path(&authority.staged_manifest)
+        stui_plugins::manifest::PluginManifest::validate_from_path(&authority.staged_manifest)
             .map_err(|_| ui_stale_revision())?;
     if validated.content_hash != authority.content_hash
         || validated.capability_hash != authority.capability_hash
@@ -1357,10 +1357,10 @@ fn load_plugin_ui(state: &RuntimeApiState, selector: &str) -> Result<LoadedPlugi
         return Err(ui_stale_revision());
     }
     let metadata = std::fs::symlink_metadata(staged_root).map_err(|_| ui_stale_revision())?;
-    if !metadata.is_dir() || codewhale_util::path_identity::metadata_is_link_or_reparse(&metadata) {
+    if !metadata.is_dir() || stui_util::path_identity::metadata_is_link_or_reparse(&metadata) {
         return Err(ui_stale_revision());
     }
-    let (root, root_file) = codewhale_util::workspace_dir::open_workspace_directory(staged_root)
+    let (root, root_file) = stui_util::workspace_dir::open_workspace_directory(staged_root)
         .map_err(|_| ui_stale_revision())?;
     if root != validated.canonical_root {
         return Err(ui_stale_revision());
@@ -1412,7 +1412,7 @@ fn load_plugin_ui(state: &RuntimeApiState, selector: &str) -> Result<LoadedPlugi
                 .with_code("plugin_ui_unsupported")
         })?;
         if conversion.get("schema").and_then(Value::as_str)
-            == Some("codewhale.plugin-conversion.v1")
+            == Some("stui.plugin-conversion.v1")
             && conversion
                 .pointer("/source/dialect")
                 .and_then(Value::as_str)
@@ -1420,7 +1420,7 @@ fn load_plugin_ui(state: &RuntimeApiState, selector: &str) -> Result<LoadedPlugi
         {
             closure = Some(dsh_client_closure(&conversion).ok_or_else(|| {
                 ui_unsupported(
-                    "this DSH client UI was not converted and is not supported by Codewhale yet",
+                    "this DSH client UI was not converted and is not supported by Selfactor TUI yet",
                 )
             })?);
         }
@@ -1637,25 +1637,25 @@ async fn run_plugin_mutation(
         config
             .network
             .clone()
-            .map(codewhale_net::network_policy::NetworkPolicy::from)
+            .map(stui_net::network_policy::NetworkPolicy::from)
             .unwrap_or_default()
     };
     let ctx = PluginMutationContext {
         network: &network,
-        max_size: codewhale_plugins::install::DEFAULT_MAX_SIZE_BYTES,
+        max_size: stui_plugins::install::DEFAULT_MAX_SIZE_BYTES,
     };
     let mut registry = (*registry_for_state(state)).clone();
-    let receipt = codewhale_plugins::mutation::execute(request, &ctx, &mut registry)
+    let receipt = stui_plugins::mutation::execute(request, &ctx, &mut registry)
         .await
         .map_err(|error| {
             if error
-                .downcast_ref::<codewhale_plugins::install::PluginNameConflict>()
+                .downcast_ref::<stui_plugins::install::PluginNameConflict>()
                 .is_some()
                 || error
-                    .downcast_ref::<codewhale_plugins::install::PluginContentMismatch>()
+                    .downcast_ref::<stui_plugins::install::PluginContentMismatch>()
                     .is_some()
                 || error
-                    .downcast_ref::<codewhale_plugins::install::PluginArchiveMismatch>()
+                    .downcast_ref::<stui_plugins::install::PluginArchiveMismatch>()
                     .is_some()
             {
                 ApiError::conflict(format!("plugin mutation failed: {error:#}"))
@@ -1789,7 +1789,7 @@ async fn run_registry_mutation(
         .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
 
     let fresh = registry_for_state(state);
-    codewhale_engine::extension_host::plugins_changed(Arc::clone(&fresh));
+    stui_engine::extension_host::plugins_changed(Arc::clone(&fresh));
     let Some(plugin) = fresh.get(selector) else {
         return Ok(PluginActionResponse {
             name: selector.to_string(),
@@ -1842,7 +1842,7 @@ fn open_marketplace_store(state: &RuntimeApiState) -> Result<MarketplaceStore, A
 
 fn load_marketplace_state(
     store: &MarketplaceStore,
-) -> Result<codewhale_plugins::marketplace::store::MarketplaceState, ApiError> {
+) -> Result<stui_plugins::marketplace::store::MarketplaceState, ApiError> {
     store.load().map_err(|error| {
         ApiError::internal(format!(
             "marketplace state is fail-closed and will not be rewritten: {error}"
@@ -1914,9 +1914,9 @@ pub(super) struct MarketplaceActionResponse {
 }
 
 fn marketplace_candidate_entry(
-    entry: &codewhale_plugins::marketplace::store::StoredMarketplaceCatalog,
-    candidate: &codewhale_plugins::marketplace::types::MarketplaceCandidate,
-    registry: &codewhale_plugins::PluginRegistry,
+    entry: &stui_plugins::marketplace::store::StoredMarketplaceCatalog,
+    candidate: &stui_plugins::marketplace::types::MarketplaceCandidate,
+    registry: &stui_plugins::PluginRegistry,
 ) -> MarketplaceCandidateEntry {
     let mut existing_plugin = None;
     let install = match resolve_candidate_install(entry, candidate, registry) {
@@ -1987,8 +1987,8 @@ fn marketplace_candidate_entry(
 
 fn marketplace_catalog_entry(
     name: &str,
-    entry: &codewhale_plugins::marketplace::store::StoredMarketplaceCatalog,
-    registry: &codewhale_plugins::PluginRegistry,
+    entry: &stui_plugins::marketplace::store::StoredMarketplaceCatalog,
+    registry: &stui_plugins::PluginRegistry,
 ) -> MarketplaceCatalogEntry {
     MarketplaceCatalogEntry {
         name: name.to_string(),
@@ -2060,10 +2060,10 @@ pub(super) async fn get_plugin(
         .cloned()
         .ok_or_else(|| ApiError::not_found(format!("plugin '{selector}' not found")))?;
     let mut detail = plugin_detail(&plugin, Some(&registry)).await;
-    let policy = codewhale_plugins::activation::extension_host_policy_enabled();
+    let policy = stui_plugins::activation::extension_host_policy_enabled();
     let state_for_slots = state.clone();
     let slots = tokio::task::spawn_blocking(move || {
-        let _scope = codewhale_plugins::activation::PolicyScope::propagate(policy);
+        let _scope = stui_plugins::activation::PolicyScope::propagate(policy);
         admitted_ui_slots(&state_for_slots, &selector)
     })
     .await
@@ -2120,9 +2120,9 @@ pub(super) async fn get_plugin_ui(
     let selector_for_prepare = selector.clone();
     let seat = slot.clone();
     let requested_key = query.dsh_slot.clone();
-    let policy = codewhale_plugins::activation::extension_host_policy_enabled();
+    let policy = stui_plugins::activation::extension_host_policy_enabled();
     let prepared = tokio::task::spawn_blocking(move || {
-        let _scope = codewhale_plugins::activation::PolicyScope::propagate(policy);
+        let _scope = stui_plugins::activation::PolicyScope::propagate(policy);
         prepare_plugin_ui(
             &state_for_prepare,
             &selector_for_prepare,
@@ -2180,7 +2180,7 @@ fn allowlisted_plugin_route_request_headers(headers: &HeaderMap) -> Vec<(String,
             lower.as_str(),
             "content-type" | "accept" | "accept-language"
         ) || (lower.starts_with("x-")
-            && !lower.starts_with("x-codewhale-")
+            && !lower.starts_with("x-stui-")
             && !lower.starts_with("x-deepseek-")
             && !lower.starts_with("x-forwarded-")
             && !lower.starts_with("x-auth-")
@@ -2229,16 +2229,16 @@ async fn validated_service_grant(
     (
         PluginUiGrant,
         String,
-        Arc<codewhale_plugins::PluginRegistry>,
+        Arc<stui_plugins::PluginRegistry>,
     ),
     ApiError,
 > {
     let (grant, revision) = grant_for_request(state, selector, headers)?;
     let state = state.clone();
-    let policy = codewhale_plugins::activation::extension_host_policy_enabled();
+    let policy = stui_plugins::activation::extension_host_policy_enabled();
     tokio::task::spawn_blocking(move || {
-        let _scope = codewhale_plugins::activation::PolicyScope::propagate(policy);
-        codewhale_plugins::registry::verify_plugin_authority(&grant.authority)
+        let _scope = stui_plugins::activation::PolicyScope::propagate(policy);
+        stui_plugins::registry::verify_plugin_authority(&grant.authority)
             .map_err(|_| ui_stale_revision())?;
         let registry = admit_ui_grant(&state, &grant)?;
         if state.plugin_ui_grants.get(&revision).is_none() {
@@ -2265,12 +2265,12 @@ pub(super) async fn get_plugin_service(
     let plugin = registry.get(&selector).ok_or_else(ui_stale_revision)?;
     let (service_state, reason) = if plugin.inventory.native == 0 {
         ("not_declared", None)
-    } else if !codewhale_plugins::activation::extension_host_policy_enabled() {
+    } else if !stui_plugins::activation::extension_host_policy_enabled() {
         ("disabled", None)
     } else if needs_native_review(plugin) {
         ("needs_review", None)
     } else {
-        codewhale_engine::extension_host::manager().native_service_status(&grant.authority)
+        stui_engine::extension_host::manager().native_service_status(&grant.authority)
     };
     let mut payload = serde_json::json!({"revision":revision,"state":service_state});
     if let Some(reason) = reason {
@@ -2303,7 +2303,7 @@ pub(super) async fn plugin_route_bridge(
     let authority = grant.authority.clone();
     let service = grant.service.clone();
     let expires = grant.expires;
-    let policy = codewhale_plugins::activation::extension_host_policy_enabled();
+    let policy = stui_plugins::activation::extension_host_policy_enabled();
     let relative = ui_relative_path(&path).map_err(|reason| {
         ApiError::bad_request(format!("plugin route path '{path}' is invalid: {reason}"))
     })?;
@@ -2314,7 +2314,7 @@ pub(super) async fn plugin_route_bridge(
             code: None,
         });
     }
-    let max_req = codewhale_engine::extension_host::MAX_PLUGIN_ROUTE_REQUEST_BYTES;
+    let max_req = stui_engine::extension_host::MAX_PLUGIN_ROUTE_REQUEST_BYTES;
     let body_bytes = to_bytes(body, max_req).await.map_err(|_| {
         ApiError::payload_too_large("plugin route request body exceeds the 4 MiB limit")
     })?;
@@ -2323,7 +2323,7 @@ pub(super) async fn plugin_route_bridge(
     let mut model = None;
     let mut workspace = None;
     let mut stop_turn = None;
-    if codewhale_plugins::builtin::is_bundled_agent_teams_id(
+    if stui_plugins::builtin::is_bundled_agent_teams_id(
         authority.plugin_id.as_str(),
         &authority.plugin_name,
     ) {
@@ -2399,7 +2399,7 @@ pub(super) async fn plugin_route_bridge(
             );
         }
     }
-    let request = codewhale_engine::extension_host::PluginRouteRequest {
+    let request = stui_engine::extension_host::PluginRouteRequest {
         model,
         workspace,
         session_id,
@@ -2419,7 +2419,7 @@ pub(super) async fn plugin_route_bridge(
                 if state.plugin_ui_grants.get(&revision).is_none() {
                     return Err(ui_stale_revision());
                 }
-                let host = codewhale_engine::extension_host::manager();
+                let host = stui_engine::extension_host::manager();
                 let attachment = host.attach_plugin_route(registry, authority.clone());
                 attachment.reconcile().await.map_err(|_| ApiError {
                     status: StatusCode::SERVICE_UNAVAILABLE,
@@ -2449,34 +2449,34 @@ pub(super) async fn plugin_route_bridge(
     if state.plugin_ui_grants.get(&revision).is_none() {
         return Err(ui_stale_revision());
     }
-    let mut result = codewhale_engine::extension_host::dispatch_plugin_route(&authority, request)
+    let mut result = stui_engine::extension_host::dispatch_plugin_route(&authority, request)
         .await
         .map_err(|error| match error {
-            codewhale_engine::extension_host::PluginRouteError::NotFound => {
+            stui_engine::extension_host::PluginRouteError::NotFound => {
                 ApiError::not_found("plugin did not register a handler for this route")
                     .with_code("plugin_route_not_found")
             }
-            codewhale_engine::extension_host::PluginRouteError::HostUnavailable(reason) => {
+            stui_engine::extension_host::PluginRouteError::HostUnavailable(reason) => {
                 ApiError {
                     status: StatusCode::SERVICE_UNAVAILABLE,
                     message: format!("plugin host is unavailable: {reason}"),
                     code: Some("plugin_host_unavailable"),
                 }
             }
-            codewhale_engine::extension_host::PluginRouteError::RequestTooLarge => {
+            stui_engine::extension_host::PluginRouteError::RequestTooLarge => {
                 ApiError::payload_too_large("plugin route request body exceeds the 4 MiB limit")
             }
-            codewhale_engine::extension_host::PluginRouteError::ResponseTooLarge => ApiError {
+            stui_engine::extension_host::PluginRouteError::ResponseTooLarge => ApiError {
                 status: StatusCode::BAD_GATEWAY,
                 message: "plugin route response body exceeds the 8 MiB limit".into(),
                 code: Some("plugin_route_response_too_large"),
             },
-            codewhale_engine::extension_host::PluginRouteError::Timeout => ApiError {
+            stui_engine::extension_host::PluginRouteError::Timeout => ApiError {
                 status: StatusCode::GATEWAY_TIMEOUT,
                 message: "plugin route timed out".into(),
                 code: Some("plugin_route_timeout"),
             },
-            codewhale_engine::extension_host::PluginRouteError::ExecutionFailed(reason) => {
+            stui_engine::extension_host::PluginRouteError::ExecutionFailed(reason) => {
                 ApiError {
                     status: StatusCode::BAD_GATEWAY,
                     message: format!("plugin route failed: {reason}"),
@@ -2575,10 +2575,10 @@ pub(super) async fn get_plugin_ui_asset(
         );
     }
     let state_for_asset = state.clone();
-    let policy = codewhale_plugins::activation::extension_host_policy_enabled();
+    let policy = stui_plugins::activation::extension_host_policy_enabled();
     let bytes = tokio::task::spawn_blocking(move || {
-        let _scope = codewhale_plugins::activation::PolicyScope::propagate(policy);
-        codewhale_plugins::registry::verify_plugin_authority(&grant.authority)
+        let _scope = stui_plugins::activation::PolicyScope::propagate(policy);
+        stui_plugins::registry::verify_plugin_authority(&grant.authority)
             .map_err(|_| ui_stale_revision())?;
         let bytes = if is_dsh_bootstrap {
             let dsh = grant
@@ -2623,7 +2623,7 @@ pub(super) async fn install_plugin_api(
     Json(req): Json<InstallPluginRequest>,
 ) -> Result<(StatusCode, Json<PluginMutationResponse>), PolicyOrApiError> {
     let source =
-        codewhale_plugins::install::PluginInstallSource::parse(&req.source).map_err(|error| {
+        stui_plugins::install::PluginInstallSource::parse(&req.source).map_err(|error| {
             ApiError::bad_request(format!(
                 "invalid plugin install source '{}': {error:#}; expected a local \
                  path, github:owner/repo, npm:<pkg>, git:<url>, dsh:<pkg-or-path>, \
@@ -2660,16 +2660,16 @@ pub(super) async fn preview_dsh_plugin_api(
         config
             .network
             .clone()
-            .map(codewhale_net::network_policy::NetworkPolicy::from)
+            .map(stui_net::network_policy::NetworkPolicy::from)
             .unwrap_or_default()
     };
-    let policy = codewhale_plugins::activation::extension_host_policy_enabled();
+    let policy = stui_plugins::activation::extension_host_policy_enabled();
     let preview = tokio::task::spawn_blocking(move || {
-        let _scope = codewhale_plugins::activation::PolicyScope::propagate(policy);
+        let _scope = stui_plugins::activation::PolicyScope::propagate(policy);
         let canonical = path
             .canonicalize()
             .map_err(|_| format!("DSH package not found at {}", path.display()))?;
-        codewhale_plugins::install::preview_dsh_with_network(&canonical, &network)
+        stui_plugins::install::preview_dsh_with_network(&canonical, &network)
             .map(|(conversion, content_hash)| (canonical, conversion, content_hash))
             .map_err(|error| format!("{error:#}"))
     })
@@ -2910,7 +2910,7 @@ pub(super) async fn install_marketplace_candidate_api(
                 Err(ApiError::conflict(reason))
             }
             CatalogInstallResolution::Unsupported { reason } => Err(ApiError::conflict(format!(
-                "candidate '{}' cannot be installed by Codewhale: {reason}",
+                "candidate '{}' cannot be installed by Selfactor TUI: {reason}",
                 req.candidate
             ))),
             CatalogInstallResolution::HasErrors { diagnostics } => {
@@ -2925,7 +2925,7 @@ pub(super) async fn install_marketplace_candidate_api(
     let response = run_plugin_mutation(
         &state,
         PluginMutationRequest::Install {
-            source: codewhale_plugins::install::PluginInstallSource::parse(&spec).map_err(
+            source: stui_plugins::install::PluginInstallSource::parse(&spec).map_err(
                 |error| {
                     ApiError::internal(format!(
                         "resolved install spec '{spec}' no longer parses: {error:#}"
@@ -3011,14 +3011,14 @@ fn catalog_description(key: &str) -> Option<String> {
     Some(text.to_string())
 }
 
-fn subagents_settings(config: &codewhale_runtime::config::Config) -> (Value, Value) {
+fn subagents_settings(config: &stui_runtime::config::Config) -> (Value, Value) {
     let max_concurrent = config
         .subagents
         .as_ref()
         .and_then(|subagents| subagents.max_concurrent)
         .map_or_else(
             || config.max_subagents(),
-            |max| max.min(codewhale_runtime::config::MAX_SUBAGENTS),
+            |max| max.min(stui_runtime::config::MAX_SUBAGENTS),
         );
     let schema = serde_json::json!({
         "fields": [{
@@ -3033,8 +3033,8 @@ fn subagents_settings(config: &codewhale_runtime::config::Config) -> (Value, Val
 }
 
 fn catalog_feature_row(
-    config: &codewhale_runtime::config::Config,
-    spec: &codewhale_runtime::features::FeatureSpec,
+    config: &stui_runtime::config::Config,
+    spec: &stui_runtime::features::FeatureSpec,
     creator_reason: Option<&str>,
 ) -> CatalogRow {
     let (settings_schema, settings) = if spec.key == "subagents" {
@@ -3053,7 +3053,7 @@ fn catalog_feature_row(
         title: catalog_title(spec.key),
         description: catalog_description(spec.key),
         icon: Some(spec.key.to_string()),
-        experimental: spec.stage == codewhale_runtime::features::Stage::Experimental,
+        experimental: spec.stage == stui_runtime::features::Stage::Experimental,
         enabled: config.features().enabled(spec.id),
         available,
         unavailable_reason,
@@ -3087,17 +3087,17 @@ fn agent_loop_row() -> CatalogRow {
 }
 
 fn build_catalog(
-    config: &codewhale_runtime::config::Config,
+    config: &stui_runtime::config::Config,
     creator_reason: Option<&str>,
 ) -> CatalogResponse {
     let mut builtin = Vec::new();
     let mut experimental = Vec::new();
     let mut more = Vec::new();
-    for spec in codewhale_runtime::features::FEATURES {
+    for spec in stui_runtime::features::FEATURES {
         let row = catalog_feature_row(config, spec, creator_reason);
         if CATALOG_BUILTIN_KEYS.contains(&spec.key) {
             builtin.push(row);
-        } else if spec.stage == codewhale_runtime::features::Stage::Experimental {
+        } else if spec.stage == stui_runtime::features::Stage::Experimental {
             experimental.push(row);
         } else {
             more.push(row);
@@ -3118,7 +3118,7 @@ fn build_catalog(
 }
 
 fn find_catalog_row(
-    config: &codewhale_runtime::config::Config,
+    config: &stui_runtime::config::Config,
     creator_reason: Option<&str>,
     id: &str,
 ) -> Option<CatalogRow> {
@@ -3139,8 +3139,8 @@ async fn catalog_creator_reason_for(state: &RuntimeApiState, id: Option<&str>) -
         .config
         .read()
         .features()
-        .enabled(codewhale_runtime::features::Feature::PluginCreator);
-    codewhale_engine::conversation_modes::creator_unavailable_reason(
+        .enabled(stui_runtime::features::Feature::PluginCreator);
+    stui_engine::conversation_modes::creator_unavailable_reason(
         state.runtime_threads.extension_host_options(),
         plugin_creator_enabled,
     )
@@ -3159,7 +3159,7 @@ pub(super) async fn list_plugin_catalog(
 async fn reload_after_catalog_write(state: RuntimeApiState) -> Result<(), ApiError> {
     tokio::spawn(async move {
         let _credential_change = state.provider_switches.lock().await;
-        let mut reloaded = codewhale_plugins::providers::load_config(
+        let mut reloaded = stui_plugins::providers::load_config(
             state.config_path.clone(),
             state.config_profile.as_deref(),
         )
@@ -3192,7 +3192,7 @@ async fn set_catalog_enabled(
             row: agent_loop_row(),
         }));
     }
-    let Some(spec) = codewhale_runtime::features::FEATURES
+    let Some(spec) = stui_runtime::features::FEATURES
         .iter()
         .find(|spec| spec.key == id)
     else {
@@ -3200,7 +3200,7 @@ async fn set_catalog_enabled(
             "catalog plugin '{id}' not found"
         )));
     };
-    codewhale_runtime::config_persistence::persist_table_bool_key(
+    stui_runtime::config_persistence::persist_table_bool_key(
         state.config_path.as_deref(),
         "features",
         spec.key,
@@ -3273,13 +3273,13 @@ pub(super) async fn put_catalog_settings(
                 "max_concurrent must be a positive integer",
             ));
         };
-        if max == 0 || max > codewhale_runtime::config::MAX_SUBAGENTS as u64 {
+        if max == 0 || max > stui_runtime::config::MAX_SUBAGENTS as u64 {
             return Err(ApiError::bad_request(format!(
                 "max_concurrent must be between 1 and {}",
-                codewhale_runtime::config::MAX_SUBAGENTS
+                stui_runtime::config::MAX_SUBAGENTS
             )));
         }
-        codewhale_runtime::config_persistence::persist_subagents_integer_key(
+        stui_runtime::config_persistence::persist_subagents_integer_key(
             state.config_path.as_deref(),
             "max_concurrent",
             max,
@@ -3309,9 +3309,9 @@ async fn admit_plugin_settings(
 ) -> Result<(String, PathBuf), ApiError> {
     let state_for_check = state.clone();
     let selector = selector.to_string();
-    let policy = codewhale_plugins::activation::extension_host_policy_enabled();
+    let policy = stui_plugins::activation::extension_host_policy_enabled();
     let plugin_name = tokio::task::spawn_blocking(move || {
-        let _scope = codewhale_plugins::activation::PolicyScope::propagate(policy);
+        let _scope = stui_plugins::activation::PolicyScope::propagate(policy);
         let registry = registry_for_state(&state_for_check);
         let plugin = registry
             .get(&selector)
@@ -3323,7 +3323,7 @@ async fn admit_plugin_settings(
             )
             .with_code("plugin_settings_not_admitted"));
         }
-        let service = codewhale_plugins::host_services::HostService::Settings;
+        let service = stui_plugins::host_services::HostService::Settings;
         let entry = offered(service)
             .then(|| {
                 summary_host_services(&plugin, Some(&registry))
@@ -3357,12 +3357,12 @@ async fn admit_plugin_settings(
         .clone()
         .or_else(|| state.config.read().loaded_config_path.clone())
         .or_else(|| {
-            codewhale_runtime::config::resolve_load_config_path(None)
+            stui_runtime::config::resolve_load_config_path(None)
                 .ok()
                 .flatten()
         })
         .or_else(|| {
-            codewhale_config::codewhale_home()
+            stui_config::stui_home()
                 .ok()
                 .map(|home| home.join("config.toml"))
         })
@@ -3374,19 +3374,19 @@ async fn admit_plugin_settings(
 pub(super) async fn get_plugin_settings(
     State(state): State<RuntimeApiState>,
     Path(selector): Path<String>,
-) -> Result<Json<codewhale_engine::extension_host::dsh_settings::PluginSettingsSnapshot>, ApiError>
+) -> Result<Json<stui_engine::extension_host::dsh_settings::PluginSettingsSnapshot>, ApiError>
 {
     let (plugin_name, config_path) = admit_plugin_settings(&state, &selector).await?;
-    let snapshot = codewhale_engine::extension_host::dsh_settings::read_plugin_config_settings(
+    let snapshot = stui_engine::extension_host::dsh_settings::read_plugin_config_settings(
         config_path,
         plugin_name,
     )
     .await
     .map_err(|error| match error {
-        codewhale_engine::extension_host::dsh_settings::PluginSettingsError::Invalid(message) => {
+        stui_engine::extension_host::dsh_settings::PluginSettingsError::Invalid(message) => {
             ApiError::bad_request(message).with_code("plugin_settings_invalid")
         }
-        codewhale_engine::extension_host::dsh_settings::PluginSettingsError::Store => {
+        stui_engine::extension_host::dsh_settings::PluginSettingsError::Store => {
             ApiError::internal("the plugin settings could not be read")
         }
     })?;
@@ -3399,11 +3399,11 @@ pub(super) async fn put_plugin_settings(
     Path(selector): Path<String>,
     Json(req): Json<PluginSettingsPutRequest>,
 ) -> Result<
-    Json<codewhale_engine::extension_host::dsh_settings::PluginSettingsWriteOutcome>,
+    Json<stui_engine::extension_host::dsh_settings::PluginSettingsWriteOutcome>,
     ApiError,
 > {
     let (plugin_name, config_path) = admit_plugin_settings(&state, &selector).await?;
-    let outcome = codewhale_engine::extension_host::dsh_settings::write_plugin_config_settings(
+    let outcome = stui_engine::extension_host::dsh_settings::write_plugin_config_settings(
         config_path,
         plugin_name,
         req.value,
@@ -3411,10 +3411,10 @@ pub(super) async fn put_plugin_settings(
     )
     .await
     .map_err(|error| match error {
-        codewhale_engine::extension_host::dsh_settings::PluginSettingsError::Invalid(message) => {
+        stui_engine::extension_host::dsh_settings::PluginSettingsError::Invalid(message) => {
             ApiError::bad_request(message).with_code("plugin_settings_invalid")
         }
-        codewhale_engine::extension_host::dsh_settings::PluginSettingsError::Store => {
+        stui_engine::extension_host::dsh_settings::PluginSettingsError::Store => {
             ApiError::internal("the plugin settings could not be saved")
         }
     })?;
@@ -3552,7 +3552,7 @@ exports.apply = function () {
                 "unparseable (configured value omitted)",
             ),
         ] {
-            let cfg: codewhale_mcp::config::McpServerConfig =
+            let cfg: stui_mcp::config::McpServerConfig =
                 serde_json::from_value(serde_json::json!({
                     "url": raw,
                     "env": { "REVIEW_ENV": "review-env-value" },
@@ -3581,7 +3581,7 @@ exports.apply = function () {
             // or the manifest from which the trust receipt is derived.
             assert_eq!(cfg.url.as_deref(), Some(raw));
         }
-        let stdio: codewhale_mcp::config::McpServerConfig =
+        let stdio: stui_mcp::config::McpServerConfig =
             serde_json::from_value(serde_json::json!({
                 "command": "npx", "args": ["demo-server"]
             }))
@@ -3685,7 +3685,7 @@ exports.apply = function () {
         );
         req_headers.insert(header::COOKIE, HeaderValue::from_static("sid=secret"));
         req_headers.insert(
-            HeaderName::from_static("x-codewhale-runtime-token"),
+            HeaderName::from_static("x-stui-runtime-token"),
             HeaderValue::from_static("secret"),
         );
         req_headers.insert(
@@ -3697,7 +3697,7 @@ exports.apply = function () {
         assert!(forwarded.contains(&("accept".into(), "application/json".into())));
         assert!(forwarded.contains(&("x-plugin-trace".into(), "ok".into())));
         assert!(!forwarded.iter().any(|(k, _)| {
-            k == "authorization" || k == "cookie" || k == "x-codewhale-runtime-token"
+            k == "authorization" || k == "cookie" || k == "x-stui-runtime-token"
         }));
     }
 }

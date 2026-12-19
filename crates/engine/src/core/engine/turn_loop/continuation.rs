@@ -10,7 +10,7 @@ impl Engine {
         progress: &mut TurnLoopProgress,
         response: AcceptedModelStep,
     ) -> PhaseResult<AcceptedModelStep> {
-        let _timing = codewhale_runtime::logging::PhaseTimer::start("model_continuation");
+        let _timing = stui_runtime::logging::PhaseTimer::start("model_continuation");
         if self.rlm_host.is_some() {
             return self
                 .continue_rlm_model_step(turn, tool_policy, progress, response)
@@ -203,7 +203,7 @@ impl Engine {
                             .reasoning_only_reprompt_message
                             .clone()
                             .unwrap_or_else(|| {
-                                codewhale_runtime::config::DEFAULT_REASONING_ONLY_REPROMPT_MESSAGE
+                                stui_runtime::config::DEFAULT_REASONING_ONLY_REPROMPT_MESSAGE
                                     .to_string()
                             })
                     })
@@ -219,24 +219,24 @@ impl Engine {
                 } else {
                     "reasoning-only reply"
                 };
-                codewhale_runtime::logging::warn(format!(
+                stui_runtime::logging::warn(format!(
                     "Model returned {reason} with no answer or tool call (attempt {attempt}/{max_reprompts}); {how}"
                 ));
-                let locale = codewhale_localization::resolve_locale(&self.config.locale_tag);
-                let action = codewhale_localization::tr(
+                let locale = stui_localization::resolve_locale(&self.config.locale_tag);
+                let action = stui_localization::tr(
                     locale,
                     if nudged {
-                        codewhale_localization::MessageId::AnswerRetryActionNudge
+                        stui_localization::MessageId::AnswerRetryActionNudge
                     } else {
-                        codewhale_localization::MessageId::AnswerRetryActionBare
+                        stui_localization::MessageId::AnswerRetryActionBare
                     },
                 );
-                let body = codewhale_localization::tr(
+                let body = stui_localization::tr(
                     locale,
                     if output_limit_stop {
-                        codewhale_localization::MessageId::OutputLimitAnswerRetryBody
+                        stui_localization::MessageId::OutputLimitAnswerRetryBody
                     } else {
-                        codewhale_localization::MessageId::ReasoningOnlyRetryBody
+                        stui_localization::MessageId::ReasoningOnlyRetryBody
                     },
                 )
                 .replace("{attempt}", &attempt.to_string())
@@ -285,7 +285,7 @@ impl Engine {
                             .reasoning_only_reprompt_message
                             .clone()
                             .unwrap_or_else(|| {
-                                codewhale_runtime::config::DEFAULT_REASONING_ONLY_REPROMPT_MESSAGE
+                                stui_runtime::config::DEFAULT_REASONING_ONLY_REPROMPT_MESSAGE
                                     .to_string()
                             });
                         if !text.trim().is_empty() {
@@ -294,7 +294,7 @@ impl Engine {
                         "re-requesting the answer with a nudge"
                     }
                 };
-                codewhale_runtime::logging::warn(format!(
+                stui_runtime::logging::warn(format!(
                     "Model returned terminal stop reason `{reason}` with no answer or tool call (attempt {attempt}/{EMPTY_STOP_MAX_RETRIES}); {how}"
                 ));
                 let _ = self.send_retry_status(format!(
@@ -325,7 +325,7 @@ impl Engine {
                         prepared_output_tokens
                     )
                 } else if has_provider_reasoning {
-                    let reason = codewhale_models::stop_reason_detail(stop_reason.as_deref());
+                    let reason = stui_models::stop_reason_detail(stop_reason.as_deref());
                     format!(
                         "Model returned reasoning but no answer or tool call; the provider response was incomplete (stop reason: {}).",
                         reason
@@ -348,7 +348,7 @@ impl Engine {
                 } else {
                     "Model stream ended with no answer or tool call.".to_string()
                 };
-                codewhale_runtime::logging::warn(&message);
+                stui_runtime::logging::warn(&message);
                 // The provider response carried no sendable content; the
                 // terminal decision happens at the turn-loop funnel, so keep
                 // the source paired with the error.

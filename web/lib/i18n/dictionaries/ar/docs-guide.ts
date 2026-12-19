@@ -6,13 +6,13 @@ import type { DocsGuideDict } from "../types";
  * CJK treatment.
  */
 export const docsGuide: DocsGuideDict = {
-  metaTitle: "البداية · توثيق Codewhale",
+  metaTitle: "البداية · توثيق Selfactor TUI",
   metaDescription:
     "تحتاج إلى تطبيق سطح المكتب أو تطبيق الطرفية. ثبّت أحدهما، واربط نموذجًا، وابدأ مهمتك الأولى. أضف Fleet عندما تريد قائمة من النماذج والأدوار.",
   bodyClassName: "text-ink-soft leading-loose",
   overviewTitle: "البداية",
   overviewLead:
-    "تحتاج إلى تطبيق سطح المكتب أو تطبيق الطرفية. ثبّت أحدهما، واربط نموذجك، وأعطِ Codewhale مهمة. إعداد Fleet اختياري.",
+    "تحتاج إلى تطبيق سطح المكتب أو تطبيق الطرفية. ثبّت أحدهما، واربط نموذجك، وأعطِ Selfactor TUI مهمة. إعداد Fleet اختياري.",
   sessionTitle: "شاهد جلسة حقيقية",
   sessionLead:
     "تابع مهمة من الطلب الأول إلى النتيجة النهائية.",
@@ -23,7 +23,7 @@ export const docsGuide: DocsGuideDict = {
 
 export const docsGuideTerminal: Pick<DocsGuideDict, "metaDescription" | "overviewLead"> = {
   metaDescription:
-    "ثبّت Codewhale، واربط نموذجًا، وابدأ مهمتك الأولى. أضف Fleet عندما تريد قائمة من النماذج والأدوار.",
+    "ثبّت Selfactor TUI، واربط نموذجًا، وابدأ مهمتك الأولى. أضف Fleet عندما تريد قائمة من النماذج والأدوار.",
   overviewLead:
-    "ثبّت Codewhale، واربط نموذجك، وأعطه مهمة. إعداد Fleet اختياري.",
+    "ثبّت Selfactor TUI، واربط نموذجك، وأعطه مهمة. إعداد Fleet اختياري.",
 };

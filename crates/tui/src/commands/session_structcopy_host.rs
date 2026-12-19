@@ -5,11 +5,11 @@
 use super::SharedCommandHost;
 #[cfg(test)]
 use crate::commands::CommandResult as HostResult;
-use codewhale_command_contract::facets::*;
+use stui_command_contract::facets::*;
 #[cfg(test)]
-use codewhale_command_contract::outcome::StructcopyCommandResult;
-use codewhale_models::ContentBlock;
-use codewhale_sanitize::sanitize::is_internal_role;
+use stui_command_contract::outcome::StructcopyCommandResult;
+use stui_models::ContentBlock;
+use stui_sanitize::sanitize::is_internal_role;
 use std::path::Path;
 
 pub(super) struct SessionStructcopyAdapter<'a> {
@@ -111,7 +111,7 @@ impl CommandSessionStructcopyContext for SessionStructcopyAdapter<'_> {
 
     fn workflow_projection(&self, run_id: &str) -> Result<StructcopyWorkflow, StructcopyError> {
         let app = self.host.app.borrow();
-        let projection = codewhale_engine::tools::workflow::structcopy_run_projection(
+        let projection = stui_engine::tools::workflow::structcopy_run_projection(
             &app.workspace,
             run_id,
             app.current_session_id.as_deref(),
@@ -163,7 +163,7 @@ fn project_result(
     StructcopyToolResult {
         content: content.into(),
         is_error,
-        content_blocks: codewhale_engine::image_attach::safe_tool_result_content_blocks(
+        content_blocks: stui_engine::image_attach::safe_tool_result_content_blocks(
             content_blocks,
         ),
     }

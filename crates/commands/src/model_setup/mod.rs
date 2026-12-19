@@ -17,12 +17,12 @@ pub use setup::SetupCmd;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use codewhale_command_contract::handler::{CommandContexts, CommandHandler};
-    use codewhale_command_contract::metadata::RegisterCommand;
-    use codewhale_command_contract::model_setup::{
+    use stui_command_contract::handler::{CommandContexts, CommandHandler};
+    use stui_command_contract::metadata::RegisterCommand;
+    use stui_command_contract::model_setup::{
         ModelAction, ProviderAction, SetupAction, SetupStep,
     };
-    use codewhale_command_contract::outcome::CommandResult;
+    use stui_command_contract::outcome::CommandResult;
 
     struct ModelPicker;
     impl TryFrom<ModelAction<'_>> for ModelPicker {

@@ -122,9 +122,9 @@ describe("runSemanticDrift draft identity", () => {
 
   const finding = {
     page: "homepage",
-    claim: "Codewhale supports three modes",
+    claim: "Selfactor TUI supports three modes",
     evidence: "CHANGELOG: modes renamed in 0.9.0",
-    suggested_replacement: "Codewhale supports Plan / Work / Operate",
+    suggested_replacement: "Selfactor TUI supports Plan / Work / Operate",
   };
 
   beforeEach(() => {

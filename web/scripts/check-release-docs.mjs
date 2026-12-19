@@ -5,7 +5,7 @@ import { readDocTopics } from "./docs-sources-lib.mjs";
 import { checkReleaseDocs, currentRelease, deriveReleaseDocs, readCommittedReleaseDocs, readCommittedReleaseDocsIndex, tagResolves } from "./release-docs-lib.mjs";
 
 const webDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const allowShallow = process.argv.includes("--allow-shallow") || process.env.CODEWHALE_ALLOW_SHALLOW_CHECKOUT === "1";
+const allowShallow = process.argv.includes("--allow-shallow") || process.env.STUI_ALLOW_SHALLOW_CHECKOUT === "1";
 const release = currentRelease();
 const snapshot = readCommittedReleaseDocs();
 const tagAvailable = Boolean(release && tagResolves(release.tag));

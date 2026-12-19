@@ -101,24 +101,24 @@ function weixinEnv(name) {
 
 const config = {
   runtimeUrl: (
-    envFirst(process.env, "CODEWHALE_RUNTIME_URL", "DEEPSEEK_RUNTIME_URL") ||
+    envFirst(process.env, "STUI_RUNTIME_URL", "DEEPSEEK_RUNTIME_URL") ||
     "http://127.0.0.1:7878"
   ).replace(/\/+$/, ""),
   runtimeToken: requiredEnvFirst(
-    "CODEWHALE_RUNTIME_TOKEN",
+    "STUI_RUNTIME_TOKEN",
     "DEEPSEEK_RUNTIME_TOKEN"
   ),
   workspace:
-    envFirst(process.env, "CODEWHALE_WORKSPACE", "DEEPSEEK_WORKSPACE") ||
+    envFirst(process.env, "STUI_WORKSPACE", "DEEPSEEK_WORKSPACE") ||
     process.cwd(),
   model:
-    envFirst(process.env, "CODEWHALE_MODEL", "DEEPSEEK_MODEL") || "auto",
+    envFirst(process.env, "STUI_MODEL", "DEEPSEEK_MODEL") || "auto",
   mode:
-    envFirst(process.env, "CODEWHALE_MODE", "DEEPSEEK_MODE") || "agent",
+    envFirst(process.env, "STUI_MODE", "DEEPSEEK_MODE") || "agent",
   allowShell: parseBool(
     envFirst(
       process.env,
-      "CODEWHALE_ALLOW_SHELL",
+      "STUI_ALLOW_SHELL",
       "DEEPSEEK_ALLOW_SHELL"
     ),
     true
@@ -126,7 +126,7 @@ const config = {
   trustMode: parseBool(
     envFirst(
       process.env,
-      "CODEWHALE_TRUST_MODE",
+      "STUI_TRUST_MODE",
       "DEEPSEEK_TRUST_MODE"
     ),
     false
@@ -134,7 +134,7 @@ const config = {
   autoApprove: parseBool(
     envFirst(
       process.env,
-      "CODEWHALE_AUTO_APPROVE",
+      "STUI_AUTO_APPROVE",
       "DEEPSEEK_AUTO_APPROVE"
     ),
     false
@@ -143,7 +143,7 @@ const config = {
     weixinEnv("WEIXIN_CHAT_ALLOWLIST") ||
       envFirst(
         process.env,
-        "CODEWHALE_CHAT_ALLOWLIST",
+        "STUI_CHAT_ALLOWLIST",
         "DEEPSEEK_CHAT_ALLOWLIST"
       )
   ),
@@ -151,21 +151,21 @@ const config = {
     weixinEnv("WEIXIN_ALLOW_UNLISTED") ||
       envFirst(
         process.env,
-        "CODEWHALE_ALLOW_UNLISTED",
+        "STUI_ALLOW_UNLISTED",
         "DEEPSEEK_ALLOW_UNLISTED"
       ),
     false
   ),
   stateDir:
     weixinEnv("WEIXIN_STATE_DIR") ||
-    "/var/lib/codewhale-weixin-bot-bridge",
+    "/var/lib/stui-weixin-bot-bridge",
   // Defaults inside stateDir rather than to a second absolute path: setting
   // only WEIXIN_STATE_DIR must not leave the thread map pointing at /var/lib,
   // which fails with EACCES on every incoming message and silently drops it.
   threadMapPath:
     weixinEnv("WEIXIN_THREAD_MAP_PATH") ||
     path.join(
-      weixinEnv("WEIXIN_STATE_DIR") || "/var/lib/codewhale-weixin-bot-bridge",
+      weixinEnv("WEIXIN_STATE_DIR") || "/var/lib/stui-weixin-bot-bridge",
       "thread-map.json"
     ),
   maxReplyChars: Number(weixinEnv("WEIXIN_MAX_REPLY_CHARS") || 3500),
@@ -176,7 +176,7 @@ const config = {
   turnTimeoutMs: Number(
     envFirst(
       process.env,
-      "CODEWHALE_TURN_TIMEOUT_MS",
+      "STUI_TURN_TIMEOUT_MS",
       "DEEPSEEK_TURN_TIMEOUT_MS"
     ) || 900000
   ),
@@ -552,7 +552,7 @@ function mintApprovalCode(delivery, approvalId) {
 function queueApproval(delivery, approval, fallbackKey) {
   const approvalId = approval.approval_id || approval.id;
   if (!approvalId) {
-    queueOutput(delivery, `approval:${fallbackKey}`, "需要你的批准，请在 Codewhale 中处理。/ An approval is waiting; decide it in Codewhale.");
+    queueOutput(delivery, `approval:${fallbackKey}`, "需要你的批准，请在 Selfactor TUI 中处理。/ An approval is waiting; decide it in Selfactor TUI.");
     return;
   }
   const key = `approval:${approvalId}`;
@@ -903,7 +903,7 @@ async function sendStatus(chatId) {
         outputs.some((entry) => entry.status === "uncertain") ? "A reply has unconfirmed API acceptance. It is retained for review and will not be resent automatically." : "",
         held ? `还有 ${held} 条回复未发送，回复「继续」查看。/ ${held} replies are waiting; reply 继续.` : "",
         unconfirmed ? `微信接受了 ${unconfirmed} 条回复但没有返回消息 ID，可能没有显示。/ WeChat accepted ${unconfirmed} replies without a message ID; they may not have been shown.` : "",
-        ownsRecovery(chatId, state) && state?.turnDelivery?.pendingQuestion ? "Codewhale 正在等你回答上面的问题。/ Codewhale is waiting for your answer to its question." : "",
+        ownsRecovery(chatId, state) && state?.turnDelivery?.pendingQuestion ? "Selfactor TUI 正在等你回答上面的问题。/ Selfactor TUI is waiting for your answer to its question." : "",
         ...approvals,
         `runtime=${health.status || "unknown"}`,
         `version=${runtimeInfo.version || "unknown"}`,
@@ -1112,7 +1112,7 @@ async function refuseSender(msg) {
       baseUrl: botAccount.baseUrl,
       token: botAccount.token,
       body: { msg: { to_user_id: fromUser, client_id: crypto.randomUUID(), message_type: 2, message_state: 2,
-        item_list: [{ type: 1, text_item: { text: `此微信未获授权使用这个 Codewhale。/ This WeChat is not allowed to use this Codewhale. (user_id=${fromUser})` } }],
+        item_list: [{ type: 1, text_item: { text: `此微信未获授权使用这个 Selfactor TUI。/ This WeChat is not allowed to use this Selfactor TUI. (user_id=${fromUser})` } }],
         context_token: msg.context_token } },
     });
   } catch (error) {
@@ -1148,7 +1148,7 @@ async function settleHeldReplies(chatId, text) {
     const index = draft.outputs.findIndex((entry) => entry.status === "held");
     const key = `waiting:${crypto.randomUUID()}`;
     draft.outputs.splice(index, 0, { key: `${key}:0`, status: "held",
-      text: "你有一条之前的回复（下一条）。你刚才的消息还没有发给 Codewhale，看完后请重新发送。/ You have an earlier answer (next message). Your new message was not run yet; send it again after reading.",
+      text: "你有一条之前的回复（下一条）。你刚才的消息还没有发给 Selfactor TUI，看完后请重新发送。/ You have an earlier answer (next message). Your new message was not run yet; send it again after reading.",
       clientId: crypto.createHash("sha256").update(`${draft.accountId}:${draft.turnId}:${key}`).digest("hex") });
     draft.releaseHeld = true;
     return true;
@@ -1358,7 +1358,7 @@ function sleep(ms) {
 // ============================================================================
 
 async function main() {
-  console.log("Starting CodeWhale Weixin Bot Bridge");
+  console.log("Starting Stui Weixin Bot Bridge");
   console.log(`Runtime: ${config.runtimeUrl}`);
   console.log(`Workspace: ${config.workspace}`);
   console.log(`State dir: ${config.stateDir}`);

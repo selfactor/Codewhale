@@ -977,1097 +977,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "codewhale-account-cli"
-version = "0.10.6"
-dependencies = [
- "anyhow",
- "chrono",
- "clap",
- "codewhale-config",
- "codewhale-localization",
- "codewhale-release",
- "codewhale-runtime",
- "codewhale-secrets",
- "console",
- "reqwest",
- "serde",
- "serde_json",
- "tempfile",
- "webbrowser",
- "zeroize",
-]
-
-[[package]]
-name = "codewhale-agent-contract"
-version = "0.10.6"
-dependencies = [
- "codewhale-execpolicy",
- "codewhale-protocol",
- "serde",
-]
-
-[[package]]
-name = "codewhale-app-server"
-version = "0.10.6"
-dependencies = [
- "agent-client-protocol",
- "agent-client-protocol-schema",
- "anyhow",
- "async-stream",
- "async-trait",
- "axum",
- "base64 0.23.1",
- "chrono",
- "clap",
- "codewhale-account-cli",
- "codewhale-agent-contract",
- "codewhale-app-server-protocol",
- "codewhale-build-support",
- "codewhale-command-contract",
- "codewhale-config",
- "codewhale-core",
- "codewhale-dependencies",
- "codewhale-engine",
- "codewhale-error-taxonomy",
- "codewhale-execpolicy",
- "codewhale-hooks",
- "codewhale-lane",
- "codewhale-localization",
- "codewhale-lsp",
- "codewhale-mcp",
- "codewhale-memory",
- "codewhale-models",
- "codewhale-net",
- "codewhale-notify",
- "codewhale-palette",
- "codewhale-paths",
- "codewhale-plugins",
- "codewhale-protocol",
- "codewhale-release",
- "codewhale-runtime",
- "codewhale-sandbox",
- "codewhale-secrets",
- "codewhale-skill-install",
- "codewhale-skills",
- "codewhale-snapshot",
- "codewhale-state",
- "codewhale-telemetry",
- "codewhale-tools",
- "codewhale-tui-kit",
- "codewhale-util",
- "colored",
- "futures-util",
- "ignore",
- "image",
- "libc",
- "parking_lot",
- "qrcode",
- "regex",
- "reqwest",
- "rmcp",
- "rquickjs",
- "rusqlite",
- "rustls",
- "semver",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tokio-tungstenite 0.30.0",
- "tokio-util",
- "toml 1.2.1+spec-1.1.0",
- "tower",
- "tower-http 0.7.1",
- "tracing",
- "url",
- "urlencoding",
- "uuid",
- "webbrowser",
- "windows-sys 0.61.2",
- "wiremock",
-]
-
-[[package]]
-name = "codewhale-app-server-protocol"
-version = "0.10.6"
-dependencies = [
- "chrono",
- "jsonschema",
- "schemars 1.2.2",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "codewhale-build-support"
-version = "0.10.6"
-dependencies = [
- "tempfile",
-]
-
-[[package]]
-name = "codewhale-cli"
-version = "0.10.6"
-dependencies = [
- "anyhow",
- "chrono",
- "clap",
- "clap_complete",
- "codewhale-account-cli",
- "codewhale-app-server",
- "codewhale-build-support",
- "codewhale-config",
- "codewhale-engine",
- "codewhale-execpolicy",
- "codewhale-lane",
- "codewhale-net",
- "codewhale-paths",
- "codewhale-release",
- "codewhale-runtime",
- "codewhale-sanitize",
- "codewhale-secrets",
- "codewhale-state",
- "codewhale-telemetry",
- "codewhale-tui",
- "codewhale-util",
- "codewhale-workflow",
- "codewhale-workflow-py",
- "console",
- "dirs 7.0.0",
- "libc",
- "mimalloc",
- "reqwest",
- "rustls",
- "rusty_alloc-api",
- "semver",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "tempfile",
- "tokio",
- "toml 1.2.1+spec-1.1.0",
- "tracing",
- "windows",
- "zeroize",
-]
-
-[[package]]
-name = "codewhale-cloud-facts"
-version = "0.10.6"
-dependencies = [
- "base64 0.23.1",
- "codewhale-config",
- "codewhale-release",
- "libc",
- "reqwest",
- "ring",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "tempfile",
- "tokio",
- "tracing",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "codewhale-command-contract"
-version = "0.10.6"
-dependencies = [
- "chrono",
- "codewhale-protocol",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "codewhale-commands"
-version = "0.10.6"
-dependencies = [
- "codewhale-command-contract",
- "serde_json",
- "uuid",
-]
-
-[[package]]
-name = "codewhale-config"
-version = "0.10.6"
-dependencies = [
- "anyhow",
- "base64 0.23.1",
- "chrono",
- "codewhale-execpolicy",
- "codewhale-paths",
- "codewhale-protocol",
- "codewhale-sanitize",
- "codewhale-secrets",
- "fd-lock",
- "libc",
- "ring",
- "rust_decimal",
- "schemars 1.2.2",
- "semver",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "tempfile",
- "toml 1.2.1+spec-1.1.0",
- "toml_edit 0.25.19+spec-1.1.0",
- "tracing",
- "url",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "codewhale-core"
-version = "0.10.6"
-dependencies = [
- "codewhale-config",
- "codewhale-protocol",
- "codewhale-state",
- "regex",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "tempfile",
- "thiserror 2.0.21",
- "uuid",
-]
-
-[[package]]
-name = "codewhale-dependencies"
-version = "0.10.6"
-dependencies = [
- "anyhow",
- "codewhale-config",
- "codewhale-paths",
- "codewhale-runtime",
- "codewhale-util",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
- "toml 1.2.1+spec-1.1.0",
- "tracing",
- "uuid",
- "wait-timeout",
-]
-
-[[package]]
-name = "codewhale-engine"
-version = "0.10.6"
-dependencies = [
- "agent-client-protocol",
- "agent-client-protocol-schema",
- "anyhow",
- "async-stream",
- "async-trait",
- "axum",
- "base64 0.23.1",
- "chrono",
- "clap",
- "codewhale-account-cli",
- "codewhale-agent-contract",
- "codewhale-app-server-protocol",
- "codewhale-build-support",
- "codewhale-command-contract",
- "codewhale-commands",
- "codewhale-config",
- "codewhale-core",
- "codewhale-dependencies",
- "codewhale-error-taxonomy",
- "codewhale-execpolicy",
- "codewhale-lane",
- "codewhale-localization",
- "codewhale-lsp",
- "codewhale-mcp",
- "codewhale-memory",
- "codewhale-models",
- "codewhale-net",
- "codewhale-paths",
- "codewhale-plugins",
- "codewhale-protocol",
- "codewhale-ratatui",
- "codewhale-release",
- "codewhale-repl",
- "codewhale-runtime",
- "codewhale-sandbox",
- "codewhale-sanitize",
- "codewhale-secrets",
- "codewhale-skill-install",
- "codewhale-skills",
- "codewhale-snapshot",
- "codewhale-telemetry",
- "codewhale-tools",
- "codewhale-util",
- "codewhale-workflow",
- "codewhale-workflow-py",
- "dirs 7.0.0",
- "encoding_rs",
- "fd-lock",
- "futures-util",
- "globset",
- "hex",
- "htmd",
- "http",
- "ignore",
- "image",
- "jsonschema",
- "libc",
- "liblzma",
- "lru 0.19.2",
- "oauth2",
- "objc2",
- "objc2-foundation",
- "parking_lot",
- "portable-pty",
- "proc-macro2",
- "regex",
- "reqwest",
- "ring",
- "rmcp",
- "rusqlite",
- "rustls",
- "schemars 1.2.2",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "shell-words",
- "shellexpand",
- "shlex 2.0.1",
- "similar 3.2.1",
- "syn 3.0.10",
- "tar",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tokio-util",
- "toml 1.2.1+spec-1.1.0",
- "toml_edit 0.25.19+spec-1.1.0",
- "tracing",
- "tracing-subscriber",
- "unicode-normalization",
- "unicode-width",
- "url",
- "urlencoding",
- "uuid",
- "wait-timeout",
- "webbrowser",
- "windows",
- "windows-sys 0.61.2",
- "wiremock",
-]
-
-[[package]]
-name = "codewhale-error-taxonomy"
-version = "0.10.6"
-dependencies = [
- "codewhale-tools",
- "serde",
-]
-
-[[package]]
-name = "codewhale-execpolicy"
-version = "0.10.6"
-dependencies = [
- "anyhow",
- "codewhale-protocol",
- "regex",
- "serde",
- "serde_json",
- "shlex 2.0.1",
- "toml 1.2.1+spec-1.1.0",
-]
-
-[[package]]
-name = "codewhale-hooks"
-version = "0.10.6"
-dependencies = [
- "anyhow",
- "chrono",
- "codewhale-app-server-protocol",
- "codewhale-paths",
- "codewhale-release",
- "codewhale-util",
- "reqwest",
- "serde_json",
- "tempfile",
- "tokio",
- "tracing",
- "uuid",
- "wiremock",
-]
-
-[[package]]
-name = "codewhale-lane"
-version = "0.10.6"
-dependencies = [
- "anyhow",
- "chrono",
- "codewhale-config",
- "fd-lock",
- "serde",
- "serde_json",
- "tempfile",
- "tracing",
- "uuid",
-]
-
-[[package]]
-name = "codewhale-localization"
-version = "0.10.6"
-dependencies = [
- "codewhale-build-support",
- "ratatui",
- "rust-i18n",
- "rust-i18n-support",
- "serde_json",
- "unicode-segmentation",
- "unicode-width",
-]
-
-[[package]]
-name = "codewhale-lsp"
-version = "0.10.6"
-dependencies = [
- "anyhow",
- "async-trait",
- "codewhale-config",
- "codewhale-runtime",
- "codewhale-util",
- "libc",
- "reqwest",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "codewhale-mcp"
-version = "0.10.6"
-dependencies = [
- "serde",
- "serde_json",
- "tracing",
-]
-
-[[package]]
-name = "codewhale-memory"
-version = "0.10.6"
-dependencies = [
- "clap",
- "regex",
- "rusqlite",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "tempfile",
- "thiserror 2.0.21",
- "uuid",
-]
-
-[[package]]
-name = "codewhale-models"
-version = "0.10.6"
-dependencies = [
- "chrono",
- "codewhale-config",
- "codewhale-core",
- "codewhale-sanitize",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "codewhale-net"
-version = "0.10.6"
-dependencies = [
- "anyhow",
- "chrono",
- "codewhale-command-contract",
- "codewhale-config",
- "codewhale-release",
- "codewhale-runtime",
- "codewhale-tools",
- "http",
- "hyper-util",
- "reqwest",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "toml 1.2.1+spec-1.1.0",
- "tracing",
-]
-
-[[package]]
-name = "codewhale-notify"
-version = "0.10.6"
-dependencies = [
- "codewhale-config",
- "codewhale-runtime",
- "codewhale-sanitize",
- "dirs 7.0.0",
- "regex",
- "tempfile",
- "tracing",
- "windows",
-]
-
-[[package]]
-name = "codewhale-palette"
-version = "0.10.6"
-dependencies = [
- "codewhale-config",
- "libc",
- "ratatui",
- "serde",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
-name = "codewhale-paths"
-version = "0.10.6"
-dependencies = [
- "anyhow",
- "dirs 7.0.0",
- "sha2 0.11.1",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "codewhale-plugins"
-version = "0.10.6"
-dependencies = [
- "anyhow",
- "base64 0.23.1",
- "chrono",
- "codewhale-config",
- "codewhale-mcp",
- "codewhale-net",
- "codewhale-runtime",
- "codewhale-sanitize",
- "codewhale-secrets",
- "codewhale-skill-install",
- "codewhale-util",
- "fd-lock",
- "flate2",
- "libc",
- "regex",
- "reqwest",
- "semver",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "tar",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "toml 1.2.1+spec-1.1.0",
- "tracing",
- "uuid",
- "webbrowser",
- "windows",
- "windows-sys 0.61.2",
- "yaml-rust2",
-]
-
-[[package]]
-name = "codewhale-portable-config"
-version = "0.10.6"
-dependencies = [
- "codewhale-command-contract",
- "codewhale-protocol",
- "codewhale-sanitize",
- "serde_json",
- "unicode-width",
-]
-
-[[package]]
-name = "codewhale-portable-core-navigation"
-version = "0.10.6"
-dependencies = [
- "codewhale-command-contract",
-]
-
-[[package]]
-name = "codewhale-portable-session"
-version = "0.10.6"
-dependencies = [
- "chrono",
- "codewhale-command-contract",
- "codewhale-sanitize",
- "serde_json",
- "unicode-segmentation",
- "url",
-]
-
-[[package]]
-name = "codewhale-protocol"
-version = "0.10.6"
-dependencies = [
- "chrono",
- "codewhale-app-server-protocol",
- "serde",
- "serde_json",
- "uuid",
-]
-
-[[package]]
-name = "codewhale-ratatui"
-version = "0.2.2"
-dependencies = [
- "codewhale-protocol",
- "crossterm",
- "insta",
- "libc",
- "ratatui",
- "ratatui-core",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "unicode-segmentation",
- "unicode-width",
-]
-
-[[package]]
-name = "codewhale-release"
-version = "0.10.6"
-dependencies = [
- "anyhow",
- "base64 0.23.1",
- "codewhale-sanitize",
- "reqwest",
- "ring",
- "rustls",
- "semver",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "tempfile",
- "tokio",
- "toml 1.2.1+spec-1.1.0",
- "webpki-roots",
-]
-
-[[package]]
-name = "codewhale-repl"
-version = "0.10.6"
-dependencies = [
- "codewhale-dependencies",
- "codewhale-runtime",
- "serde",
- "serde_json",
- "tokio",
- "uuid",
-]
-
-[[package]]
-name = "codewhale-runtime"
-version = "0.10.6"
-dependencies = [
- "ahash",
- "anyhow",
- "aws-lc-rs",
- "base64 0.23.1",
- "chrono",
- "codewhale-cloud-facts",
- "codewhale-command-contract",
- "codewhale-config",
- "codewhale-core",
- "codewhale-error-taxonomy",
- "codewhale-execpolicy",
- "codewhale-lane",
- "codewhale-localization",
- "codewhale-memory",
- "codewhale-models",
- "codewhale-palette",
- "codewhale-paths",
- "codewhale-protocol",
- "codewhale-release",
- "codewhale-sanitize",
- "codewhale-secrets",
- "codewhale-util",
- "colored",
- "dirs 7.0.0",
- "fd-lock",
- "ignore",
- "jsonwebtoken",
- "libc",
- "lru 0.19.2",
- "parking_lot",
- "portable-pty",
- "regex",
- "reqwest",
- "ring",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "shellexpand",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tokio-util",
- "toml 1.2.1+spec-1.1.0",
- "toml_edit 0.25.19+spec-1.1.0",
- "tracing",
- "tracing-subscriber",
- "uuid",
- "wait-timeout",
- "windows",
- "windows-sys 0.61.2",
- "wiremock",
-]
-
-[[package]]
-name = "codewhale-sandbox"
-version = "0.10.6"
-dependencies = [
- "anyhow",
- "async-trait",
- "chrono",
- "codewhale-execpolicy",
- "codewhale-paths",
- "codewhale-release",
- "codewhale-runtime",
- "dirs 7.0.0",
- "libc",
- "portable-pty",
- "reqwest",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
- "tracing",
- "url",
- "uuid",
- "wait-timeout",
-]
-
-[[package]]
-name = "codewhale-sanitize"
-version = "0.10.6"
-dependencies = [
- "icu_properties",
- "regex",
- "serde_json",
- "url",
-]
-
-[[package]]
-name = "codewhale-secrets"
-version = "0.10.6"
-dependencies = [
- "chrono",
- "codewhale-paths",
- "codewhale-sanitize",
- "fd-lock",
- "hmac",
- "keyring",
- "libc",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "sha2 0.11.1",
- "tempfile",
- "thiserror 2.0.21",
- "tracing",
- "uuid",
-]
-
-[[package]]
-name = "codewhale-skill-install"
-version = "0.10.6"
-dependencies = [
- "anyhow",
- "codewhale-net",
- "codewhale-paths",
- "codewhale-util",
- "flate2",
- "futures-util",
- "regex",
- "reqwest",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "tar",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "yaml-rust2",
-]
-
-[[package]]
-name = "codewhale-skills"
-version = "0.10.6"
-dependencies = [
- "anyhow",
- "codewhale-config",
- "codewhale-localization",
- "codewhale-net",
- "codewhale-paths",
- "codewhale-plugins",
- "codewhale-runtime",
- "codewhale-skill-install",
- "codewhale-util",
- "flate2",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "tar",
- "tempfile",
- "tokio",
- "toml 1.2.1+spec-1.1.0",
- "uuid",
-]
-
-[[package]]
-name = "codewhale-snapshot"
-version = "0.10.6"
-dependencies = [
- "codewhale-config",
- "codewhale-dependencies",
- "codewhale-paths",
- "codewhale-runtime",
- "codewhale-util",
- "fd-lock",
- "ignore",
- "libc",
- "serde",
- "sha2 0.11.1",
- "tempfile",
- "tracing",
-]
-
-[[package]]
-name = "codewhale-state"
-version = "0.10.6"
-dependencies = [
- "anyhow",
- "chrono",
- "codewhale-paths",
- "codewhale-protocol",
- "fd-lock",
- "rusqlite",
- "serde",
- "serde_json",
- "tracing",
-]
-
-[[package]]
-name = "codewhale-telemetry"
-version = "0.10.6"
-dependencies = [
- "anyhow",
- "chrono",
- "codewhale-build-support",
- "codewhale-config",
- "codewhale-paths",
- "codewhale-release",
- "codewhale-workflow",
- "fd-lock",
- "reqwest",
- "serde",
- "serde_json",
- "tempfile",
- "tracing",
- "uuid",
-]
-
-[[package]]
-name = "codewhale-tools"
-version = "0.10.6"
-dependencies = [
- "anyhow",
- "async-trait",
- "codewhale-protocol",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "tokio",
- "uuid",
-]
-
-[[package]]
-name = "codewhale-tui"
-version = "0.10.6"
-dependencies = [
- "ansi-to-tui",
- "anyhow",
- "arboard",
- "async-stream",
- "async-trait",
- "axum",
- "base64 0.23.1",
- "chrono",
- "clap",
- "codewhale-account-cli",
- "codewhale-agent-contract",
- "codewhale-app-server",
- "codewhale-build-support",
- "codewhale-cloud-facts",
- "codewhale-command-contract",
- "codewhale-commands",
- "codewhale-config",
- "codewhale-core",
- "codewhale-dependencies",
- "codewhale-engine",
- "codewhale-error-taxonomy",
- "codewhale-execpolicy",
- "codewhale-hooks",
- "codewhale-lane",
- "codewhale-localization",
- "codewhale-lsp",
- "codewhale-mcp",
- "codewhale-models",
- "codewhale-net",
- "codewhale-notify",
- "codewhale-palette",
- "codewhale-paths",
- "codewhale-plugins",
- "codewhale-protocol",
- "codewhale-ratatui",
- "codewhale-release",
- "codewhale-runtime",
- "codewhale-sandbox",
- "codewhale-sanitize",
- "codewhale-secrets",
- "codewhale-skill-install",
- "codewhale-skills",
- "codewhale-snapshot",
- "codewhale-telemetry",
- "codewhale-tools",
- "codewhale-tui-kit",
- "codewhale-util",
- "codewhale-workflow",
- "colored",
- "crossterm",
- "cucumber",
- "dirs 7.0.0",
- "dotenvy",
- "flate2",
- "futures-util",
- "htmd",
- "ignore",
- "image",
- "libc",
- "objc2",
- "objc2-foundation",
- "parking_lot",
- "portable-pty",
- "ratatui",
- "regex",
- "reqwest",
- "rio-vt",
- "rquickjs",
- "rustls",
- "semver",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "shlex 2.0.1",
- "tachyonfx",
- "tar",
- "tempfile",
- "tiny_http",
- "tokio",
- "tokio-util",
- "toml 1.2.1+spec-1.1.0",
- "toml_edit 0.25.19+spec-1.1.0",
- "tracing",
- "tracing-subscriber",
- "tui-term",
- "unicode-segmentation",
- "unicode-width",
- "url",
- "urlencoding",
- "uuid",
- "wait-timeout",
- "webbrowser",
- "windows",
- "windows-sys 0.61.2",
- "wiremock",
-]
-
-[[package]]
-name = "codewhale-tui-kit"
-version = "0.10.6"
-dependencies = [
- "codewhale-palette",
- "codewhale-ratatui",
- "codewhale-sanitize",
- "crossterm",
- "ratatui",
- "similar 3.2.1",
- "syntect",
- "unicode-segmentation",
- "unicode-width",
-]
-
-[[package]]
-name = "codewhale-util"
-version = "0.10.6"
-dependencies = [
- "anyhow",
- "chrono",
- "codewhale-config",
- "codewhale-models",
- "codewhale-paths",
- "codewhale-protocol",
- "codewhale-telemetry",
- "futures-util",
- "gix",
- "ignore",
- "libc",
- "reqwest",
- "serde_json",
- "sha2 0.11.1",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "uuid",
- "windows",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "codewhale-workflow"
-version = "0.10.6"
-dependencies = [
- "codewhale-protocol",
- "codewhale-sanitize",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "tempfile",
- "thiserror 2.0.21",
- "toml 1.2.1+spec-1.1.0",
-]
-
-[[package]]
-name = "codewhale-workflow-py"
-version = "0.10.6"
-dependencies = [
- "async-trait",
- "jsonschema",
- "monty",
- "monty-types",
- "ruff_python_parser",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "tokio",
-]
-
-[[package]]
 name = "collection_literals"
 version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7867,6 +6776,1097 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "stui-account-cli"
+version = "0.10.6"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "clap",
+ "console",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "stui-config",
+ "stui-localization",
+ "stui-release",
+ "stui-runtime",
+ "stui-secrets",
+ "tempfile",
+ "webbrowser",
+ "zeroize",
+]
+
+[[package]]
+name = "stui-agent-contract"
+version = "0.10.6"
+dependencies = [
+ "serde",
+ "stui-execpolicy",
+ "stui-protocol",
+]
+
+[[package]]
+name = "stui-app-server"
+version = "0.10.6"
+dependencies = [
+ "agent-client-protocol",
+ "agent-client-protocol-schema",
+ "anyhow",
+ "async-stream",
+ "async-trait",
+ "axum",
+ "base64 0.23.1",
+ "chrono",
+ "clap",
+ "colored",
+ "futures-util",
+ "ignore",
+ "image",
+ "libc",
+ "parking_lot",
+ "qrcode",
+ "regex",
+ "reqwest",
+ "rmcp",
+ "rquickjs",
+ "rusqlite",
+ "rustls",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "stui-account-cli",
+ "stui-agent-contract",
+ "stui-app-server-protocol",
+ "stui-build-support",
+ "stui-command-contract",
+ "stui-config",
+ "stui-core",
+ "stui-dependencies",
+ "stui-engine",
+ "stui-error-taxonomy",
+ "stui-execpolicy",
+ "stui-hooks",
+ "stui-lane",
+ "stui-localization",
+ "stui-lsp",
+ "stui-mcp",
+ "stui-memory",
+ "stui-models",
+ "stui-net",
+ "stui-notify",
+ "stui-palette",
+ "stui-paths",
+ "stui-plugins",
+ "stui-protocol",
+ "stui-release",
+ "stui-runtime",
+ "stui-sandbox",
+ "stui-secrets",
+ "stui-skill-install",
+ "stui-skills",
+ "stui-snapshot",
+ "stui-state",
+ "stui-telemetry",
+ "stui-tools",
+ "stui-tui-kit",
+ "stui-util",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-tungstenite 0.30.0",
+ "tokio-util",
+ "toml 1.2.1+spec-1.1.0",
+ "tower",
+ "tower-http 0.7.1",
+ "tracing",
+ "url",
+ "urlencoding",
+ "uuid",
+ "webbrowser",
+ "windows-sys 0.61.2",
+ "wiremock",
+]
+
+[[package]]
+name = "stui-app-server-protocol"
+version = "0.10.6"
+dependencies = [
+ "chrono",
+ "jsonschema",
+ "schemars 1.2.2",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "stui-build-support"
+version = "0.10.6"
+dependencies = [
+ "tempfile",
+]
+
+[[package]]
+name = "stui-cli"
+version = "0.10.6"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "clap",
+ "clap_complete",
+ "console",
+ "dirs 7.0.0",
+ "libc",
+ "mimalloc",
+ "reqwest",
+ "rustls",
+ "rusty_alloc-api",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "stui-account-cli",
+ "stui-app-server",
+ "stui-build-support",
+ "stui-config",
+ "stui-engine",
+ "stui-execpolicy",
+ "stui-lane",
+ "stui-net",
+ "stui-paths",
+ "stui-release",
+ "stui-runtime",
+ "stui-sanitize",
+ "stui-secrets",
+ "stui-state",
+ "stui-telemetry",
+ "stui-tui",
+ "stui-util",
+ "stui-workflow",
+ "stui-workflow-py",
+ "tempfile",
+ "tokio",
+ "toml 1.2.1+spec-1.1.0",
+ "tracing",
+ "windows",
+ "zeroize",
+]
+
+[[package]]
+name = "stui-cloud-facts"
+version = "0.10.6"
+dependencies = [
+ "base64 0.23.1",
+ "libc",
+ "reqwest",
+ "ring",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "stui-config",
+ "stui-release",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "stui-command-contract"
+version = "0.10.6"
+dependencies = [
+ "chrono",
+ "serde",
+ "serde_json",
+ "stui-protocol",
+]
+
+[[package]]
+name = "stui-commands"
+version = "0.10.6"
+dependencies = [
+ "serde_json",
+ "stui-command-contract",
+ "uuid",
+]
+
+[[package]]
+name = "stui-config"
+version = "0.10.6"
+dependencies = [
+ "anyhow",
+ "base64 0.23.1",
+ "chrono",
+ "fd-lock",
+ "libc",
+ "ring",
+ "rust_decimal",
+ "schemars 1.2.2",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "stui-execpolicy",
+ "stui-paths",
+ "stui-protocol",
+ "stui-sanitize",
+ "stui-secrets",
+ "tempfile",
+ "toml 1.2.1+spec-1.1.0",
+ "toml_edit 0.25.19+spec-1.1.0",
+ "tracing",
+ "url",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "stui-core"
+version = "0.10.6"
+dependencies = [
+ "regex",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "stui-config",
+ "stui-protocol",
+ "stui-state",
+ "tempfile",
+ "thiserror 2.0.21",
+ "uuid",
+]
+
+[[package]]
+name = "stui-dependencies"
+version = "0.10.6"
+dependencies = [
+ "anyhow",
+ "serde",
+ "serde_json",
+ "stui-config",
+ "stui-paths",
+ "stui-runtime",
+ "stui-util",
+ "tempfile",
+ "tokio",
+ "toml 1.2.1+spec-1.1.0",
+ "tracing",
+ "uuid",
+ "wait-timeout",
+]
+
+[[package]]
+name = "stui-engine"
+version = "0.10.6"
+dependencies = [
+ "agent-client-protocol",
+ "agent-client-protocol-schema",
+ "anyhow",
+ "async-stream",
+ "async-trait",
+ "axum",
+ "base64 0.23.1",
+ "chrono",
+ "clap",
+ "dirs 7.0.0",
+ "encoding_rs",
+ "fd-lock",
+ "futures-util",
+ "globset",
+ "hex",
+ "htmd",
+ "http",
+ "ignore",
+ "image",
+ "jsonschema",
+ "libc",
+ "liblzma",
+ "lru 0.19.2",
+ "oauth2",
+ "objc2",
+ "objc2-foundation",
+ "parking_lot",
+ "portable-pty",
+ "proc-macro2",
+ "regex",
+ "reqwest",
+ "ring",
+ "rmcp",
+ "rusqlite",
+ "rustls",
+ "schemars 1.2.2",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "shell-words",
+ "shellexpand",
+ "shlex 2.0.1",
+ "similar 3.2.1",
+ "stui-account-cli",
+ "stui-agent-contract",
+ "stui-app-server-protocol",
+ "stui-build-support",
+ "stui-command-contract",
+ "stui-commands",
+ "stui-config",
+ "stui-core",
+ "stui-dependencies",
+ "stui-error-taxonomy",
+ "stui-execpolicy",
+ "stui-lane",
+ "stui-localization",
+ "stui-lsp",
+ "stui-mcp",
+ "stui-memory",
+ "stui-models",
+ "stui-net",
+ "stui-paths",
+ "stui-plugins",
+ "stui-protocol",
+ "stui-ratatui",
+ "stui-release",
+ "stui-repl",
+ "stui-runtime",
+ "stui-sandbox",
+ "stui-sanitize",
+ "stui-secrets",
+ "stui-skill-install",
+ "stui-skills",
+ "stui-snapshot",
+ "stui-telemetry",
+ "stui-tools",
+ "stui-util",
+ "stui-workflow",
+ "stui-workflow-py",
+ "syn 3.0.10",
+ "tar",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-util",
+ "toml 1.2.1+spec-1.1.0",
+ "toml_edit 0.25.19+spec-1.1.0",
+ "tracing",
+ "tracing-subscriber",
+ "unicode-normalization",
+ "unicode-width",
+ "url",
+ "urlencoding",
+ "uuid",
+ "wait-timeout",
+ "webbrowser",
+ "windows",
+ "windows-sys 0.61.2",
+ "wiremock",
+]
+
+[[package]]
+name = "stui-error-taxonomy"
+version = "0.10.6"
+dependencies = [
+ "serde",
+ "stui-tools",
+]
+
+[[package]]
+name = "stui-execpolicy"
+version = "0.10.6"
+dependencies = [
+ "anyhow",
+ "regex",
+ "serde",
+ "serde_json",
+ "shlex 2.0.1",
+ "stui-protocol",
+ "toml 1.2.1+spec-1.1.0",
+]
+
+[[package]]
+name = "stui-hooks"
+version = "0.10.6"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "reqwest",
+ "serde_json",
+ "stui-app-server-protocol",
+ "stui-paths",
+ "stui-release",
+ "stui-util",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "uuid",
+ "wiremock",
+]
+
+[[package]]
+name = "stui-lane"
+version = "0.10.6"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "fd-lock",
+ "serde",
+ "serde_json",
+ "stui-config",
+ "tempfile",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "stui-localization"
+version = "0.10.6"
+dependencies = [
+ "ratatui",
+ "rust-i18n",
+ "rust-i18n-support",
+ "serde_json",
+ "stui-build-support",
+ "unicode-segmentation",
+ "unicode-width",
+]
+
+[[package]]
+name = "stui-lsp"
+version = "0.10.6"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "libc",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "stui-config",
+ "stui-runtime",
+ "stui-util",
+ "tempfile",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "stui-mcp"
+version = "0.10.6"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tracing",
+]
+
+[[package]]
+name = "stui-memory"
+version = "0.10.6"
+dependencies = [
+ "clap",
+ "regex",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "tempfile",
+ "thiserror 2.0.21",
+ "uuid",
+]
+
+[[package]]
+name = "stui-models"
+version = "0.10.6"
+dependencies = [
+ "chrono",
+ "serde",
+ "serde_json",
+ "stui-config",
+ "stui-core",
+ "stui-sanitize",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "stui-net"
+version = "0.10.6"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "http",
+ "hyper-util",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "stui-command-contract",
+ "stui-config",
+ "stui-release",
+ "stui-runtime",
+ "stui-tools",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "toml 1.2.1+spec-1.1.0",
+ "tracing",
+]
+
+[[package]]
+name = "stui-notify"
+version = "0.10.6"
+dependencies = [
+ "dirs 7.0.0",
+ "regex",
+ "stui-config",
+ "stui-runtime",
+ "stui-sanitize",
+ "tempfile",
+ "tracing",
+ "windows",
+]
+
+[[package]]
+name = "stui-palette"
+version = "0.10.6"
+dependencies = [
+ "libc",
+ "ratatui",
+ "serde",
+ "serde_json",
+ "stui-config",
+ "tempfile",
+]
+
+[[package]]
+name = "stui-paths"
+version = "0.10.6"
+dependencies = [
+ "anyhow",
+ "dirs 7.0.0",
+ "sha2 0.11.1",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "stui-plugins"
+version = "0.10.6"
+dependencies = [
+ "anyhow",
+ "base64 0.23.1",
+ "chrono",
+ "fd-lock",
+ "flate2",
+ "libc",
+ "regex",
+ "reqwest",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "stui-config",
+ "stui-mcp",
+ "stui-net",
+ "stui-runtime",
+ "stui-sanitize",
+ "stui-secrets",
+ "stui-skill-install",
+ "stui-util",
+ "tar",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "toml 1.2.1+spec-1.1.0",
+ "tracing",
+ "uuid",
+ "webbrowser",
+ "windows",
+ "windows-sys 0.61.2",
+ "yaml-rust2",
+]
+
+[[package]]
+name = "stui-portable-config"
+version = "0.10.6"
+dependencies = [
+ "serde_json",
+ "stui-command-contract",
+ "stui-protocol",
+ "stui-sanitize",
+ "unicode-width",
+]
+
+[[package]]
+name = "stui-portable-core-navigation"
+version = "0.10.6"
+dependencies = [
+ "stui-command-contract",
+]
+
+[[package]]
+name = "stui-portable-session"
+version = "0.10.6"
+dependencies = [
+ "chrono",
+ "serde_json",
+ "stui-command-contract",
+ "stui-sanitize",
+ "unicode-segmentation",
+ "url",
+]
+
+[[package]]
+name = "stui-protocol"
+version = "0.10.6"
+dependencies = [
+ "chrono",
+ "serde",
+ "serde_json",
+ "stui-app-server-protocol",
+ "uuid",
+]
+
+[[package]]
+name = "stui-ratatui"
+version = "0.2.2"
+dependencies = [
+ "crossterm",
+ "insta",
+ "libc",
+ "ratatui",
+ "ratatui-core",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "stui-protocol",
+ "unicode-segmentation",
+ "unicode-width",
+]
+
+[[package]]
+name = "stui-release"
+version = "0.10.6"
+dependencies = [
+ "anyhow",
+ "base64 0.23.1",
+ "reqwest",
+ "ring",
+ "rustls",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "stui-sanitize",
+ "tempfile",
+ "tokio",
+ "toml 1.2.1+spec-1.1.0",
+ "webpki-roots",
+]
+
+[[package]]
+name = "stui-repl"
+version = "0.10.6"
+dependencies = [
+ "serde",
+ "serde_json",
+ "stui-dependencies",
+ "stui-runtime",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
+name = "stui-runtime"
+version = "0.10.6"
+dependencies = [
+ "ahash",
+ "anyhow",
+ "aws-lc-rs",
+ "base64 0.23.1",
+ "chrono",
+ "colored",
+ "dirs 7.0.0",
+ "fd-lock",
+ "ignore",
+ "jsonwebtoken",
+ "libc",
+ "lru 0.19.2",
+ "parking_lot",
+ "portable-pty",
+ "regex",
+ "reqwest",
+ "ring",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "shellexpand",
+ "stui-cloud-facts",
+ "stui-command-contract",
+ "stui-config",
+ "stui-core",
+ "stui-error-taxonomy",
+ "stui-execpolicy",
+ "stui-lane",
+ "stui-localization",
+ "stui-memory",
+ "stui-models",
+ "stui-palette",
+ "stui-paths",
+ "stui-protocol",
+ "stui-release",
+ "stui-sanitize",
+ "stui-secrets",
+ "stui-util",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tokio-util",
+ "toml 1.2.1+spec-1.1.0",
+ "toml_edit 0.25.19+spec-1.1.0",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
+ "wait-timeout",
+ "windows",
+ "windows-sys 0.61.2",
+ "wiremock",
+]
+
+[[package]]
+name = "stui-sandbox"
+version = "0.10.6"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "chrono",
+ "dirs 7.0.0",
+ "libc",
+ "portable-pty",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "stui-execpolicy",
+ "stui-paths",
+ "stui-release",
+ "stui-runtime",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "url",
+ "uuid",
+ "wait-timeout",
+]
+
+[[package]]
+name = "stui-sanitize"
+version = "0.10.6"
+dependencies = [
+ "icu_properties",
+ "regex",
+ "serde_json",
+ "url",
+]
+
+[[package]]
+name = "stui-secrets"
+version = "0.10.6"
+dependencies = [
+ "chrono",
+ "fd-lock",
+ "hmac",
+ "keyring",
+ "libc",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "sha2 0.11.1",
+ "stui-paths",
+ "stui-sanitize",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "stui-skill-install"
+version = "0.10.6"
+dependencies = [
+ "anyhow",
+ "flate2",
+ "futures-util",
+ "regex",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "stui-net",
+ "stui-paths",
+ "stui-util",
+ "tar",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "yaml-rust2",
+]
+
+[[package]]
+name = "stui-skills"
+version = "0.10.6"
+dependencies = [
+ "anyhow",
+ "flate2",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "stui-config",
+ "stui-localization",
+ "stui-net",
+ "stui-paths",
+ "stui-plugins",
+ "stui-runtime",
+ "stui-skill-install",
+ "stui-util",
+ "tar",
+ "tempfile",
+ "tokio",
+ "toml 1.2.1+spec-1.1.0",
+ "uuid",
+]
+
+[[package]]
+name = "stui-snapshot"
+version = "0.10.6"
+dependencies = [
+ "fd-lock",
+ "ignore",
+ "libc",
+ "serde",
+ "sha2 0.11.1",
+ "stui-config",
+ "stui-dependencies",
+ "stui-paths",
+ "stui-runtime",
+ "stui-util",
+ "tempfile",
+ "tracing",
+]
+
+[[package]]
+name = "stui-state"
+version = "0.10.6"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "fd-lock",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "stui-paths",
+ "stui-protocol",
+ "tracing",
+]
+
+[[package]]
+name = "stui-telemetry"
+version = "0.10.6"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "fd-lock",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "stui-build-support",
+ "stui-config",
+ "stui-paths",
+ "stui-release",
+ "stui-workflow",
+ "tempfile",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "stui-tools"
+version = "0.10.6"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "serde",
+ "serde_json",
+ "stui-protocol",
+ "thiserror 2.0.21",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
+name = "stui-tui"
+version = "0.10.6"
+dependencies = [
+ "ansi-to-tui",
+ "anyhow",
+ "arboard",
+ "async-stream",
+ "async-trait",
+ "axum",
+ "base64 0.23.1",
+ "chrono",
+ "clap",
+ "colored",
+ "crossterm",
+ "cucumber",
+ "dirs 7.0.0",
+ "dotenvy",
+ "flate2",
+ "futures-util",
+ "htmd",
+ "ignore",
+ "image",
+ "libc",
+ "objc2",
+ "objc2-foundation",
+ "parking_lot",
+ "portable-pty",
+ "ratatui",
+ "regex",
+ "reqwest",
+ "rio-vt",
+ "rquickjs",
+ "rustls",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "shlex 2.0.1",
+ "stui-account-cli",
+ "stui-agent-contract",
+ "stui-app-server",
+ "stui-build-support",
+ "stui-cloud-facts",
+ "stui-command-contract",
+ "stui-commands",
+ "stui-config",
+ "stui-core",
+ "stui-dependencies",
+ "stui-engine",
+ "stui-error-taxonomy",
+ "stui-execpolicy",
+ "stui-hooks",
+ "stui-lane",
+ "stui-localization",
+ "stui-lsp",
+ "stui-mcp",
+ "stui-models",
+ "stui-net",
+ "stui-notify",
+ "stui-palette",
+ "stui-paths",
+ "stui-plugins",
+ "stui-protocol",
+ "stui-ratatui",
+ "stui-release",
+ "stui-runtime",
+ "stui-sandbox",
+ "stui-sanitize",
+ "stui-secrets",
+ "stui-skill-install",
+ "stui-skills",
+ "stui-snapshot",
+ "stui-telemetry",
+ "stui-tools",
+ "stui-tui-kit",
+ "stui-util",
+ "stui-workflow",
+ "tachyonfx",
+ "tar",
+ "tempfile",
+ "tiny_http",
+ "tokio",
+ "tokio-util",
+ "toml 1.2.1+spec-1.1.0",
+ "toml_edit 0.25.19+spec-1.1.0",
+ "tracing",
+ "tracing-subscriber",
+ "tui-term",
+ "unicode-segmentation",
+ "unicode-width",
+ "url",
+ "urlencoding",
+ "uuid",
+ "wait-timeout",
+ "webbrowser",
+ "windows",
+ "windows-sys 0.61.2",
+ "wiremock",
+]
+
+[[package]]
+name = "stui-tui-kit"
+version = "0.10.6"
+dependencies = [
+ "crossterm",
+ "ratatui",
+ "similar 3.2.1",
+ "stui-palette",
+ "stui-ratatui",
+ "stui-sanitize",
+ "syntect",
+ "unicode-segmentation",
+ "unicode-width",
+]
+
+[[package]]
+name = "stui-util"
+version = "0.10.6"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "futures-util",
+ "gix",
+ "ignore",
+ "libc",
+ "reqwest",
+ "serde_json",
+ "sha2 0.11.1",
+ "stui-config",
+ "stui-models",
+ "stui-paths",
+ "stui-protocol",
+ "stui-telemetry",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "uuid",
+ "windows",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "stui-workflow"
+version = "0.10.6"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "stui-protocol",
+ "stui-sanitize",
+ "tempfile",
+ "thiserror 2.0.21",
+ "toml 1.2.1+spec-1.1.0",
+]
+
+[[package]]
+name = "stui-workflow-py"
+version = "0.10.6"
+dependencies = [
+ "async-trait",
+ "jsonschema",
+ "monty",
+ "monty-types",
+ "ruff_python_parser",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tokio",
 ]
 
 [[package]]

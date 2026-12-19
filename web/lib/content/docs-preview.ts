@@ -13,7 +13,7 @@ export const DOCS_PREVIEW_NAV: readonly { group: LocalizedText; pages: readonly 
   {
     group: { en: "Concepts", zh: "概念" },
     pages: [
-      { slug: "modes", label: { en: "Modes and approvals", zh: "模式与审批" }, description: { en: "Plan and Work, the permission dial, and when Codewhale asks before it acts.", zh: "Plan 与 Work、权限档位，以及 Codewhale 何时在执行前询问。" } },
+      { slug: "modes", label: { en: "Modes and approvals", zh: "模式与审批" }, description: { en: "Plan and Work, the permission dial, and when Selfactor TUI asks before it acts.", zh: "Plan 与 Work、权限档位，以及 Selfactor TUI 何时在执行前询问。" } },
     ],
   },
   {

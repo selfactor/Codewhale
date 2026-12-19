@@ -3,7 +3,7 @@
   "name": "raw-agent-presets",
   "version": "1.0.0",
   "extensions": {
-    "net.codewhale": {
+    "net.stui": {
       "native": {
         "paths": [
           "native/presets/a.mjs",

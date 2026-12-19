@@ -43,7 +43,7 @@ pub(super) fn apply_approve_auto_review_retry(
 /// effective route while also adding provider and token facts.
 pub(crate) fn record_agent_spawned_route(app: &mut App, agent_id: &str, model: &str) {
     let model = bound_agent_activity_text(
-        &codewhale_runtime::safe_label::sanitize_persisted_route_label(model),
+        &stui_runtime::safe_label::sanitize_persisted_route_label(model),
     );
     app.agent_progress_meta
         .entry(agent_id.to_string())
@@ -120,7 +120,7 @@ const COORDINATION_LOCK_NOTICE: &str = "coordination-lock";
 
 pub(crate) fn apply_coordination_detail_projection(
     app: &mut App,
-    projection: codewhale_engine::tools::subagent::CoordinationDetailProjection,
+    projection: stui_engine::tools::subagent::CoordinationDetailProjection,
 ) {
     let changed = app.coordination_detail.as_ref().is_none_or(|previous| {
         previous.process_lock_held != projection.process_lock_held
@@ -131,10 +131,10 @@ pub(crate) fn apply_coordination_detail_projection(
         if !projection.process_lock_held {
             let note = projection.process_lock_note.as_deref().unwrap_or_default();
             let same_process_handover = note
-                .starts_with(codewhale_engine::tools::subagent::COORDINATION_SAME_PROCESS_HANDOVER);
+                .starts_with(stui_engine::tools::subagent::COORDINATION_SAME_PROCESS_HANDOVER);
             if !same_process_handover {
                 let message = if note.starts_with(
-                    codewhale_engine::tools::subagent::COORDINATION_LOCK_TIMEOUT_MARKER,
+                    stui_engine::tools::subagent::COORDINATION_LOCK_TIMEOUT_MARKER,
                 ) {
                     "Timed out claiming delegated coordination — see Work for the reason."
                 } else if note
@@ -142,9 +142,9 @@ pub(crate) fn apply_coordination_detail_projection(
                 {
                     "Delegated coordination is read-only — resolve the lock issue and restart this Runtime. Details in Work."
                 } else if note
-                    .starts_with(codewhale_engine::tools::subagent::SESSION_PRIVATE_COORDINATION)
+                    .starts_with(stui_engine::tools::subagent::SESSION_PRIVATE_COORDINATION)
                 {
-                    "Sub-agents here keep private state while another Codewhale session uses this folder — see Work."
+                    "Sub-agents here keep private state while another Selfactor TUI session uses this folder — see Work."
                 } else {
                     "Delegated coordination unavailable — see Work for the reason."
                 };
@@ -184,7 +184,7 @@ pub(crate) fn apply_alt_0_shortcut(app: &mut App, modifiers: KeyModifiers) {
 
 pub(crate) fn apply_picker_session_rename_to_active_app(
     app: &mut App,
-    metadata: codewhale_engine::session_manager::SessionMetadata,
+    metadata: stui_engine::session_manager::SessionMetadata,
 ) -> bool {
     if app.current_session_id.as_deref() != Some(metadata.id.as_str()) {
         return false;
@@ -205,7 +205,7 @@ pub(crate) fn apply_picker_session_rename_to_active_app(
 /// `Warning`, dim for `Info`.
 pub(crate) fn apply_engine_error_to_app(
     app: &mut App,
-    envelope: codewhale_error_taxonomy::ErrorEnvelope,
+    envelope: stui_error_taxonomy::ErrorEnvelope,
 ) {
     let recoverable = envelope.recoverable;
     let message = envelope.message.clone();
@@ -225,7 +225,7 @@ pub(crate) fn apply_engine_error_to_app(
     // The engine decides whether the question was taken back out of the
     // session; the host only follows, so the two cannot disagree (#6566).
     let credential_rejected_before_output = turn_was_in_progress
-        && envelope.code == codewhale_error_taxonomy::CREDENTIAL_REJECTED_UNSENT_CODE;
+        && envelope.code == stui_error_taxonomy::CREDENTIAL_REJECTED_UNSENT_CODE;
     streaming_thinking::finalize_current(app);
     if turn_was_in_progress {
         app.finalize_streaming_assistant_as_interrupted();
@@ -253,10 +253,10 @@ pub(crate) fn apply_engine_error_to_app(
     // skip when no hooks configured.
     if app
         .hooks
-        .has_hooks_for_event(codewhale_config::hooks::HookEvent::OnError)
+        .has_hooks_for_event(stui_config::hooks::HookEvent::OnError)
     {
         let context = app.base_hook_context().with_error(&message);
-        if let Err(error) = app.submit_hooks(codewhale_config::hooks::HookEvent::OnError, context) {
+        if let Err(error) = app.submit_hooks(stui_config::hooks::HookEvent::OnError, context) {
             surface_observer_hook_submission_failure(app, error);
         }
     }
@@ -274,7 +274,7 @@ pub(crate) fn apply_engine_error_to_app(
     app.turn_error_posted = true;
     app.turn_error_notice = Some(turn_error_notice);
     app.turn_error_cause = Some(
-        codewhale_engine::llm_error_envelope::ProviderFailureCause::from_envelope(&envelope, None),
+        stui_engine::llm_error_envelope::ProviderFailureCause::from_envelope(&envelope, None),
     );
     if credential_rejected_before_output {
         // #6566: the provider refused the key before any model output, so the
@@ -294,7 +294,7 @@ pub(crate) fn apply_engine_error_to_app(
     }
     if matches!(
         envelope.category,
-        codewhale_error_taxonomy::ErrorCategory::Authentication
+        stui_error_taxonomy::ErrorCategory::Authentication
     ) && app.api_key_env_only
     {
         app.offline_mode = true;
@@ -306,9 +306,9 @@ pub(crate) fn apply_engine_error_to_app(
         app.onboarding = OnboardingState::Provider;
         let provider = app.api_provider;
         let config_path =
-            match codewhale_runtime::config::resolve_load_config_path(app.config_path.clone()) {
+            match stui_runtime::config::resolve_load_config_path(app.config_path.clone()) {
                 Ok(Some(path)) => path.display().to_string(),
-                Ok(None) => "~/.codewhale/config.toml".to_string(),
+                Ok(None) => "~/.stui/config.toml".to_string(),
                 Err(error) => error.to_string(),
             };
         let notice = tr(app.ui_locale, MessageId::OnboardApiKeyRejectedEnv)
@@ -318,7 +318,7 @@ pub(crate) fn apply_engine_error_to_app(
         // The setup screen covers the transcript, so it must say why it
         // opened. The log records the reason without the provider's message,
         // which the transcript already carries.
-        codewhale_runtime::logging::warn(format!(
+        stui_runtime::logging::warn(format!(
             "{} rejected the environment API key; opening provider setup",
             provider.as_str()
         ));
@@ -333,9 +333,9 @@ pub(crate) fn apply_engine_error_to_app(
     if recoverable
         && matches!(
             envelope.category,
-            codewhale_error_taxonomy::ErrorCategory::Network
-                | codewhale_error_taxonomy::ErrorCategory::RateLimit
-                | codewhale_error_taxonomy::ErrorCategory::Timeout
+            stui_error_taxonomy::ErrorCategory::Network
+                | stui_error_taxonomy::ErrorCategory::RateLimit
+                | stui_error_taxonomy::ErrorCategory::Timeout
         )
         && app.advance_fallback(message.clone()).is_some()
     {
@@ -358,24 +358,24 @@ pub(crate) fn apply_engine_error_to_app(
 pub(crate) fn apply_message_submit_outcome(
     app: &mut App,
     message: &mut QueuedMessage,
-    outcome: codewhale_engine::hooks::MessageSubmitOutcome,
+    outcome: stui_engine::hooks::MessageSubmitOutcome,
 ) -> Result<(), String> {
     if let Some(warning) = outcome.warning() {
         app.push_status_toast(warning, StatusToastLevel::Warning, Some(6_000));
     }
     match outcome {
-        codewhale_engine::hooks::MessageSubmitOutcome::Unchanged { .. } => Ok(()),
-        codewhale_engine::hooks::MessageSubmitOutcome::Replaced { text, .. } => {
+        stui_engine::hooks::MessageSubmitOutcome::Unchanged { .. } => Ok(()),
+        stui_engine::hooks::MessageSubmitOutcome::Replaced { text, .. } => {
             message.apply_submit_rewrite(text);
             Ok(())
         }
-        codewhale_engine::hooks::MessageSubmitOutcome::Blocked { reason } => Err(reason),
+        stui_engine::hooks::MessageSubmitOutcome::Blocked { reason } => Err(reason),
     }
 }
 
 fn visible_goal_as_durable(
     app: &App,
-) -> Result<Option<codewhale_engine::session_manager::SessionGoalState>, String> {
+) -> Result<Option<stui_engine::session_manager::SessionGoalState>, String> {
     let Some(objective) = app.goal.objective.as_deref() else {
         return Ok(None);
     };
@@ -385,7 +385,7 @@ fn visible_goal_as_durable(
         .map(|started| started.elapsed().as_secs())
         .unwrap_or(app.goal.time_used_seconds)
         .max(app.goal.time_used_seconds);
-    codewhale_engine::session_manager::SessionGoalState::from_runtime(&GoalSnapshot {
+    stui_engine::session_manager::SessionGoalState::from_runtime(&GoalSnapshot {
         objective: Some(objective.to_string()),
         status: app.goal.status.as_str().to_string(),
         token_budget: app.goal.token_budget,
@@ -402,7 +402,7 @@ fn visible_goal_as_durable(
 fn desired_goal_state(
     app: &App,
     intent: &GoalControlIntent,
-) -> Result<Option<codewhale_engine::session_manager::SessionGoalState>, String> {
+) -> Result<Option<stui_engine::session_manager::SessionGoalState>, String> {
     let mut base = if app.pending_goal_controls.is_empty() {
         match app.last_known_goal_state.clone() {
             Some(goal) => Some(goal),
@@ -423,15 +423,15 @@ fn desired_goal_state(
                 .as_mut()
                 .ok_or_else(|| "No goal is available for this control.".to_string())?;
             let was_active =
-                goal.status == codewhale_engine::session_manager::SessionGoalStatus::Active;
+                goal.status == stui_engine::session_manager::SessionGoalStatus::Active;
             goal.status = match status {
-                GoalStatus::Active => codewhale_engine::session_manager::SessionGoalStatus::Active,
-                GoalStatus::Paused => codewhale_engine::session_manager::SessionGoalStatus::Paused,
+                GoalStatus::Active => stui_engine::session_manager::SessionGoalStatus::Active,
+                GoalStatus::Paused => stui_engine::session_manager::SessionGoalStatus::Paused,
                 GoalStatus::Complete => {
-                    codewhale_engine::session_manager::SessionGoalStatus::Complete
+                    stui_engine::session_manager::SessionGoalStatus::Complete
                 }
                 GoalStatus::Blocked => {
-                    codewhale_engine::session_manager::SessionGoalStatus::Blocked
+                    stui_engine::session_manager::SessionGoalStatus::Blocked
                 }
             };
             if *status == GoalStatus::Active && !was_active {
@@ -441,13 +441,13 @@ fn desired_goal_state(
                 goal.last_gap_pass = None;
             }
             goal.pause_reason = (*status == GoalStatus::Paused)
-                .then_some(codewhale_engine::tools::goal::GoalPauseReason::User);
+                .then_some(stui_engine::tools::goal::GoalPauseReason::User);
             Ok(base)
         }
         GoalControlIntent::SetObjective {
             objective,
             token_budget,
-        } => codewhale_engine::session_manager::SessionGoalState::from_runtime(&GoalSnapshot {
+        } => stui_engine::session_manager::SessionGoalState::from_runtime(&GoalSnapshot {
             goal_id: Some(uuid::Uuid::new_v4().to_string()),
             objective: Some(objective.clone()),
             status: GoalStatus::Active.as_str().to_string(),
@@ -461,7 +461,7 @@ fn desired_goal_state(
 
 fn persist_accepted_goal_state(
     app: &mut App,
-    desired: Option<&codewhale_engine::session_manager::SessionGoalState>,
+    desired: Option<&stui_engine::session_manager::SessionGoalState>,
 ) -> Result<(), String> {
     let manager = SessionManager::default_location()
         .map_err(|error| format!("could not open the session store: {error}"))?;
@@ -523,7 +523,7 @@ pub(crate) fn flush_pending_goal_controls(app: &mut App, engine_handle: &EngineH
 
 fn goal_control_matches(
     intent: &GoalControlIntent,
-    durable: Option<&codewhale_engine::session_manager::SessionGoalState>,
+    durable: Option<&stui_engine::session_manager::SessionGoalState>,
 ) -> bool {
     match intent {
         GoalControlIntent::SetStatus { clear: true, .. } => durable.is_none(),
@@ -534,16 +534,16 @@ fn goal_control_matches(
             goal.status
                 == match status {
                     GoalStatus::Active => {
-                        codewhale_engine::session_manager::SessionGoalStatus::Active
+                        stui_engine::session_manager::SessionGoalStatus::Active
                     }
                     GoalStatus::Paused => {
-                        codewhale_engine::session_manager::SessionGoalStatus::Paused
+                        stui_engine::session_manager::SessionGoalStatus::Paused
                     }
                     GoalStatus::Complete => {
-                        codewhale_engine::session_manager::SessionGoalStatus::Complete
+                        stui_engine::session_manager::SessionGoalStatus::Complete
                     }
                     GoalStatus::Blocked => {
-                        codewhale_engine::session_manager::SessionGoalStatus::Blocked
+                        stui_engine::session_manager::SessionGoalStatus::Blocked
                     }
                 }
         }),
@@ -552,7 +552,7 @@ fn goal_control_matches(
             token_budget,
         } => durable.is_some_and(|goal| {
             goal.objective == *objective
-                && goal.status == codewhale_engine::session_manager::SessionGoalStatus::Active
+                && goal.status == stui_engine::session_manager::SessionGoalStatus::Active
                 && goal.token_budget == *token_budget
         }),
     }
@@ -578,7 +578,7 @@ fn accept_goal_control(app: &mut App, engine_handle: &EngineHandle, intent: Goal
             clear: false
         }
     ) {
-        codewhale_runtime::audit::log_sensitive_event(
+        stui_runtime::audit::log_sensitive_event(
             "goal.user_completed",
             serde_json::json!({ "accepted": true }),
         );
@@ -607,7 +607,7 @@ fn accept_goal_control(app: &mut App, engine_handle: &EngineHandle, intent: Goal
 
 pub(crate) fn apply_goal_snapshot_to_app(app: &mut App, snapshot: &GoalSnapshot) -> bool {
     let durable_goal =
-        match codewhale_engine::session_manager::SessionGoalState::from_runtime(snapshot) {
+        match stui_engine::session_manager::SessionGoalState::from_runtime(snapshot) {
             Ok(goal) => goal,
             Err(error) => {
                 tracing::warn!("ignoring invalid runtime goal snapshot: {error}");
@@ -698,7 +698,7 @@ pub(crate) fn apply_goal_snapshot_to_app(app: &mut App, snapshot: &GoalSnapshot)
     // so a user-declared goal does not repeat its own receipt.
     if objective_changed && verdict == GoalStatus::Active {
         let content = app
-            .tr(codewhale_localization::MessageId::GoalReceiptSet)
+            .tr(stui_localization::MessageId::GoalReceiptSet)
             .replace("{objective}", objective);
         app.add_message(crate::tui::history::HistoryCell::System { content });
     }
@@ -710,27 +710,27 @@ pub(crate) fn apply_goal_snapshot_to_app(app: &mut App, snapshot: &GoalSnapshot)
     if progress_changed
         && (verdict == GoalStatus::Active
             || snapshot.pause_reason
-                == Some(codewhale_engine::tools::goal::GoalPauseReason::Yielded))
+                == Some(stui_engine::tools::goal::GoalPauseReason::Yielded))
         && let Some(progress) = snapshot.progress.as_ref()
     {
         let mut content = app
-            .tr(codewhale_localization::MessageId::GoalProgressReceipt)
+            .tr(stui_localization::MessageId::GoalProgressReceipt)
             .replace("{percent}", &progress.percent.to_string())
             .replace(
                 "{bar}",
-                &codewhale_engine::tools::goal::goal_progress_bar(progress.percent),
+                &stui_engine::tools::goal::goal_progress_bar(progress.percent),
             );
         if let Some(now) = progress.now.as_deref() {
             content.push('\n');
             content.push_str(
-                &app.tr(codewhale_localization::MessageId::GoalProgressNow)
+                &app.tr(stui_localization::MessageId::GoalProgressNow)
                     .replace("{note}", now),
             );
         }
         if let Some(next) = progress.next.as_deref() {
             content.push('\n');
             content.push_str(
-                &app.tr(codewhale_localization::MessageId::GoalProgressNext)
+                &app.tr(stui_localization::MessageId::GoalProgressNext)
                     .replace("{note}", next),
             );
         }
@@ -791,9 +791,9 @@ pub(crate) async fn apply_mode_update(
 
 pub(crate) async fn apply_model_and_compaction_update(
     engine_handle: &EngineHandle,
-    compaction: codewhale_engine::compaction::CompactionConfig,
+    compaction: stui_engine::compaction::CompactionConfig,
     mode: AppMode,
-    route_limits: Option<codewhale_config::route::RouteLimits>,
+    route_limits: Option<stui_config::route::RouteLimits>,
 ) {
     let _ = engine_handle
         .send(Op::SetModel {
@@ -821,16 +821,16 @@ pub(crate) async fn apply_model_picker_choice(
     engine_handle: &mut EngineHandle,
     config: &mut Config,
     model: String,
-    target_identity: Option<codewhale_runtime::config::ProviderIdentity>,
-    effort: codewhale_engine::reasoning_preference::ReasoningEffort,
+    target_identity: Option<stui_runtime::config::ProviderIdentity>,
+    effort: stui_engine::reasoning_preference::ReasoningEffort,
     previous_model: String,
-    previous_effort: codewhale_engine::reasoning_preference::ReasoningEffort,
+    previous_effort: stui_engine::reasoning_preference::ReasoningEffort,
     save_as_startup_default: bool,
 ) -> bool {
     app.clear_setup_notice();
     if app.is_loading {
         let message = app.setting_locked_message(
-            codewhale_localization::MessageId::SettingSubjectModelAndThinking,
+            stui_localization::MessageId::SettingSubjectModelAndThinking,
         );
         app.show_route_receipt(message, StatusToastLevel::Warning);
         note_startup_default_not_saved(app, save_as_startup_default);
@@ -895,7 +895,7 @@ pub(crate) async fn apply_model_picker_choice(
     let mut route_base_url = config.active_route_base_url();
     let mut resolved_budget = None;
     if !model_is_auto {
-        match codewhale_engine::route_runtime::resolve_runtime_route_for_identity(
+        match stui_engine::route_runtime::resolve_runtime_route_for_identity(
             config,
             &current_identity,
             Some(&model),
@@ -937,7 +937,7 @@ pub(crate) async fn apply_model_picker_choice(
             app.active_route_limits = app.context_window_override_limits();
             app.active_route_base_url = route_base_url.clone();
             app.active_context_window_source = app.active_context_window.map_or(
-                codewhale_engine::route_runtime::ContextWindowSource::Fallback,
+                stui_engine::route_runtime::ContextWindowSource::Fallback,
                 |window| window.source,
             );
         }
@@ -1033,7 +1033,7 @@ pub(crate) async fn apply_model_picker_choice(
 }
 
 fn save_picker_route_as_default(app: &mut App, config: &Config, effort: ReasoningEffort) {
-    use codewhale_localization::MessageId;
+    use stui_localization::MessageId;
     if config.project_model.as_deref() == Some(app.model.as_str()) {
         app.finish_route_step(
             app.tr(MessageId::ProjectModelNotSavedAsDefault)
@@ -1081,7 +1081,7 @@ pub(crate) async fn apply_picker_effort_choice(
     previous_effort: ReasoningEffort,
 ) {
     if app
-        .reject_setting_change_while_busy(codewhale_localization::MessageId::SettingSubjectThinking)
+        .reject_setting_change_while_busy(stui_localization::MessageId::SettingSubjectThinking)
     {
         return;
     }
@@ -1182,7 +1182,7 @@ pub(crate) async fn apply_provider_fallback_switch(
     let new_model = resolved_route.model;
     let context_window = resolved_route.context_window;
 
-    if let Err(err) = CodewhaleClient::from_candidate(&next_config, &resolved_route.candidate) {
+    if let Err(err) = StuiClient::from_candidate(&next_config, &resolved_route.candidate) {
         app.set_provider_identity_record(previous_identity);
         app.provider_chain = previous_chain;
         app.last_fallback_reason = Some(format!(
@@ -1202,7 +1202,7 @@ pub(crate) async fn apply_provider_fallback_switch(
     *config = *next_config;
     app.refresh_notification_settings(config);
     app.set_provider_identity_record(target_identity.clone());
-    app.billing_presentation = codewhale_engine::route_billing::for_route(config, &target_identity);
+    app.billing_presentation = stui_engine::route_billing::for_route(config, &target_identity);
 
     let new_base_url = resolved_endpoint;
     let new_endpoint = display_base_url_host(&new_base_url);
@@ -1276,7 +1276,7 @@ pub(super) fn reject_inline_inference_while_runtime_chat_owns_run(
     }
     let notice = app
         .tr(MessageId::SettingLockedDuringTurn)
-        .replace("{setting}", "Codewhale Runtime");
+        .replace("{setting}", "Selfactor TUI Runtime");
     app.push_status_toast(notice, crate::tui::app::StatusToastLevel::Info, Some(6_000));
     true
 }
@@ -1284,7 +1284,7 @@ pub(super) fn reject_inline_inference_while_runtime_chat_owns_run(
 pub(crate) fn apply_notification_update(
     app: &mut App,
     config: &mut Config,
-    update: codewhale_config::notifications::NotificationConfigUpdate,
+    update: stui_config::notifications::NotificationConfigUpdate,
 ) -> Result<()> {
     let mut notifications = config.notifications_config();
     let setting = update.setting();
@@ -1302,7 +1302,7 @@ pub(crate) fn apply_notification_update(
 }
 
 pub(super) enum ConversationRewind {
-    Command(codewhale_command_contract::facets::SessionSyncPayload),
+    Command(stui_command_contract::facets::SessionSyncPayload),
     Backtrack(usize),
     FileRange(usize),
 }
@@ -1321,7 +1321,7 @@ pub(super) async fn apply_conversation_undo(
             && !app.remote_control.runtime_chat_blocks_local_dispatch(),
         "wait for the active turn to finish before undoing its conversation"
     );
-    let control = codewhale_engine::core::ops::SessionControlId::new();
+    let control = stui_engine::core::ops::SessionControlId::new();
     let captured_source = app.session_write_receipt.clone();
     let captured_owner = app.session_write_owner.clone();
     let backtrack = !matches!(target, ConversationRewind::Command(_));
@@ -1335,7 +1335,7 @@ pub(super) async fn apply_conversation_undo(
         engine.get_session_snapshot().await?
     };
     let before_prompt =
-        codewhale_engine::compaction::strip_compaction_summaries(before.system_prompt.as_ref());
+        stui_engine::compaction::strip_compaction_summaries(before.system_prompt.as_ref());
     let changed = || {
         app.tr(MessageId::ConversationChangedBeforeUndo)
             .into_owned()
@@ -1347,7 +1347,7 @@ pub(super) async fn apply_conversation_undo(
             && app.workspace == before.workspace
             && app.model == before.model
             && before.mode == app.mode.as_setting()
-            && codewhale_engine::compaction::strip_compaction_summaries(app.system_prompt.as_ref())
+            && stui_engine::compaction::strip_compaction_summaries(app.system_prompt.as_ref())
                 == before_prompt
             && before.messages.as_slice() == app.api_messages.as_slice()
             && captured_owner
@@ -1363,7 +1363,7 @@ pub(super) async fn apply_conversation_undo(
                 sync.session_id == app.current_session_id
                     && sync.workspace == before.workspace
                     && sync.model == before.model
-                    && codewhale_engine::compaction::strip_compaction_summaries(
+                    && stui_engine::compaction::strip_compaction_summaries(
                         sync.system_prompt.as_ref()
                     ) == before_prompt,
                 "{}",
@@ -1386,7 +1386,7 @@ pub(super) async fn apply_conversation_undo(
     // A live rewind retains the checkpoint already owned by these messages.
     // The Engine alone restores it and invalidates dependent caches.
     let expected =
-        codewhale_engine::runtime_handoff::project_owned_messages_for_restore(messages.clone());
+        stui_engine::runtime_handoff::project_owned_messages_for_restore(messages.clone());
     let (tx, receive) = tokio::sync::oneshot::channel();
     let rewind = Op::RewindConversation {
         control: control.clone(),
@@ -1412,7 +1412,7 @@ pub(super) async fn apply_conversation_undo(
             && installed.messages == expected
             && installed.source.as_ref()
                 == Some(
-                    &codewhale_engine::core::ops::SessionSnapshotSource::control(control.clone())
+                    &stui_engine::core::ops::SessionSnapshotSource::control(control.clone())
                 ),
         "the Engine did not acknowledge the conversation rollback"
     );
@@ -1428,7 +1428,7 @@ pub(super) async fn apply_conversation_undo(
         }
     }
     app.session_write_owner =
-        Some(codewhale_engine::session_manager::SessionWriteOwner::Control(control));
+        Some(stui_engine::session_manager::SessionWriteOwner::Control(control));
     app.session_write_receipt = captured_source;
     let previous_had_messages = !app.api_messages.is_empty();
     let has_journal_entries = !app.session_journal.entries.is_empty();
@@ -1515,7 +1515,7 @@ pub(super) async fn apply_range_undo(
     );
     anyhow::ensure!(
         app.goal.objective.is_none()
-            || app.goal.status != codewhale_engine::tools::goal::GoalStatus::Active,
+            || app.goal.status != stui_engine::tools::goal::GoalStatus::Active,
         "Pause the active goal before undoing workspace files; nothing was undone."
     );
     if let Some(shells) = app.runtime_services.shell_manager.clone() {
@@ -1525,7 +1525,7 @@ pub(super) async fn apply_range_undo(
                 .lock()
                 .map(|mut manager| {
                     let running = manager.list_jobs().iter().any(|job| {
-                        job.status == codewhale_engine::tools::shell::ShellStatus::Running
+                        job.status == stui_engine::tools::shell::ShellStatus::Running
                     });
                     running || manager.may_have_undelivered_completion_for_session(&session_id)
                 })
@@ -1548,9 +1548,9 @@ pub(super) async fn apply_range_undo(
             && before.workspace == app.workspace
             && before.model == app.model
             && before.mode == app.mode.as_setting()
-            && codewhale_engine::compaction::strip_compaction_summaries(
+            && stui_engine::compaction::strip_compaction_summaries(
                 before.system_prompt.as_ref()
-            ) == codewhale_engine::compaction::strip_compaction_summaries(
+            ) == stui_engine::compaction::strip_compaction_summaries(
                 app.system_prompt.as_ref()
             )
             && app.current_session_id.as_deref() == Some(before.session_id.as_str()),
@@ -1654,7 +1654,7 @@ pub(crate) fn apply_command_result<'a>(
             apply_command_result_inner(terminal, app, engine_handle, config, result).await;
         // A save the command made may have moved legacy top-level `base_url` /
         // `api_key` into their provider tables (#6394); say so once.
-        for notice in codewhale_config::legacy_root::take_notices() {
+        for notice in stui_config::legacy_root::take_notices() {
             app.push_status_toast(notice, StatusToastLevel::Info, Some(10_000));
         }
         outcome
@@ -1686,7 +1686,7 @@ async fn apply_command_result_inner(
                             | crate::tui::app::ShellJobAction::CancelAll
                     )
                     | AppAction::RemoteControl(
-                        codewhale_app_server::remote_control::RemoteControlAction::Stop
+                        stui_app_server::remote_control::RemoteControlAction::Stop
                     )
                     | AppAction::Automation(crate::tui::app::AutomationAction::Pause(_))
                     | AppAction::SetGoalStatus {
@@ -1785,7 +1785,7 @@ async fn apply_command_result_inner(
                         return Ok(false);
                     }
                 };
-                let fresh_config = match codewhale_plugins::providers::load_config(
+                let fresh_config = match stui_plugins::providers::load_config(
                     app.config_path.clone(),
                     app.config_profile.as_deref(),
                 ) {
@@ -1799,10 +1799,10 @@ async fn apply_command_result_inner(
                     }
                 };
                 let resumed_id = session.metadata.id.clone();
-                let title = codewhale_engine::session_manager::sanitize_session_title(
+                let title = stui_engine::session_manager::sanitize_session_title(
                     &session.metadata.title,
                 );
-                codewhale_engine::runtime_threads::prepare_canonical_sessions_root().await;
+                stui_engine::runtime_threads::prepare_canonical_sessions_root().await;
                 // Adoption happens inside the load call, as preflight: a
                 // refusal or a failed open returns here with the live session
                 // still installed, so a failure is reported and nothing else
@@ -2037,7 +2037,7 @@ async fn apply_command_result_inner(
                 sync_mode_update(app, engine_handle).await;
             }
             AppAction::PermissionRulesChanged => {
-                match codewhale_config::load_permissions_snapshot(app.config_path.clone()) {
+                match stui_config::load_permissions_snapshot(app.config_path.clone()) {
                     Ok(snapshot) => {
                         let ruleset = snapshot.permissions().ruleset();
                         // Config and every running EngineConfig share this
@@ -2060,7 +2060,7 @@ async fn apply_command_result_inner(
             AppAction::PluginRegistryChanged => {
                 // Revoke a disabled or untrusted plugin's host code now, not at
                 // the next turn's rebuild.
-                codewhale_engine::extension_host::plugins_changed(std::sync::Arc::clone(
+                stui_engine::extension_host::plugins_changed(std::sync::Arc::clone(
                     &app.plugin_registry,
                 ));
                 let command_errors = crate::commands::user_registry::install_plugin_registry(
@@ -2068,7 +2068,7 @@ async fn apply_command_result_inner(
                     app.plugin_registry.as_ref(),
                 );
                 app.hooks = app.hooks.rebind(
-                    codewhale_engine::hooks::config::load_with_project_and_plugins(
+                    stui_engine::hooks::config::load_with_project_and_plugins(
                         config.hooks_config(),
                         &app.workspace,
                         Some(app.plugin_registry.as_ref()),
@@ -2188,9 +2188,9 @@ async fn apply_command_result_inner(
                 name,
                 input,
             } => {
-                use codewhale_engine::extension_host::command::CommandOutcome;
+                use stui_engine::extension_host::command::CommandOutcome;
                 // The origin labels the output: it is the plugin's text, not
-                // Codewhale's.
+                // Selfactor TUI's.
                 let origin = command.origin.clone();
                 app.replace_progress_notice(
                     StatusToastKind::ExtensionCommand,
@@ -2198,7 +2198,7 @@ async fn apply_command_result_inner(
                 );
                 // Awaited here like `/balance`; the call is bounded by its
                 // deadline and cancelled in the host when it expires.
-                match codewhale_engine::extension_host::run_command_for_plugins(
+                match stui_engine::extension_host::run_command_for_plugins(
                     &command,
                     &input,
                     app.current_session_id.as_deref(),
@@ -2391,7 +2391,7 @@ async fn apply_command_result_inner(
                         let config = config.clone();
                         let plugins = std::sync::Arc::clone(&app.plugin_registry);
                         let locale = app.ui_locale;
-                        codewhale_runtime::runtime_control::owner_work(move || {
+                        stui_runtime::runtime_control::owner_work(move || {
                             crate::agent_profiles::run(&workspace, &config, &plugins, args, locale)
                         })
                         .await
@@ -2455,7 +2455,7 @@ async fn apply_command_result_inner(
             }
             AppAction::FetchBalance => {
                 let provider = app.api_provider;
-                if !codewhale_runtime::config::provider_has_balance_api(provider) {
+                if !stui_runtime::config::provider_has_balance_api(provider) {
                     app.add_message(HistoryCell::System {
                         content: format!(
                             "Balance check is not supported for {} yet. Check the provider dashboard for account balance details.",
@@ -2523,7 +2523,7 @@ async fn apply_command_result_inner(
                                 app.provider_identity_for_persistence(),
                                 &app.model,
                                 &models,
-                                &codewhale_engine::fleet::members::fleet_models(&app.workspace),
+                                &stui_engine::fleet::members::fleet_models(&app.workspace),
                             ),
                         });
                         app.show_command_result(
@@ -2554,7 +2554,7 @@ async fn apply_command_result_inner(
                     "Refreshing Models.dev catalog...".to_string(),
                     StatusToastLevel::Info,
                 );
-                let refresh = codewhale_engine::models_dev_live::refresh(true).await;
+                let refresh = stui_engine::models_dev_live::refresh(true).await;
                 let level = if refresh.is_ok() {
                     StatusToastLevel::Success
                 } else {
@@ -2562,7 +2562,7 @@ async fn apply_command_result_inner(
                 };
                 let message = match refresh {
                     Ok(count) => {
-                        let status = codewhale_engine::models_dev_live::status();
+                        let status = stui_engine::models_dev_live::status();
                         let source = if status.source_label.is_empty() {
                             "unknown"
                         } else {
@@ -2574,7 +2574,7 @@ async fn apply_command_result_inner(
                         )
                     }
                     Err(err) => {
-                        let status = codewhale_engine::models_dev_live::status();
+                        let status = stui_engine::models_dev_live::status();
                         format!(
                             "Models.dev refresh failed ({err}); keeping prior/bundled rows ({} offerings, {:?})",
                             status.offering_count, status.freshness
@@ -2588,19 +2588,19 @@ async fn apply_command_result_inner(
                 // `/model refresh` also forces the cloud facts overlay when the
                 // (off-by-default) channel is enabled.
                 let cloud_settings = config.cloud_facts_config().settings();
-                codewhale_cloud_facts::configure(&cloud_settings);
+                stui_cloud_facts::configure(&cloud_settings);
                 if cloud_settings.enabled {
-                    let now = codewhale_config::catalog::now_unix();
-                    let cloud = match codewhale_cloud_facts::refresh(&cloud_settings, true).await {
+                    let now = stui_config::catalog::now_unix();
+                    let cloud = match stui_cloud_facts::refresh(&cloud_settings, true).await {
                         Ok(outcome) => {
                             format!(
                                 "Cloud facts refreshed: {outcome:?} ({})",
-                                codewhale_cloud_facts::status().label(now)
+                                stui_cloud_facts::status().label(now)
                             )
                         }
                         Err(err) => format!(
                             "Cloud facts refresh failed ({err}); {}",
-                            codewhale_cloud_facts::status().label(now)
+                            stui_cloud_facts::status().label(now)
                         ),
                     };
                     app.add_message(HistoryCell::System { content: cloud });
@@ -2684,9 +2684,9 @@ async fn apply_command_result_inner(
                     && identity.key.as_str() == "ollama"
                     && app.api_provider == ProviderKind::Ollama
                     && matches!(
-                        codewhale_runtime::config::resolve_credential_source(config, &identity)
+                        stui_runtime::config::resolve_credential_source(config, &identity)
                             .source,
-                        codewhale_runtime::credentials::CredentialSource::KeylessRoute { .. }
+                        stui_runtime::credentials::CredentialSource::KeylessRoute { .. }
                     )
                     && app.start_local_ollama_probe(config, true)
                 {
@@ -2859,7 +2859,7 @@ async fn apply_command_result_inner(
             AppAction::OpenWorktreeManager => {
                 if app.view_stack.top_kind() != Some(ModalKind::WorktreeManager) {
                     // Non-blocking: git_status caches; manager never shells on paint.
-                    codewhale_engine::git_status::refresh_if_stale(&app.workspace);
+                    stui_engine::git_status::refresh_if_stale(&app.workspace);
                     app.view_stack
                         .push(crate::tui::worktree_manager::WorktreeManagerView::new(
                             app.workspace.clone(),
@@ -3214,7 +3214,7 @@ async fn apply_command_result_inner(
                     .or_else(|| fleet_catalog_rejection(locale, &provider, &model));
                 let content = match rejection {
                     Some(rejection) => rejection,
-                    None => match codewhale_engine::fleet::members::add_fleet_model(
+                    None => match stui_engine::fleet::members::add_fleet_model(
                         &app.workspace,
                         &provider,
                         &model,
@@ -3223,11 +3223,11 @@ async fn apply_command_result_inner(
                         Ok(change) => {
                             if !matches!(
                                 change,
-                                codewhale_engine::fleet::members::FleetModelChange::Unchanged { .. }
+                                stui_engine::fleet::members::FleetModelChange::Unchanged { .. }
                             ) {
                                 app.fleet_roster_stale = true;
                             }
-                            codewhale_engine::fleet::members::change_receipt(
+                            stui_engine::fleet::members::change_receipt(
                                 locale, &provider, &model, &change,
                             )
                         }
@@ -3239,14 +3239,14 @@ async fn apply_command_result_inner(
             }
             AppAction::FleetRemoveModel { provider, model } => {
                 let locale = app.ui_locale;
-                let content = match codewhale_engine::fleet::members::remove_fleet_model(
+                let content = match stui_engine::fleet::members::remove_fleet_model(
                     &app.workspace,
                     &provider,
                     &model,
                 ) {
                     Ok(change) => {
                         app.fleet_roster_stale = true;
-                        codewhale_engine::fleet::members::change_receipt(
+                        stui_engine::fleet::members::change_receipt(
                             locale, &provider, &model, &change,
                         )
                     }
@@ -3280,7 +3280,7 @@ async fn apply_command_result_inner(
             AppAction::OpenConstitutionManager { review } => {
                 let profile = config.account_profile.clone();
                 let account = tokio::task::spawn_blocking(move || {
-                    codewhale_engine::profile_constitution::account_is_present(profile.as_deref())
+                    stui_engine::profile_constitution::account_is_present(profile.as_deref())
                         .map_err(|error| error.to_string())
                 })
                 .await
@@ -3357,7 +3357,7 @@ async fn apply_command_result_inner(
                     // the posture this session is in, not under whatever a
                     // legacy bit happens to mean today.
                     permission_posture: Some(
-                        codewhale_runtime::runtime_policy::approval_wire(app.approval_mode)
+                        stui_runtime::runtime_policy::approval_wire(app.approval_mode)
                             .to_string(),
                     ),
                     owner_session_id: Some(owner_session_id),
@@ -3365,9 +3365,9 @@ async fn apply_command_result_inner(
                 };
                 let Some(task_manager) = task_manager.as_ref() else {
                     app.add_message(HistoryCell::System {
-                        content: codewhale_localization::tr(
+                        content: stui_localization::tr(
                             app.ui_locale,
-                            codewhale_localization::MessageId::TaskInventoryUnavailable,
+                            stui_localization::MessageId::TaskInventoryUnavailable,
                         )
                         .to_string(),
                     });
@@ -3411,19 +3411,19 @@ async fn apply_command_result_inner(
                 app.add_message(HistoryCell::System {
                     content: match tasks {
                         Ok(tasks) => format_task_list(&tasks),
-                        Err(_) => codewhale_localization::tr(
+                        Err(_) => stui_localization::tr(
                             app.ui_locale,
-                            codewhale_localization::MessageId::TaskInventoryUnavailable,
+                            stui_localization::MessageId::TaskInventoryUnavailable,
                         )
                         .to_string(),
                     },
                 });
             }
             AppAction::RemoteControl(action) => match action {
-                codewhale_app_server::remote_control::RemoteControlAction::Start => {
+                stui_app_server::remote_control::RemoteControlAction::Start => {
                     start_remote_control_session(app, config).await;
                 }
-                codewhale_app_server::remote_control::RemoteControlAction::Stop => {
+                stui_app_server::remote_control::RemoteControlAction::Stop => {
                     app.remote_control.stop_async().await;
                     let status = app.remote_control.status_line();
                     app.retire_progress_notice(StatusToastKind::RemoteMirror);
@@ -3498,7 +3498,7 @@ async fn apply_command_result_inner(
             }
             AppAction::SwitchProfile { profile } => {
                 let previous_profile = app.config_profile.clone();
-                match codewhale_plugins::providers::load_config(
+                match stui_plugins::providers::load_config(
                     app.config_path.clone(),
                     Some(&profile),
                 )
@@ -3515,7 +3515,7 @@ async fn apply_command_result_inner(
                             new_config,
                             &validated_route,
                         );
-                        codewhale_runtime::config::initialize_cloud_facts(config);
+                        stui_runtime::config::initialize_cloud_facts(config);
                         // Rebuild the engine with the new config so API key/model/base URL take effect.
                         replace_tui_engine(app, config, engine_handle).await;
                         if !app.api_messages.is_empty() {
@@ -3624,7 +3624,7 @@ async fn persist_and_apply_model_context_window(
     app: &mut App,
     engine_handle: &mut EngineHandle,
     config: &mut Config,
-    identity: &codewhale_runtime::config::ProviderIdentity,
+    identity: &stui_runtime::config::ProviderIdentity,
     model: &str,
     tokens: Option<u32>,
     emit_receipt: bool,
@@ -3633,7 +3633,7 @@ async fn persist_and_apply_model_context_window(
     let prepared = next_config
         .set_model_context_window_for(identity, model, tokens)
         .and_then(|next_identity| {
-            let route = codewhale_engine::route_runtime::resolve_runtime_route_for_identity(
+            let route = stui_engine::route_runtime::resolve_runtime_route_for_identity(
                 &next_config,
                 &next_identity,
                 Some(model),
@@ -3650,7 +3650,7 @@ async fn persist_and_apply_model_context_window(
             return false;
         }
     };
-    if let Err(err) = codewhale_runtime::config_persistence::persist_provider_model_context_window(
+    if let Err(err) = stui_runtime::config_persistence::persist_provider_model_context_window(
         app.config_path.as_deref(),
         config.account_profile.as_deref(),
         identity,
@@ -3681,7 +3681,7 @@ async fn persist_and_apply_model_context_window(
     .await;
     if emit_receipt {
         let effective =
-            codewhale_util::utils::format_context_window(u64::from(app.effective_context_window()));
+            stui_util::utils::format_context_window(u64::from(app.effective_context_window()));
         let message = match tokens {
             Some(tokens) => format!(
                 "Context window for {model} set to {effective} ({tokens} tokens; saved to model_context_windows)."
@@ -3709,7 +3709,7 @@ fn sync_active_session_after_catalog_refresh(app: &mut App, config: &Config) -> 
     } else {
         None
     };
-    let Ok(resolved) = codewhale_engine::route_runtime::resolve_runtime_route_for_identity(
+    let Ok(resolved) = stui_engine::route_runtime::resolve_runtime_route_for_identity(
         config,
         &identity,
         model_selector,
@@ -3732,14 +3732,14 @@ fn apply_validated_profile_config(
     config: &mut Config,
     profile: &str,
     next_config: Config,
-    route: &codewhale_engine::route_runtime::ValidatedRuntimeRoute,
+    route: &stui_engine::route_runtime::ValidatedRuntimeRoute,
 ) {
     *config = next_config;
     app.config_profile = Some(profile.to_string());
     app.refresh_model_settings(config);
     app.refresh_notification_settings(config);
     app.set_provider_identity_record(route.identity.clone());
-    app.billing_presentation = codewhale_engine::route_billing::for_route(config, &route.identity);
+    app.billing_presentation = stui_engine::route_billing::for_route(config, &route.identity);
     app.set_model_selection(route.model.clone());
     app.set_active_context_window_override(config, &route.identity);
     app.set_active_route_resolution(
@@ -3754,7 +3754,7 @@ fn apply_validated_profile_config(
     maybe_warn_context_pressure(app);
 }
 
-/// Open this workspace's `.codewhale/hooks.toml` in `$EDITOR`.
+/// Open this workspace's `.stui/hooks.toml` in `$EDITOR`.
 ///
 /// The Hooks screen could only ever be read: it listed what was configured
 /// and offered no way to configure anything. Rather than grow a second
@@ -3763,22 +3763,22 @@ fn apply_validated_profile_config(
 /// time, and reloads the hook set on return so the screen reflects the edit
 /// immediately.
 fn edit_project_hooks_from_tui(terminal: &mut AppTerminal, app: &mut App, config: &Config) {
-    // A home workspace may keep `.codewhale` on another volume behind a junction
+    // A home workspace may keep `.stui` on another volume behind a junction
     // the user made; the walk starts at the real directory there, so the user's
     // own relocation is not refused, while a link below it still is. Every other
-    // workspace keeps itself as the root with `.codewhale` in the walked path.
-    let (state_root, path) = codewhale_util::files::workspace_state_path(
+    // workspace keeps itself as the root with `.stui` in the walked path.
+    let (state_root, path) = stui_util::files::workspace_state_path(
         &app.workspace,
         std::path::Path::new("hooks.toml"),
     );
     // The editor takes the spelling the user would type. A resolved root is a
     // verbatim path on Windows, which several terminal editors will not open,
     // and the file is the same one either way.
-    let editor_path = app.workspace.join(".codewhale").join("hooks.toml");
-    // A link in `.codewhale` or at hooks.toml is never created through, and the
+    let editor_path = app.workspace.join(".stui").join("hooks.toml");
+    // A link in `.stui` or at hooks.toml is never created through, and the
     // editor is not pointed at one: the file must really live in the state
     // directory.
-    if let Err(error) = codewhale_util::files::reject_linked_path(&state_root, &path) {
+    if let Err(error) = stui_util::files::reject_linked_path(&state_root, &path) {
         app.push_status_toast(
             format!("Could not use {}: {error}", path.display()),
             StatusToastLevel::Warning,
@@ -3787,10 +3787,10 @@ fn edit_project_hooks_from_tui(terminal: &mut AppTerminal, app: &mut App, config
         return;
     }
     if !path.exists()
-        && let Err(error) = codewhale_util::fs_confined::write(
+        && let Err(error) = stui_util::fs_confined::write(
             &state_root,
             &path,
-            codewhale_engine::hooks::PROJECT_HOOKS_TEMPLATE.as_bytes(),
+            stui_engine::hooks::PROJECT_HOOKS_TEMPLATE.as_bytes(),
         )
     {
         app.push_status_toast(
@@ -3814,7 +3814,7 @@ fn edit_project_hooks_from_tui(terminal: &mut AppTerminal, app: &mut App, config
     match outcome {
         Ok(crate::tui::external_editor::EditorOutcome::Edited(_)) => {
             app.hooks = app.hooks.rebind(
-                codewhale_engine::hooks::config::load_with_project_and_plugins(
+                stui_engine::hooks::config::load_with_project_and_plugins(
                     config.hooks_config(),
                     &app.workspace,
                     Some(app.plugin_registry.as_ref()),
@@ -3831,7 +3831,7 @@ fn edit_project_hooks_from_tui(terminal: &mut AppTerminal, app: &mut App, config
             // Project hooks are executable repository configuration; an
             // untrusted workspace parses them and then ignores them, which is
             // a silent no-op unless it is said out loud.
-            if !codewhale_engine::hooks::workspace_allows_project_hooks(&app.workspace) {
+            if !stui_engine::hooks::workspace_allows_project_hooks(&app.workspace) {
                 content.push_str(
                     " Project hooks are not approved for these exact contents. Use /hooks review, \
                      then /hooks approve <digest> after reviewing the commands.",
@@ -3887,7 +3887,7 @@ pub(crate) fn apply_workspace_runtime_state(app: &mut App, config: &Config, work
         .diagnostics()
         .iter()
         .filter(|diagnostic| {
-            diagnostic.level == codewhale_plugins::types::PluginDiagnosticLevel::Error
+            diagnostic.level == stui_plugins::types::PluginDiagnosticLevel::Error
         })
         .count();
     if plugin_load_errors > 0 {
@@ -3905,7 +3905,7 @@ pub(crate) fn apply_workspace_runtime_state(app: &mut App, config: &Config, work
     // Switching workspace reloads the hook set (project hooks are per-repo)
     // but stays inside the same TUI session, so the session id is preserved.
     app.hooks = app.hooks.rebind(
-        codewhale_engine::hooks::config::load_with_project_and_plugins(
+        stui_engine::hooks::config::load_with_project_and_plugins(
             config.hooks_config(),
             &workspace,
             Some(app.plugin_registry.as_ref()),
@@ -3924,7 +3924,7 @@ pub(crate) fn apply_workspace_runtime_state(app: &mut App, config: &Config, work
     app.workspace_context_refreshed_at = None;
     app.file_tree = None;
 
-    let shell_manager = codewhale_engine::tools::shell::new_shared_shell_manager(workspace);
+    let shell_manager = stui_engine::tools::shell::new_shared_shell_manager(workspace);
     app.runtime_services.shell_manager = Some(shell_manager);
     app.runtime_services.hook_executor = Some(std::sync::Arc::new(app.hooks.clone()));
 }
@@ -3932,9 +3932,9 @@ pub(crate) fn apply_workspace_runtime_state(app: &mut App, config: &Config, work
 pub(crate) fn apply_hotbar_setup_saved(
     app: &mut App,
     config: &mut Config,
-    bindings: Vec<codewhale_config::HotbarBindingToml>,
+    bindings: Vec<stui_config::HotbarBindingToml>,
 ) {
-    match codewhale_runtime::config_persistence::persist_hotbar_bindings(
+    match stui_runtime::config_persistence::persist_hotbar_bindings(
         app.config_path.as_deref(),
         &bindings,
     ) {
@@ -4029,7 +4029,7 @@ pub(crate) fn settle_pending_human_requests(app: &mut App) {
     // A completed/cancelled parent turn cannot still await an approval.
     // Children own their separate lifecycle and may legitimately remain live.
     for id in app.view_stack.tool_decision_request_ids() {
-        if !codewhale_engine::tools::subagent::SubAgentManager::is_child_approval_id(&id) {
+        if !stui_engine::tools::subagent::SubAgentManager::is_child_approval_id(&id) {
             crate::tui::pending_requests::retire(app, &id);
             app.retire_action_notices(Some(&id));
         }
@@ -4119,7 +4119,7 @@ pub(crate) async fn apply_approval_decision(
     );
     let result = match event.decision {
         ReviewDecision::Abort
-            if codewhale_engine::tools::subagent::SubAgentManager::is_child_approval_id(
+            if stui_engine::tools::subagent::SubAgentManager::is_child_approval_id(
                 &event.tool_id,
             ) =>
         {
@@ -4157,7 +4157,7 @@ pub(crate) async fn apply_approval_decision(
         // tool — approving one shell command must not approve every shell
         // command for the session (ops R2). The tool name is recorded as
         // audit evidence, not as a grant.
-        codewhale_runtime::audit::log_sensitive_event(
+        stui_runtime::audit::log_sensitive_event(
             "tool.approval.session_grant",
             serde_json::json!({
                 "tool_name": event.tool_name,
@@ -4191,7 +4191,7 @@ pub(crate) async fn apply_approval_decision(
             && event
                 .persistent_rules
                 .iter()
-                .any(|rule| rule.action == codewhale_execpolicy::PermissionAction::Allow)
+                .any(|rule| rule.action == stui_execpolicy::PermissionAction::Allow)
         {
             let pattern = crate::tui::approval::format_allow_rules_pattern(&event.persistent_rules)
                 .unwrap_or(subject);
@@ -4259,7 +4259,7 @@ pub(crate) fn validate_setup_runtime_preset(
 pub(crate) fn persist_setup_runtime_preset(
     app_config_path: Option<PathBuf>,
     preset: crate::tui::setup::SetupRuntimePreset,
-    state: codewhale_config::SetupState,
+    state: stui_config::SetupState,
 ) -> Result<()> {
     let settings_path = Settings::path().context("failed to resolve settings path")?;
     let settings_snapshot = RuntimePresetFileSnapshot::capture(settings_path)?;
@@ -4270,7 +4270,7 @@ pub(crate) fn persist_setup_runtime_preset(
     // this save nor be reverted by the rollback.
     // Every durable write happens inside this closure, so the settings lock is
     // released before live state moves below.
-    codewhale_runtime::settings::with_settings_transaction(|settings_transaction| {
+    stui_runtime::settings::with_settings_transaction(|settings_transaction| {
         let mut settings = settings_transaction
             .load()
             .context("failed to load settings")?;
@@ -4281,34 +4281,34 @@ pub(crate) fn persist_setup_runtime_preset(
         // explicit env target remains authoritative for both reads and writes;
         // an invalid target fails here instead of selecting a different file.
         let selected_config_path =
-            codewhale_runtime::config::resolve_load_config_path(app_config_path.clone())?
+            stui_runtime::config::resolve_load_config_path(app_config_path.clone())?
                 .or_else(|| app_config_path.clone());
-        let config_path = codewhale_runtime::config_persistence::config_toml_path(
+        let config_path = stui_runtime::config_persistence::config_toml_path(
             selected_config_path.as_deref(),
         )
         .context("failed to resolve config path")?;
         let config_snapshot = RuntimePresetFileSnapshot::capture(config_path.clone())?;
-        if let Err(error) = codewhale_runtime::config_persistence::mutate_config_document(
+        if let Err(error) = stui_runtime::config_persistence::mutate_config_document(
             &config_path,
             |document| {
                 if let Some(policy) = preset.approval_policy() {
-                    codewhale_runtime::config_persistence::set_document_value(
+                    stui_runtime::config_persistence::set_document_value(
                         document,
                         &["approval_policy"],
                         policy,
                     )?;
                 } else {
-                    codewhale_runtime::config_persistence::unset_document_value(
+                    stui_runtime::config_persistence::unset_document_value(
                         document,
                         &["approval_policy"],
                     )?;
                 }
-                codewhale_runtime::config_persistence::set_document_value(
+                stui_runtime::config_persistence::set_document_value(
                     document,
                     &["allow_shell"],
                     preset.allow_shell(),
                 )?;
-                codewhale_runtime::config_persistence::set_document_value(
+                stui_runtime::config_persistence::set_document_value(
                     document,
                     &["sandbox_mode"],
                     preset.sandbox_mode(),
@@ -4387,7 +4387,7 @@ pub(crate) fn apply_setup_runtime_preset(
     app: &mut App,
     config: &mut Config,
     preset: crate::tui::setup::SetupRuntimePreset,
-    state: codewhale_config::SetupState,
+    state: stui_config::SetupState,
 ) -> Result<String> {
     validate_setup_runtime_preset(app, config, preset)?;
     persist_setup_runtime_preset(app.config_path.clone(), preset, state)?;
@@ -4443,7 +4443,7 @@ pub(crate) async fn apply_provider_picker_custom_provider(
     model: Option<String>,
     api_key_env: Option<String>,
 ) -> bool {
-    let written = match codewhale_runtime::config_persistence::persist_custom_provider(
+    let written = match stui_runtime::config_persistence::persist_custom_provider(
         app.config_path.as_deref(),
         &provider_id,
         &base_url,
@@ -4472,7 +4472,7 @@ pub(crate) async fn apply_provider_picker_custom_provider(
         .or_default();
     entry.kind = Some("openai-compatible".to_string());
     entry.base_url = Some(base_url.trim().trim_end_matches('/').to_string());
-    if provider_id == "ds4" && codewhale_runtime::config::base_url_uses_local_host(&base_url) {
+    if provider_id == "ds4" && stui_runtime::config::base_url_uses_local_host(&base_url) {
         entry.context_window = Some(100_000);
     }
     entry.model = model.clone().and_then(|value| {
@@ -4483,7 +4483,7 @@ pub(crate) async fn apply_provider_picker_custom_provider(
         && api_key_env
             .as_deref()
             .is_none_or(|value| value.trim().is_empty())
-        && codewhale_runtime::config::base_url_uses_local_host(&base_url);
+        && stui_runtime::config::base_url_uses_local_host(&base_url);
     entry.api_key_env = api_key_env.and_then(|value| {
         let value = value.trim().to_string();
         (!value.is_empty()).then_some(value)
@@ -4550,7 +4550,7 @@ pub(crate) async fn apply_provider_picker_test_connection(
     app: &mut App,
     engine_handle: &mut EngineHandle,
     config: &mut Config,
-    identity: codewhale_runtime::config::ProviderIdentity,
+    identity: stui_runtime::config::ProviderIdentity,
     catalog_view: bool,
 ) {
     apply_provider_picker_test_connection_with_verifier(
@@ -4568,7 +4568,7 @@ pub(crate) async fn apply_provider_picker_test_connection(
 /// step, in place of the provider's raw reply (#6566). Only a failure with no
 /// plain reading keeps a sanitized, bounded excerpt of that reply.
 fn plain_key_verification_error(app: &App, reason: &str, api_key: &str) -> String {
-    use codewhale_error_taxonomy::ErrorCategory;
+    use stui_error_taxonomy::ErrorCategory;
     match provider_verification_error_category(reason) {
         ErrorCategory::Authentication => app.tr(MessageId::ProviderKeyRejected).into_owned(),
         ErrorCategory::Authorization => app.tr(MessageId::ProviderKeyForbidden).into_owned(),
@@ -4587,20 +4587,20 @@ fn sanitize_probe_status(reason: &str, api_key: &str) -> String {
         && let Some((code, body)) = rest.split_once(':')
         && let Ok(status) = code.trim().parse::<u16>()
     {
-        text = codewhale_engine::llm_client::sanitize_http_error_body(None, status, body.trim());
+        text = stui_engine::llm_client::sanitize_http_error_body(None, status, body.trim());
     }
     let secret = api_key.trim();
     if !secret.is_empty() {
         text = text.replace(secret, "***");
     }
-    codewhale_util::utils::truncate_with_ellipsis(text.trim(), 120, "…")
+    stui_util::utils::truncate_with_ellipsis(text.trim(), 120, "…")
 }
 
 pub(crate) async fn apply_provider_picker_test_connection_with_verifier(
     app: &mut App,
     engine_handle: &mut EngineHandle,
     config: &mut Config,
-    identity: codewhale_runtime::config::ProviderIdentity,
+    identity: stui_runtime::config::ProviderIdentity,
     catalog_view: bool,
     verifier: &dyn ProviderKeyVerifier,
 ) {
@@ -4616,7 +4616,7 @@ pub(crate) async fn apply_provider_picker_test_connection_with_verifier(
     }
     let selected_id = Some(identity.key.to_string());
     let base_url = scoped_config.active_route_base_url();
-    if !codewhale_engine::client::provider_api_key_verification_is_observed_for_route(
+    if !stui_engine::client::provider_api_key_verification_is_observed_for_route(
         provider, &base_url,
     ) {
         app.push_status_toast(
@@ -4660,9 +4660,9 @@ pub(crate) async fn apply_provider_picker_test_connection_with_verifier(
                 &scoped_config,
                 &identity,
                 &model,
-                codewhale_config::credentials::CredentialGeneration::derive(
+                stui_config::credentials::CredentialGeneration::derive(
                     &base_url,
-                    &codewhale_secrets::normalize_api_key(&api_key),
+                    &stui_secrets::normalize_api_key(&api_key),
                 ),
             );
             app.push_status_toast(
@@ -4677,9 +4677,9 @@ pub(crate) async fn apply_provider_picker_test_connection_with_verifier(
                 &scoped_config,
                 &identity,
                 &model,
-                codewhale_config::credentials::CredentialGeneration::derive(
+                stui_config::credentials::CredentialGeneration::derive(
                     &base_url,
-                    &codewhale_secrets::normalize_api_key(&api_key),
+                    &stui_secrets::normalize_api_key(&api_key),
                 ),
                 provider_verification_error_category(&reason),
                 &safe,
@@ -4700,7 +4700,7 @@ pub(crate) async fn apply_provider_picker_api_key(
     app: &mut App,
     engine_handle: &mut EngineHandle,
     config: &mut Config,
-    identity: codewhale_runtime::config::ProviderIdentity,
+    identity: stui_runtime::config::ProviderIdentity,
     api_key: String,
     base_url: Option<String>,
 ) {
@@ -4720,7 +4720,7 @@ pub(crate) async fn apply_provider_picker_api_key_with_verifier(
     app: &mut App,
     engine_handle: &mut EngineHandle,
     config: &mut Config,
-    identity: codewhale_runtime::config::ProviderIdentity,
+    identity: stui_runtime::config::ProviderIdentity,
     api_key: String,
     base_url_override: Option<String>,
     verifier: &dyn ProviderKeyVerifier,
@@ -4775,7 +4775,7 @@ pub(crate) async fn apply_provider_picker_api_key_with_verifier(
                 .is_ok()
                 && scoped_config
                     .active_route_api_key_read_only()
-                    .is_ok_and(|current| current == codewhale_secrets::normalize_api_key(&api_key))
+                    .is_ok_and(|current| current == stui_secrets::normalize_api_key(&api_key))
             {
                 publish_verified_roster(&scoped_config, &identity, &base_url, roster);
             }
@@ -4786,7 +4786,7 @@ pub(crate) async fn apply_provider_picker_api_key_with_verifier(
             // claiming the model is ready. Providers without a real `/models`
             // probe remain unchecked.
             let observed =
-                codewhale_engine::client::provider_api_key_verification_is_observed_for_route(
+                stui_engine::client::provider_api_key_verification_is_observed_for_route(
                     provider, &base_url,
                 );
             if observed {
@@ -4795,9 +4795,9 @@ pub(crate) async fn apply_provider_picker_api_key_with_verifier(
                     &scoped_config,
                     &identity,
                     &verified_model,
-                    codewhale_config::credentials::CredentialGeneration::derive(
+                    stui_config::credentials::CredentialGeneration::derive(
                         &base_url,
-                        &codewhale_secrets::normalize_api_key(&api_key),
+                        &stui_secrets::normalize_api_key(&api_key),
                     ),
                 );
             }
@@ -4845,7 +4845,7 @@ pub(crate) async fn apply_provider_picker_api_key_with_verifier(
             // reply (often truncated JSON) is not the message: say what went
             // wrong and what to do next in plain words (#6566).
             let plain = plain_key_verification_error(app, &reason, &api_key);
-            let reason = match codewhale_engine::llm_client::base_url_authority(&base_url) {
+            let reason = match stui_engine::llm_client::base_url_authority(&base_url) {
                 Some(authority) => format!("{plain} ({authority})"),
                 None => plain.clone(),
             };
@@ -4882,13 +4882,13 @@ pub(crate) async fn apply_provider_picker_setup_confirmed(
     app: &mut App,
     engine_handle: &mut EngineHandle,
     config: &mut Config,
-    identity: codewhale_runtime::config::ProviderIdentity,
+    identity: stui_runtime::config::ProviderIdentity,
     api_key: String,
     model: String,
     context_window: Option<u32>,
     base_url: Option<String>,
 ) -> bool {
-    use codewhale_runtime::config::{
+    use stui_runtime::config::{
         save_api_key_for_identity, save_provider_base_url_for_identity,
         save_provider_context_window_for_identity, save_provider_model_for_identity,
     };
@@ -5031,19 +5031,19 @@ pub(crate) async fn apply_provider_picker_setup_confirmed(
     switched
 }
 
-pub(crate) async fn apply_codewhale_owned_login(
+pub(crate) async fn apply_stui_owned_login(
     app: &mut App,
     engine_handle: &mut EngineHandle,
     config: &mut Config,
     provider: ProviderKind,
-    pending: codewhale_runtime::oauth::PendingOAuthLogin,
+    pending: stui_runtime::oauth::PendingOAuthLogin,
     status_prefix: &str,
     login_kind: &str,
 ) -> bool {
     let path = app.config_path.clone();
     let mut live = config.clone();
     let activation = tokio::task::spawn_blocking(move || {
-        codewhale_runtime::oauth::activate_login(pending, path.as_deref(), Some(&mut live))
+        stui_runtime::oauth::activate_login(pending, path.as_deref(), Some(&mut live))
             .map(|activation| (activation, live))
     })
     .await
@@ -5063,8 +5063,8 @@ pub(crate) async fn apply_codewhale_owned_login(
             app.show_route_receipt(
                 format!(
                     "{status_prefix}; activated {} via {}",
-                    codewhale_config::quote_os_path(&activation.auth_path),
-                    codewhale_config::quote_os_path(&activation.config_path)
+                    stui_config::quote_os_path(&activation.auth_path),
+                    stui_config::quote_os_path(&activation.config_path)
                 ),
                 StatusToastLevel::Success,
             );
@@ -5086,13 +5086,13 @@ pub(crate) async fn apply_codewhale_owned_login(
     if provider == ProviderKind::OpenaiCodex {
         let mut selected = config.clone();
         selected.provider = Some(provider.as_str().to_string());
-        if codewhale_engine::codex_model_cache::update_from_chatgpt(&selected)
+        if stui_engine::codex_model_cache::update_from_chatgpt(&selected)
             .await
             .is_err()
         {
             app.show_route_receipt(
                 format!(
-                    "{}  codewhale models --update --provider openai-codex",
+                    "{}  stui models --update --provider openai-codex",
                     app.tr(MessageId::ProviderNoCatalogModels)
                 ),
                 StatusToastLevel::Warning,
@@ -5110,14 +5110,14 @@ pub(crate) async fn apply_codewhale_owned_login(
     switch_provider(app, engine_handle, config, identity, None).await
 }
 
-pub(crate) async fn apply_codewhale_owned_xai_login(
+pub(crate) async fn apply_stui_owned_xai_login(
     app: &mut App,
     engine_handle: &mut EngineHandle,
     config: &mut Config,
-    pending: codewhale_runtime::oauth::PendingOAuthLogin,
+    pending: stui_runtime::oauth::PendingOAuthLogin,
     status_prefix: &str,
 ) -> bool {
-    apply_codewhale_owned_login(
+    apply_stui_owned_login(
         app,
         engine_handle,
         config,
@@ -5129,14 +5129,14 @@ pub(crate) async fn apply_codewhale_owned_xai_login(
     .await
 }
 
-pub(crate) async fn apply_codewhale_owned_chatgpt_login(
+pub(crate) async fn apply_stui_owned_chatgpt_login(
     app: &mut App,
     engine_handle: &mut EngineHandle,
     config: &mut Config,
-    pending: codewhale_runtime::oauth::PendingOAuthLogin,
+    pending: stui_runtime::oauth::PendingOAuthLogin,
     status_prefix: &str,
 ) -> bool {
-    apply_codewhale_owned_login(
+    apply_stui_owned_login(
         app,
         engine_handle,
         config,
@@ -5155,8 +5155,8 @@ pub(crate) async fn apply_codewhale_owned_chatgpt_login(
 pub(crate) async fn run_chatgpt_revoke_from_tui(app: &mut App, config: &mut Config) {
     let config_path = app.config_path.clone();
     let outcome = tokio::task::spawn_blocking(move || {
-        codewhale_runtime::oauth::revoke_owned_login(
-            codewhale_runtime::oauth::OAuthProvider::Chatgpt,
+        stui_runtime::oauth::revoke_owned_login(
+            stui_runtime::oauth::OAuthProvider::Chatgpt,
             config_path.as_deref(),
             None,
         )
@@ -5166,7 +5166,7 @@ pub(crate) async fn run_chatgpt_revoke_from_tui(app: &mut App, config: &mut Conf
     .and_then(|result| result);
     // Clear the live route even when remote revocation could not be confirmed;
     // local credential removal may already have succeeded in that outcome.
-    let live_clear = config.clear_codewhale_owned_chatgpt_oauth();
+    let live_clear = config.clear_stui_owned_chatgpt_oauth();
     let level = if outcome.is_err() {
         StatusToastLevel::Error
     } else if live_clear.is_err() {
@@ -5176,7 +5176,7 @@ pub(crate) async fn run_chatgpt_revoke_from_tui(app: &mut App, config: &mut Conf
     };
     let message = match (outcome, live_clear) {
         (Ok(()), Ok(())) => {
-            "Revoked Codewhale-owned ChatGPT tokens. Codex CLI consent is unchanged.".to_string()
+            "Revoked Selfactor TUI-owned ChatGPT tokens. Codex CLI consent is unchanged.".to_string()
         }
         (Ok(()), Err(err)) => format!(
             "ChatGPT tokens were revoked, but the live route could not be refreshed: {err:#}"
@@ -5201,7 +5201,7 @@ pub(crate) async fn run_orcarouter_revoke_from_tui(app: &mut App, config: &mut C
     let provider = ProviderKind::Orcarouter;
     let provider_name = provider.as_str().to_string();
     let outcome = tokio::task::spawn_blocking(move || {
-        codewhale_runtime::config::clear_active_provider_api_key(&provider_name)
+        stui_runtime::config::clear_active_provider_api_key(&provider_name)
     })
     .await
     .map_err(|err| anyhow::anyhow!("OrcaRouter revoke task was lost: {err}"))
@@ -5220,7 +5220,7 @@ pub(crate) async fn run_orcarouter_revoke_from_tui(app: &mut App, config: &mut C
         StatusToastLevel::Success
     };
     let message = match (outcome, live_clear) {
-        (Ok(()), Ok(())) => "Removed Codewhale's saved OrcaRouter credential.".to_string(),
+        (Ok(()), Ok(())) => "Removed Selfactor TUI's saved OrcaRouter credential.".to_string(),
         (Ok(()), Err(err)) => {
             format!("OrcaRouter credential removed; the live route could not be refreshed: {err:#}")
         }
@@ -5261,7 +5261,7 @@ pub(crate) fn apply_loaded_session(
 fn plan_store_adoption(
     app: &App,
     session: &SavedSession,
-) -> Result<Option<codewhale_engine::runtime_threads::RuntimeStoreBinding>, String> {
+) -> Result<Option<stui_engine::runtime_threads::RuntimeStoreBinding>, String> {
     let Some(binding) = session.metadata.runtime_store.as_ref() else {
         return Ok(None);
     };
@@ -5280,17 +5280,17 @@ fn plan_store_adoption(
     if target_is_missing {
         return Ok(None);
     }
-    if let Some(codewhale_engine::runtime_threads::StoreAdoptionRefusal::HeldByLiveProcess) =
+    if let Some(stui_engine::runtime_threads::StoreAdoptionRefusal::HeldByLiveProcess) =
         binding
             .adoption_refusal()
             .map_err(|error| error.to_string())?
     {
-        // A fresh `codewhale resume` would meet the same live holder, so name
+        // A fresh `stui resume` would meet the same live holder, so name
         // the step that actually frees the store (#6418).
         return Err(format!(
             "This session's saved Runtime store is open in another running \
-             Codewhale process. Close that session there, then open this one \
-             again, or run `codewhale resume {}` after it exits.",
+             Selfactor TUI process. Close that session there, then open this one \
+             again, or run `stui resume {}` after it exits.",
             session.metadata.id
         ));
     }
@@ -5320,15 +5320,15 @@ fn plan_store_adoption(
         .filter(|refusal| {
             matches!(
                 refusal,
-                codewhale_engine::runtime_threads::StoreAdoptionRefusal::Unconfined
-                    | codewhale_engine::runtime_threads::StoreAdoptionRefusal::NotADirectory
-                    | codewhale_engine::runtime_threads::StoreAdoptionRefusal::ScopePinnedAutomation
+                stui_engine::runtime_threads::StoreAdoptionRefusal::Unconfined
+                    | stui_engine::runtime_threads::StoreAdoptionRefusal::NotADirectory
+                    | stui_engine::runtime_threads::StoreAdoptionRefusal::ScopePinnedAutomation
             )
         })
     {
         return Err(format!(
             "This session's saved Runtime store cannot be opened from here ({refusal}): \
-             run `codewhale resume {}` from your shell.",
+             run `stui resume {}` from your shell.",
             session.metadata.id
         ));
     }
@@ -5360,8 +5360,8 @@ pub(crate) fn apply_loaded_session_with_goal(
     app: &mut App,
     config: &mut Config,
     mut session: SavedSession,
-    goal: Option<&codewhale_engine::session_manager::SessionGoalState>,
-) -> Result<Option<codewhale_engine::runtime_threads::RuntimeStoreBinding>, String> {
+    goal: Option<&stui_engine::session_manager::SessionGoalState>,
+) -> Result<Option<stui_engine::runtime_threads::RuntimeStoreBinding>, String> {
     // A switch never runs over live work, whether or not it also changes
     // stores. This belongs here rather than in `plan_store_adoption` because a
     // plain resume takes this path too, and it must refuse for the same reason.
@@ -5403,7 +5403,7 @@ pub(crate) fn apply_loaded_session_with_goal(
         .map_err(|reason| {
             format!(
                 "{reason}. {}",
-                codewhale_engine::session_export::export_recovery_hint(&session.metadata.id)
+                stui_engine::session_export::export_recovery_hint(&session.metadata.id)
             )
         })?;
     let restored_route = resolve_runtime_route_for_identity(
@@ -5413,7 +5413,7 @@ pub(crate) fn apply_loaded_session_with_goal(
     )
     .map_err(|reason| {
         format!(
-            "saved session provider '{}' could not be resolved from the live config: {reason}. Codewhale will not fall back",
+            "saved session provider '{}' could not be resolved from the live config: {reason}. Selfactor TUI will not fall back",
             provider_identity.key
         )
     })?;
@@ -5429,7 +5429,7 @@ pub(crate) fn apply_loaded_session_with_goal(
         // use this durably repaired binding to the same host.
         let mut recovered = session.clone();
         recovered
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .map_err(|error| error.to_string())?;
         let abandoned = recovered.metadata.runtime_store.replace(binding.clone());
         let manager = SessionManager::default_location()
@@ -5443,7 +5443,7 @@ pub(crate) fn apply_loaded_session_with_goal(
         // document still binds it (#6144 P1a) — otherwise it stayed on disk
         // with nothing pointing at it.
         if let Some(abandoned) = abandoned {
-            codewhale_engine::session_reconcile::retire_unbound_store_in_background(
+            stui_engine::session_reconcile::retire_unbound_store_in_background(
                 manager,
                 abandoned.data_dir,
                 "conversation rebound to another host's store",
@@ -5459,7 +5459,7 @@ pub(crate) fn apply_loaded_session_with_goal(
     // All fallible preflight is complete. Retire the old session's background
     // accounting atomically before mutating live state; any late old-scope
     // provider response is rejected by `cost_status::report`.
-    let _settled_old_cost_scope = codewhale_engine::cost_status::close_current_scope();
+    let _settled_old_cost_scope = stui_engine::cost_status::close_current_scope();
     *config = *restored_route.config;
     app.refresh_notification_settings(config);
     app.restore_api_messages_from_owned(&mut session);
@@ -5485,7 +5485,7 @@ pub(crate) fn apply_loaded_session_with_goal(
         {
             app.extend_history(std::iter::once(HistoryCell::Error {
                 message: outcome.error.clone(),
-                severity: codewhale_error_taxonomy::ErrorSeverity::Error,
+                severity: stui_error_taxonomy::ErrorSeverity::Error,
                 code: outcome.code.clone(),
             }));
         }
@@ -5611,7 +5611,7 @@ pub(crate) fn apply_loaded_session_with_goal(
     app.last_billed_input_tokens = None;
     app.clear_context_pressure_sticky_status();
     app.restore_cost_snapshot(&session.metadata.cost);
-    codewhale_engine::cost_status::restore_accounted_usage_sources_with_pins(
+    stui_engine::cost_status::restore_accounted_usage_sources_with_pins(
         &session.metadata.cost.accounted_usage_sources,
         &session.metadata.cost.usage_source_fingerprints,
         &session.metadata.cost.pinned_late_usage_fingerprints,
@@ -5636,7 +5636,7 @@ pub(crate) fn apply_loaded_session_with_goal(
     app.session_write_owner = session
         .write_receipt
         .as_ref()
-        .map(|_| codewhale_engine::session_manager::SessionWriteOwner::control());
+        .map(|_| stui_engine::session_manager::SessionWriteOwner::control());
     app.session_title = Some(session.metadata.title.clone());
     app.current_session_metadata = Some(session.metadata);
     reset_approval_scope_for_new_conversation(app);
@@ -5776,7 +5776,7 @@ async fn apply_loaded_session_config_snapshot_inner(
         );
     *config = next_config;
     app.refresh_model_settings(config);
-    codewhale_runtime::config::initialize_cloud_facts(config);
+    stui_runtime::config::initialize_cloud_facts(config);
     app.refresh_notification_settings(config);
     Ok(LoadedSessionOutcome { respawn })
 }
@@ -5880,7 +5880,7 @@ async fn adopt_runtime_store_inner(
         && abandoned.data_dir != binding.data_dir
         && let Ok(manager) = crate::session_manager::SessionManager::default_location()
     {
-        codewhale_engine::session_reconcile::retire_unbound_store_in_background(
+        stui_engine::session_reconcile::retire_unbound_store_in_background(
             manager,
             abandoned.data_dir,
             "conversation switched to another session's store",
@@ -5915,7 +5915,7 @@ mod profile_snapshot_tests {
                 let _env = crate::test_support::lock_test_env();
                 let home = tempfile::tempdir().unwrap();
                 let _home = crate::test_support::EnvVarGuard::set(
-                    "CODEWHALE_HOME",
+                    "STUI_HOME",
                     home.path().as_os_str(),
                 );
                 let mut config = profile_fixture("old-preview", "https://old.example.test/v1");
@@ -5928,7 +5928,7 @@ mod profile_snapshot_tests {
                 let route = validated_profile_default_route(&next).unwrap();
                 assert_eq!(
                     route.context_window.source,
-                    codewhale_engine::route_runtime::ContextWindowSource::UserDeclared,
+                    stui_engine::route_runtime::ContextWindowSource::UserDeclared,
                 );
                 let expected_models = next.custom_models.clone().unwrap();
                 apply_validated_profile_config(&mut app, &mut config, "new", next, &route);
@@ -5964,7 +5964,7 @@ mod profile_snapshot_tests {
                 );
                 assert_ne!(
                     app.active_context_window_source,
-                    codewhale_engine::route_runtime::ContextWindowSource::UserDeclared,
+                    stui_engine::route_runtime::ContextWindowSource::UserDeclared,
                 );
             })
             .unwrap()

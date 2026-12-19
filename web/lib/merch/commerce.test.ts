@@ -98,7 +98,7 @@ describe("commerce trust boundaries", () => {
   });
   it("rejects remote/unreviewed postcodes and unapproved contributor print languages", () => {
     expect(() => reviewedRoute(config, validateQuoteInput({ ...input, address: { ...input.address, postalCode: "94199" } }))).toThrow();
-    const c = validateQuoteInput({ ...input, productId: "contributor", contributor: { github: "", contribution: "https://github.com/codewhale-hq/CodeWhale/pull/123", language: "zh", phraseIndex: 1 } });
+    const c = validateQuoteInput({ ...input, productId: "contributor", contributor: { github: "", contribution: "https://github.com/selfactor/stui/pull/123", language: "zh", phraseIndex: 1 } });
     expect(() => reviewedRoute(config, c)).toThrow();
     c.contributor!.language = "en";
     expect(reviewedRoute(config, c).designCode).toBe("fixture-en-1");
@@ -149,7 +149,7 @@ describe("checkout and durable payment receipts", () => {
     expect(quote.expiresAt-Date.now()).toBeGreaterThan(14*60*1000);
     expect(quote.expiresAt-Date.now()).toBeLessThanOrEqual(15*60*1000);
     const creation = sent.find(r => new URL(r.url).hostname === "api.stripe.com" && r.method === "POST")!;
-    expect(creation.idempotency).toBe("codewhale-merch:" + quote.quoteId);
+    expect(creation.idempotency).toBe("stui-merch:" + quote.quoteId);
     const params = new URLSearchParams(creation.body);
     expect(params.get("payment_method_configuration")).toBe("pmc_fixture");
     expect(params.get("line_items[1][price_data][unit_amount]")).toBe("225");
@@ -221,7 +221,7 @@ describe("checkout and durable payment receipts", () => {
 
 describe("manual supplier handoff", () => {
   async function paid(live = false) {
-    if (live) { config.mode = "live"; config.siteOrigin = "https://codewhale.net"; env.MERCH_CONFIG_JSON = JSON.stringify(config); env.MERCH_STRIPE_KEY = "sk_live_fixture"; currentSession.livemode = true; }
+    if (live) { config.mode = "live"; config.siteOrigin = "https://stui.net"; env.MERCH_CONFIG_JSON = JSON.stringify(config); env.MERCH_STRIPE_KEY = "sk_live_fixture"; currentSession.livemode = true; }
     const quote = await checkout(); currentSession.payment_status = "paid"; await event(); return quote;
   }
   it("refuses unpaid and test-mode supplier creation", async () => {
@@ -229,13 +229,13 @@ describe("manual supplier handoff", () => {
     await expect(operatorAction(env, { action: "submit", orderId: quote.quoteId })).rejects.toThrow();
     currentSession.payment_status = "paid"; await event();
     await expect(operatorAction(env, { action: "submit", orderId: quote.quoteId, confirmation: "CREATE_UNPAID_SUPPLIER_ORDER" })).rejects.toThrow();
-    config.mode = "live"; config.siteOrigin = "https://codewhale.net"; config.supplierSubmissionEnabled = true; env.MERCH_CONFIG_JSON = JSON.stringify(config);
+    config.mode = "live"; config.siteOrigin = "https://stui.net"; config.supplierSubmissionEnabled = true; env.MERCH_CONFIG_JSON = JSON.stringify(config);
     await expect(operatorAction(env, { action: "submit", orderId: quote.quoteId, confirmation: "CREATE_UNPAID_SUPPLIER_ORDER" })).rejects.toThrow();
   });
   it("previews frozen SKU/art/address without forwarding contributor identity", async () => {
     const quote = await paid();
     const stored = JSON.parse(db.db.prepare("SELECT quote_json FROM merch_orders WHERE id=?").get(quote.quoteId)?.quote_json as string) as Quote;
-    stored.input.contributor = { github: "private-identity", contribution: "https://github.com/codewhale-hq/CodeWhale/pull/123", language: "en", phraseIndex: 1 };
+    stored.input.contributor = { github: "private-identity", contribution: "https://github.com/selfactor/stui/pull/123", language: "en", phraseIndex: 1 };
     const body = JSON.stringify(supplierRequest(stored));
     expect(body).not.toContain("private-identity"); expect(body).not.toContain("github.com");
     expect(body).toContain("fixture-design"); expect(body).toContain("fixture-sku");

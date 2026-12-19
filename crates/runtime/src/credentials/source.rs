@@ -6,7 +6,7 @@
 //! such as `"ANTHROPIC_API_KEY"`, `"OAuth"`, or `"~/.aws/credentials"` from
 //! every resolution so a status surface can say which place won.
 //!
-//! CodeWhale adds the negative half, because that is where its picker was
+//! Stui adds the negative half, because that is where its picker was
 //! useless: a failed resolution carries the ordered list of places that were
 //! actually probed, so "missing key" can name them and say what would fix it.
 //!
@@ -62,7 +62,7 @@ pub enum CredentialSource {
     AmbientEnv {
         var: String,
     },
-    /// CodeWhale's own durable secret store.
+    /// Stui's own durable secret store.
     SecretStore {
         slot: String,
     },
@@ -71,7 +71,7 @@ pub enum CredentialSource {
         cli: String,
         path: String,
     },
-    /// A subscription OAuth sign-in: Codewhale-owned storage, or (xAI) a
+    /// A subscription OAuth sign-in: Selfactor TUI-owned storage, or (xAI) a
     /// consented Grok CLI import. `account` is the display label (email,
     /// plan) of the account it signs in as, taken from the same read that
     /// proved the sign-in usable; never token material.
@@ -79,10 +79,10 @@ pub enum CredentialSource {
         flow: String,
         account: Option<String>,
     },
-    /// The user-global `~/.codewhale/config.toml`, consulted last so a key
+    /// The user-global `~/.stui/config.toml`, consulted last so a key
     /// saved there survives loading a workspace config.
     UserGlobalConfig,
-    /// An expiring, process-only Codewhale account auth transform.
+    /// An expiring, process-only Selfactor TUI account auth transform.
     AccountSession,
     ClaudeOrgLink,
     SessionKey,
@@ -104,7 +104,7 @@ impl CredentialSource {
             Self::AuthModeNone => Cow::Borrowed("auth_mode = \"none\""),
             Self::KeylessRoute { base_url } => Cow::Owned(format!(
                 "keyless route {}",
-                codewhale_config::structural_url_authority(base_url)
+                stui_config::structural_url_authority(base_url)
             )),
             Self::CliOverride => Cow::Borrowed("--api-key"),
             Self::ProviderConfigApiKey { table } => Cow::Owned(format!("[{table}] api_key")),
@@ -115,12 +115,12 @@ impl CredentialSource {
                 Cow::Owned(format!("{cli} credentials (read-only) {path}"))
             }
             Self::OAuth { flow, .. } => Cow::Owned(format!("{flow} OAuth")),
-            Self::AccountSession => Cow::Borrowed("Codewhale account"),
+            Self::AccountSession => Cow::Borrowed("Selfactor TUI account"),
             Self::ClaudeOrgLink => {
-                Cow::Borrowed(codewhale_config::credentials::CLAUDE_ORG_KEY_SOURCE)
+                Cow::Borrowed(stui_config::credentials::CLAUDE_ORG_KEY_SOURCE)
             }
             Self::SessionKey => Cow::Borrowed("session key"),
-            Self::UserGlobalConfig => Cow::Borrowed("~/.codewhale/config.toml api_key"),
+            Self::UserGlobalConfig => Cow::Borrowed("~/.stui/config.toml api_key"),
             Self::Missing { .. } => Cow::Borrowed("not found"),
         }
     }

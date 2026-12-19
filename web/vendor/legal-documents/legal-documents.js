@@ -1,5 +1,5 @@
 /**
- * Publication metadata shared by every Codewhale legal page. This record does
+ * Publication metadata shared by every Selfactor TUI legal page. This record does
  * not approve legal text or publish a draft; approval and publication require
  * a recorded founder decision before its status can change.
  *

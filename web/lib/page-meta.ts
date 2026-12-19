@@ -3,21 +3,21 @@ import { DESKTOP_RELEASE, desktopDownloads, type DesktopReleaseFact } from "./de
 import { canonicalLocaleForPath, contentLocalesForPath } from "./i18n/content-locales";
 
 /** Canonical origin for the production site (no trailing slash). */
-export const SITE_URL = "https://codewhale.net";
+export const SITE_URL = "https://stui.net";
 
-export const SITE_NAME = "Codewhale";
+export const SITE_NAME = "Selfactor TUI";
 
 /**
  * The project's public mailboxes, in one copy: the footer renders them and
  * the trust page links the security one, so the two surfaces cannot drift.
  */
-export const SITE_CONTACT_EMAIL = "help@codewhale.net";
-export const SITE_SECURITY_EMAIL = "hunter@codewhale.net";
+export const SITE_CONTACT_EMAIL = "help@stui.net";
+export const SITE_SECURITY_EMAIL = "hunter@stui.net";
 
 export function identityPhrase(release: DesktopReleaseFact | null = DESKTOP_RELEASE): string {
   return desktopDownloads(release).length > 0
-    ? "Codewhale is an open-source coding agent for your desktop and your terminal, with the models you choose."
-    : "Codewhale is an open-source coding agent for your terminal and the models you choose.";
+    ? "Selfactor TUI is an open-source coding agent for your desktop and your terminal, with the models you choose."
+    : "Selfactor TUI is an open-source coding agent for your terminal and the models you choose.";
 }
 
 /** The one-line product identity, used as the default OG image alt text. */

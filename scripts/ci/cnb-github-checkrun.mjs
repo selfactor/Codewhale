@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Post a GitHub Check Run for the exact commit a CNB pipeline is building,
-// authenticating as the codewhale-cnb-bridge GitHub App.
+// authenticating as the stui-cnb-bridge GitHub App.
 //
 // Secret custody: the App credentials live in the CNB KeyStore repo
-// codewhale.net/codewhale-ci-secrets (github-bridge.yml) and are injected as
+// stui.net/stui-ci-secrets (github-bridge.yml) and are injected as
 // environment variables via `imports:` in .cnb.yml
 // (https://docs.cnb.cool/en/repo/secret.html). This script reads them from the
 // environment and never logs them. Accepted variable names (first match wins):
@@ -20,8 +20,8 @@
 import crypto from "node:crypto";
 
 const GITHUB_API = process.env.GITHUB_API_BASE || "https://api.github.com";
-const REPO = process.env.GITHUB_REPOSITORY || "codewhale-hq/CodeWhale";
-const USER_AGENT = "codewhale-cnb-bridge";
+const REPO = process.env.GITHUB_REPOSITORY || "selfactor/stui";
+const USER_AGENT = "stui-cnb-bridge";
 
 function fail(message) {
   console.error(`cnb-github-checkrun: ${message}`);

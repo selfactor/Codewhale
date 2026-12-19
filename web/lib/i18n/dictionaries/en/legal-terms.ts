@@ -7,8 +7,8 @@ import type { LegalTermsDict } from "../types";
  * legal text itself is English for every locale and stays in `lib/legal-copy`.
  */
 export const legalTerms: LegalTermsDict = {
-  metaTitle: "Terms of service · Codewhale",
-  metaDescription: "Terms that govern your use of Codewhale, a Shannon Labs product.",
+  metaTitle: "Terms of service · Selfactor TUI",
+  metaDescription: "Terms that govern your use of Selfactor TUI, a Shannon Labs product.",
   kicker: "Legal",
   title: "Terms of service",
   updated: "Effective and last updated {date}.",

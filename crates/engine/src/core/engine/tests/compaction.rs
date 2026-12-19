@@ -7,7 +7,7 @@ async fn rejected_manual_compaction_route_closes_typed_lifecycle() {
     let route_config = {
         let __cw_config_init_0_0 = Some("deepseek".to_string());
         let __cw_config_init_0_1 =
-            Some(codewhale_config::descriptors::defaults::DEFAULT_TEXT_MODEL.to_string());
+            Some(stui_config::descriptors::defaults::DEFAULT_TEXT_MODEL.to_string());
         let mut __cw_config_init_0_value: Config = Config::default();
         __cw_config_init_0_value.provider = __cw_config_init_0_0;
         __cw_config_init_0_value.default_text_model = __cw_config_init_0_1;
@@ -17,7 +17,7 @@ async fn rejected_manual_compaction_route_closes_typed_lifecycle() {
     let route = resolve_runtime_route(
         &route_config,
         ProviderKind::Deepseek,
-        Some(codewhale_config::descriptors::defaults::DEFAULT_TEXT_MODEL),
+        Some(stui_config::descriptors::defaults::DEFAULT_TEXT_MODEL),
     )
     .expect("structurally resolve route without credential");
     assert!(
@@ -79,7 +79,7 @@ async fn queued_manual_compaction_cancellation_is_idempotent_and_skips_route_act
     let route_config = {
         let __cw_config_init_1_0 = Some("deepseek".to_string());
         let __cw_config_init_1_1 =
-            Some(codewhale_config::descriptors::defaults::DEFAULT_TEXT_MODEL.to_string());
+            Some(stui_config::descriptors::defaults::DEFAULT_TEXT_MODEL.to_string());
         let mut __cw_config_init_1_value: Config = Config::default();
         __cw_config_init_1_value.provider = __cw_config_init_1_0;
         __cw_config_init_1_value.default_text_model = __cw_config_init_1_1;
@@ -89,7 +89,7 @@ async fn queued_manual_compaction_cancellation_is_idempotent_and_skips_route_act
     let route = resolve_runtime_route(
         &route_config,
         ProviderKind::Deepseek,
-        Some(codewhale_config::descriptors::defaults::DEFAULT_TEXT_MODEL),
+        Some(stui_config::descriptors::defaults::DEFAULT_TEXT_MODEL),
     )
     .expect("structurally resolve route without credential");
     let (mut engine, handle) = Engine::new(EngineConfig::default(), &route_config);
@@ -146,7 +146,7 @@ async fn terminal_correlation_preflight_failures_keep_each_submitted_owner() {
     let route_config = {
         let __cw_config_init_2_0 = Some("deepseek".to_string());
         let __cw_config_init_2_1 =
-            Some(codewhale_config::descriptors::defaults::DEFAULT_TEXT_MODEL.to_string());
+            Some(stui_config::descriptors::defaults::DEFAULT_TEXT_MODEL.to_string());
         let mut __cw_config_init_2_value: Config = Config::default();
         __cw_config_init_2_value.provider = __cw_config_init_2_0;
         __cw_config_init_2_value.default_text_model = __cw_config_init_2_1;
@@ -156,7 +156,7 @@ async fn terminal_correlation_preflight_failures_keep_each_submitted_owner() {
     let invalid_route = resolve_runtime_route(
         &route_config,
         ProviderKind::Deepseek,
-        Some(codewhale_config::descriptors::defaults::DEFAULT_TEXT_MODEL),
+        Some(stui_config::descriptors::defaults::DEFAULT_TEXT_MODEL),
     )
     .expect("structurally resolved route");
     assert!(
@@ -338,7 +338,7 @@ async fn failed_emergency_compaction_preserves_history_instead_of_trimming() {
     // Emergency compaction persists a checkpoint before calling the model.
     // Keep that prerequisite away from other tests' shared state fixtures so
     // this exercises a summary failure, rather than an unrelated write failure.
-    let _home = EnvVarGuard::set("CODEWHALE_HOME", workspace.path());
+    let _home = EnvVarGuard::set("STUI_HOME", workspace.path());
     let (mut engine, handle) = Engine::new(
         deterministic_engine_config(workspace.path()),
         &Config::default(),
@@ -398,7 +398,7 @@ async fn manual_compaction_accounts_accepted_and_rejected_responses_once() {
     let _env_lock = lock_test_env();
     let _cost_scope = crate::cost_status::test_scope();
     let workspace = tempdir().expect("isolated compaction workspace");
-    let _home = EnvVarGuard::set("CODEWHALE_HOME", workspace.path());
+    let _home = EnvVarGuard::set("STUI_HOME", workspace.path());
     for (finish_reason, expected_status) in [
         ("stop", TurnOutcomeStatus::Completed),
         ("length", TurnOutcomeStatus::Failed),
@@ -409,7 +409,7 @@ async fn manual_compaction_accounts_accepted_and_rejected_responses_once() {
             .respond_with(ResponseTemplate::new(200).set_body_json(json!({
                 "id": format!("compaction-{finish_reason}"),
                 "object": "chat.completion",
-                "model": codewhale_config::descriptors::defaults::DEFAULT_TEXT_MODEL,
+                "model": stui_config::descriptors::defaults::DEFAULT_TEXT_MODEL,
                 "choices": [{
                     "index": 0,
                     "message": { "role": "assistant", "content": "Primary request: preserve the session migration. Completed: inspected the existing store. Constraints: keep every user message and failing test. Next: finish the transactional migration and rerun session_store::roundtrip." },
@@ -501,13 +501,13 @@ impl crate::core::model_client::ModelClient for BlockingEmergencyCompactionModel
     }
 
     fn model(&self) -> &str {
-        codewhale_config::descriptors::defaults::DEFAULT_TEXT_MODEL
+        stui_config::descriptors::defaults::DEFAULT_TEXT_MODEL
     }
 
     async fn create_message(
         &self,
-        _request: codewhale_models::MessageRequest,
-    ) -> anyhow::Result<codewhale_models::MessageResponse> {
+        _request: stui_models::MessageRequest,
+    ) -> anyhow::Result<stui_models::MessageResponse> {
         let _drop_signal = DropSignal(std::sync::Arc::clone(&self.request_dropped));
         self.entered.notify_one();
         std::future::pending().await
@@ -515,7 +515,7 @@ impl crate::core::model_client::ModelClient for BlockingEmergencyCompactionModel
 
     async fn create_message_stream(
         &self,
-        _request: codewhale_models::MessageRequest,
+        _request: stui_models::MessageRequest,
     ) -> anyhow::Result<crate::llm_client::StreamEventBox> {
         anyhow::bail!("emergency compaction uses the non-streaming model boundary")
     }
@@ -530,7 +530,7 @@ async fn emergency_compaction_cancellation_drops_provider_and_never_mutates_cont
     let route_config = {
         let __cw_config_init_4_0 = Some("deepseek".to_string());
         let __cw_config_init_4_1 =
-            Some(codewhale_config::descriptors::defaults::DEFAULT_TEXT_MODEL.to_string());
+            Some(stui_config::descriptors::defaults::DEFAULT_TEXT_MODEL.to_string());
         let mut __cw_config_init_4_value: Config = Config::default();
         __cw_config_init_4_value.provider = __cw_config_init_4_0;
         __cw_config_init_4_value.default_text_model = __cw_config_init_4_1;
@@ -627,7 +627,7 @@ async fn emergency_recovery_preserves_history_when_disabled_or_unnecessary() {
     use crate::llm_client::mock::MockLlmClient;
     let _env_lock = lock_test_env();
     let workspace = tempdir().unwrap();
-    let _home = EnvVarGuard::set("CODEWHALE_HOME", workspace.path());
+    let _home = EnvVarGuard::set("STUI_HOME", workspace.path());
     for automatic in [true, false] {
         let mut config = deterministic_engine_config(workspace.path());
         config.compaction.enabled = automatic;
@@ -728,7 +728,7 @@ async fn thrash_refusal_reports_a_runtime_recovery_source() {
     use crate::llm_client::mock::MockLlmClient;
     let _env_lock = lock_test_env();
     let workspace = tempdir().unwrap();
-    let _home = EnvVarGuard::set("CODEWHALE_HOME", workspace.path());
+    let _home = EnvVarGuard::set("STUI_HOME", workspace.path());
     let mut config = deterministic_engine_config(workspace.path());
     config.compaction.enabled = true;
     let (mut engine, _handle) = Engine::new(config, &Config::default());
@@ -845,7 +845,7 @@ async fn manual_compaction_reuses_the_last_turn_request_header() {
     let _env_lock = lock_test_env();
     let _cost_scope = crate::cost_status::test_scope();
     let workspace = tempdir().expect("isolated compaction workspace");
-    let _home = EnvVarGuard::set("CODEWHALE_HOME", workspace.path());
+    let _home = EnvVarGuard::set("STUI_HOME", workspace.path());
     let server = MockServer::start().await;
     Mock::given(method("POST"))
         .and(path("/v1/chat/completions"))
@@ -866,7 +866,7 @@ async fn manual_compaction_reuses_the_last_turn_request_header() {
                 ResponseTemplate::new(200).set_body_json(json!({
                     "id": "summary",
                     "object": "chat.completion",
-                    "model": codewhale_config::descriptors::defaults::DEFAULT_TEXT_MODEL,
+                    "model": stui_config::descriptors::defaults::DEFAULT_TEXT_MODEL,
                     "choices": [{
                         "index": 0,
                         "message": { "role": "assistant", "content": "Primary request: keep the session store migration transactional. Completed: the migration was made transactional. Next: run session_store::roundtrip and report the result." },
@@ -940,7 +940,7 @@ async fn manual_compaction_reuses_the_last_turn_request_header() {
             id: "compact-header-parity".to_string(),
             route: resolved_route_for_test(
                 &route_config,
-                codewhale_config::descriptors::defaults::DEFAULT_TEXT_MODEL,
+                stui_config::descriptors::defaults::DEFAULT_TEXT_MODEL,
             ),
             compaction: Box::new(CompactionConfig::default()),
         })
@@ -968,7 +968,7 @@ async fn manual_compaction_reuses_the_last_turn_request_header() {
             .unwrap()
             .contains("Run the migration once")
     );
-    let artifacts = codewhale_runtime::artifacts::artifact_sessions_root()
+    let artifacts = stui_runtime::artifacts::artifact_sessions_root()
         .unwrap()
         .join(&snapshot.session_id)
         .join("artifacts");
@@ -1031,7 +1031,7 @@ async fn session_restore_clears_stale_last_request_tools_and_manual_compact_reco
     let _env_lock = lock_test_env();
     let _cost_scope = crate::cost_status::test_scope();
     let workspace = tempdir().expect("isolated compaction workspace");
-    let _home = EnvVarGuard::set("CODEWHALE_HOME", workspace.path());
+    let _home = EnvVarGuard::set("STUI_HOME", workspace.path());
 
     let (mut unit_engine, _unit_handle) = Engine::new(
         deterministic_engine_config(workspace.path()),
@@ -1068,7 +1068,7 @@ async fn session_restore_clears_stale_last_request_tools_and_manual_compact_reco
                 ResponseTemplate::new(200).set_body_json(json!({
                     "id": "summary",
                     "object": "chat.completion",
-                    "model": codewhale_config::descriptors::defaults::DEFAULT_TEXT_MODEL,
+                    "model": stui_config::descriptors::defaults::DEFAULT_TEXT_MODEL,
                     "choices": [{
                         "index": 0,
                         "message": { "role": "assistant", "content": "Primary request: plan the restored session. Completed: reviewed the prior notes. Next: outline the implementation steps." },
@@ -1154,7 +1154,7 @@ async fn session_restore_clears_stale_last_request_tools_and_manual_compact_reco
             ],
             system_prompt: None,
             system_prompt_override: false,
-            model: codewhale_config::descriptors::defaults::DEFAULT_TEXT_MODEL.to_string(),
+            model: stui_config::descriptors::defaults::DEFAULT_TEXT_MODEL.to_string(),
             workspace: workspace.path().to_path_buf(),
             mode: AppMode::Plan,
             agent_preset: None,
@@ -1179,7 +1179,7 @@ async fn session_restore_clears_stale_last_request_tools_and_manual_compact_reco
             id: "compact-right-after-resume".to_string(),
             route: resolved_route_for_test(
                 &route_config,
-                codewhale_config::descriptors::defaults::DEFAULT_TEXT_MODEL,
+                stui_config::descriptors::defaults::DEFAULT_TEXT_MODEL,
             ),
             compaction: Box::new(CompactionConfig::default()),
         })

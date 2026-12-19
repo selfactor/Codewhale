@@ -1,14 +1,14 @@
 //! Exercise native plan lowering and the real provider-binding spawn boundary.
 
 use super::*;
-use crate::client::CodewhaleClient;
+use crate::client::StuiClient;
 use crate::fleet::exact::{ExactFleetWorkflow, StaticFleetRouter};
 use crate::fleet::members::add_fleet_model;
 use crate::fleet::store::{FleetFile, FleetScope, save_fleet, set_selected};
 use crate::tools::subagent::new_shared_subagent_manager;
-use codewhale_config::ProviderKind;
-use codewhale_runtime::config::Config;
-use codewhale_workflow::{FleetDocument, QualifiedFleetId};
+use stui_config::ProviderKind;
+use stui_runtime::config::Config;
+use stui_workflow::{FleetDocument, QualifiedFleetId};
 use std::sync::atomic::AtomicUsize;
 use std::time::Duration;
 
@@ -50,7 +50,7 @@ impl RouteFixture {
                 Some(target.base_url().to_string()),
             )
             .unwrap();
-        let client = CodewhaleClient::new(&config).expect("parent fixture client");
+        let client = StuiClient::new(&config).expect("parent fixture client");
         let manager = new_shared_subagent_manager(workspace.to_path_buf(), 4);
         let runtime = SubAgentRuntime::new(
             client,
@@ -204,7 +204,7 @@ async fn native_shortlisted_model_reaches_its_configured_provider_request() {
     let _retry = tests::workflow_test_retry_guard();
     let _env = crate::test_support::lock_test_env();
     let root = tempfile::tempdir().unwrap();
-    let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", root.path().join("state"));
+    let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", root.path().join("state"));
     let fixture = RouteFixture::new(root.path()).await;
     add_fleet_model(root.path(), "openrouter", TARGET_MODEL, &[]).unwrap();
     let source = native_script(json!({
@@ -226,7 +226,7 @@ async fn native_non_shortlisted_model_is_rejected_without_a_provider_call() {
     let _retry = tests::workflow_test_retry_guard();
     let _env = crate::test_support::lock_test_env();
     let root = tempfile::tempdir().unwrap();
-    let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", root.path().join("state"));
+    let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", root.path().join("state"));
     let fixture = RouteFixture::new(root.path()).await;
     add_fleet_model(root.path(), "openrouter", TARGET_MODEL, &[]).unwrap();
     let source = native_script(json!({
@@ -256,7 +256,7 @@ async fn native_role_without_model_uses_the_saved_provider_and_thinking() {
     let _retry = tests::workflow_test_retry_guard();
     let _env = crate::test_support::lock_test_env();
     let root = tempfile::tempdir().unwrap();
-    let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", root.path().join("state"));
+    let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", root.path().join("state"));
     let fixture = RouteFixture::new(root.path()).await;
     select_role(root.path(), TARGET_MODEL, "openrouter");
     let source = native_script(json!({"prompt": "read-only route check", "profile": "auditor"}));
@@ -287,7 +287,7 @@ async fn exact_fleet_frozen_route_survives_a_conflicting_selected_roster() {
     let _retry = tests::workflow_test_retry_guard();
     let _env = crate::test_support::lock_test_env();
     let root = tempfile::tempdir().unwrap();
-    let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", root.path().join("state"));
+    let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", root.path().join("state"));
     let fixture = RouteFixture::new(root.path()).await;
     // Capture first. Later selected-Pod edits must affect neither this member
     // nor the preflighted provider endpoint, even when the member id collides.
@@ -321,7 +321,7 @@ async fn exact_fleet_model_override_is_rejected_before_router_or_provider() {
     let _retry = tests::workflow_test_retry_guard();
     let _env = crate::test_support::lock_test_env();
     let root = tempfile::tempdir().unwrap();
-    let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", root.path().join("state"));
+    let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", root.path().join("state"));
     let fixture = RouteFixture::new(root.path()).await;
     let router = StaticFleetRouter::new(r#"{"reasoning":"high"}"#);
     let operation = ExactFleetWorkflow::for_tests(
@@ -354,7 +354,7 @@ async fn exact_fleet_changed_provider_endpoint_is_rejected_before_dispatch() {
     let _retry = tests::workflow_test_retry_guard();
     let _env = crate::test_support::lock_test_env();
     let root = tempfile::tempdir().unwrap();
-    let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", root.path().join("state"));
+    let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", root.path().join("state"));
     let mut fixture = RouteFixture::new(root.path()).await;
     let operation = ExactFleetWorkflow::capture(
         &exact_document("off"),
@@ -393,7 +393,7 @@ async fn native_exact_fleet_builder_keeps_the_plan_read_only_ceiling() {
     let _retry = tests::workflow_test_retry_guard();
     let _env = crate::test_support::lock_test_env();
     let root = tempfile::tempdir().unwrap();
-    let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", root.path().join("state"));
+    let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", root.path().join("state"));
     let fixture = RouteFixture::new(root.path()).await;
     let document = FleetDocument::parse(&format!(
         "name = 'frozen-builder'\nschema = 'exact'\n[[members]]\n\
@@ -435,11 +435,11 @@ async fn native_exact_fleet_builder_keeps_the_plan_read_only_ceiling() {
     );
     assert_eq!(
         profile.shell,
-        codewhale_agent_contract::worker_profile::ShellPolicy::ReadOnly
+        stui_agent_contract::worker_profile::ShellPolicy::ReadOnly
     );
     assert_eq!(
         profile.tools,
-        codewhale_agent_contract::worker_profile::ToolScope::Inherit
+        stui_agent_contract::worker_profile::ToolScope::Inherit
     );
     assert_eq!(
         records[0].spec.child_route.as_ref().unwrap().provider_id,
@@ -453,7 +453,7 @@ async fn exact_fleet_task_cannot_widen_a_read_only_role_before_router_or_provide
     let _retry = tests::workflow_test_retry_guard();
     let _env = crate::test_support::lock_test_env();
     let root = tempfile::tempdir().unwrap();
-    let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", root.path().join("state"));
+    let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", root.path().join("state"));
     let fixture = RouteFixture::new(root.path()).await;
     let router = StaticFleetRouter::new(r#"{"reasoning":"high"}"#);
     let operation = ExactFleetWorkflow::for_tests(
@@ -480,7 +480,7 @@ async fn read_only_envelope_rejects_write_worktree_and_implementer_tasks() {
     let _retry = tests::workflow_test_retry_guard();
     let _env = crate::test_support::lock_test_env();
     let root = tempfile::tempdir().unwrap();
-    let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", root.path().join("state"));
+    let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", root.path().join("state"));
     let fixture = RouteFixture::new(root.path()).await;
     for script in [
         "return await task({'prompt': 'edit', 'type': 'implementer'})",

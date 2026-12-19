@@ -1,6 +1,6 @@
 //! Mechanical enforcement of repo-law protected invariants.
 //!
-//! `.codewhale/constitution.json` invariants were previously advisory prose
+//! `.stui/constitution.json` invariants were previously advisory prose
 //! rendered into the prompt. Entries that carry `paths` globs now also
 //! compile into write holds evaluated in the engine's tool gate — the law
 //! becomes mechanism, with a receipt naming the invariant.
@@ -26,7 +26,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use crate::project_context::{RepoLawAction, RepoLawRule, load_repo_law_rules};
-use codewhale_tools::patch_preflight::{NormalizedApplyPatchInput, normalize_apply_patch_input};
+use stui_tools::patch_preflight::{NormalizedApplyPatchInput, normalize_apply_patch_input};
 
 /// Semantic write actions whose inputs name filesystem targets we can hold.
 /// Canonical action families are resolved to this policy vocabulary before the
@@ -51,7 +51,7 @@ pub fn repo_law_plan_decision(
     tool_input: &Value,
 ) -> Option<RepoLawPlanDecision> {
     let policy_action =
-        codewhale_execpolicy::canonical_action::canonical_action_alias(tool_name, tool_input);
+        stui_execpolicy::canonical_action::canonical_action_alias(tool_name, tool_input);
     if !WRITE_POLICY_ACTIONS.contains(&policy_action) {
         return None;
     }
@@ -63,7 +63,7 @@ pub fn repo_law_plan_decision(
         Ok(rules) => rules,
         Err(problem) => {
             return Some(RepoLawPlanDecision::ForcePrompt(format!(
-                "Repo law holds every write until .codewhale/constitution.json is fixed: {problem}"
+                "Repo law holds every write until .stui/constitution.json is fixed: {problem}"
             )));
         }
     };
@@ -89,7 +89,7 @@ pub fn repo_law_plan_decision(
     let (rule, target) = hold?;
     let protects = rule.patterns.join(", ");
     let reason = format!(
-        "Repo law holds this write: \"{}\" protects {protects} (matched {target}, .codewhale/constitution.json)",
+        "Repo law holds this write: \"{}\" protects {protects} (matched {target}, .stui/constitution.json)",
         rule.text
     );
     Some(match rule.action {
@@ -109,7 +109,7 @@ pub fn repo_law_plan_decision(
 /// bypass, so this deliberately over-collects candidate paths.
 fn write_target_paths(workspace: &Path, input: &Value) -> Vec<String> {
     let mut targets = Vec::new();
-    for key in codewhale_tools::param_alias::path_argument_keys().chain(["target", "destination"]) {
+    for key in stui_tools::param_alias::path_argument_keys().chain(["target", "destination"]) {
         if let Some(path) = input.get(key).and_then(Value::as_str) {
             push_normalized(&mut targets, workspace, path);
         }
@@ -220,7 +220,7 @@ mod tests {
     use tempfile::TempDir;
 
     fn write_law(workspace: &Path, body: &str) {
-        let dir = workspace.join(".codewhale");
+        let dir = workspace.join(".stui");
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("constitution.json"), body).unwrap();
     }
@@ -265,7 +265,7 @@ mod tests {
         };
         assert!(reason.contains("The wire format is frozen"), "{reason}");
         assert!(reason.contains("crates/protocol/wire.rs"), "{reason}");
-        assert!(reason.contains(".codewhale/constitution.json"), "{reason}");
+        assert!(reason.contains(".stui/constitution.json"), "{reason}");
     }
 
     #[test]

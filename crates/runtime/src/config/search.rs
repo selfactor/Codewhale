@@ -128,7 +128,7 @@ pub enum SearchProviderSource {
     Config,
     EnvOverride,
     /// Autodetected from a Tavily key signal: `TAVILY_API_KEY`, or a generic
-    /// `[search] api_key` / `CODEWHALE_SEARCH_API_KEY` value in the `tvly-`
+    /// `[search] api_key` / `STUI_SEARCH_API_KEY` value in the `tvly-`
     /// family. Runtime-only — resolution never writes `[search] provider`.
     TavilyKey,
 }
@@ -170,14 +170,14 @@ pub fn tavily_env_key() -> Option<String> {
 }
 
 pub(super) fn search_env_provider() -> Option<SearchProvider> {
-    std::env::var("CODEWHALE_SEARCH_PROVIDER")
+    std::env::var("STUI_SEARCH_PROVIDER")
         .or_else(|_| std::env::var("DEEPSEEK_SEARCH_PROVIDER"))
         .ok()
         .and_then(|raw| SearchProvider::parse(&raw))
 }
 
 pub(super) fn search_env_key() -> Option<String> {
-    std::env::var("CODEWHALE_SEARCH_API_KEY")
+    std::env::var("STUI_SEARCH_API_KEY")
         .or_else(|_| std::env::var("DEEPSEEK_SEARCH_API_KEY"))
         .ok()
         .filter(|value| !value.trim().is_empty())
@@ -189,7 +189,7 @@ pub(super) fn search_env_key() -> Option<String> {
 /// the request agree on one key: `[search] api_key` is shared, and a
 /// Firecrawl `fc-` / sentinel generic value must never be POSTed to
 /// `api.tavily.com`. The generic fallback is prefix-gated, which is what
-/// stops `CODEWHALE_SEARCH_API_KEY=doctor-offline-search-sentinel` from
+/// stops `STUI_SEARCH_API_KEY=doctor-offline-search-sentinel` from
 /// autodetecting Tavily.
 #[must_use]
 pub fn tavily_key_from(search_api_key: Option<&str>) -> Option<String> {

@@ -1,9 +1,9 @@
 //! Queue commands: queue list/edit/drop/clear
 
-use codewhale_command_contract::facets::{CommandComposerContext, CommandPresentationContext};
-use codewhale_command_contract::handler::{CommandCapabilities, CommandContexts, CommandHandler};
-use codewhale_command_contract::metadata::{CommandInfo, RegisterCommand};
-use codewhale_command_contract::outcome::CommandResult;
+use stui_command_contract::facets::{CommandComposerContext, CommandPresentationContext};
+use stui_command_contract::handler::{CommandCapabilities, CommandContexts, CommandHandler};
+use stui_command_contract::metadata::{CommandInfo, RegisterCommand};
+use stui_command_contract::outcome::CommandResult;
 
 const COMMAND_INFO: CommandInfo = CommandInfo {
     name: "queue",

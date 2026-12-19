@@ -4,11 +4,11 @@
 //! `/provider` with no args opens the picker modal (#52). `/provider <name>`
 //! keeps the v0.6.6 CLI form for muscle-memory + scripted use.
 
-use codewhale_command_contract::handler::{CommandCapabilities, CommandContexts, CommandHandler};
-use codewhale_command_contract::metadata::{CommandInfo, RegisterCommand};
-use codewhale_command_contract::model_setup::ProviderAction;
-use codewhale_command_contract::model_setup::resolve_action;
-use codewhale_command_contract::outcome::CommandResult;
+use stui_command_contract::handler::{CommandCapabilities, CommandContexts, CommandHandler};
+use stui_command_contract::metadata::{CommandInfo, RegisterCommand};
+use stui_command_contract::model_setup::ProviderAction;
+use stui_command_contract::model_setup::resolve_action;
+use stui_command_contract::outcome::CommandResult;
 
 const COMMAND_INFO: CommandInfo = CommandInfo {
     name: "provider",
@@ -67,7 +67,7 @@ fn provider<A: for<'a> TryFrom<ProviderAction<'a>, Error = String>>(
 }
 
 fn provider_fallback<A: for<'a> TryFrom<ProviderAction<'a>, Error = String>>(
-    routes: &dyn codewhale_command_contract::model_setup::CommandProviderRoutesContext,
+    routes: &dyn stui_command_contract::model_setup::CommandProviderRoutesContext,
     subcommand: Option<&str>,
 ) -> CommandResult<A> {
     match subcommand {

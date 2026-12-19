@@ -67,11 +67,11 @@ static DECLINED_OFFERS: LazyLock<Mutex<DeclinedOffers>> =
     LazyLock::new(|| Mutex::new(DeclinedOffers::default()));
 
 pub(crate) fn desktop_host() -> bool {
-    std::env::var("CODEWHALE_DESKTOP_CONNECTORS").as_deref() == Ok("1")
+    std::env::var("STUI_DESKTOP_CONNECTORS").as_deref() == Ok("1")
 }
 
 fn offers_allowed() -> bool {
-    codewhale_runtime::settings::Settings::load_read_only()
+    stui_runtime::settings::Settings::load_read_only()
         .is_ok_and(|settings| settings.load_error.is_none() && settings.contextual_tips)
 }
 
@@ -107,7 +107,7 @@ impl UserInputLimits {
     /// (#5949). Resolved once per engine build; out-of-range `[tools]` values
     /// clamp with a single warning naming the key and the value used.
     #[must_use]
-    pub fn from_config(config: &codewhale_runtime::config::Config) -> Self {
+    pub fn from_config(config: &stui_runtime::config::Config) -> Self {
         let tools = config.tools.as_ref();
         Self::from_config_values(
             tools.and_then(|t| t.user_input_max_questions),
@@ -556,8 +556,8 @@ pub struct UserInputResponse {
 }
 
 impl UserInputResponse {
-    pub(crate) fn recorded_answers(&self) -> Vec<codewhale_protocol::UserInputAnswerEvent> {
-        use codewhale_protocol::{UserInputAnswerEvent, UserInputAnswerKindEvent};
+    pub(crate) fn recorded_answers(&self) -> Vec<stui_protocol::UserInputAnswerEvent> {
+        use stui_protocol::{UserInputAnswerEvent, UserInputAnswerKindEvent};
         self.answers
             .iter()
             .map(|answer| UserInputAnswerEvent {
@@ -1077,7 +1077,7 @@ mod tests {
     #[test]
     fn desktop_plugin_refresh_requires_an_exact_choice_from_the_matching_request() {
         let _home = crate::test_support::SealedHome::new();
-        let _desktop = crate::test_support::EnvVarGuard::set("CODEWHALE_DESKTOP_CONNECTORS", "1");
+        let _desktop = crate::test_support::EnvVarGuard::set("STUI_DESKTOP_CONNECTORS", "1");
         let offer = setup_offer("plugin:fixture-review", "Enabled");
         let accept = answered(&offer, UserInputAnswerKind::Choice, "Enabled");
         assert_eq!(
@@ -1117,7 +1117,7 @@ mod tests {
     #[test]
     fn malformed_setup_ids_do_not_suppress_later_requests() {
         let _home = crate::test_support::SealedHome::new();
-        let _desktop = crate::test_support::EnvVarGuard::set("CODEWHALE_DESKTOP_CONNECTORS", "1");
+        let _desktop = crate::test_support::EnvVarGuard::set("STUI_DESKTOP_CONNECTORS", "1");
         for (id, label) in [
             ("plugin:notes:sync", "Enabled"),
             ("plugin:-wrong", "Enabled"),
@@ -1175,7 +1175,7 @@ mod tests {
     #[test]
     fn desktop_offers_name_a_service_and_never_a_tool() {
         let _home = crate::test_support::SealedHome::new();
-        let _desktop = crate::test_support::EnvVarGuard::set("CODEWHALE_DESKTOP_CONNECTORS", "1");
+        let _desktop = crate::test_support::EnvVarGuard::set("STUI_DESKTOP_CONNECTORS", "1");
         let tool = RequestUserInputTool::default();
         let text = tool.description();
         assert!(text.contains("id connect:<catalog-id>, for example connect:github (read-only)"));
@@ -1187,9 +1187,9 @@ mod tests {
     #[test]
     fn a_question_that_only_looks_like_an_offer_is_always_asked() {
         let home = crate::test_support::SealedHome::new();
-        let _desktop = crate::test_support::EnvVarGuard::set("CODEWHALE_DESKTOP_CONNECTORS", "1");
+        let _desktop = crate::test_support::EnvVarGuard::set("STUI_DESKTOP_CONNECTORS", "1");
         std::fs::write(
-            home.codewhale_home().join("settings.toml"),
+            home.stui_home().join("settings.toml"),
             "contextual_tips = false\n",
         )
         .unwrap();
@@ -1233,7 +1233,7 @@ mod tests {
     #[test]
     fn a_declined_setup_offer_stays_declined_for_that_session() {
         let _home = crate::test_support::SealedHome::new();
-        let desktop = crate::test_support::EnvVarGuard::set("CODEWHALE_DESKTOP_CONNECTORS", "1");
+        let desktop = crate::test_support::EnvVarGuard::set("STUI_DESKTOP_CONNECTORS", "1");
         let github = setup_offer("connect:github", "Connected");
         for (kind, value) in [
             (UserInputAnswerKind::Choice, "Connected"),
@@ -1294,12 +1294,12 @@ mod tests {
         };
         assert!(!offers_listed(), "only Desktop can show a setup offer");
 
-        let _desktop = crate::test_support::EnvVarGuard::set("CODEWHALE_DESKTOP_CONNECTORS", "1");
+        let _desktop = crate::test_support::EnvVarGuard::set("STUI_DESKTOP_CONNECTORS", "1");
         let offer = setup_offer("connect:notion", "Connected");
         assert!(offers_listed());
         assert!(offer.settled_offer("tips").is_none());
         std::fs::write(
-            home.codewhale_home().join("settings.toml"),
+            home.stui_home().join("settings.toml"),
             "contextual_tips = [",
         )
         .unwrap();
@@ -1314,7 +1314,7 @@ mod tests {
         );
 
         std::fs::write(
-            home.codewhale_home().join("settings.toml"),
+            home.stui_home().join("settings.toml"),
             "contextual_tips = false\n",
         )
         .unwrap();
@@ -1328,9 +1328,9 @@ mod tests {
     #[test]
     fn ordinary_questions_are_never_settled_as_offers() {
         let home = crate::test_support::SealedHome::new();
-        let _desktop = crate::test_support::EnvVarGuard::set("CODEWHALE_DESKTOP_CONNECTORS", "1");
+        let _desktop = crate::test_support::EnvVarGuard::set("STUI_DESKTOP_CONNECTORS", "1");
         std::fs::write(
-            home.codewhale_home().join("settings.toml"),
+            home.stui_home().join("settings.toml"),
             "contextual_tips = false\n",
         )
         .unwrap();

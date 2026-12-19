@@ -2,10 +2,10 @@
 
 use crate::tui::app::{App, StatusToast, StatusToastLevel};
 use crate::tui::history::HistoryCell;
-use codewhale_engine::core::engine::EngineHandle;
-use codewhale_execpolicy::ApprovalMode;
-use codewhale_localization::MessageId;
-use codewhale_runtime::audit::log_sensitive_event;
+use stui_engine::core::engine::EngineHandle;
+use stui_execpolicy::ApprovalMode;
+use stui_localization::MessageId;
+use stui_runtime::audit::log_sensitive_event;
 
 pub(super) fn is_session_approved_for_tool(
     app: &App,
@@ -95,7 +95,7 @@ pub(super) async fn auto_deny_session_approval(
     if let Err(error) = engine_handle
         .deny_tool_call_by(
             id.to_string(),
-            codewhale_engine::approval_log::ApprovalDecider::SessionRule,
+            stui_engine::approval_log::ApprovalDecider::SessionRule,
         )
         .await
     {
@@ -113,8 +113,8 @@ pub(super) fn app_auto_approve_enabled(app: &App) -> bool {
 ///
 /// Shell/trust bits do not affect disposition; mode + approval_mode + the
 /// full-access shape (Bypass) are what the shared resolver consults.
-fn app_turn_authority_for_approvals(app: &App) -> codewhale_engine::core::authority::TurnAuthority {
-    codewhale_engine::core::authority::TurnAuthority::for_tui_surface(
+fn app_turn_authority_for_approvals(app: &App) -> stui_engine::core::authority::TurnAuthority {
+    stui_engine::core::authority::TurnAuthority::for_tui_surface(
         app.mode,
         true,
         false,
@@ -128,9 +128,9 @@ fn app_turn_authority_for_approvals(app: &App) -> codewhale_engine::core::author
 pub(super) fn auto_approval_decider(
     app: &App,
     approval_force_prompt: bool,
-) -> codewhale_engine::approval_log::ApprovalDecider {
-    use codewhale_engine::core::authority::ApprovalRequestDisposition;
-    match codewhale_engine::core::authority::resolve_approval_request_disposition(
+) -> stui_engine::approval_log::ApprovalDecider {
+    use stui_engine::core::authority::ApprovalRequestDisposition;
+    match stui_engine::core::authority::resolve_approval_request_disposition(
         &app_turn_authority_for_approvals(app),
         false,
         false,
@@ -138,9 +138,9 @@ pub(super) fn auto_approval_decider(
         "",
     ) {
         ApprovalRequestDisposition::AutoApprove => {
-            codewhale_engine::approval_log::ApprovalDecider::Posture
+            stui_engine::approval_log::ApprovalDecider::Posture
         }
-        _ => codewhale_engine::approval_log::ApprovalDecider::SessionRule,
+        _ => stui_engine::approval_log::ApprovalDecider::SessionRule,
     }
 }
 
@@ -150,8 +150,8 @@ pub(super) fn resolve_ui_approval_disposition(
     grouping_key: &str,
     approval_key: &str,
     approval_force_prompt: bool,
-) -> codewhale_engine::core::authority::ApprovalRequestDisposition {
-    let disposition = codewhale_engine::core::authority::resolve_approval_request_disposition(
+) -> stui_engine::core::authority::ApprovalRequestDisposition {
+    let disposition = stui_engine::core::authority::resolve_approval_request_disposition(
         &app_turn_authority_for_approvals(app),
         is_session_approved_for_tool(app, tool_name, grouping_key),
         is_session_denied_for_key(app, approval_key),
@@ -163,10 +163,10 @@ pub(super) fn resolve_ui_approval_disposition(
     // that person, and a Computer Use consent or script exists for no other
     // reason than to carry their answer, so ask instead of denying.
     if disposition
-        == codewhale_engine::core::authority::ApprovalRequestDisposition::AutoDenyFullAccessPolicyHold
-        && codewhale_engine::tools::approval_cache::computer_use_human_decision_tool(tool_name)
+        == stui_engine::core::authority::ApprovalRequestDisposition::AutoDenyFullAccessPolicyHold
+        && stui_engine::tools::approval_cache::computer_use_human_decision_tool(tool_name)
     {
-        return codewhale_engine::core::authority::ApprovalRequestDisposition::Prompt;
+        return stui_engine::core::authority::ApprovalRequestDisposition::Prompt;
     }
     disposition
 }
@@ -190,7 +190,7 @@ fn report_stale_resolution<E: std::fmt::Display>(
             log_sensitive_event(&format!("{event_prefix}_resolution_failed"), details);
             app.add_message(HistoryCell::Error {
                 message: message.clone(),
-                severity: codewhale_error_taxonomy::ErrorSeverity::Error,
+                severity: stui_error_taxonomy::ErrorSeverity::Error,
                 code: None,
             });
             app.push_status_toast_record(
@@ -218,9 +218,9 @@ fn report_stale_resolution<E: std::fmt::Display>(
 pub(super) async fn resolve_stale_parent_request(
     app: &mut App,
     engine_handle: &EngineHandle,
-    event: &codewhale_engine::core::events::Event,
+    event: &stui_engine::core::events::Event,
 ) -> bool {
-    use codewhale_engine::core::events::Event;
+    use stui_engine::core::events::Event;
     if let Event::ApprovalRequired { id, tool_name, .. } = event
         && crate::tui::pending_requests::is_foreign_child_request(app, id)
     {
@@ -242,7 +242,7 @@ pub(super) async fn resolve_stale_parent_request(
     }
     match event {
         Event::ApprovalRequired { id, tool_name, .. }
-            if !codewhale_engine::tools::subagent::SubAgentManager::is_child_approval_id(id) =>
+            if !stui_engine::tools::subagent::SubAgentManager::is_child_approval_id(id) =>
         {
             let outcome = engine_handle.deny_tool_call_unavailable(id.clone()).await;
             report_stale_resolution(
@@ -276,7 +276,7 @@ pub(super) async fn resolve_stale_parent_request(
             true
         }
         Event::UserInputRequired { id, .. }
-            if !codewhale_engine::tools::subagent::SubAgentManager::is_child_approval_id(id) =>
+            if !stui_engine::tools::subagent::SubAgentManager::is_child_approval_id(id) =>
         {
             let outcome = engine_handle.cancel_user_input(id.clone()).await;
             report_stale_resolution(

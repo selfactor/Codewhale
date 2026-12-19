@@ -1,7 +1,7 @@
 //! Selfactor workload chains as the `/model` picker's data source.
 //!
 //! The `self` CLI owns the user's workload → model chains
-//! (`models.workloads.<w>` in Selfactor config). Codewhale reads the
+//! (`models.workloads.<w>` in Selfactor config). Selfactor TUI reads the
 //! resolved form — `self model workload --json --resolved` emits every
 //! canonical workload with its exact ordered provider/model attempts —
 //! and offers it as a tree picker: workloads first, models inside.
@@ -22,9 +22,9 @@ const LOAD_TIMEOUT: Duration = Duration::from_secs(3);
 
 use std::borrow::Cow;
 
-use codewhale_config::ProviderKind;
-use codewhale_engine::codex_model_cache;
-use codewhale_runtime::codex_model_roster::CodexModelRoster;
+use stui_config::ProviderKind;
+use stui_engine::codex_model_cache;
+use stui_runtime::codex_model_roster::CodexModelRoster;
 use crossterm::event::{KeyCode, KeyEvent};
 
 use crate::tui::model_picker::{ModelListView, ModelPickerProjection};
@@ -267,7 +267,7 @@ impl ModelPickerView {
         };
         let Some(provider) = ProviderKind::parse(&attempt.provider) else {
             let blocked = format!(
-                "Selfactor provider '{}' is not a Codewhale provider",
+                "Selfactor provider '{}' is not a Selfactor TUI provider",
                 attempt.provider
             );
             let mut rows = Vec::new();
@@ -300,7 +300,7 @@ impl ModelPickerView {
                     Some(provider.as_str()),
                     &attempt.model,
                 ),
-                "provider not configured in Codewhale".to_string(),
+                "provider not configured in Selfactor TUI".to_string(),
             );
             return rows.pop().expect("blocked row pushed");
         };
@@ -329,7 +329,7 @@ impl ModelPickerView {
                 Some(provider.as_str()),
                 &attempt.model,
             ),
-            "provider route unavailable in Codewhale".to_string(),
+            "provider route unavailable in Selfactor TUI".to_string(),
         );
         rows.pop().expect("blocked row pushed")
     }
@@ -426,7 +426,7 @@ impl ModelPickerView {
     }
 
     pub(crate) fn catalog_view_action(&self, view: ModelListView) -> Cow<'static, str> {
-        use codewhale_localization::{MessageId, tr};
+        use stui_localization::{MessageId, tr};
         match view {
             _ if self.broaden_search() => tr(self.locale, MessageId::RouteActionSearchAnyModel),
             ModelListView::Configured => format!(
@@ -443,7 +443,7 @@ impl ModelPickerView {
     }
 
     pub(crate) fn catalog_esc_label(&self, searching: bool) -> Cow<'static, str> {
-        use codewhale_localization::{MessageId, tr};
+        use stui_localization::{MessageId, tr};
         tr(
             self.locale,
             if self.broaden_search() {
@@ -574,11 +574,11 @@ pub fn parse_resolved_workloads(json: &str) -> Option<Vec<SelfactorWorkload>> {
 }
 
 fn load_workloads_uncached() -> Option<Vec<SelfactorWorkload>> {
-    if std::env::var_os("CODEWHALE_NO_SELFACTOR_WORKLOADS").is_some() {
+    if std::env::var_os("STUI_NO_SELFACTOR_WORKLOADS").is_some() {
         return None;
     }
     #[cfg(test)]
-    if let Ok(fixture) = std::env::var("CODEWHALE_SELFACTOR_WORKLOADS_JSON") {
+    if let Ok(fixture) = std::env::var("STUI_SELFACTOR_WORKLOADS_JSON") {
         return parse_resolved_workloads(&fixture);
     }
     #[cfg(test)]
@@ -654,8 +654,8 @@ mod tests {
     fn workload_tree_opens_on_chat_drills_pops_and_applies() {
         use crate::tui::app::App;
         use crate::tui::views::{ModalView, ViewAction, ViewEvent};
-        use codewhale_config::ProviderKind as PickerProviderKind;
-        use codewhale_runtime::config::Config;
+        use stui_config::ProviderKind as PickerProviderKind;
+        use stui_runtime::config::Config;
         use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
         let config = Config::default();
         let app = App::new(

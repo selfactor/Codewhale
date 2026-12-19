@@ -4,8 +4,8 @@ use crate::llm_client::mock::{MockLlmClient, canned};
 use crate::tools::web::consent::{
     CONSENT_APPROVAL_KEY_PREFIX, CONSENT_MARKER_KEY, DECLINED_MESSAGE,
 };
-use codewhale_net::network_policy::{DecisionToml, NetworkPolicy, NetworkPolicyDecider};
-use codewhale_runtime::config::{
+use stui_net::network_policy::{DecisionToml, NetworkPolicy, NetworkPolicyDecider};
+use stui_runtime::config::{
     PersistedSearchChoice, SearchProvider, SearchThirdParty, read_persisted_search_choice,
 };
 
@@ -118,11 +118,11 @@ async fn run_search(scenario: Scenario<'_>) -> Run {
     let dir = tempdir().expect("tempdir");
     let home = dir.path().join("home");
     fs::create_dir_all(&home).expect("home");
-    let _codewhale_home = EnvVarGuard::set("CODEWHALE_HOME", &home);
+    let _stui_home = EnvVarGuard::set("STUI_HOME", &home);
     let _home = EnvVarGuard::set("HOME", &home);
     let _user_profile = EnvVarGuard::set("USERPROFILE", &home);
-    let _search_provider = EnvVarGuard::remove("CODEWHALE_SEARCH_PROVIDER");
-    let _search_key = EnvVarGuard::remove("CODEWHALE_SEARCH_API_KEY");
+    let _search_provider = EnvVarGuard::remove("STUI_SEARCH_PROVIDER");
+    let _search_key = EnvVarGuard::remove("STUI_SEARCH_API_KEY");
     let _tavily = EnvVarGuard::remove("TAVILY_API_KEY");
     let _firecrawl = EnvVarGuard::remove("FIRECRAWL_API_KEY");
     let workspace = dir.path().join("workspace");
@@ -212,7 +212,7 @@ async fn run_search(scenario: Scenario<'_>) -> Run {
                 };
                 cards.push(card);
                 if let Some(provider) = scenario.pin_before_answer {
-                    codewhale_runtime::config_persistence::persist_table_string_key(
+                    stui_runtime::config_persistence::persist_table_string_key(
                         Some(&config_path),
                         "search",
                         "provider",

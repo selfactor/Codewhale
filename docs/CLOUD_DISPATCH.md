@@ -1,33 +1,33 @@
 # Cloud computer dispatch (preview)
 
-Cloud conversations run on a computer in your Codewhale account. The terminal
+Cloud conversations run on a computer in your Selfactor TUI account. The terminal
 and desktop open the same conversation ID; closing either view leaves the
 task running. Availability depends on your account and the deployed service.
 
 ## Start a conversation
 
 [Sign in](ACCOUNT.md) with an existing account,
-configure your model in Codewhale, and dispatch:
+configure your model in Selfactor TUI, and dispatch:
 
 ```sh
-codewhale login
-codewhale dispatch "your task"
-printf 'Review the failing checks' | codewhale dispatch
+stui login
+stui dispatch "your task"
+printf 'Review the failing checks' | stui dispatch
 ```
 
 Dispatch selects your only running account computer and the configured model.
 When several computers are running, use `--computer COMPUTER_ID`. List them with
-`codewhale account computers list`. Dispatch does not allocate or start a computer implicitly.
+`stui account computers list`. Dispatch does not allocate or start a computer implicitly.
 
 ## Create a cloud computer
 
 If you agree to run your code and files in the EU, use
-`codewhale account computers create NAME --eu-compute-opt-in`. Without the
+`stui account computers create NAME --eu-compute-opt-in`. Without the
 opt-in flag, the CLI sends no consent and the service may decline the request.
 The older `--computer-trial` option also requires explicit consent. Your account
 determines trial eligibility and usage charges.
 
-Creation saves the computer. To start it, use `codewhale account computers start COMPUTER_ID`.
+Creation saves the computer. To start it, use `stui account computers start COMPUTER_ID`.
 Your account's compute allowance and the service's capacity limits still apply.
 You can also manage cloud computers in Desktop.
 
@@ -37,21 +37,21 @@ The returned conversation appears in desktop history for the same account.
 Desktop's **Continue in terminal** control shows the matching command:
 
 ```sh
-codewhale dispatch --thread CONVERSATION_ID
-codewhale dispatch --thread CONVERSATION_ID "continue the task"
-codewhale dispatch --thread CONVERSATION_ID --stop
-codewhale dispatch --thread CONVERSATION_ID --json
+stui dispatch --thread CONVERSATION_ID
+stui dispatch --thread CONVERSATION_ID "continue the task"
+stui dispatch --thread CONVERSATION_ID --stop
+stui dispatch --thread CONVERSATION_ID --json
 ```
 
 Inspecting prints messages and pending approvals. Use `--approve APPROVAL_ID`
 or `--deny APPROVAL_ID` after reviewing the request; approvals apply once.
 Answer pending questions in desktop. `--stop` interrupts the turn and leaves
-the computer running. Find its ID with `codewhale account computers list`, then run
-`codewhale account computers pause COMPUTER_ID` to stop compute.
+the computer running. Find its ID with `stui account computers list`, then run
+`stui account computers pause COMPUTER_ID` to stop compute.
 
 ## How the model key reaches the computer
 
-Dispatch resolves your configured model through Codewhale's shared config and
+Dispatch resolves your configured model through Selfactor TUI's shared config and
 credential resolver. A portable API key is supplied to the selected Engine in
 memory, bound to the same provider endpoint. Restarting the Engine clears it.
 The receiving Engine must support endpoint-bound session credentials; an older
@@ -74,10 +74,10 @@ model without starting a turn.
 ## Named agents (whales)
 
 A whale is a named account collaborator with a saved provider and model.
-`codewhale account agents create NAME --provider PROVIDER --model MODEL
+`stui account agents create NAME --provider PROVIDER --model MODEL
 --operation-key KEY` saves one without starting work or a computer, and
-`codewhale account agents list` shows each whale's saved model.
-`codewhale dispatch --whale AGENT_ID "your task"` starts a cloud conversation
+`stui account agents list` shows each whale's saved model.
+`stui dispatch --whale AGENT_ID "your task"` starts a cloud conversation
 with that whale: the service takes the route from the whale's saved
 configuration, and your local configuration for that provider supplies the
 memory-only key. Later `--thread` follow-ups keep using the whale's current
@@ -98,7 +98,7 @@ Do not start another conversation to recover an uncertain send.
 
 ## Related commands and limits
 
-`codewhale account session` exposes the same computer conversation commands.
+`stui account session` exposes the same computer conversation commands.
 The earlier `dispatch` Agent Work flow, including its repository and file
 context options, remains available when an Agent Work option such as `--agent`
 or `--context-file` is supplied.

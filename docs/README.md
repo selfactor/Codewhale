@@ -1,15 +1,15 @@
-# Codewhale documentation
+# Selfactor TUI documentation
 
 Start with the [user guide](GUIDE.md). The website renders a subset of these
-pages at [codewhale.net/docs](https://codewhale.net/en/docs); the Markdown here
+pages at [stui.net/docs](https://stui.net/en/docs); the Markdown here
 is the source. Translations live in [`id/`](id) and [`zh_hans/`](zh_hans).
 
 ## Get started
 
-- [Installing Codewhale](INSTALL.md): the desktop app and the terminal app,
+- [Installing Selfactor TUI](INSTALL.md): the desktop app and the terminal app,
   including PATH help and shell completions
 - [User guide](GUIDE.md): first run, sessions, commands, everyday workflows
-- [Sign in to a Codewhale account](ACCOUNT.md)
+- [Sign in to a Selfactor TUI account](ACCOUNT.md)
 - [Keybindings](KEYBINDINGS.md)
 - [The whale view](PET_MODE.md): `/whale` shows a glanceable whale per terminal, with replies and agents on demand
 - [Modes and permission postures](MODES.md), [Auto-Review](AUTO_REVIEW.md), and [Creator mode](CREATOR_MODE.md)
@@ -21,11 +21,11 @@ is the source. Translations live in [`id/`](id) and [`zh_hans/`](zh_hans).
   [HarmonyOS](HarmonyOS.md), [environment caveats](ENVIRONMENTS.md),
   [classroom and lab installs](CLASSROOM_INSTALL.md)
 
-## Using Codewhale
+## Using Selfactor TUI
 
-- [Local browser client](WEB.md) (`codewhale web`)
-- [Use Codewhale from your editor](ACP.md) (`codewhale serve --acp`)
-- [Run other agents in Codewhale](OTHER_AGENTS.md)
+- [Local browser client](WEB.md) (`stui web`)
+- [Use Selfactor TUI from your editor](ACP.md) (`stui serve --acp`)
+- [Run other agents in Selfactor TUI](OTHER_AGENTS.md)
 - [Agent fleet](FLEET.md), [sub-agents](SUBAGENTS.md), and the
   [fleet and workflow tutorial](FLEET_WORKFLOW_TUTORIAL.md)
 - [Workflow authoring](WORKFLOW_AUTHORING.md),
@@ -35,7 +35,7 @@ is the source. Translations live in [`id/`](id) and [`zh_hans/`](zh_hans).
 - [User memory](MEMORY.md)
 - [`read_media`](READ_MEDIA.md), [voice input](VOICE_INPUT.md), and [`/preview-request`](PREVIEW_REQUEST.md)
 
-## Extending Codewhale
+## Extending Selfactor TUI
 
 - [MCP servers](MCP.md)
 - [Hooks](HOOKS.md)
@@ -64,7 +64,7 @@ is the source. Translations live in [`id/`](id) and [`zh_hans/`](zh_hans).
 ## Architecture
 
 - [Product](PRODUCT.md), [architecture overview](ARCHITECTURE.md), and [workspace crates](reference/crates.md)
-- [Agent runtime](AGENT_RUNTIME.md) and [Codewhale Agent](CODEWHALE_AGENT.md)
+- [Agent runtime](AGENT_RUNTIME.md) and [Selfactor TUI Agent](STUI_AGENT.md)
 - [Command and control-plane contract](COMMAND_CONTROL_PLANE.md)
 - [Tool surface](TOOL_SURFACE.md)
 - [Prompt-cache stability](CACHE.md)
@@ -95,7 +95,7 @@ is the source. Translations live in [`id/`](id) and [`zh_hans/`](zh_hans).
 - [Contributors](CONTRIBUTORS.md)
 - [Changelog archive](CHANGELOG_ARCHIVE.md) and the
   [lifecycle outbox changelog](design/changelog-lifecycle-outbox.md)
-- [Rebrand: DeepSeek TUI to Codewhale](REBRAND.md) and
+- [Rebrand: DeepSeek TUI to Selfactor TUI](REBRAND.md) and
   [legacy `.deepseek/` paths](LEGACY_PATHS.md)
 - Third-party notices for [adapted designs](THIRD_PARTY_NOTICES.md) and
   [vendored sources](../THIRD_PARTY_NOTICES.md)

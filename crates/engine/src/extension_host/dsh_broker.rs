@@ -1,7 +1,7 @@
 use std::future::Future;
 use std::pin::Pin;
 
-use codewhale_config::OwnerRef;
+use stui_config::OwnerRef;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
@@ -235,8 +235,8 @@ pub(super) fn test_grants() -> Option<Vec<DshService>> {
 
 #[must_use]
 pub fn offered(service: DshService) -> bool {
-    use codewhale_plugins::host_services::HostService;
-    HostService::parse(service.name()).is_some_and(codewhale_plugins::host_services::offered)
+    use stui_plugins::host_services::HostService;
+    HostService::parse(service.name()).is_some_and(stui_plugins::host_services::offered)
 }
 
 #[must_use]

@@ -1,4 +1,4 @@
-use codewhale_localization::Locale;
+use stui_localization::Locale;
 use serde_json::{Value, json};
 
 use crate::tui::shell_key_routing::SHELL_BINDINGS;

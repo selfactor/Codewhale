@@ -9,7 +9,7 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 
 use crate::test_support::{EnvVarGuard, lock_test_env};
 use crate::voice::{ASR_MODEL, DictateError, VOICE_CONTROL_MODEL, transcribe_selected};
-use codewhale_runtime::config::Config;
+use stui_runtime::config::Config;
 
 const FIXTURE_KEY: &str = "fixture-provider-key";
 
@@ -47,17 +47,17 @@ struct IsolatedEnv {
 
 fn isolated_env(path_override: Option<&std::path::Path>) -> IsolatedEnv {
     let lock = lock_test_env();
-    let home = tempfile::tempdir().expect("isolated codewhale home");
+    let home = tempfile::tempdir().expect("isolated stui home");
     let mut guards = vec![
-        EnvVarGuard::set("CODEWHALE_HOME", home.path()),
+        EnvVarGuard::set("STUI_HOME", home.path()),
         EnvVarGuard::remove("GROQ_API_KEY"),
-        EnvVarGuard::remove("CODEWHALE_BASE_URL"),
+        EnvVarGuard::remove("STUI_BASE_URL"),
         EnvVarGuard::remove("DEEPSEEK_BASE_URL"),
         EnvVarGuard::remove("OPENAI_BASE_URL"),
         EnvVarGuard::remove("OPENAI_API_KEY"),
-        EnvVarGuard::remove(codewhale_config::CLI_API_KEY_ENV),
-        EnvVarGuard::remove(codewhale_config::CLI_API_KEY_SOURCE_ENV),
-        EnvVarGuard::remove(codewhale_config::LEGACY_CLI_API_KEY_SOURCE_ENV),
+        EnvVarGuard::remove(stui_config::CLI_API_KEY_ENV),
+        EnvVarGuard::remove(stui_config::CLI_API_KEY_SOURCE_ENV),
+        EnvVarGuard::remove(stui_config::LEGACY_CLI_API_KEY_SOURCE_ENV),
     ];
     if let Some(dir) = path_override {
         guards.push(EnvVarGuard::set("PATH", dir));

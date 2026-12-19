@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import test from "node:test";
 import {
-  CodeWhaleRuntimeClient,
+  StuiRuntimeClient,
   RuntimeApiError,
   RuntimeCapabilityError,
   createRuntimeClient,
@@ -26,11 +26,11 @@ function fakeFetch(responseFactory) {
   return fetch;
 }
 
-test("createRuntimeClient returns CodeWhaleRuntimeClient instance", () => {
+test("createRuntimeClient returns StuiRuntimeClient instance", () => {
   const fetch = fakeFetch(() => jsonResponse({}));
   const client = createRuntimeClient({ fetch });
 
-  assert.ok(client instanceof CodeWhaleRuntimeClient);
+  assert.ok(client instanceof StuiRuntimeClient);
   assert.equal(client.baseUrl, "http://127.0.0.1:7878/");
 });
 
@@ -134,7 +134,7 @@ test("worker and run actions use POST endpoints", async () => {
           },
     ),
   );
-  const client = new CodeWhaleRuntimeClient({ fetch });
+  const client = new StuiRuntimeClient({ fetch });
 
   await client.interruptWorker("w1");
   await client.stopWorker("w1");
@@ -162,7 +162,7 @@ test("managed Fleet helpers send explicit launch metadata and reconnect cursors"
         : { execution: "awaiting_start", run: { id: "run-1" }, warnings: [] },
     ),
   );
-  const client = new CodeWhaleRuntimeClient({ fetch });
+  const client = new StuiRuntimeClient({ fetch });
   const spec = {
     target: "this_computer",
     roles: [{ name: "reviewer" }],
@@ -194,7 +194,7 @@ test("managed Fleet helpers send explicit launch metadata and reconnect cursors"
 
 test("unsupported fleet capabilities raise typed errors", async () => {
   const fetch = fakeFetch(() => jsonResponse({ error: "not found" }, { status: 404 }));
-  const client = new CodeWhaleRuntimeClient({ fetch });
+  const client = new StuiRuntimeClient({ fetch });
 
   await assert.rejects(
     () => client.createFleetRun({ name: "future" }),
@@ -232,13 +232,13 @@ test("fleetEvents replays JSON event fixtures regardless of media type casing", 
     "application/json",
     "Application/JSON; charset=UTF-8",
     "application/problem+json",
-    "Application/Vnd.CodeWhale+JSON ; charset=utf-8",
+    "Application/Vnd.Stui+JSON ; charset=utf-8",
   ]) {
     await t.test(contentType, async () => {
       const fetch = fakeFetch(() =>
         jsonResponse({ events: [fixture] }, { headers: { "content-type": contentType } }),
       );
-      const client = new CodeWhaleRuntimeClient({ fetch });
+      const client = new StuiRuntimeClient({ fetch });
       const events = [];
       for await (const event of client.fleetEvents("run-1")) {
         events.push(event);
@@ -267,7 +267,7 @@ test("fleetEvents parses text/event-stream frames", async () => {
         headers: { "content-type": "text/event-stream" },
       }),
   );
-  const client = new CodeWhaleRuntimeClient({ fetch });
+  const client = new StuiRuntimeClient({ fetch });
 
   const events = [];
   for await (const event of client.fleetEvents("run-1", { after: "fev1_previous", limit: 10 })) {
@@ -295,7 +295,7 @@ test("fleetEvents uses the frame's final event name and last valid ID", async ()
     "",
   ].join("\n");
   const fetch = fakeFetch(() => new Response(frame, { headers: { "content-type": "text/event-stream" } }));
-  const client = new CodeWhaleRuntimeClient({ fetch });
+  const client = new StuiRuntimeClient({ fetch });
   const events = [];
   for await (const event of client.fleetEvents("run-1")) {
     events.push(event);
@@ -315,7 +315,7 @@ test("fleetEvents cancels an idle read when aborted", async (t) => {
     server.closeAllConnections();
   }));
 
-  const client = new CodeWhaleRuntimeClient({ baseUrl: `http://127.0.0.1:${server.address().port}` });
+  const client = new StuiRuntimeClient({ baseUrl: `http://127.0.0.1:${server.address().port}` });
   const controller = new AbortController();
   const events = client.fleetEvents("run-1", { signal: controller.signal });
   assert.deepEqual(await events.next(), { value: { event: "fleet.worker.heartbeat" }, done: false });
@@ -340,7 +340,7 @@ test("fleetEvents preserves SSE control event names", async () => {
       controller.close();
     },
   });
-  const client = new CodeWhaleRuntimeClient({
+  const client = new StuiRuntimeClient({
     fetch: fakeFetch(
       () =>
         new Response(body, {
@@ -366,7 +366,7 @@ test("fleetEvents preserves SSE control event names", async () => {
 
 test("ordinary HTTP errors remain RuntimeApiError", async () => {
   const fetch = fakeFetch(() => jsonResponse({ error: "bad" }, { status: 500 }));
-  const client = new CodeWhaleRuntimeClient({ fetch });
+  const client = new StuiRuntimeClient({ fetch });
 
   await assert.rejects(
     () => client.getFleetRun("run-1"),

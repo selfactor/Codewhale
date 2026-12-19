@@ -1,7 +1,7 @@
 import type { DocsPageDict } from "../types";
 
 export const docsSkills: DocsPageDict = {
-  metaTitle: "管理技能 · Codewhale 文档",
+  metaTitle: "管理技能 · Selfactor TUI 文档",
   metaDescription: "查找、安装并信任 SKILL.md 指令包，控制用户与模型调用，并导入其他编码智能体的兼容技能文件夹。",
   bodyClassName: "text-ink-soft leading-[1.9] tracking-wide",
   title: "管理可复用技能",
@@ -13,10 +13,10 @@ export const docsSkills: DocsPageDict = {
       "blocks": [
         {
           "code": "/skills\n/skills manage\n/skills inspect\n/skill <name>",
-          "lang": "Codewhale"
+          "lang": "Selfactor TUI"
         },
         {
-          "p": "管理器打开时不访问网络，并显示 Codewhale 自有目录。启用兼容目录扫描即可检查外部文件夹；导入目标始终是 Codewhale 自有目录。"
+          "p": "管理器打开时不访问网络，并显示 Selfactor TUI 自有目录。启用兼容目录扫描即可检查外部文件夹；导入目标始终是 Selfactor TUI 自有目录。"
         },
         { note: "`/skill <name>` 为下一回合启用指令；启用本身不等于模型已经回复，也不能证明模型遵循了指令。插件教程提供一个问候标记，可在你明确发送消息后核对。" }
       ]
@@ -30,10 +30,10 @@ export const docsSkills: DocsPageDict = {
         },
         {
           "code": "/skill install --project <spec>\n/skill install --global <spec>\n/skill trust --project <name>",
-          "lang": "Codewhale"
+          "lang": "Selfactor TUI"
         },
         {
-          "p": "自有目录包括项目中的 .codewhale/skills 与全局 ~/.codewhale/skills。兼容的 .agents/skills 和 .claude/skills 目录只作为只读导入来源。"
+          "p": "自有目录包括项目中的 .stui/skills 与全局 ~/.stui/skills。兼容的 .agents/skills 和 .claude/skills 目录只作为只读导入来源。"
         },
         {
           "note": "只有信任工作区后才会加载项目技能。配置的外部 skills_dir 始终只读；选择文件夹不会授予修改权限。"

@@ -61,8 +61,8 @@ const OVERVIEW_ITEMS: readonly { id: string; title: LocalizedText; body: Localiz
         zh: "下载桌面应用或安装终端应用，即可在任意仓库中使用自有模型密钥或本地模型工作，无需登录。",
       }
       : {
-        en: "Install Codewhale and run it in any repository using your own model key or a local model without signing in.",
-        zh: "安装 Codewhale 后即可在任意仓库中使用自有模型密钥或本地模型运行，无需登录。",
+        en: "Install Selfactor TUI and run it in any repository using your own model key or a local model without signing in.",
+        zh: "安装 Selfactor TUI 后即可在任意仓库中使用自有模型密钥或本地模型运行，无需登录。",
       },
   },
 ];
@@ -70,7 +70,7 @@ const OVERVIEW_ITEMS: readonly { id: string; title: LocalizedText; body: Localiz
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = getFeatures(locale);
-  const meta = buildPageMetadata({ path: "/features", locale, title: `${t.title} · Codewhale`, description: t.description });
+  const meta = buildPageMetadata({ path: "/features", locale, title: `${t.title} · Selfactor TUI`, description: t.description });
   return {
     ...meta,
     alternates: {

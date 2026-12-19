@@ -3,7 +3,7 @@
 //! `/fleet setup` routes here only when no named v2 Fleet is selected. When a
 //! v2 Fleet is selected, the host opens that Fleet's exact detail editor so a
 //! save can never appear to update a member while writing an ignored legacy
-//! `.codewhale/agents/*.toml` profile.
+//! `.stui/agents/*.toml` profile.
 //!
 //! Replaces the old six-column config matrix (#3791). Fleet is presented as an
 //! agent team: the shortest valid path remains role → provider/model →
@@ -25,7 +25,7 @@ use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use codewhale_workflow::fleet_composition::{
+use stui_workflow::fleet_composition::{
     CompositionError, CompositionRole, ConfiguredModel, FleetCompositionProposal,
     FleetCompositionRequest, RatificationState, RoleSuggestion,
 };
@@ -43,14 +43,14 @@ use crate::tui::views::{
     ActionHint, ModalKind, ModalView, SurfaceFrame, ViewAction, ViewEvent, centered_modal_area,
     render_modal_footer_with_gutter, render_rounded_modal, truncate_view_text,
 };
-use codewhale_agent_contract::role::public_role_label;
-use codewhale_engine::fleet::profile::FleetProfileScope;
-use codewhale_localization::{MessageId, tr};
-use codewhale_palette as palette;
-use codewhale_runtime::config::Config;
-use codewhale_tui_kit::menu_style;
+use stui_agent_contract::role::public_role_label;
+use stui_engine::fleet::profile::FleetProfileScope;
+use stui_localization::{MessageId, tr};
+use stui_palette as palette;
+use stui_runtime::config::Config;
+use stui_tui_kit::menu_style;
 
-const PROFILE_DIR: &str = ".codewhale/agents";
+const PROFILE_DIR: &str = ".stui/agents";
 
 /// Rows one PageUp/PageDown travels on choice steps. Pages clamp at the ends
 /// per the shared vocabulary instead of wrapping (#6290).
@@ -67,7 +67,7 @@ pub(crate) enum FleetSetupEditTarget {
     /// A named v2 Fleet is selected; edit that exact file and scope.
     SelectedFleet {
         name: String,
-        scope: codewhale_engine::fleet::store::FleetScope,
+        scope: stui_engine::fleet::store::FleetScope,
     },
 }
 
@@ -77,7 +77,7 @@ pub(crate) enum FleetSetupEditTarget {
 pub(crate) fn resolve_fleet_setup_edit_target(
     workspace: &Path,
 ) -> Result<FleetSetupEditTarget, String> {
-    match codewhale_engine::fleet::store::resolve_selected_fleet(workspace) {
+    match stui_engine::fleet::store::resolve_selected_fleet(workspace) {
         Ok(Some(selected)) => Ok(FleetSetupEditTarget::SelectedFleet {
             name: selected.name,
             scope: selected.scope,
@@ -110,7 +110,7 @@ struct ChoiceSpec {
 }
 
 impl ChoiceSpec {
-    fn resolve(&self, locale: codewhale_localization::Locale) -> Choice {
+    fn resolve(&self, locale: stui_localization::Locale) -> Choice {
         Choice {
             label: Cow::Borrowed(self.label),
             summary: tr(locale, self.summary),
@@ -174,7 +174,7 @@ const THINKING_CHOICES: &[&str] = &["inherit", "off", "low", "medium", "high", "
 #[derive(Debug, Clone)]
 pub struct FleetSetupSnapshot {
     workspace: PathBuf,
-    locale: codewhale_localization::Locale,
+    locale: stui_localization::Locale,
     /// Whether the active provider has a key or local runtime — gates the
     /// model-draft offer, mirroring the constitution card's `provider_ready`.
     provider_ready: bool,
@@ -202,7 +202,7 @@ pub struct FleetSetupSnapshot {
     /// offered disabled with that reason instead of writing a file nothing
     /// will load.
     project_profiles_enabled: bool,
-    /// Resolved personal profile directory (`$CODEWHALE_HOME/agents`), or the
+    /// Resolved personal profile directory (`$STUI_HOME/agents`), or the
     /// reason it could not be resolved. Captured once at snapshot time so the
     /// wizard never re-reads the environment while painting and tests can
     /// point it at a temp dir.
@@ -216,7 +216,7 @@ pub struct FleetSetupSnapshot {
     available_models: Vec<(
         String,
         String,
-        codewhale_engine::provider_readiness::ResolvedProviderReadiness,
+        stui_engine::provider_readiness::ResolvedProviderReadiness,
     )>,
 }
 
@@ -247,8 +247,8 @@ impl FleetSetupSnapshot {
             .fleet
             .as_ref()
             .map(|fleet| fleet.exec.max_spawn_depth)
-            .unwrap_or_else(|| codewhale_config::FleetExecConfig::default().max_spawn_depth);
-        let roster = codewhale_engine::fleet::roster::FleetRoster::load(
+            .unwrap_or_else(|| stui_config::FleetExecConfig::default().max_spawn_depth);
+        let roster = stui_engine::fleet::roster::FleetRoster::load(
             &config.fleet_config(),
             &app.workspace,
         );
@@ -262,10 +262,10 @@ impl FleetSetupSnapshot {
             .iter()
             .filter_map(|member| {
                 let scope = match member.origin {
-                    codewhale_engine::fleet::roster::ProfileOrigin::Workspace => {
+                    stui_engine::fleet::roster::ProfileOrigin::Workspace => {
                         FleetProfileScope::Project
                     }
-                    codewhale_engine::fleet::roster::ProfileOrigin::Personal => {
+                    stui_engine::fleet::roster::ProfileOrigin::Personal => {
                         FleetProfileScope::Personal
                     }
                     _ => return None,
@@ -285,7 +285,7 @@ impl FleetSetupSnapshot {
             .as_ref()
             .filter(|identity| config.verify_provider_identity(identity).is_ok());
         let provider_ready = identity.is_some_and(|identity| {
-            codewhale_engine::provider_readiness::resolve_for_model(
+            stui_engine::provider_readiness::resolve_for_model(
                 config,
                 identity,
                 if app.auto_model { "auto" } else { &app.model },
@@ -333,8 +333,8 @@ impl FleetSetupSnapshot {
             roster_members,
             roster_details,
             project_profiles_enabled:
-                codewhale_engine::fleet::roster::project_agent_profiles_enabled(),
-            personal_profile_dir: codewhale_engine::fleet::profile::personal_agent_profile_dir()
+                stui_engine::fleet::roster::project_agent_profiles_enabled(),
+            personal_profile_dir: stui_engine::fleet::profile::personal_agent_profile_dir()
                 .map_err(|err| format!("{err:#}")),
             available_models: cross_provider_model_routes(config, identity, &app.provider_health),
         }
@@ -353,12 +353,12 @@ impl FleetSetupSnapshot {
 /// Callers derive a human-readable label from it for UI text.
 pub(crate) fn cross_provider_model_routes(
     config: &Config,
-    active: Option<&codewhale_runtime::config::ProviderIdentity>,
-    health: &codewhale_engine::provider_readiness::ProviderReadinessSnapshot,
+    active: Option<&stui_runtime::config::ProviderIdentity>,
+    health: &stui_engine::provider_readiness::ProviderReadinessSnapshot,
 ) -> Vec<(
     String,
     String,
-    codewhale_engine::provider_readiness::ResolvedProviderReadiness,
+    stui_engine::provider_readiness::ResolvedProviderReadiness,
 )> {
     let Some(active) = active.filter(|identity| config.verify_provider_identity(identity).is_ok())
     else {
@@ -366,8 +366,8 @@ pub(crate) fn cross_provider_model_routes(
     };
     let mut routes = Vec::new();
     for identity in config.provider_identities() {
-        if identity.provider == codewhale_config::ProviderKind::Antigravity
-            || !codewhale_engine::provider_readiness::provider_is_configured_for_active(
+        if identity.provider == stui_config::ProviderKind::Antigravity
+            || !stui_engine::provider_readiness::provider_is_configured_for_active(
                 config, &identity, active,
             )
         {
@@ -382,12 +382,12 @@ fn append_provider_model_routes(
     routes: &mut Vec<(
         String,
         String,
-        codewhale_engine::provider_readiness::ResolvedProviderReadiness,
+        stui_engine::provider_readiness::ResolvedProviderReadiness,
     )>,
     config: &Config,
-    active: &codewhale_runtime::config::ProviderIdentity,
-    identity: &codewhale_runtime::config::ProviderIdentity,
-    health: &codewhale_engine::provider_readiness::ProviderReadinessSnapshot,
+    active: &stui_runtime::config::ProviderIdentity,
+    identity: &stui_runtime::config::ProviderIdentity,
+    health: &stui_engine::provider_readiness::ProviderReadinessSnapshot,
 ) {
     let mut models = Vec::new();
     if let Some(model) = config
@@ -402,11 +402,11 @@ fn append_provider_model_routes(
             push_unique_model(&mut models, &model);
         }
     }
-    for model in codewhale_engine::provider_lake::models_for_provider(config, identity) {
+    for model in stui_engine::provider_lake::models_for_provider(config, identity) {
         push_unique_model(&mut models, &model);
     }
     for model in models {
-        let readiness = codewhale_engine::provider_readiness::resolve_for_model(
+        let readiness = stui_engine::provider_readiness::resolve_for_model(
             config, identity, &model, health,
         );
         routes.push((identity.key.to_string(), model, readiness));
@@ -449,7 +449,7 @@ pub(super) fn route_matches_query(
 }
 
 pub(super) fn provider_display_label(provider_id: &str) -> String {
-    codewhale_config::ProviderKind::parse(provider_id)
+    stui_config::ProviderKind::parse(provider_id)
         .filter(|provider| provider.as_str() == provider_id)
         .map(|provider| provider.provider().display_name().to_string())
         .unwrap_or_else(|| provider_id.to_string())
@@ -557,7 +557,7 @@ enum FleetModelRowState {
 
 impl FleetModelRowState {
     fn from_readiness(
-        readiness: &codewhale_engine::provider_readiness::ResolvedProviderReadiness,
+        readiness: &stui_engine::provider_readiness::ResolvedProviderReadiness,
     ) -> Self {
         if readiness.requires_explicit_activation() {
             return Self::NeedsActivation;
@@ -588,7 +588,7 @@ fn deterministic_composition_advisory(
     available_models: &[(
         String,
         String,
-        codewhale_engine::provider_readiness::ResolvedProviderReadiness,
+        stui_engine::provider_readiness::ResolvedProviderReadiness,
     )],
 ) -> Option<CompositionAdvisory> {
     let mut seen = BTreeSet::new();
@@ -618,7 +618,7 @@ fn deterministic_composition_advisory(
         // role, so it stays on the manual Model path.
         .filter(|role| role.label != "custom")
         .map(|role| {
-            let summary = tr(codewhale_localization::Locale::En, role.summary);
+            let summary = tr(stui_localization::Locale::En, role.summary);
             CompositionRole::new(role.label.to_string(), Some(&summary))
         })
         .collect();
@@ -653,7 +653,7 @@ enum RouteTemplate {
 struct RouteAssignment {
     id: String,
     template: RouteTemplate,
-    original_member: codewhale_engine::fleet::profile::AgentProfile,
+    original_member: stui_engine::fleet::profile::AgentProfile,
     source: Option<(PathBuf, String)>,
     source_scope: Option<FleetProfileScope>,
     destinations: Vec<(PathBuf, Option<String>)>,
@@ -700,7 +700,7 @@ pub struct FleetSetupView {
     /// A model-drafted profile awaiting save (already sanitized and
     /// bounded by the untrusted gate). Cleared when the selection changes so
     /// a stale draft can never be saved against fresh answers.
-    model_draft: Option<Box<codewhale_engine::fleet::profile::FleetProfileDraft>>,
+    model_draft: Option<Box<stui_engine::fleet::profile::FleetProfileDraft>>,
     /// Exact rendered TOML preview for `model_draft` (header comment + the
     /// deterministic bytes saving would persist). Rendered inline on the
     /// Review step — never in a separate pager (#4093): a standalone pager
@@ -807,7 +807,7 @@ impl FleetSetupView {
         config: &Config,
         id: &str,
     ) -> Result<Self, String> {
-        let roster = codewhale_engine::fleet::identity::load_effective_roster(
+        let roster = stui_engine::fleet::identity::load_effective_roster(
             &config.fleet_config(),
             &app.workspace,
             Some(app.plugin_registry.as_ref()),
@@ -819,8 +819,8 @@ impl FleetSetupView {
             .ok_or_else(|| "This role is no longer available. Reopen Fleet.".to_string())?;
         if matches!(
             member.origin,
-            codewhale_engine::fleet::roster::ProfileOrigin::Plugin
-                | codewhale_engine::fleet::roster::ProfileOrigin::Config
+            stui_engine::fleet::roster::ProfileOrigin::Plugin
+                | stui_engine::fleet::roster::ProfileOrigin::Config
         ) {
             return Err(format!(
                 "{} is managed by {} ({}). Change its model there; copying it into a profile would discard its original controls.",
@@ -829,7 +829,7 @@ impl FleetSetupView {
                 member.source.display()
             ));
         }
-        if member.origin == codewhale_engine::fleet::roster::ProfileOrigin::BuiltIn
+        if member.origin == stui_engine::fleet::roster::ProfileOrigin::BuiltIn
             && (member.profile.permissions != Default::default()
                 || member.profile.delegation != Default::default())
         {
@@ -837,10 +837,10 @@ impl FleetSetupView {
         }
         let mut view = Self::new_for_role(app, config, id);
         let source_scope = match member.origin {
-            codewhale_engine::fleet::roster::ProfileOrigin::Workspace => {
+            stui_engine::fleet::roster::ProfileOrigin::Workspace => {
                 Some(FleetProfileScope::Project)
             }
-            codewhale_engine::fleet::roster::ProfileOrigin::Personal => {
+            stui_engine::fleet::roster::ProfileOrigin::Personal => {
                 Some(FleetProfileScope::Personal)
             }
             _ => None,
@@ -848,7 +848,7 @@ impl FleetSetupView {
         let source = if let Some(scope) = source_scope {
             Some((
                 member.source.clone(),
-                codewhale_engine::fleet::profile::read_agent_profile_document(
+                stui_engine::fleet::profile::read_agent_profile_document(
                     scope,
                     &app.workspace,
                     &member.source,
@@ -866,7 +866,7 @@ impl FleetSetupView {
                 RouteTemplate::Toml(toml::from_str(text).map_err(|err| err.to_string())?)
             }
         } else {
-            let draft = codewhale_engine::fleet::profile::FleetProfileDraft {
+            let draft = stui_engine::fleet::profile::FleetProfileDraft {
                 id: member.id.clone(),
                 display_name: member.display_name.clone(),
                 description: member.description.clone(),
@@ -940,7 +940,7 @@ impl FleetSetupView {
             provider: assignment.provider.clone(),
             model: assignment.model.clone(),
             reasoning: assignment.reasoning.as_deref().and_then(|value| {
-                codewhale_engine::reasoning_preference::ReasoningEffort::parse_strict(value).ok()
+                stui_engine::reasoning_preference::ReasoningEffort::parse_strict(value).ok()
             }),
             allow_inherit: true,
         })
@@ -951,7 +951,7 @@ impl FleetSetupView {
         editor_id: uuid::Uuid,
         provider: String,
         model: String,
-        reasoning: Option<codewhale_engine::reasoning_preference::ReasoningEffort>,
+        reasoning: Option<stui_engine::reasoning_preference::ReasoningEffort>,
     ) -> bool {
         let Some(assignment) = self
             .assignment
@@ -989,7 +989,7 @@ impl FleetSetupView {
         ) {
             return Err("The selected team changed. Reopen Fleet before saving.".into());
         }
-        let roster = codewhale_engine::fleet::identity::load_effective_roster(
+        let roster = stui_engine::fleet::identity::load_effective_roster(
             &config.fleet_config(),
             &app.workspace,
             Some(app.plugin_registry.as_ref()),
@@ -1007,7 +1007,7 @@ impl FleetSetupView {
             return Err("Choose an available save destination first.".into());
         }
         if self.profile_scope == FleetProfileScope::Project
-            && !codewhale_engine::fleet::roster::project_agent_profiles_enabled()
+            && !stui_engine::fleet::roster::project_agent_profiles_enabled()
         {
             return Err("Project profiles are disabled for this launch.".into());
         }
@@ -1017,7 +1017,7 @@ impl FleetSetupView {
             return Err(reason);
         }
         if let (Some(scope), Some((path, expected))) = (assignment.source_scope, &assignment.source)
-            && codewhale_engine::fleet::profile::read_agent_profile_document(
+            && stui_engine::fleet::profile::read_agent_profile_document(
                 scope,
                 &app.workspace,
                 path,
@@ -1039,7 +1039,7 @@ impl FleetSetupView {
             .ok_or("Save destination changed. Reopen Fleet.")?;
         let text = match &assignment.template {
             RouteTemplate::Markdown(raw) => {
-                codewhale_engine::fleet::profile::set_markdown_profile_route(
+                stui_engine::fleet::profile::set_markdown_profile_route(
                     target,
                     raw,
                     assignment.provider.as_deref(),
@@ -1074,7 +1074,7 @@ impl FleetSetupView {
                 toml::to_string_pretty(&table).map_err(|err| err.to_string())?
             }
         };
-        codewhale_engine::fleet::profile::save_agent_profile_document(
+        stui_engine::fleet::profile::save_agent_profile_document(
             self.profile_scope,
             &app.workspace,
             target,
@@ -1159,7 +1159,7 @@ impl FleetSetupView {
             // list stays narrow-terminal friendly. Unknown models honestly
             // omit the sentence instead of blocking selection.
             let capability_note =
-                codewhale_engine::fleet::capability_badges::resolve_route_capability_badges(
+                stui_engine::fleet::capability_badges::resolve_route_capability_badges(
                     Some(provider),
                     model,
                 )
@@ -1224,7 +1224,7 @@ impl FleetSetupView {
     /// after the last `m`, so the wizard checks its own answers (U09-03).
     pub fn install_model_draft(
         &mut self,
-        mut draft: Box<codewhale_engine::fleet::profile::FleetProfileDraft>,
+        mut draft: Box<stui_engine::fleet::profile::FleetProfileDraft>,
         model_label: String,
         picked_route: Option<(String, String)>,
         reasoning_effort: Option<String>,
@@ -1440,7 +1440,7 @@ impl FleetSetupView {
             FleetProfileScope::Project => self
                 .snapshot
                 .workspace
-                .join(codewhale_engine::fleet::profile::WORKSPACE_AGENT_PROFILE_DIR)
+                .join(stui_engine::fleet::profile::WORKSPACE_AGENT_PROFILE_DIR)
                 .join(file)
                 .display()
                 .to_string(),
@@ -1573,21 +1573,21 @@ impl FleetSetupView {
         match self.step {
             Step::Role => {
                 self.role_idx =
-                    codewhale_tui_kit::list_nav::wrap_index(self.role_idx, self.step_len(), -1);
+                    stui_tui_kit::list_nav::wrap_index(self.role_idx, self.step_len(), -1);
                 self.discard_model_draft();
                 self.composition_decision = CompositionDecision::Pending;
             }
             Step::Composition => {}
             Step::Model => {
                 self.model_idx =
-                    codewhale_tui_kit::list_nav::wrap_index(self.model_idx, self.step_len(), -1);
+                    stui_tui_kit::list_nav::wrap_index(self.model_idx, self.step_len(), -1);
                 self.discard_model_draft();
                 if self.composition_decision != CompositionDecision::Pending {
                     self.composition_decision = CompositionDecision::Edited;
                 }
             }
             Step::Destination => {
-                self.destination_idx = codewhale_tui_kit::list_nav::wrap_index(
+                self.destination_idx = stui_tui_kit::list_nav::wrap_index(
                     self.destination_idx,
                     self.step_len(),
                     -1,
@@ -1617,21 +1617,21 @@ impl FleetSetupView {
         match self.step {
             Step::Role => {
                 self.role_idx =
-                    codewhale_tui_kit::list_nav::wrap_index(self.role_idx, self.step_len(), 1);
+                    stui_tui_kit::list_nav::wrap_index(self.role_idx, self.step_len(), 1);
                 self.discard_model_draft();
                 self.composition_decision = CompositionDecision::Pending;
             }
             Step::Composition => {}
             Step::Model => {
                 self.model_idx =
-                    codewhale_tui_kit::list_nav::wrap_index(self.model_idx, self.step_len(), 1);
+                    stui_tui_kit::list_nav::wrap_index(self.model_idx, self.step_len(), 1);
                 self.discard_model_draft();
                 if self.composition_decision != CompositionDecision::Pending {
                     self.composition_decision = CompositionDecision::Edited;
                 }
             }
             Step::Destination => {
-                self.destination_idx = codewhale_tui_kit::list_nav::wrap_index(
+                self.destination_idx = stui_tui_kit::list_nav::wrap_index(
                     self.destination_idx,
                     self.step_len(),
                     1,
@@ -1641,14 +1641,14 @@ impl FleetSetupView {
         }
     }
 
-    /// Apply one [`list_nav`](codewhale_tui_kit::list_nav) motion (#6290), returning
+    /// Apply one [`list_nav`](stui_tui_kit::list_nav) motion (#6290), returning
     /// whether it was consumed. Steps wrap; pages travel [`SETUP_PAGE`] rows
     /// and clamp. On the Review step the same keys scroll the proof pane
     /// instead — it has no row list — and render clamps the offset. The
     /// region axis is declined so Tab/Left/Right keep their explicit wizard
     /// arms below.
-    fn apply_motion(&mut self, motion: codewhale_tui_kit::list_nav::Motion) -> bool {
-        use codewhale_tui_kit::list_nav::Motion;
+    fn apply_motion(&mut self, motion: stui_tui_kit::list_nav::Motion) -> bool {
+        use stui_tui_kit::list_nav::Motion;
         match motion {
             Motion::Prev => {
                 self.move_up();
@@ -1688,7 +1688,7 @@ impl FleetSetupView {
                     _ => return false,
                 };
                 let Some(next) =
-                    codewhale_tui_kit::list_nav::apply(current, len, SETUP_PAGE, motion)
+                    stui_tui_kit::list_nav::apply(current, len, SETUP_PAGE, motion)
                 else {
                     return false;
                 };
@@ -1788,7 +1788,7 @@ impl FleetSetupView {
                         // so rendering stays I/O-free.
                         if let Some((provider_id, model)) = self.model_routes.get(idx)
                             && let Some(provider) =
-                                codewhale_config::ProviderKind::parse(provider_id)
+                                stui_config::ProviderKind::parse(provider_id)
                             && crate::tui::provider_picker::external_consent_target_for_provider(
                                 provider,
                             )
@@ -1935,16 +1935,16 @@ impl FleetSetupView {
     /// explicitly, so the saved profile is never ambiguously scoped to
     /// whatever provider happens to be active at launch time. `inherit`
     /// carries no provider, matching its `model: None`.
-    fn starter_profile_draft(&self) -> Box<codewhale_engine::fleet::profile::FleetProfileDraft> {
+    fn starter_profile_draft(&self) -> Box<stui_engine::fleet::profile::FleetProfileDraft> {
         let role = &ROLES[self.role_idx.min(ROLES.len() - 1)];
         let route = self.selected_route();
-        Box::new(codewhale_engine::fleet::profile::FleetProfileDraft {
+        Box::new(stui_engine::fleet::profile::FleetProfileDraft {
             id: profile_file_stem(role.label),
             display_name: Some(role.label.to_string()),
             description: Some(format!(
                 "{} - {}",
-                tr(codewhale_localization::Locale::En, role.summary),
-                tr(codewhale_localization::Locale::En, role.description)
+                tr(stui_localization::Locale::En, role.summary),
+                tr(stui_localization::Locale::En, role.description)
             )),
             role_hint: role.label.to_string(),
             model_class_hint: None,
@@ -2129,7 +2129,7 @@ impl ModalView for FleetSetupView {
         if self.step == Step::Model && self.model_filter_active {
             // Typing-safe movement set: pages and edges work while filtering
             // without letter aliases eating the query (#6290).
-            if let Some(motion) = codewhale_tui_kit::list_nav::motion_while_typing(&key)
+            if let Some(motion) = stui_tui_kit::list_nav::motion_while_typing(&key)
                 && self.apply_motion(motion)
             {
                 return ViewAction::None;
@@ -2167,7 +2167,7 @@ impl ModalView for FleetSetupView {
         // Movement keys come from the shared vocabulary (#6290), j/k aliases
         // included; the region axis is declined so Tab/Left/Right keep their
         // explicit wizard arms, and letter verbs below are unaffected.
-        if let Some(motion) = codewhale_tui_kit::list_nav::motion(&key)
+        if let Some(motion) = stui_tui_kit::list_nav::motion(&key)
             && self.apply_motion(motion)
         {
             return ViewAction::None;
@@ -2546,7 +2546,7 @@ impl FleetSetupView {
                 Span::styled(
                     format!(
                         "{} {}",
-                        codewhale_tui_kit::glyphs::selection_marker(selected),
+                        stui_tui_kit::glyphs::selection_marker(selected),
                         suggestion.role
                     ),
                     if selected {
@@ -2787,7 +2787,7 @@ impl FleetSetupView {
                 )
                 .replace(
                     "{ceiling}",
-                    &codewhale_config::MAX_SPAWN_DEPTH_CEILING.to_string(),
+                    &stui_config::MAX_SPAWN_DEPTH_CEILING.to_string(),
                 )
                 .replace(
                     "{enabled}",
@@ -2853,7 +2853,7 @@ impl FleetSetupView {
             let focused = focus == self.review_focus;
             let text = format!(
                 "{} {} ",
-                codewhale_tui_kit::glyphs::selection_marker(focused),
+                stui_tui_kit::glyphs::selection_marker(focused),
                 label
             );
             let style = match (focused, enabled) {
@@ -2979,7 +2979,7 @@ fn render_choice_step(
         let is_selected = idx == selected;
         let pointer = format!(
             "{} ",
-            codewhale_tui_kit::glyphs::selection_marker(is_selected)
+            stui_tui_kit::glyphs::selection_marker(is_selected)
         );
         let style = if is_selected {
             menu_style::selected_row_style()
@@ -3095,11 +3095,11 @@ fn destination_status(
     personal_dir: &Result<PathBuf, String>,
     file_name: &str,
     project_profiles_enabled: bool,
-    locale: codewhale_localization::Locale,
+    locale: stui_localization::Locale,
 ) -> DestinationStatus {
     let dir: Result<PathBuf, String> = match scope {
         FleetProfileScope::Project => {
-            Ok(workspace.join(codewhale_engine::fleet::profile::WORKSPACE_AGENT_PROFILE_DIR))
+            Ok(workspace.join(stui_engine::fleet::profile::WORKSPACE_AGENT_PROFILE_DIR))
         }
         FleetProfileScope::Personal => personal_dir.clone(),
     };
@@ -3137,7 +3137,7 @@ fn destination_status(
         );
     }
     let original = if unavailable_reason.is_none() {
-        match codewhale_engine::fleet::profile::read_agent_profile_document(
+        match stui_engine::fleet::profile::read_agent_profile_document(
             scope, workspace, &target,
         ) {
             Ok(text) => text,
@@ -3191,7 +3191,7 @@ mod tests {
         let workspace = tempfile::tempdir().unwrap();
         let directory = workspace
             .path()
-            .join(codewhale_engine::fleet::profile::WORKSPACE_AGENT_PROFILE_DIR);
+            .join(stui_engine::fleet::profile::WORKSPACE_AGENT_PROFILE_DIR);
         std::fs::create_dir_all(&directory).unwrap();
         let path = directory.join("different-file-name.toml");
         let original = r#"id = "custom-reviewer"
@@ -3230,7 +3230,7 @@ approval_required = true
             editor_id,
             "deepseek".into(),
             "auto".into(),
-            Some(codewhale_engine::reasoning_preference::ReasoningEffort::High)
+            Some(stui_engine::reasoning_preference::ReasoningEffort::High)
         ));
         assert_eq!(view.step, Step::Review);
         assert_eq!(
@@ -3260,7 +3260,7 @@ approval_required = true
         assert!(!after.contains_key("model") && !after.contains_key("provider"));
         assert_eq!(after["reasoning_effort"].as_str(), Some("high"));
         let saved = std::fs::read_to_string(&path).unwrap();
-        let conflict = codewhale_engine::fleet::profile::save_agent_profile_document(
+        let conflict = stui_engine::fleet::profile::save_agent_profile_document(
             FleetProfileScope::Project,
             workspace.path(),
             &path,
@@ -3269,7 +3269,7 @@ approval_required = true
             original,
         )
         .unwrap_err();
-        assert!(conflict.is::<codewhale_engine::fleet::profile::AgentProfileWriteConflict>());
+        assert!(conflict.is::<stui_engine::fleet::profile::AgentProfileWriteConflict>());
         assert_eq!(std::fs::read_to_string(&path).unwrap(), saved);
         let mut stale =
             FleetSetupView::new_for_route_assignment(&app, &config, "custom-reviewer").unwrap();
@@ -3305,7 +3305,7 @@ approval_required = true
         assert!(view.commit_route_assignment(id, &app, &config).is_err());
         let directory = workspace
             .path()
-            .join(codewhale_engine::fleet::profile::WORKSPACE_AGENT_PROFILE_DIR);
+            .join(stui_engine::fleet::profile::WORKSPACE_AGENT_PROFILE_DIR);
         std::fs::create_dir_all(&directory).unwrap();
         std::fs::write(directory.join("manager.toml"), "id = \"manager\"\n").unwrap();
         view.choose_destination(FleetProfileScope::Personal);
@@ -3315,8 +3315,8 @@ approval_required = true
 
     fn snapshot() -> FleetSetupSnapshot {
         FleetSetupSnapshot {
-            workspace: PathBuf::from("/tmp/codewhale-test-workspace"),
-            locale: codewhale_localization::Locale::En,
+            workspace: PathBuf::from("/tmp/stui-test-workspace"),
+            locale: stui_localization::Locale::En,
             provider_ready: true,
             provider: "DeepSeek".to_string(),
             model: "deepseek-v4-pro".to_string(),
@@ -3329,7 +3329,7 @@ approval_required = true
             fleet_spawn_depth: 3,
             api_timeout_secs: 120,
             heartbeat_timeout_secs: 300,
-            roster_members: codewhale_engine::fleet::roster::FleetRoster::built_ins_only()
+            roster_members: stui_engine::fleet::roster::FleetRoster::built_ins_only()
                 .members()
                 .iter()
                 .map(|member| (member.id.to_lowercase(), member.origin.to_string()))
@@ -3341,12 +3341,12 @@ approval_required = true
                 (
                     "deepseek".to_string(),
                     "deepseek-v4-pro".to_string(),
-                    codewhale_engine::provider_readiness::ResolvedProviderReadiness::SavedUnchecked,
+                    stui_engine::provider_readiness::ResolvedProviderReadiness::SavedUnchecked,
                 ),
                 (
                     "deepseek".to_string(),
                     "deepseek-v4-flash".to_string(),
-                    codewhale_engine::provider_readiness::ResolvedProviderReadiness::SavedUnchecked,
+                    stui_engine::provider_readiness::ResolvedProviderReadiness::SavedUnchecked,
                 ),
             ],
         }
@@ -3358,23 +3358,23 @@ approval_required = true
         let workspace = tempfile::TempDir::new().expect("workspace");
         let personal_home = workspace.path().join("personal-home");
         std::fs::create_dir_all(&personal_home).expect("personal home");
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", &personal_home);
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", &personal_home);
         assert_eq!(
             resolve_fleet_setup_edit_target(workspace.path()).expect("no selection"),
             FleetSetupEditTarget::LegacyProfiles
         );
 
-        let fleet = codewhale_engine::fleet::store::FleetFile::new("Launch".to_string(), None)
+        let fleet = stui_engine::fleet::store::FleetFile::new("Launch".to_string(), None)
             .expect("valid Fleet");
-        let fleet_path = codewhale_engine::fleet::store::save_fleet(
+        let fleet_path = stui_engine::fleet::store::save_fleet(
             &fleet,
-            codewhale_engine::fleet::store::FleetScope::Workspace,
+            stui_engine::fleet::store::FleetScope::Workspace,
             workspace.path(),
         )
         .expect("save Fleet");
-        codewhale_engine::fleet::store::set_selected(
+        stui_engine::fleet::store::set_selected(
             "Launch",
-            codewhale_engine::fleet::store::FleetScope::Workspace,
+            stui_engine::fleet::store::FleetScope::Workspace,
             workspace.path(),
         )
         .expect("select Fleet");
@@ -3383,7 +3383,7 @@ approval_required = true
             resolve_fleet_setup_edit_target(workspace.path()).expect("selected Fleet"),
             FleetSetupEditTarget::SelectedFleet {
                 name: "Launch".to_string(),
-                scope: codewhale_engine::fleet::store::FleetScope::Workspace,
+                scope: stui_engine::fleet::store::FleetScope::Workspace,
             }
         );
 
@@ -3398,15 +3398,15 @@ approval_required = true
     }
 
     /// A hermetic personal profile dir shared by the fixture snapshot, so no
-    /// test reads the developer's real `$CODEWHALE_HOME/agents`.
+    /// test reads the developer's real `$STUI_HOME/agents`.
     fn test_personal_dir() -> PathBuf {
-        codewhale_engine::fleet::profile::personal_agent_profile_dir()
+        stui_engine::fleet::profile::personal_agent_profile_dir()
             .expect("hermetic personal profile directory")
     }
 
-    fn sample_draft() -> Box<codewhale_engine::fleet::profile::FleetProfileDraft> {
-        let codewhale_engine::fleet::profile::UntrustedProfileParse::Drafted(draft) =
-            codewhale_engine::fleet::profile::FleetProfileDraft::from_untrusted_json(
+    fn sample_draft() -> Box<stui_engine::fleet::profile::FleetProfileDraft> {
+        let stui_engine::fleet::profile::UntrustedProfileParse::Drafted(draft) =
+            stui_engine::fleet::profile::FleetProfileDraft::from_untrusted_json(
                 r#"{"id":"reviewer","role_hint":"reviewer","description":"Reviews diffs.","instructions":"Read. Report. Stop."}"#,
             )
         else {
@@ -3424,7 +3424,7 @@ approval_required = true
         snap.available_models.push((
             "deepseek".to_string(),
             "totally-made-up-model-xyz".to_string(),
-            codewhale_engine::provider_readiness::ResolvedProviderReadiness::SavedUnchecked,
+            stui_engine::provider_readiness::ResolvedProviderReadiness::SavedUnchecked,
         ));
         let view = FleetSetupView::from_snapshot(snap);
 
@@ -3508,7 +3508,7 @@ approval_required = true
     #[test]
     fn model_step_context_follows_the_ui_locale() {
         let mut view = FleetSetupView::from_snapshot(FleetSetupSnapshot {
-            locale: codewhale_localization::Locale::Fr,
+            locale: stui_localization::Locale::Fr,
             ..snapshot()
         });
         view.step = Step::Model;
@@ -3772,7 +3772,7 @@ approval_required = true
         snap.available_models = vec![(
             "xai".to_string(),
             "grok-4.5".to_string(),
-            codewhale_engine::provider_readiness::ResolvedProviderReadiness::MissingKey,
+            stui_engine::provider_readiness::ResolvedProviderReadiness::MissingKey,
         )];
         let mut view = FleetSetupView::from_snapshot(snap);
         view.handle_key(key(KeyCode::Enter)); // -> Model
@@ -3972,8 +3972,8 @@ approval_required = true
         snap.available_models.push((
             "anthropic".to_string(),
             "blocked-model".to_string(),
-            codewhale_engine::provider_readiness::ResolvedProviderReadiness::SavedLastCheckFailed {
-                category: codewhale_error_taxonomy::ErrorCategory::Authentication,
+            stui_engine::provider_readiness::ResolvedProviderReadiness::SavedLastCheckFailed {
+                category: stui_error_taxonomy::ErrorCategory::Authentication,
                 message: "auth failed".to_string(),
             },
         ));
@@ -4011,7 +4011,7 @@ approval_required = true
         // concrete provider route.
         assert_eq!(provider, None);
         assert_eq!(reasoning_effort, None);
-        assert_eq!(locale, codewhale_localization::Locale::En);
+        assert_eq!(locale, stui_localization::Locale::En);
     }
 
     #[test]
@@ -4031,7 +4031,7 @@ approval_required = true
         snap.available_models = vec![(
             "zai".to_string(),
             "glm-5.2".to_string(),
-            codewhale_engine::provider_readiness::ResolvedProviderReadiness::SavedUnchecked,
+            stui_engine::provider_readiness::ResolvedProviderReadiness::SavedUnchecked,
         )];
         let mut view = FleetSetupView::from_snapshot(snap);
 
@@ -4159,7 +4159,7 @@ approval_required = true
         snap.available_models.push((
             "openrouter".to_string(),
             "z-ai/glm-5-turbo".to_string(),
-            codewhale_engine::provider_readiness::ResolvedProviderReadiness::SavedUnchecked,
+            stui_engine::provider_readiness::ResolvedProviderReadiness::SavedUnchecked,
         ));
         let mut stack = crate::tui::views::ViewStack::new();
         stack.push(FleetSetupView::from_snapshot(snap));
@@ -4188,13 +4188,13 @@ approval_required = true
             snap.available_models.push((
                 "openrouter".to_string(),
                 format!("vendor/model-{i:03}"),
-                codewhale_engine::provider_readiness::ResolvedProviderReadiness::SavedUnchecked,
+                stui_engine::provider_readiness::ResolvedProviderReadiness::SavedUnchecked,
             ));
         }
         snap.available_models.push((
             "openrouter".to_string(),
             "z-ai/glm-5-turbo".to_string(),
-            codewhale_engine::provider_readiness::ResolvedProviderReadiness::SavedUnchecked,
+            stui_engine::provider_readiness::ResolvedProviderReadiness::SavedUnchecked,
         ));
         let mut view = FleetSetupView::from_snapshot(snap);
         // Role → Model.
@@ -4544,7 +4544,7 @@ approval_required = true
             &personal,
             "reviewer.toml",
             true,
-            codewhale_localization::Locale::En,
+            stui_localization::Locale::En,
         );
         assert_eq!(
             fresh.target,
@@ -4563,7 +4563,7 @@ approval_required = true
             &personal,
             "reviewer.toml",
             true,
-            codewhale_localization::Locale::En,
+            stui_localization::Locale::En,
         );
         assert!(
             existing.target_exists,
@@ -4576,7 +4576,7 @@ approval_required = true
             &personal,
             "reviewer.toml",
             false,
-            codewhale_localization::Locale::En,
+            stui_localization::Locale::En,
         );
         assert!(
             disabled
@@ -4592,7 +4592,7 @@ approval_required = true
             &personal,
             "reviewer.toml",
             true,
-            codewhale_localization::Locale::En,
+            stui_localization::Locale::En,
         );
         assert!(missing.unavailable_reason.is_some(), "{missing:?}");
     }
@@ -4780,8 +4780,8 @@ approval_required = true
         snap.available_models = vec![(
             "zai".to_string(),
             "glm-5.2".to_string(),
-            codewhale_engine::provider_readiness::ResolvedProviderReadiness::SavedLastCheckFailed {
-                category: codewhale_error_taxonomy::ErrorCategory::Authentication,
+            stui_engine::provider_readiness::ResolvedProviderReadiness::SavedLastCheckFailed {
+                category: stui_error_taxonomy::ErrorCategory::Authentication,
                 message: "auth failed".to_string(),
             },
         )];
@@ -4816,7 +4816,7 @@ approval_required = true
         snap.available_models = vec![(
             "zai".to_string(),
             "broken-model".to_string(),
-            codewhale_engine::provider_readiness::ResolvedProviderReadiness::InvalidRoute,
+            stui_engine::provider_readiness::ResolvedProviderReadiness::InvalidRoute,
         )];
         let mut view = FleetSetupView::from_snapshot(snap);
         view.step = Step::Model;
@@ -4832,8 +4832,8 @@ approval_required = true
 
     #[test]
     fn fleet_includes_saved_model_outside_bundled_catalog() {
-        let providers = codewhale_runtime::config::ProvidersConfig {
-            openrouter: codewhale_runtime::config::ProviderConfig {
+        let providers = stui_runtime::config::ProvidersConfig {
+            openrouter: stui_runtime::config::ProviderConfig {
                 api_key: Some("openrouter-test-key".to_string()),
                 model: Some("acme/private-preview".to_string()),
                 ..Default::default()
@@ -4851,8 +4851,8 @@ approval_required = true
 
         let routes = cross_provider_model_routes(
             &config,
-            Some(&(config).test_identity_for_kind(codewhale_config::ProviderKind::Openrouter)),
-            &codewhale_engine::provider_readiness::ProviderReadinessSnapshot::default(),
+            Some(&(config).test_identity_for_kind(stui_config::ProviderKind::Openrouter)),
+            &stui_engine::provider_readiness::ProviderReadinessSnapshot::default(),
         );
 
         assert!(routes.iter().any(|(provider, model, readiness)| {
@@ -4879,7 +4879,7 @@ approval_required = true
         ] {
             custom.insert(
                 name.to_string(),
-                codewhale_runtime::config::ProviderConfig {
+                stui_runtime::config::ProviderConfig {
                     kind: Some("openai-compatible".to_string()),
                     base_url: Some(base_url.to_string()),
                     model: Some(model.to_string()),
@@ -4890,7 +4890,7 @@ approval_required = true
         }
         let config = {
             let __cw_config_init_1_0 = Some("custom-a".to_string());
-            let __cw_config_init_1_1 = Some(codewhale_runtime::config::ProvidersConfig {
+            let __cw_config_init_1_1 = Some(stui_runtime::config::ProvidersConfig {
                 custom,
                 ..Default::default()
             });
@@ -4901,8 +4901,8 @@ approval_required = true
         };
         let routes = cross_provider_model_routes(
             &config,
-            Some(&(config).test_identity_for_kind(codewhale_config::ProviderKind::Custom)),
-            &codewhale_engine::provider_readiness::ProviderReadinessSnapshot::default(),
+            Some(&(config).test_identity_for_kind(stui_config::ProviderKind::Custom)),
+            &stui_engine::provider_readiness::ProviderReadinessSnapshot::default(),
         );
         assert!(
             routes
@@ -4956,8 +4956,8 @@ approval_required = true
 
         let routes = cross_provider_model_routes(
             &config,
-            Some(&(config).test_identity_for_kind(codewhale_config::ProviderKind::Custom)),
-            &codewhale_engine::provider_readiness::ProviderReadinessSnapshot::default(),
+            Some(&(config).test_identity_for_kind(stui_config::ProviderKind::Custom)),
+            &stui_engine::provider_readiness::ProviderReadinessSnapshot::default(),
         );
 
         assert!(
@@ -4966,7 +4966,7 @@ approval_required = true
                     && model == "legacy-custom-model"
                     && matches!(
                         readiness,
-                        codewhale_engine::provider_readiness::ResolvedProviderReadiness::LocalUnchecked
+                        stui_engine::provider_readiness::ResolvedProviderReadiness::LocalUnchecked
                     )
                     && readiness.can_attempt()
             }),
@@ -5224,8 +5224,8 @@ approval_required = true
         let policy = FleetSetupView::from_snapshot(snapshot()).review_policy_summary();
         for truth in [
             "agents in this session",
-            "codewhale fleet status",
-            ".codewhale/fleet.jsonl",
+            "stui fleet status",
+            ".stui/fleet.jsonl",
         ] {
             assert!(policy.contains(truth), "review policy missing: {truth}");
         }
@@ -5241,7 +5241,7 @@ approval_required = true
         snap.available_models = vec![(
             "openai-codex".to_string(),
             "gpt-5.6-sol".to_string(),
-            codewhale_engine::provider_readiness::ResolvedProviderReadiness::ExternalConsentPendingSelection,
+            stui_engine::provider_readiness::ResolvedProviderReadiness::ExternalConsentPendingSelection,
         )];
         let view = FleetSetupView::from_snapshot(snap);
         assert!(
@@ -5261,7 +5261,7 @@ approval_required = true
         snap.available_models = vec![(
             "openai-codex".to_string(),
             "gpt-5.6-terra".to_string(),
-            codewhale_engine::provider_readiness::ResolvedProviderReadiness::ExternalConsentPendingSelection,
+            stui_engine::provider_readiness::ResolvedProviderReadiness::ExternalConsentPendingSelection,
         )];
         let mut view = FleetSetupView::from_snapshot(snap);
         view.handle_key(key(KeyCode::Enter)); // Role -> Model
@@ -5293,7 +5293,7 @@ approval_required = true
         snap.available_models = vec![(
             "xai".to_string(),
             "grok-4.5".to_string(),
-            codewhale_engine::provider_readiness::ResolvedProviderReadiness::ExternalConsentPendingSelection,
+            stui_engine::provider_readiness::ResolvedProviderReadiness::ExternalConsentPendingSelection,
         )];
         let mut view = FleetSetupView::from_snapshot(snap);
         view.handle_key(key(KeyCode::Enter)); // Role -> Model
@@ -5309,7 +5309,7 @@ approval_required = true
         refreshed.available_models = vec![(
             "xai".to_string(),
             "grok-4.5".to_string(),
-            codewhale_engine::provider_readiness::ResolvedProviderReadiness::Ready,
+            stui_engine::provider_readiness::ResolvedProviderReadiness::Ready,
         )];
         view.refresh_from_snapshot(refreshed);
 
@@ -5331,7 +5331,7 @@ approval_required = true
         snap.available_models = vec![(
             "xai".to_string(),
             "grok-4.5".to_string(),
-            codewhale_engine::provider_readiness::ResolvedProviderReadiness::MissingKey,
+            stui_engine::provider_readiness::ResolvedProviderReadiness::MissingKey,
         )];
         let mut view = FleetSetupView::from_snapshot(snap);
         view.step = Step::Model;
@@ -5355,11 +5355,11 @@ approval_required = true
             .path()
             .canonicalize()
             .expect("canonical private fixture home");
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", &canonical_home);
-        let mut config = codewhale_runtime::config::Config::default();
-        codewhale_runtime::oauth::install_test_chatgpt_registration(&mut config)
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", &canonical_home);
+        let mut config = stui_runtime::config::Config::default();
+        stui_runtime::oauth::install_test_chatgpt_registration(&mut config)
             .expect("owned ChatGPT registration");
-        codewhale_runtime::codex_model_roster::install_test_chatgpt_roster(
+        stui_runtime::codex_model_roster::install_test_chatgpt_roster(
             &config,
             &["gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna"],
         )
@@ -5367,8 +5367,8 @@ approval_required = true
 
         let routes = cross_provider_model_routes(
             &config,
-            Some(&(config).test_identity_for_kind(codewhale_config::ProviderKind::Moonshot)),
-            &codewhale_engine::provider_readiness::ProviderReadinessSnapshot::default(),
+            Some(&(config).test_identity_for_kind(stui_config::ProviderKind::Moonshot)),
+            &stui_engine::provider_readiness::ProviderReadinessSnapshot::default(),
         );
 
         for model in ["gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna"] {
@@ -5378,7 +5378,7 @@ approval_required = true
                         && m == model
                         && matches!(
                             readiness,
-                            codewhale_engine::provider_readiness::ResolvedProviderReadiness::SavedUnchecked
+                            stui_engine::provider_readiness::ResolvedProviderReadiness::SavedUnchecked
                         )
                 }),
                 "missing unchecked owned ChatGPT route for {model}: {routes:?}"
@@ -5390,14 +5390,14 @@ approval_required = true
     fn fleet_setup_includes_xai_grok_routes_with_dormant_consent() {
         let _env = crate::test_support::lock_test_env();
         let grok_home = tempfile::tempdir().expect("Grok home");
-        let mut config = codewhale_runtime::config::Config::default();
-        config.providers = Some(codewhale_runtime::config::ProvidersConfig {
-            xai: codewhale_runtime::config::ProviderConfig {
+        let mut config = stui_runtime::config::Config::default();
+        config.providers = Some(stui_runtime::config::ProvidersConfig {
+            xai: stui_runtime::config::ProviderConfig {
                 auth_mode: Some("oauth".to_string()),
                 external_credentials: Some(
-                    codewhale_config::ExternalCredentialConsentToml::read_only(
-                        codewhale_config::ProviderKind::Xai,
-                        codewhale_config::ExternalCredentialSource::GrokCli,
+                    stui_config::ExternalCredentialConsentToml::read_only(
+                        stui_config::ProviderKind::Xai,
+                        stui_config::ExternalCredentialSource::GrokCli,
                         grok_home.path().join("grok-auth.json"),
                     ),
                 ),
@@ -5408,8 +5408,8 @@ approval_required = true
 
         let routes = cross_provider_model_routes(
             &config,
-            Some(&(config).test_identity_for_kind(codewhale_config::ProviderKind::Moonshot)),
-            &codewhale_engine::provider_readiness::ProviderReadinessSnapshot::default(),
+            Some(&(config).test_identity_for_kind(stui_config::ProviderKind::Moonshot)),
+            &stui_engine::provider_readiness::ProviderReadinessSnapshot::default(),
         );
 
         let xai_rows: Vec<_> = routes
@@ -5424,7 +5424,7 @@ approval_required = true
             xai_rows.iter().all(|(_, _, readiness)| {
                 matches!(
                     readiness,
-                    codewhale_engine::provider_readiness::ResolvedProviderReadiness::ExternalConsentPendingSelection
+                    stui_engine::provider_readiness::ResolvedProviderReadiness::ExternalConsentPendingSelection
                 )
             }),
             "every xAI row must require explicit activation: {xai_rows:?}"

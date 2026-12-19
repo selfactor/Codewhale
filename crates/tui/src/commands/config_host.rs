@@ -2,29 +2,29 @@
 //! `AppAction` vocabulary (FEAT-028 D5).
 //!
 //! The portable handlers and the movable config closure depend only on
-//! `codewhale-command-contract`. This adapter module is host-owned: it maps the
+//! `stui-command-contract`. This adapter module is host-owned: it maps the
 //! unified `ConfigAction` to the concrete `AppAction` the event loop applies,
 //! and back for the host helpers that still return a TUI `CommandResult`.
 //!
 
 use crate::tui::app::AppAction;
-use codewhale_command_contract::config::{
+use stui_command_contract::config::{
     CommandCapabilityState, CommandCompactionConfig, CommandCompletionSound,
     CommandNotificationCondition, CommandNotificationEvent, CommandNotificationMethod,
     CommandNotificationUpdate, CommandSearchProvider, CommandSubagentCompletion,
     CommandSubagentRuntimeConfig,
 };
-use codewhale_command_contract::outcome::ConfigAction;
-use codewhale_command_contract::types::{CommandMode, CommandProviderId};
-use codewhale_config::AppMode;
-use codewhale_config::ProviderId;
-use codewhale_config::notifications::{
+use stui_command_contract::outcome::ConfigAction;
+use stui_command_contract::types::{CommandMode, CommandProviderId};
+use stui_config::AppMode;
+use stui_config::ProviderId;
+use stui_config::notifications::{
     CompletionSound, NotificationCondition, NotificationConfigUpdate, NotificationEvent,
     NotificationMethod, SubagentCompletionNotification,
 };
-use codewhale_config::route::CapabilityState;
-use codewhale_engine::compaction::CompactionConfig;
-use codewhale_runtime::config::SearchProvider;
+use stui_config::route::CapabilityState;
+use stui_engine::compaction::CompactionConfig;
+use stui_runtime::config::SearchProvider;
 
 /// Convert a portable config action to the concrete TUI action it requests.
 pub(crate) fn config_action_to_app_action(action: ConfigAction) -> AppAction {
@@ -449,16 +449,16 @@ fn from_notification_update(update: NotificationConfigUpdate) -> CommandNotifica
 /// Render a contract config reply for a host-side caller (interactive UI views
 /// and tests) that needs a concrete `CommandResult`.
 pub(crate) fn render_config_reply(
-    reply: codewhale_command_contract::config::ConfigReply,
-    locale: codewhale_localization::Locale,
+    reply: stui_command_contract::config::ConfigReply,
+    locale: stui_localization::Locale,
 ) -> crate::commands::CommandResult {
-    use codewhale_command_contract::config::ConfigMessage;
+    use stui_command_contract::config::ConfigMessage;
 
     /// Render a message, propagating an unknown key or an invalid replacement
     /// contract instead of emitting a raw key or an untranslated template.
     fn message_text(
         message: ConfigMessage,
-        locale: codewhale_localization::Locale,
+        locale: stui_localization::Locale,
     ) -> Result<String, String> {
         match message {
             ConfigMessage::Literal(text) => Ok(text),
@@ -481,7 +481,7 @@ pub(crate) fn render_config_reply(
                 let Some(id) = crate::commands::contract::config_messages::resolve(&key) else {
                     return Err("unknown translation key".to_string());
                 };
-                let template = codewhale_localization::tr(locale, id);
+                let template = stui_localization::tr(locale, id);
                 crate::commands::contract::apply_named_replacements(&template, &refs)
                     .ok_or_else(|| "invalid translation replacement contract".to_string())
             }

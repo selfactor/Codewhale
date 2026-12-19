@@ -1,5 +1,5 @@
 use async_trait::async_trait;
-use codewhale_app_server_protocol::runtime::DynamicToolSpec;
+use stui_app_server_protocol::runtime::DynamicToolSpec;
 use serde_json::Value;
 
 use crate::tools::spec::{
@@ -26,7 +26,7 @@ impl ToolSpec for RuntimeDynamicTool {
         match &self.spec.namespace {
             Some(namespace) => format!(
                 "runtime dynamic namespace {}",
-                codewhale_runtime::safe_label::SafeLabel::identifier(namespace)
+                stui_runtime::safe_label::SafeLabel::identifier(namespace)
             )
             .into(),
             None => "runtime dynamic (no namespace)".into(),

@@ -2,11 +2,11 @@ import type { ContributeDict } from "../types";
 
 /** Turkish dictionary for `app/[locale]/contribute/page.tsx`. */
 export const contribute: ContributeDict = {
-  metaTitle: "Katkı · Codewhale",
+  metaTitle: "Katkı · Selfactor TUI",
   metaDescription:
-    "Kod içersin ya da içermesin, her geri bildirim Codewhale’e yardımcı olur. Bir hatanın, fikrin, çevirinin, sağlayıcının veya düzeltmenin nereye gitmesi gerektiğini öğrenin.",
-  kicker: "Codewhale’i birlikte geliştirelim",
-  title: "Codewhale’i geliştirmeye yardım edin",
+    "Kod içersin ya da içermesin, her geri bildirim Selfactor TUI’e yardımcı olur. Bir hatanın, fikrin, çevirinin, sağlayıcının veya düzeltmenin nereye gitmesi gerektiğini öğrenin.",
+  kicker: "Selfactor TUI’i birlikte geliştirelim",
+  title: "Selfactor TUI’i geliştirmeye yardım edin",
   lede: "Kod içersin ya da içermesin, her geri bildirim yardımcı olur. Bir hata, bir fikir ya da yanlış görünen bir ekran başlamak için yeterlidir.",
   fileIssue: "Sorun kaydı açın",
   browsePulls: "Pull request’lere göz atın",

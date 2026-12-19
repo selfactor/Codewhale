@@ -2,11 +2,11 @@ import type { ContributeDict } from "../types";
 
 /** Arabic dictionary for `app/[locale]/contribute/page.tsx`. */
 export const contribute: ContributeDict = {
-  metaTitle: "المساهمة · Codewhale",
+  metaTitle: "المساهمة · Selfactor TUI",
   metaDescription:
-    "كل ملاحظة تفيد Codewhale، سواء تضمنت شيفرة أم لا. اعرف أين يجب إرسال الخطأ أو الفكرة أو الترجمة أو المزود أو الإصلاح.",
-  kicker: "لنبنِ Codewhale معًا",
-  title: "ساعد في بناء Codewhale",
+    "كل ملاحظة تفيد Selfactor TUI، سواء تضمنت شيفرة أم لا. اعرف أين يجب إرسال الخطأ أو الفكرة أو الترجمة أو المزود أو الإصلاح.",
+  kicker: "لنبنِ Selfactor TUI معًا",
+  title: "ساعد في بناء Selfactor TUI",
   lede: "كل ملاحظة تفيد، سواء تضمنت شيفرة أم لا. يكفي للبدء خطأ واحد أو فكرة أو شاشة بدت لك غير صحيحة.",
   fileIssue: "افتح issue",
   browsePulls: "تصفّح طلبات الدمج",

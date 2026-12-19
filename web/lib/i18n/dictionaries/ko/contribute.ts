@@ -2,11 +2,11 @@ import type { ContributeDict } from "../types";
 
 /** Korean dictionary for `app/[locale]/contribute/page.tsx`. */
 export const contribute: ContributeDict = {
-  metaTitle: "기여하기 · Codewhale",
+  metaTitle: "기여하기 · Selfactor TUI",
   metaDescription:
-    "코드가 있든 없든 모든 피드백이 Codewhale에 도움이 됩니다. 버그, 아이디어, 번역, 공급자, 수정 사항을 어디에 보내야 하는지 확인해 보세요.",
-  kicker: "Codewhale을 함께 만들어요",
-  title: "Codewhale 만들기에 함께하세요",
+    "코드가 있든 없든 모든 피드백이 Selfactor TUI에 도움이 됩니다. 버그, 아이디어, 번역, 공급자, 수정 사항을 어디에 보내야 하는지 확인해 보세요.",
+  kicker: "Selfactor TUI을 함께 만들어요",
+  title: "Selfactor TUI 만들기에 함께하세요",
   lede: "코드가 없어도 모든 피드백이 도움이 됩니다. 버그 하나, 아이디어 하나, 이상해 보였던 화면 하나만으로도 시작하기에 충분합니다.",
   fileIssue: "이슈 열기",
   browsePulls: "pull request 보기",

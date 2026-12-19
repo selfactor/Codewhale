@@ -206,7 +206,7 @@
   },
   {
     "name": "load_skill",
-    "description": "Load a named skill's SKILL.md body and companion file list into this turn. There is no skills index in the prompt: pass query=\"...\" to search names, aliases, and descriptions, or name=\"list\" for project and Codewhale skills. Use include_external=true to list global compatible skills too. Load the matching skill by name before starting that work. Resolves global and plugin skills that `read` cannot reach.",
+    "description": "Load a named skill's SKILL.md body and companion file list into this turn. There is no skills index in the prompt: pass query=\"...\" to search names, aliases, and descriptions, or name=\"list\" for project and Selfactor TUI skills. Use include_external=true to list global compatible skills too. Load the matching skill by name before starting that work. Resolves global and plugin skills that `read` cannot reach.",
     "input_schema": {
       "additionalProperties": false,
       "properties": {

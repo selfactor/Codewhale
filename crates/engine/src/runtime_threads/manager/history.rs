@@ -1,5 +1,5 @@
 use anyhow::Result;
-use codewhale_protocol::MAX_CANONICAL_HISTORY_BYTES;
+use stui_protocol::MAX_CANONICAL_HISTORY_BYTES;
 
 use crate::session_manager::SavedSession;
 
@@ -8,7 +8,7 @@ pub async fn history_owner_work<T: Send + 'static>(
 ) -> Result<T> {
     #[cfg(any(test, feature = "test-support"))]
     let ticket = crate::test_support::env_scope_ticket();
-    codewhale_runtime::runtime_control::owner_work(move || {
+    stui_runtime::runtime_control::owner_work(move || {
         #[cfg(any(test, feature = "test-support"))]
         let _membership = crate::test_support::join_env_scope(ticket);
         work()
@@ -41,8 +41,8 @@ pub fn ensure_history_transport_fits(session: &SavedSession) -> Result<()> {
 
 pub fn saved_document_digest(session: &SavedSession) -> Result<String> {
     ensure_history_transport_fits(session)?;
-    Ok(codewhale_runtime::hashing::sha256_hex(
-        codewhale_runtime::hashing::canonical_json(&serde_json::to_value(session)?).as_bytes(),
+    Ok(stui_runtime::hashing::sha256_hex(
+        stui_runtime::hashing::canonical_json(&serde_json::to_value(session)?).as_bytes(),
     ))
 }
 

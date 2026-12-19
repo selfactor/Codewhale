@@ -7,7 +7,7 @@
 //!   plugin ids discovery builds (`<scope>/<12 hex>/<name>`). This is the only
 //!   tier serves reviewed third-party code independently of the selected
 //!   builtin MCP protocol backend.
-//! * **Builtin** (tier 0): Codewhale's own host code, so that it never shares
+//! * **Builtin** (tier 0): Selfactor TUI's own host code, so that it never shares
 //!   a process with third-party code. Owner ids are `host:<module>`. A module
 //!   is admitted by a row of [`BUILTIN_MODULES`], which pins the SHA-256 of its
 //!   source and names each of its tools with the approval the core gives it
@@ -31,7 +31,7 @@
 
 use std::path::{Path, PathBuf};
 
-pub use codewhale_plugins::host_services::PluginCohort;
+pub use stui_plugins::host_services::PluginCohort;
 
 use super::protocol::DshService;
 use crate::tools::spec::ApprovalRequirement;
@@ -46,7 +46,7 @@ pub const HOST_OWNER_PREFIX: &str = "host:";
 #[cfg_attr(test, derive(schemars::JsonSchema))]
 #[serde(rename_all = "lowercase")]
 pub enum HostTier {
-    /// Codewhale's own host code (tier 0).
+    /// Selfactor TUI's own host code (tier 0).
     Builtin,
     /// Reviewed third-party plugins (tier 1).
     Plugin,
@@ -221,7 +221,7 @@ impl HostCohort {
     pub fn agent_project_path(&self) -> Option<PathBuf> {
         match self {
             Self::Plugin(PluginCohort::Agent { workspace }) => Some(
-                codewhale_config::normalize_project_workspace(Path::new(workspace))
+                stui_config::normalize_project_workspace(Path::new(workspace))
                     .unwrap_or_else(|_| Path::new(workspace).components().collect()),
             ),
             _ => None,
@@ -271,7 +271,7 @@ pub struct Tier0Tool {
     pub approval: ApprovalRequirement,
 }
 
-/// One built-in host module: Codewhale's own code, pinned.
+/// One built-in host module: Selfactor TUI's own code, pinned.
 #[derive(Debug)]
 pub struct BuiltinModule {
     /// The module name; its owner id is `host:<id>`.

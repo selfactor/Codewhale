@@ -6,7 +6,7 @@ import type { DocsPetDict } from "../types";
  * the `/whale` command in crates/tui/src/commands/groups/config/config.rs.
  */
 export const docsPet: DocsPetDict = {
-  metaTitle: "Watch each session with the whale view · Codewhale Docs",
+  metaTitle: "Watch each session with the whale view · Selfactor TUI Docs",
   metaDescription:
     "/whale turns each terminal into a glanceable status view: a whale made of dots that shows working, waiting for you, done, or failed, with replies and agents one key away.",
   bodyClassName: "text-ink-soft leading-relaxed",
@@ -18,10 +18,10 @@ export const docsPet: DocsPetDict = {
       id: "turn-on",
       title: "Turn it on",
       blocks: [
-        { note: "This page describes Codewhale 0.10.5. The command is now `/whale`; `/pet` still runs it but is no longer listed. Earlier versions ran a shared companion process with sound, replay export, an appearance studio and other views. Those were removed in 0.10.5; see \"What was removed\" below." },
+        { note: "This page describes Selfactor TUI 0.10.5. The command is now `/whale`; `/pet` still runs it but is no longer listed. Earlier versions ran a shared companion process with sound, replay export, an appearance studio and other views. Those were removed in 0.10.5; see \"What was removed\" below." },
         {
           code: "/whale         # turn the whale view on or off\n/whale on      # on, without toggling\n/whale off     # back to the standard view",
-          lang: "Codewhale",
+          lang: "Selfactor TUI",
         },
         {
           p: "The view being on or off is saved as the `pet_mode` setting, so the next session starts the way you left it. The whale view only presents the session you are already running. It does not start a turn, call a model, or change your draft, mode, or approvals.",
@@ -87,7 +87,7 @@ export const docsPet: DocsPetDict = {
             ["/whale, /whale on, /whale off", "Toggle, enable, or disable the whale view for this terminal."],
             ["/whale full", "The same as `/whale`; the word exists so the command reads the same as in the desktop app."],
             ["/whale still", "Hold the whale still, or let it move again."],
-            ["/whale name <text>", "Name the whale, up to 32 characters. The name replaces Codewhale in the view's first line."],
+            ["/whale name <text>", "Name the whale, up to 32 characters. The name replaces Selfactor TUI in the view's first line."],
             ["/whale color <#rrggbb>", "Colour the whale. `/whale color default` restores its own colours."],
           ],
           codeTerms: false,
@@ -111,7 +111,7 @@ export const docsPet: DocsPetDict = {
       title: "What was removed in 0.10.5",
       blocks: [
         {
-          p: "The shared companion process (`codewhale pet serve`) is gone, with everything only it provided:",
+          p: "The shared companion process (`stui pet serve`) is gone, with everything only it provided:",
         },
         {
           list: [
@@ -124,7 +124,7 @@ export const docsPet: DocsPetDict = {
           ],
         },
         {
-          p: "Files an older version left in `~/.codewhale/pet-shared` are not read and are not deleted; you can remove that folder yourself.",
+          p: "Files an older version left in `~/.stui/pet-shared` are not read and are not deleted; you can remove that folder yourself.",
         },
       ],
     },

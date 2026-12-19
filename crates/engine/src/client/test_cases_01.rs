@@ -8,17 +8,17 @@ use crate::client::responses::build_responses_body_for_provider;
 use crate::tools::apply_patch::ApplyPatchTool;
 use crate::tools::spec::ToolSpec;
 use crate::tools::{ToolContext, ToolRegistryBuilder};
-use codewhale_app_server_protocol::runtime::DynamicToolSpec;
-use codewhale_config::catalog::reviewed::constants::OPENROUTER_QWEN_3_6_FLASH_MODEL;
-use codewhale_config::descriptors::defaults::{
+use stui_app_server_protocol::runtime::DynamicToolSpec;
+use stui_config::catalog::reviewed::constants::OPENROUTER_QWEN_3_6_FLASH_MODEL;
+use stui_config::descriptors::defaults::{
     DEFAULT_CONCENTRATE_BASE_URL, DEFAULT_CONCENTRATE_MODEL, DEFAULT_EDENAI_MODEL,
     DEFAULT_TELECOMJS_MODEL,
 };
-use codewhale_models::{
+use stui_models::{
     ContentBlock, ContentBlockStart, Delta, Message, MessageRequest, MessageResponse, StreamEvent,
     Tool,
 };
-use codewhale_runtime::config::{ProviderConfig, ProvidersConfig};
+use stui_runtime::config::{ProviderConfig, ProvidersConfig};
 use serde_json::json;
 use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -40,18 +40,18 @@ fn openrouter_routes_carry_app_attribution_headers() {
     .expect("headers");
     assert_eq!(
         headers.get("http-referer").and_then(|v| v.to_str().ok()),
-        Some("https://codewhale.net")
+        Some("https://stui.net")
     );
     assert_eq!(
         headers.get("x-title").and_then(|v| v.to_str().ok()),
-        Some("Codewhale")
+        Some("Selfactor TUI")
     );
     // The current display-name header, alongside the legacy one.
     assert_eq!(
         headers
             .get("x-openrouter-title")
             .and_then(|v| v.to_str().ok()),
-        Some("Codewhale")
+        Some("Selfactor TUI")
     );
     // Marketplace categories must match OpenRouter's spelling exactly:
     // unrecognised values are dropped silently, so a typo here is
@@ -101,7 +101,7 @@ fn openrouter_routes_carry_app_attribution_headers() {
     )
     .expect("headers");
     // A user title on the legacy header alone must follow onto the
-    // current one, or OpenRouter would still show "Codewhale".
+    // current one, or OpenRouter would still show "Selfactor TUI".
     for name in ["x-title", "x-openrouter-title"] {
         assert_eq!(
             overridden.get(name).and_then(|v| v.to_str().ok()),
@@ -141,14 +141,14 @@ fn openrouter_time_windows_withhold_the_rate_without_losing_the_model() {
     let delta = catalog_delta_from_models_body(
         ProviderKind::Openrouter,
         "openrouter".into(),
-        codewhale_config::descriptors::defaults::DEFAULT_OPENROUTER_BASE_URL,
+        stui_config::descriptors::defaults::DEFAULT_OPENROUTER_BASE_URL,
         body,
         &[],
     )
     .expect("OpenRouter response");
     assert_eq!(delta.offerings.len(), 3);
     for row in &delta.offerings {
-        let pricing = codewhale_config::pricing::OfferingPricing::from_catalog_offering(row)
+        let pricing = stui_config::pricing::OfferingPricing::from_catalog_offering(row)
             .expect("pricing decision");
         if row.wire_model_id == "demo/flat" {
             assert_eq!(row.cost.as_ref().unwrap().input, Some(1.0));
@@ -192,9 +192,9 @@ fn openrouter_pricing_maps_cache_write_per_token_to_per_million() {
 
     // A cache-write premium must actually reach the estimator: the same
     // tokens cost more when they are cache-creation rather than cache-read.
-    let pricing = codewhale_config::pricing::OfferingPricing::from_catalog_offering(&priced)
+    let pricing = stui_config::pricing::OfferingPricing::from_catalog_offering(&priced)
         .expect("priced offering");
-    let write = codewhale_config::pricing::TokenUsage {
+    let write = stui_config::pricing::TokenUsage {
         cache_write: 1_000_000,
         ..Default::default()
     };
@@ -209,12 +209,12 @@ fn openrouter_pricing_maps_cache_write_per_token_to_per_million() {
         unwritten.cost.as_ref().and_then(|cost| cost.cache_write),
         None
     );
-    let unwritten = codewhale_config::pricing::OfferingPricing::from_catalog_offering(&unwritten)
+    let unwritten = stui_config::pricing::OfferingPricing::from_catalog_offering(&unwritten)
         .expect("priced offering");
     assert_eq!(unwritten.estimate_cost(&write), None);
     assert_eq!(
         unwritten.unpriced_used_classes(&write),
-        vec![codewhale_config::pricing::TokenClass::CacheWrite]
+        vec![stui_config::pricing::TokenClass::CacheWrite]
     );
 }
 
@@ -242,7 +242,7 @@ fn baseten_catalog_maps_provider_stated_prices_limits_and_features() {
     assert_eq!(offering.provider, "baseten");
     assert_eq!(
         offering.wire_model_id,
-        codewhale_config::catalog::BASETEN_DEFAULT_MODEL
+        stui_config::catalog::BASETEN_DEFAULT_MODEL
     );
     assert!(offering.default_for_provider);
     let limit = offering.limit.expect("published limits");
@@ -416,7 +416,7 @@ fn deferred_dynamic_request_tool() -> Tool {
             defer_loading: true,
         }])
         .build(ToolContext::new(
-            std::env::temp_dir().join("codewhale-k3-deferred-capture"),
+            std::env::temp_dir().join("stui-k3-deferred-capture"),
         ));
     registry
         .to_api_tools()
@@ -450,8 +450,8 @@ fn moonshot_request_boundary_client(
     route_base_url: &str,
     model: &str,
     transport_base_url: String,
-) -> CodewhaleClient {
-    let mut client = CodewhaleClient::new(&{
+) -> StuiClient {
+    let mut client = StuiClient::new(&{
         let __cw_config_init_0_0 = Some("moonshot".to_string());
         let __cw_config_init_0_1 = Some(ProvidersConfig {
             moonshot: ProviderConfig {
@@ -477,9 +477,9 @@ fn zai_request_boundary_client(
     route_base_url: &str,
     model: &str,
     transport_base_url: String,
-) -> CodewhaleClient {
+) -> StuiClient {
     let _ = rustls::crypto::ring::default_provider().install_default();
-    let mut client = CodewhaleClient::new(&{
+    let mut client = StuiClient::new(&{
         let __cw_config_init_1_0 = Some("zai".to_string());
         let __cw_config_init_1_1 = Some(ProvidersConfig {
             zai: ProviderConfig {
@@ -505,9 +505,9 @@ fn minimax_request_boundary_client(
     route_base_url: &str,
     model: &str,
     transport_base_url: String,
-) -> CodewhaleClient {
+) -> StuiClient {
     let _ = rustls::crypto::ring::default_provider().install_default();
-    let mut client = CodewhaleClient::new(&{
+    let mut client = StuiClient::new(&{
         let __cw_config_init_2_0 = Some("minimax".to_string());
         let __cw_config_init_2_1 = Some(ProvidersConfig {
             minimax: ProviderConfig {
@@ -532,8 +532,8 @@ fn minimax_request_boundary_client(
 fn deepseek_request_boundary_client(
     route_base_url: &str,
     transport_base_url: String,
-) -> CodewhaleClient {
-    let mut client = CodewhaleClient::new(
+) -> StuiClient {
+    let mut client = StuiClient::new(
         &{
             let __cw_config_init_3_0 = Some("deepseek".to_string());
             let __cw_config_init_3_1 = Some("deepseek-v4-pro".to_string());
@@ -552,14 +552,14 @@ fn deepseek_request_boundary_client(
     client
 }
 
-fn ollama_cloud_request_boundary_client(transport_base_url: String) -> CodewhaleClient {
-    let mut client = CodewhaleClient::new(&{
+fn ollama_cloud_request_boundary_client(transport_base_url: String) -> StuiClient {
+    let mut client = StuiClient::new(&{
         let __cw_config_init_4_0 = Some("ollama-cloud".to_string());
         let __cw_config_init_4_1 = Some(ProvidersConfig {
             ollama_cloud: ProviderConfig {
                 api_key: Some("ollama-cloud-request-boundary-key".to_string()),
                 base_url: Some(
-                    codewhale_config::descriptors::defaults::DEFAULT_OLLAMA_CLOUD_BASE_URL
+                    stui_config::descriptors::defaults::DEFAULT_OLLAMA_CLOUD_BASE_URL
                         .to_string(),
                 ),
                 model: Some("gpt-oss:120b".to_string()),
@@ -575,7 +575,7 @@ fn ollama_cloud_request_boundary_client(transport_base_url: String) -> Codewhale
     .expect("Ollama Cloud request-boundary client");
     assert_eq!(
         client.base_url,
-        codewhale_config::descriptors::defaults::DEFAULT_OLLAMA_CLOUD_BASE_URL
+        stui_config::descriptors::defaults::DEFAULT_OLLAMA_CLOUD_BASE_URL
     );
     client.test_chat_transport_base_url = Some(transport_base_url);
     client
@@ -671,8 +671,8 @@ async fn retry_after_beyond_recovery_budget_returns_typed_refusal() {
         "a 3600s Retry-After must not run past the envelope; took {:?}",
         started.elapsed()
     );
-    codewhale_runtime::retry_status::clear();
-    codewhale_runtime::retry_status::clear_rate_limit();
+    stui_runtime::retry_status::clear();
+    stui_runtime::retry_status::clear_rate_limit();
 }
 
 /// The open answers past the injected non-streaming envelope. The
@@ -1072,8 +1072,8 @@ fn compaction_summary_request_extends_the_parent_turn_prompt_bytes() {
     let mut summary_history = history.clone();
     summary_history.push(text(Role::User, "write the handoff summary"));
     let parent_for = |target_model: &str, effort: Option<&str>| {
-        codewhale_core::request::prepare_primary_turn_request(
-            codewhale_core::request::PrimaryTurnRequest {
+        stui_core::request::prepare_primary_turn_request(
+            stui_core::request::PrimaryTurnRequest {
                 model: target_model.to_string(),
                 messages: history.clone(),
                 max_tokens: 64_000,
@@ -1122,7 +1122,7 @@ fn compaction_summary_request_extends_the_parent_turn_prompt_bytes() {
         }
     }
 
-    let custom_ds4_client = CodewhaleClient::new(&{
+    let custom_ds4_client = StuiClient::new(&{
         let mut config: Config = Config::default();
         config.provider = Some("local-ds4".to_string());
         config.providers = Some(ProvidersConfig {
@@ -1166,7 +1166,7 @@ fn compaction_summary_request_extends_the_parent_turn_prompt_bytes() {
         }
     }
 
-    let openai_chat_client = CodewhaleClient::new(&{
+    let openai_chat_client = StuiClient::new(&{
         let mut config: Config = Config::default();
         config.provider = Some("openai".to_string());
         config.providers = Some(ProvidersConfig {
@@ -1220,7 +1220,7 @@ fn compaction_summary_request_extends_the_parent_turn_prompt_bytes() {
                 ..Default::default()
             };
         }
-        let messages_client = CodewhaleClient::new(&{
+        let messages_client = StuiClient::new(&{
             let mut config: Config = Config::default();
             config.provider = Some(provider_name.to_string());
             config.providers = Some(providers);
@@ -1323,8 +1323,8 @@ async fn core_primary_request_preparation_matches_captured_transport_bytes() {
         .mount(&server)
         .await;
 
-    let request = codewhale_core::request::prepare_primary_turn_request(
-        codewhale_core::request::PrimaryTurnRequest {
+    let request = stui_core::request::prepare_primary_turn_request(
+        stui_core::request::PrimaryTurnRequest {
             model: "deepseek-v4-pro".to_string(),
             messages: vec![Message {
                 role: Role::User,
@@ -1455,10 +1455,10 @@ async fn ollama_cloud_uses_authenticated_openai_compatible_v1_wire() {
 #[allow(clippy::await_holding_lock)]
 #[tokio::test(flavor = "current_thread")]
 async fn cache_free_message_call_neither_reads_nor_writes_global_cache() {
-    let _retry_guard = codewhale_runtime::retry_status::test_guard();
-    codewhale_runtime::retry_status::clear();
-    codewhale_runtime::retry_status::clear_rate_limit();
-    codewhale_runtime::retry_status::start(7, Duration::from_secs(60), "foreground sentinel");
+    let _retry_guard = stui_runtime::retry_status::test_guard();
+    stui_runtime::retry_status::clear();
+    stui_runtime::retry_status::clear_rate_limit();
+    stui_runtime::retry_status::start(7, Duration::from_secs(60), "foreground sentinel");
     let server = MockServer::start().await;
     Mock::given(method("POST"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
@@ -1477,7 +1477,7 @@ async fn cache_free_message_call_neither_reads_nor_writes_global_cache() {
         .await;
 
     let client = deepseek_request_boundary_client("https://api.deepseek.com/v1", server.uri());
-    codewhale_runtime::retry_status::note_rate_limit(
+    stui_runtime::retry_status::note_rate_limit(
         &client.rate_limit_scope(),
         Duration::from_secs(60),
     );
@@ -1507,14 +1507,14 @@ async fn cache_free_message_call_neither_reads_nor_writes_global_cache() {
         .prepare_outbound_request(request.clone(), false)
         .expect("request prepares");
     let wire_body = serde_json::to_vec(&prepared.body).expect("wire body serializes");
-    let cache_key = codewhale_runtime::llm_response_cache::ResponseCache::make_key(
+    let cache_key = stui_runtime::llm_response_cache::ResponseCache::make_key(
         client.api_provider.as_str(),
         &client.base_url,
         client.path_suffix.as_deref(),
         &client.api_key,
         &wire_body,
     );
-    codewhale_runtime::llm_response_cache::response_cache().put(
+    stui_runtime::llm_response_cache::response_cache().put(
         cache_key,
         MessageResponse {
             tool_projection_warning: None,
@@ -1542,25 +1542,25 @@ async fn cache_free_message_call_neither_reads_nor_writes_global_cache() {
         .expect("cache-free provider call succeeds");
     assert_eq!(response.id, "chatcmpl-cache-free-provider");
     assert_eq!(
-        codewhale_runtime::llm_response_cache::response_cache()
+        stui_runtime::llm_response_cache::response_cache()
             .get(&cache_key)
             .expect("sentinel remains")
             .id,
         "cached-sentinel-must-survive"
     );
-    match codewhale_runtime::retry_status::snapshot() {
-        codewhale_runtime::retry_status::RetryState::Active(banner) => {
+    match stui_runtime::retry_status::snapshot() {
+        stui_runtime::retry_status::RetryState::Active(banner) => {
             assert_eq!(banner.attempt, 7);
             assert_eq!(banner.reason, "foreground sentinel");
         }
         state => panic!("isolated success mutated retry state: {state:?}"),
     }
     assert!(
-        codewhale_runtime::retry_status::rate_limit_remaining(&client.rate_limit_scope()).is_some(),
+        stui_runtime::retry_status::rate_limit_remaining(&client.rate_limit_scope()).is_some(),
         "isolated success must not clear the foreground provider pause"
     );
-    codewhale_runtime::retry_status::clear();
-    codewhale_runtime::retry_status::clear_rate_limit();
+    stui_runtime::retry_status::clear();
+    stui_runtime::retry_status::clear_rate_limit();
 }
 
 // This synchronous guard deliberately spans every await: the assertions
@@ -1568,10 +1568,10 @@ async fn cache_free_message_call_neither_reads_nor_writes_global_cache() {
 #[allow(clippy::await_holding_lock)]
 #[tokio::test(flavor = "current_thread")]
 async fn cache_free_classifier_429_does_not_publish_global_retry_or_rate_limit_state() {
-    let _retry_guard = codewhale_runtime::retry_status::test_guard();
-    codewhale_runtime::retry_status::clear();
-    codewhale_runtime::retry_status::clear_rate_limit();
-    codewhale_runtime::retry_status::start(9, Duration::from_secs(60), "foreground sentinel 429");
+    let _retry_guard = stui_runtime::retry_status::test_guard();
+    stui_runtime::retry_status::clear();
+    stui_runtime::retry_status::clear_rate_limit();
+    stui_runtime::retry_status::start(9, Duration::from_secs(60), "foreground sentinel 429");
 
     let server = MockServer::start().await;
     Mock::given(method("POST"))
@@ -1586,7 +1586,7 @@ async fn cache_free_classifier_429_does_not_publish_global_retry_or_rate_limit_s
     let mut client = deepseek_request_boundary_client("https://api.deepseek.com/v1", server.uri());
     client.retry.enabled = false;
     client.retry.max_retries = 0;
-    codewhale_runtime::retry_status::note_rate_limit(
+    stui_runtime::retry_status::note_rate_limit(
         &client.rate_limit_scope(),
         Duration::from_secs(60),
     );
@@ -1626,22 +1626,22 @@ async fn cache_free_classifier_429_does_not_publish_global_retry_or_rate_limit_s
         ),
         "{error:#}"
     );
-    match codewhale_runtime::retry_status::snapshot() {
-        codewhale_runtime::retry_status::RetryState::Active(banner) => {
+    match stui_runtime::retry_status::snapshot() {
+        stui_runtime::retry_status::RetryState::Active(banner) => {
             assert_eq!(banner.attempt, 9);
             assert_eq!(banner.reason, "foreground sentinel 429");
         }
         state => panic!("isolated 429 mutated retry state: {state:?}"),
     }
     let remaining =
-        codewhale_runtime::retry_status::rate_limit_remaining(&client.rate_limit_scope())
+        stui_runtime::retry_status::rate_limit_remaining(&client.rate_limit_scope())
             .expect("foreground provider pause remains");
     assert!(
         remaining < Duration::from_secs(70),
         "classifier Retry-After must not extend the global pause: {remaining:?}"
     );
-    codewhale_runtime::retry_status::clear();
-    codewhale_runtime::retry_status::clear_rate_limit();
+    stui_runtime::retry_status::clear();
+    stui_runtime::retry_status::clear_rate_limit();
 }
 
 async fn assert_deepseek_strict_request_route_boundary(streaming: bool) {
@@ -1780,7 +1780,7 @@ async fn capture_moonshot_chat_request_body(
 async fn capture_route_chat_request_body(
     model: &str,
     request: MessageRequest,
-    client_for_transport: impl FnOnce(String) -> CodewhaleClient,
+    client_for_transport: impl FnOnce(String) -> StuiClient,
 ) -> (String, Value) {
     let streaming = request.stream == Some(true);
     let server = MockServer::start().await;
@@ -1864,9 +1864,9 @@ fn modelstudio_request_boundary_client(
     route_base_url: &str,
     model: &str,
     transport_base_url: String,
-) -> CodewhaleClient {
+) -> StuiClient {
     let _ = rustls::crypto::ring::default_provider().install_default();
-    let mut client = CodewhaleClient::new(&{
+    let mut client = StuiClient::new(&{
         let __cw_config_init_5_0 = Some("modelstudio-token-plan".to_string());
         let __cw_config_init_5_1 = Some(ProvidersConfig {
             modelstudio_token_plan: ProviderConfig {
@@ -1905,19 +1905,19 @@ async fn assert_modelstudio_request_truth(streaming: bool) {
     // their OpenAI-compatible Chat Completions endpoints — but the fields
     // are model-specific, not provider-wide.
     for base_url in [
-        codewhale_config::descriptors::defaults::DEFAULT_MODELSTUDIO_TOKEN_PLAN_BASE_URL,
-        codewhale_config::descriptors::defaults::DEFAULT_MODELSTUDIO_CODING_PLAN_BASE_URL,
+        stui_config::descriptors::defaults::DEFAULT_MODELSTUDIO_TOKEN_PLAN_BASE_URL,
+        stui_config::descriptors::defaults::DEFAULT_MODELSTUDIO_CODING_PLAN_BASE_URL,
     ] {
         // The default model, qwen3.8-max, is thinking-only: the bundled
         // catalog records it as `thinking: always_on`, and
         // qwen3.8-max-preview has effort/budget options with no toggle.
-        // Neither accepts an enable/disable switch, so CodeWhale must not
+        // Neither accepts an enable/disable switch, so Stui must not
         // send one — not even `false` for an explicit `off`. This assertion
         // used to pin the opposite; PR #5233 caught it.
         for effort in [None, Some("off"), Some("high"), Some("max")] {
             let (path, body) = capture_modelstudio_chat_request(
                 base_url,
-                codewhale_config::descriptors::defaults::DEFAULT_MODELSTUDIO_TOKEN_PLAN_MODEL,
+                stui_config::descriptors::defaults::DEFAULT_MODELSTUDIO_TOKEN_PLAN_MODEL,
                 effort,
                 streaming,
             )

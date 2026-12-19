@@ -60,7 +60,7 @@ use debug_diagnostics::DebugDiagnosticsAdapter;
 #[cfg(test)]
 pub(crate) use debug_diagnostics::warmup_key as project_debug_warmup_key;
 
-use codewhale_command_contract::facets::{
+use stui_command_contract::facets::{
     CommandApprovalState, CommandCostContext, CommandMediaContext, CommandMemoryContext,
     CommandModePolicyContext, CommandModelContext, CommandPluginContext,
     CommandPresentationContext, CommandProjectContext, CommandSessionContext,
@@ -83,29 +83,29 @@ use codewhale_command_contract::facets::{
     SkillRegistryProjection, SkillSourceKind, SkillSyncEntry, SkillSyncOutcome, SkillTargetScope,
     SnapshotEntry, TitleReport, TitleSource, TodoProjection, TreeBodyProjection,
 };
-use codewhale_command_contract::facets::{
+use stui_command_contract::facets::{
     CommandSessionExportContext, ConversationExportProjection, ExportBlock, ExportMessage,
     ExportMetadata, ExportTurnOutcome, HistoryEntry, RestorePointProjection, RestoreSnapshot,
     ToolCallerProjection, TranscriptProjection, TurnHandoffProjection,
 };
 #[cfg(test)]
-use codewhale_command_contract::handler::ContextParts;
-use codewhale_command_contract::handler::{CommandCapabilities, CommandContexts};
-use codewhale_command_contract::types::{
+use stui_command_contract::handler::ContextParts;
+use stui_command_contract::handler::{CommandCapabilities, CommandContexts};
+use stui_command_contract::types::{
     CommandApprovalMode, CommandCurrency, CommandMode, CommandProviderId,
 };
-use codewhale_config::AppMode;
-use codewhale_core::request::{ContentBlock, Message, SystemPrompt};
-use codewhale_execpolicy::ApprovalMode;
+use stui_config::AppMode;
+use stui_core::request::{ContentBlock, Message, SystemPrompt};
+use stui_execpolicy::ApprovalMode;
 
 use crate::commands::groups::plugins::plugin_network_policy;
 
 use crate::tui::app::App;
 use crate::tui::history::HistoryCell;
-use codewhale_config::pricing::CostCurrency;
-use codewhale_dependencies::ExternalTool as _;
-use codewhale_localization::{Locale, MessageId, tr};
-use codewhale_net::network_policy::NetworkPolicy;
+use stui_config::pricing::CostCurrency;
+use stui_dependencies::ExternalTool as _;
+use stui_localization::{Locale, MessageId, tr};
+use stui_net::network_policy::NetworkPolicy;
 
 // ---------------------------------------------------------------------------
 // Pending frontier projection (D4)
@@ -311,7 +311,7 @@ pub(crate) fn key_to_message_id(key: &'static str) -> Option<MessageId> {
 /// return owned values. Command handlers never receive or name `App`.
 struct CommandHost<'a> {
     app: RefCell<&'a mut App>,
-    config: Option<&'a codewhale_runtime::config::Config>,
+    config: Option<&'a stui_runtime::config::Config>,
 }
 
 type SharedCommandHost<'a> = Rc<CommandHost<'a>>;
@@ -351,7 +351,7 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
     fn branch_current_leaf_hint(&self) -> Option<String> {
         let session_id = self.host.app.borrow().current_session_id.clone()?;
         run_owner_blocking(move || {
-            let Ok(manager) = codewhale_engine::session_manager::SessionManager::default_location()
+            let Ok(manager) = stui_engine::session_manager::SessionManager::default_location()
             else {
                 return Ok(None);
             };
@@ -378,7 +378,7 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
                 );
             }
         };
-        let manager = match codewhale_engine::session_manager::SessionManager::default_location() {
+        let manager = match stui_engine::session_manager::SessionManager::default_location() {
             Ok(m) => m,
             Err(e) => return Err(format!("could not open sessions directory: {e}")),
         };
@@ -390,7 +390,7 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
                 "Session source was not admitted; reopen its managed record before branching"
                     .to_string()
             })?
-            .capture(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture(stui_engine::session_manager::SessionWriteOwner::control())
             .map_err(|error| error.to_string())?;
         let load_id = session_id.clone();
         let entry_id = entry_id.to_string();
@@ -471,7 +471,7 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
     }
 
     fn tree_body(&self) -> Result<TreeBodyProjection, String> {
-        let manager = match codewhale_engine::session_manager::SessionManager::default_location() {
+        let manager = match stui_engine::session_manager::SessionManager::default_location() {
             Ok(m) => m,
             Err(e) => return Err(format!("could not open sessions directory: {e}")),
         };
@@ -485,7 +485,7 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
                 let Some(journal) = session.journal.as_ref() else {
                     return Ok(None);
                 };
-                let mut rendered = codewhale_runtime::session_tree::render_tree(journal);
+                let mut rendered = stui_runtime::session_tree::render_tree(journal);
                 match manager.journal_archive_summary(&session_id) {
                     Ok(Some(summary)) if summary.unique_entries > 0 => {
                         let size = if summary.total_bytes >= 1_048_576 {
@@ -498,7 +498,7 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
                         rendered.push_str(&format!(
                             "{} archived entries are stored in {}/ ({size}, {} segment(s), not drawn); `/branch <id>` restores one.\n",
                             summary.unique_entries,
-                            codewhale_engine::session_manager::JOURNAL_ARCHIVE_DIR,
+                            stui_engine::session_manager::JOURNAL_ARCHIVE_DIR,
                             summary.segment_count,
                         ));
                     }
@@ -521,15 +521,15 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
         let mut rendered =
             String::from("Active branch (linear — journal will be created on save):\n");
         for (i, msg) in app.api_messages.iter().enumerate() {
-            let meta_index = codewhale_models::turn_classify::turn_metadata_text(msg)
-                .filter(|_| msg.role == codewhale_models::Role::User)
+            let meta_index = stui_models::turn_classify::turn_metadata_text(msg)
+                .filter(|_| msg.role == stui_models::Role::User)
                 .map(|(index, _)| index);
             let snippet: String = msg
                 .content
                 .iter()
                 .enumerate()
                 .filter_map(|(index, b)| match b {
-                    codewhale_models::ContentBlock::Text { text, .. }
+                    stui_models::ContentBlock::Text { text, .. }
                         if Some(index) != meta_index =>
                     {
                         Some(text.as_str())
@@ -565,10 +565,10 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
         // title, provider, and window metadata.
         app.work_state_snapshot()
             .map_err(|error| format!("Failed to snapshot Work state: {error}"))?;
-        let manager = codewhale_engine::session_manager::SessionManager::default_location()
+        let manager = stui_engine::session_manager::SessionManager::default_location()
             .map_err(|error| format!("could not open sessions directory: {error}"))?;
         crate::tui::persistence_actor::flush_before_transition()?;
-        let control_owner = codewhale_engine::session_manager::SessionWriteOwner::control();
+        let control_owner = stui_engine::session_manager::SessionWriteOwner::control();
         let control_source = app.session_write_receipt.clone();
         let mut session = crate::tui::ui::build_session_snapshot(&mut app, &manager)?;
         let work_owner = app.current_session_id.clone();
@@ -582,7 +582,7 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
         let inspect_path = explicit_save_path.clone();
         let in_place = explicit_save_path.is_none();
         let save_path = explicit_save_path.unwrap_or_else(|| {
-            let dir = codewhale_engine::session_manager::default_sessions_dir()
+            let dir = stui_engine::session_manager::default_sessions_dir()
                 .unwrap_or_else(|_| app.workspace.clone());
             dir.join(format!("{}.json", session.metadata.id))
         });
@@ -598,7 +598,7 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
                 match path.symlink_metadata() {
                     Ok(_) => {
                         if let Err(error) =
-                            codewhale_engine::session_manager::SessionManager::load_session_metadata(
+                            stui_engine::session_manager::SessionManager::load_session_metadata(
                                 path,
                             )
                         {
@@ -637,7 +637,7 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
             } else {
                 let json = serde_json::to_string_pretty(&session)
                     .map_err(|error| format!("Failed to serialize session: {error}"))?;
-                codewhale_util::utils::write_atomic(&save_path, json.as_bytes())
+                stui_util::utils::write_atomic(&save_path, json.as_bytes())
                     .map_err(|e| format!("Failed to save session: {e}"))?;
                 Ok((session, None))
             }
@@ -663,7 +663,7 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
         }
         Ok(SessionSaveReceipt {
             display_path,
-            truncated_id: codewhale_engine::session_manager::truncate_id(&session.metadata.id)
+            truncated_id: stui_engine::session_manager::truncate_id(&session.metadata.id)
                 .to_string(),
         })
     }
@@ -674,7 +674,7 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
             return Err("Nothing to fork. Send or load a message first.".to_string());
         }
 
-        let manager = match codewhale_engine::session_manager::SessionManager::default_location() {
+        let manager = match stui_engine::session_manager::SessionManager::default_location() {
             Ok(manager) => manager,
             Err(err) => {
                 return Err(format!("could not open sessions directory: {err}"));
@@ -682,7 +682,7 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
         };
 
         crate::tui::persistence_actor::flush_before_transition()?;
-        let control_owner = codewhale_engine::session_manager::SessionWriteOwner::control();
+        let control_owner = stui_engine::session_manager::SessionWriteOwner::control();
         let control_source = app
             .session_write_receipt
             .as_ref()
@@ -713,7 +713,7 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
         let fork_source = manager
             .expect_absent_session(&fork_id)
             .map_err(|error| error.to_string())?
-            .capture(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture(stui_engine::session_manager::SessionWriteOwner::control())
             .map_err(|error| error.to_string())?;
         let mut forked = parent.clone();
         forked.metadata.id = fork_id;
@@ -768,8 +768,8 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
         app.fleet_coordination_mode = false;
         let fork_id = forked.metadata.id.clone();
         let parent_label =
-            codewhale_engine::session_manager::truncate_id(&parent.metadata.id).to_string();
-        let fork_label = codewhale_engine::session_manager::truncate_id(&fork_id).to_string();
+            stui_engine::session_manager::truncate_id(&parent.metadata.id).to_string();
+        let fork_label = stui_engine::session_manager::truncate_id(&fork_id).to_string();
         let mode = to_command_mode(app.mode);
         Ok(SessionForkReceipt {
             parent_label,
@@ -793,7 +793,7 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
             .ok_or_else(|| "The fork command has no active provider configuration.".to_string())?
             .clone();
         let mut app = self.host.app.borrow_mut();
-        let manager = match codewhale_engine::session_manager::SessionManager::default_location() {
+        let manager = match stui_engine::session_manager::SessionManager::default_location() {
             Ok(m) => m,
             Err(err) => {
                 return Err(format!("could not open sessions directory: {err}"));
@@ -811,7 +811,7 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
         })?;
         source_session.ensure_journal();
         let journal = source_session.journal.clone().unwrap_or_else(|| {
-            codewhale_runtime::session_tree::SessionJournal::from_messages(
+            stui_runtime::session_tree::SessionJournal::from_messages(
                 source_session.messages.clone(),
                 source_session.metadata.spawn_depth,
             )
@@ -820,15 +820,15 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
         let fork_source = manager
             .expect_absent_session(&fork_id)
             .map_err(|error| error.to_string())?
-            .capture(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture(stui_engine::session_manager::SessionWriteOwner::control())
             .map_err(|error| error.to_string())?;
         let forked_journal = journal.fork_from(None).unwrap_or_else(|_| {
-            codewhale_runtime::session_tree::SessionJournal::with_spawn_depth(
+            stui_runtime::session_tree::SessionJournal::with_spawn_depth(
                 source_session.metadata.spawn_depth.saturating_add(1),
             )
         });
         let messages = forked_journal.to_messages();
-        let mut forked = codewhale_engine::session_manager::create_saved_session_with_id_and_mode(
+        let mut forked = stui_engine::session_manager::create_saved_session_with_id_and_mode(
             fork_id,
             &messages,
             &source_session.metadata.model,
@@ -837,7 +837,7 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
             source_session
                 .system_prompt
                 .as_ref()
-                .map(|s| codewhale_models::SystemPrompt::Text(s.clone()))
+                .map(|s| stui_models::SystemPrompt::Text(s.clone()))
                 .as_ref(),
             source_session.metadata.mode.as_deref(),
         );
@@ -867,9 +867,9 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
         })?;
         forked.adopt_publication(&publication);
         let parent_label =
-            codewhale_engine::session_manager::truncate_id(&source_session.metadata.id).to_string();
+            stui_engine::session_manager::truncate_id(&source_session.metadata.id).to_string();
         let fork_label =
-            codewhale_engine::session_manager::truncate_id(&forked.metadata.id).to_string();
+            stui_engine::session_manager::truncate_id(&forked.metadata.id).to_string();
         let spawn_depth = forked.metadata.spawn_depth;
         crate::tui::ui::apply_loaded_session_with_goal(&mut app, &mut config, forked, None)?;
         let mode = to_command_mode(app.mode);
@@ -937,7 +937,7 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
         let new_id = uuid::Uuid::new_v4().to_string();
         let mode = to_command_mode(app.mode);
         Ok(SessionNewReceipt {
-            truncated_id: codewhale_engine::session_manager::truncate_id(&new_id).to_string(),
+            truncated_id: stui_engine::session_manager::truncate_id(&new_id).to_string(),
             sync: SessionSyncPayload {
                 session_id: Some(new_id),
                 messages: Vec::new(),
@@ -961,7 +961,7 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
         run_owner_blocking(move || {
             let content = read_session_file_capped(&read_path)
                 .map_err(|e| format!("Failed to read session file: {e}"))?;
-            let _session: codewhale_engine::session_manager::SavedSession =
+            let _session: stui_engine::session_manager::SavedSession =
                 serde_json::from_str(&content)
                     .map_err(|e| format!("Failed to parse session file: {e}"))?;
             Ok(())
@@ -1003,7 +1003,7 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
     ) -> Result<SessionArchiveReceipt, String> {
         let verb = if archived { "archive" } else { "unarchive" };
         let mut app = self.host.app.borrow_mut();
-        let manager = match codewhale_engine::session_manager::SessionManager::default_location() {
+        let manager = match stui_engine::session_manager::SessionManager::default_location() {
             Ok(manager) => manager,
             Err(err) => {
                 return Err(format!("could not open sessions directory: {err}"));
@@ -1016,7 +1016,7 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
                 .set_session_archived(
                     &session_id,
                     archived,
-                    codewhale_engine::session_manager::SessionMutator::Owner,
+                    stui_engine::session_manager::SessionMutator::Owner,
                 )
                 .map_err(|err| format!("{verb} failed: {err}"))
         })?;
@@ -1027,13 +1027,13 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
             cached.archived = metadata.archived;
         }
         Ok(SessionArchiveReceipt {
-            truncated_id: codewhale_engine::session_manager::truncate_id(&metadata.id).to_string(),
+            truncated_id: stui_engine::session_manager::truncate_id(&metadata.id).to_string(),
             title: metadata.title,
         })
     }
 
     fn prune_sessions(&mut self, days: u64) -> Result<usize, String> {
-        let manager = match codewhale_engine::session_manager::SessionManager::default_location() {
+        let manager = match stui_engine::session_manager::SessionManager::default_location() {
             Ok(m) => m,
             Err(err) => {
                 return Err(format!("could not open sessions directory: {err}"));
@@ -1060,7 +1060,7 @@ impl CommandSessionLifecycleContext for SessionLifecycleAdapter<'_> {
 // future movable group never names them).
 // ---------------------------------------------------------------------------
 
-const HOSTED_WORK_URL: &str = "https://app.codewhale.net/work";
+const HOSTED_WORK_URL: &str = "https://app.stui.net/work";
 const MAX_GIT_VALUE_BYTES: usize = 4 * 1024;
 
 /// Validated hosted-work Git target (repo slug + checked-out branch).
@@ -1096,7 +1096,7 @@ fn hosted_work_url(repo: &str, branch: &str) -> String {
 }
 
 fn read_git_value(workspace: &Path, args: &[&str]) -> Option<String> {
-    let mut command = codewhale_dependencies::Git::command()?;
+    let mut command = stui_dependencies::Git::command()?;
     let output = command.arg("-C").arg(workspace).args(args).output().ok()?;
     if !output.status.success()
         || output.stdout.is_empty()
@@ -1117,7 +1117,7 @@ fn valid_branch_name(branch: &str) -> bool {
     if branch.is_empty() || branch.len() > MAX_GIT_VALUE_BYTES {
         return false;
     }
-    let Some(mut command) = codewhale_dependencies::Git::command() else {
+    let Some(mut command) = stui_dependencies::Git::command() else {
         return false;
     };
     command
@@ -1269,7 +1269,7 @@ impl CommandSessionControlContext for SessionControlAdapter<'_> {
         };
         let todos = match app.work_state_snapshot() {
             Ok(Some(state)) => {
-                match codewhale_engine::todo_snapshot::todo_snapshot_body(&state.todos) {
+                match stui_engine::todo_snapshot::todo_snapshot_body(&state.todos) {
                     Some(body) => TodoProjection::Body(body),
                     None => TodoProjection::Absent,
                 }
@@ -1278,8 +1278,8 @@ impl CommandSessionControlContext for SessionControlAdapter<'_> {
             Err(_) => TodoProjection::Unavailable,
         };
         RelayProjection {
-            compact_template: codewhale_engine::prompts::COMPACT_TEMPLATE.to_string(),
-            handoff_path: codewhale_engine::prompts::HANDOFF_RELATIVE_PATH.to_string(),
+            compact_template: stui_engine::prompts::COMPACT_TEMPLATE.to_string(),
+            handoff_path: stui_engine::prompts::HANDOFF_RELATIVE_PATH.to_string(),
             workspace: app.workspace.display().to_string(),
             mode: app.mode.label().to_string(),
             model: app.model_display_label(),
@@ -1329,7 +1329,7 @@ impl CommandSessionControlContext for SessionControlAdapter<'_> {
     }
 
     fn sanitize_session_title(&self, raw_title: &str) -> String {
-        codewhale_engine::session_manager::sanitize_session_title(raw_title)
+        stui_engine::session_manager::sanitize_session_title(raw_title)
     }
 
     fn rename_session(&mut self, new_title: &str) -> Result<SessionTitleReceipt, String> {
@@ -1342,13 +1342,13 @@ impl CommandSessionControlContext for SessionControlAdapter<'_> {
                 );
             }
         };
-        let manager = match codewhale_engine::session_manager::SessionManager::default_location() {
+        let manager = match stui_engine::session_manager::SessionManager::default_location() {
             Ok(m) => m,
             Err(e) => return Err(format!("Could not open sessions directory: {e}")),
         };
 
         crate::tui::persistence_actor::flush_before_transition()?;
-        let control_owner = codewhale_engine::session_manager::SessionWriteOwner::control();
+        let control_owner = stui_engine::session_manager::SessionWriteOwner::control();
         let control_source = app
             .session_write_receipt
             .as_ref()
@@ -1365,7 +1365,7 @@ impl CommandSessionControlContext for SessionControlAdapter<'_> {
         }
 
         session.make_storage_compatible();
-        session = codewhale_engine::session_manager::update_session(
+        session = stui_engine::session_manager::update_session(
             session,
             &app.api_messages,
             u64::from(app.session.total_tokens),
@@ -1472,7 +1472,7 @@ impl CommandSessionControlContext for SessionControlAdapter<'_> {
         };
         // Synchronous single attempt through the authoritative URL-opening
         // helper; never retried and never deferred to an external-URL action.
-        let launched = codewhale_runtime::browser::open_url(&url).is_ok();
+        let launched = stui_runtime::browser::open_url(&url).is_ok();
         map_browser_open_result(url, launched)
     }
 
@@ -1546,10 +1546,10 @@ fn persist_session_display(
     app: &mut App,
     setting: &str,
     saved: &str,
-    stage: impl FnOnce(&mut codewhale_engine::session_manager::SavedSession),
+    stage: impl FnOnce(&mut stui_engine::session_manager::SavedSession),
     commit: impl FnOnce(&mut App),
 ) -> Result<(), String> {
-    let manager = match codewhale_engine::session_manager::SessionManager::default_location() {
+    let manager = match stui_engine::session_manager::SessionManager::default_location() {
         Ok(manager) => manager,
         Err(error) => return Err(format!("Could not open sessions directory: {error}")),
     };
@@ -1560,7 +1560,7 @@ fn persist_session_display(
         }
     };
     crate::tui::persistence_actor::flush_before_transition()?;
-    let control_owner = codewhale_engine::session_manager::SessionWriteOwner::control();
+    let control_owner = stui_engine::session_manager::SessionWriteOwner::control();
     let control_source = app
         .session_write_receipt
         .as_ref()
@@ -1577,7 +1577,7 @@ fn persist_session_display(
     }
 
     session.make_storage_compatible();
-    session = codewhale_engine::session_manager::update_session(
+    session = stui_engine::session_manager::update_session(
         session,
         &app.api_messages,
         u64::from(app.session.total_tokens),
@@ -1640,7 +1640,7 @@ fn map_browser_open_result(url: String, launched: bool) -> RemoteOpenOutcome {
 }
 
 fn plan_snapshot_to_sections(
-    snapshot: &codewhale_engine::tools::plan::PlanSnapshot,
+    snapshot: &stui_engine::tools::plan::PlanSnapshot,
 ) -> PlanSections {
     PlanSections {
         title: snapshot.title.clone(),
@@ -1660,11 +1660,11 @@ fn plan_snapshot_to_sections(
             .iter()
             .map(|item| PlanStep {
                 status: match &item.status {
-                    codewhale_engine::tools::plan::StepStatus::Pending => PlanStepStatus::Pending,
-                    codewhale_engine::tools::plan::StepStatus::InProgress => {
+                    stui_engine::tools::plan::StepStatus::Pending => PlanStepStatus::Pending,
+                    stui_engine::tools::plan::StepStatus::InProgress => {
                         PlanStepStatus::InProgress
                     }
-                    codewhale_engine::tools::plan::StepStatus::Completed => {
+                    stui_engine::tools::plan::StepStatus::Completed => {
                         PlanStepStatus::Completed
                     }
                 },
@@ -1682,12 +1682,12 @@ fn import_foreign_file(app: &mut App, path: &Path) -> Result<ResumeImportReceipt
         let content = read_session_file_capped(&read_path)
             .map_err(|e| format!("failed to read import file {}: {e}", read_path.display()))?;
         if let Ok(container) =
-            codewhale_runtime::session_tree::SessionImportContainer::from_json(&content)
+            stui_runtime::session_tree::SessionImportContainer::from_json(&content)
         {
             return Ok(container);
         }
         if let Ok(foreign) =
-            serde_json::from_str::<codewhale_engine::session_manager::SavedSession>(&content)
+            serde_json::from_str::<stui_engine::session_manager::SavedSession>(&content)
         {
             return Ok(foreign.export_container("foreign"));
         }
@@ -1706,7 +1706,7 @@ enum ResumeProbe {
         truncated_id: String,
         title: String,
     },
-    Container(codewhale_runtime::session_tree::SessionImportContainer),
+    Container(stui_runtime::session_tree::SessionImportContainer),
     NotFound {
         error: String,
     },
@@ -1721,7 +1721,7 @@ fn probe_resume_source(raw: &str, workspace: &Path) -> Result<ResumeProbe, Strin
     if ws_path.is_file() {
         return Ok(ResumeProbe::File(ws_path));
     }
-    let manager = codewhale_engine::session_manager::SessionManager::default_location()
+    let manager = stui_engine::session_manager::SessionManager::default_location()
         .map_err(|e| format!("could not open sessions directory: {e}"))?;
     match manager.load_session_snapshot(raw).or_else(|_| {
         manager
@@ -1734,14 +1734,14 @@ fn probe_resume_source(raw: &str, workspace: &Path) -> Result<ResumeProbe, Strin
                 .join(format!("{}.json", sess.metadata.id));
             Ok(ResumeProbe::Session {
                 load_path: path.exists().then_some(path),
-                truncated_id: codewhale_engine::session_manager::truncate_id(&sess.metadata.id)
+                truncated_id: stui_engine::session_manager::truncate_id(&sess.metadata.id)
                     .to_string(),
                 title: sess.metadata.title,
             })
         }
         Err(e) => {
             if let Ok(container) =
-                codewhale_runtime::session_tree::SessionImportContainer::from_json(raw)
+                stui_runtime::session_tree::SessionImportContainer::from_json(raw)
             {
                 Ok(ResumeProbe::Container(container))
             } else {
@@ -1757,15 +1757,15 @@ fn probe_resume_source(raw: &str, workspace: &Path) -> Result<ResumeProbe, Strin
 /// select it in a fresh picker, and return the portable receipt.
 fn import_session_container(
     app: &mut App,
-    container: codewhale_runtime::session_tree::SessionImportContainer,
+    container: stui_runtime::session_tree::SessionImportContainer,
 ) -> Result<ResumeImportReceipt, String> {
-    let manager = match codewhale_engine::session_manager::SessionManager::default_location() {
+    let manager = match stui_engine::session_manager::SessionManager::default_location() {
         Ok(m) => m,
         Err(e) => return Err(format!("could not open sessions directory: {e}")),
     };
     let model = app.model.clone();
     let workspace = app.workspace.clone();
-    let mut imported = match codewhale_engine::session_manager::SavedSession::import_foreign(
+    let mut imported = match stui_engine::session_manager::SavedSession::import_foreign(
         container, workspace, model,
     ) {
         Ok(s) => s,
@@ -1789,7 +1789,7 @@ fn import_session_container(
             .map_err(|error| error.to_string())?,
     );
     imported
-        .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+        .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
         .map_err(|error| error.to_string())?;
     let (mut imported, publication) = run_owner_blocking(move || {
         let publication = manager
@@ -1813,7 +1813,7 @@ fn import_session_container(
     .with_current_session(app.current_session_id.as_deref());
     app.view_stack.push(picker);
     Ok(ResumeImportReceipt {
-        truncated_id: codewhale_engine::session_manager::truncate_id(&new_id).to_string(),
+        truncated_id: stui_engine::session_manager::truncate_id(&new_id).to_string(),
         entry_count: imported
             .journal
             .as_ref()
@@ -1851,12 +1851,12 @@ pub(crate) struct SessionExportAdapter<'a> {
     host: SharedCommandHost<'a>,
 }
 
-impl codewhale_command_contract::navigation::CommandResponseCopyContext
+impl stui_command_contract::navigation::CommandResponseCopyContext
     for SessionExportAdapter<'_>
 {
     fn copy_completed_response(
         &mut self,
-    ) -> Option<codewhale_command_contract::navigation::ResponseCopyDelivery> {
+    ) -> Option<stui_command_contract::navigation::ResponseCopyDelivery> {
         let content = self
             .host
             .app
@@ -1864,7 +1864,7 @@ impl codewhale_command_contract::navigation::CommandResponseCopyContext
             .completed_assistant_output_receipt()?
             .to_owned();
         Some(
-            codewhale_command_contract::navigation::ResponseCopyDelivery {
+            stui_command_contract::navigation::ResponseCopyDelivery {
                 requires_terminal_paste: self.clipboard_requires_terminal_paste(),
                 recovery_path: self.write_recovery_copy(&content),
                 clipboard_result: self.write_clipboard(&content),
@@ -1992,7 +1992,7 @@ fn export_metadata(app: &App) -> ExportMetadata {
     let session_label = app
         .current_session_id
         .as_deref()
-        .map(codewhale_engine::session_manager::truncate_id)
+        .map(stui_engine::session_manager::truncate_id)
         .unwrap_or("unsaved")
         .to_string();
     let workspace_name = app
@@ -2006,7 +2006,7 @@ fn export_metadata(app: &App) -> ExportMetadata {
         .as_deref()
         .map(str::trim)
         .filter(|title| {
-            !title.is_empty() && *title != codewhale_engine::session_manager::DEFAULT_SESSION_TITLE
+            !title.is_empty() && *title != stui_engine::session_manager::DEFAULT_SESSION_TITLE
         })
         .map(str::to_string);
     ExportMetadata {
@@ -2027,17 +2027,17 @@ fn project_turn_outcomes(app: &App) -> Vec<ExportTurnOutcome> {
         .filter(|outcome| {
             matches!(
                 outcome.status,
-                codewhale_engine::core::events::TurnOutcomeStatus::Failed
-                    | codewhale_engine::core::events::TurnOutcomeStatus::Interrupted
+                stui_engine::core::events::TurnOutcomeStatus::Failed
+                    | stui_engine::core::events::TurnOutcomeStatus::Interrupted
             )
         })
         .map(|outcome| ExportTurnOutcome {
             status: match outcome.status {
-                codewhale_engine::core::events::TurnOutcomeStatus::Failed => "failed".to_string(),
-                codewhale_engine::core::events::TurnOutcomeStatus::Interrupted => {
+                stui_engine::core::events::TurnOutcomeStatus::Failed => "failed".to_string(),
+                stui_engine::core::events::TurnOutcomeStatus::Interrupted => {
                     "interrupted".to_string()
                 }
-                codewhale_engine::core::events::TurnOutcomeStatus::Completed => {
+                stui_engine::core::events::TurnOutcomeStatus::Completed => {
                     "completed".to_string()
                 }
             },
@@ -2062,14 +2062,14 @@ fn project_transcript(app: &App) -> TranscriptProjection {
 }
 
 fn project_message(message: &Message) -> ExportMessage {
-    let meta_index = codewhale_models::turn_classify::turn_metadata_text(message)
-        .filter(|_| message.role == codewhale_models::Role::User)
+    let meta_index = stui_models::turn_classify::turn_metadata_text(message)
+        .filter(|_| message.role == stui_models::Role::User)
         .map(|(index, _)| index);
     ExportMessage {
         role: message.role.as_str().to_string(),
         // Exact enum identity, not a string comparison: `Role::Unrecognized("user")`
         // must not be treated as a user turn (baseline parity, F6).
-        is_user_role: message.role == codewhale_models::Role::User,
+        is_user_role: message.role == stui_models::Role::User,
         blocks: message
             .content
             .iter()
@@ -2078,7 +2078,7 @@ fn project_message(message: &Message) -> ExportMessage {
             .map(|(_, block)| project_block(block))
             .collect(),
         prompt_snippet: first_text_block(message)
-            .and_then(codewhale_engine::core::turn::snapshot_label_prompt_snippet),
+            .and_then(stui_engine::core::turn::snapshot_label_prompt_snippet),
     }
 }
 
@@ -2131,7 +2131,7 @@ fn project_block(block: &ContentBlock) -> ExportBlock {
             is_error: is_error.unwrap_or(false),
             structured: content_blocks.as_deref().map(|blocks| {
                 serde_json::Value::Array(
-                    codewhale_engine::image_attach::safe_tool_result_content_blocks(Some(blocks))
+                    stui_engine::image_attach::safe_tool_result_content_blocks(Some(blocks))
                         .unwrap_or_default(),
                 )
             }),
@@ -2251,12 +2251,12 @@ fn project_history_cell(cell: &HistoryCell) -> HistoryEntry {
     }
 }
 
-fn error_severity_role(severity: codewhale_error_taxonomy::ErrorSeverity) -> &'static str {
+fn error_severity_role(severity: stui_error_taxonomy::ErrorSeverity) -> &'static str {
     match severity {
-        codewhale_error_taxonomy::ErrorSeverity::Info => "info",
-        codewhale_error_taxonomy::ErrorSeverity::Warning => "warning",
-        codewhale_error_taxonomy::ErrorSeverity::Error => "error",
-        codewhale_error_taxonomy::ErrorSeverity::Critical => "critical error",
+        stui_error_taxonomy::ErrorSeverity::Info => "info",
+        stui_error_taxonomy::ErrorSeverity::Warning => "warning",
+        stui_error_taxonomy::ErrorSeverity::Error => "error",
+        stui_error_taxonomy::ErrorSeverity::Critical => "critical error",
     }
 }
 
@@ -2278,7 +2278,7 @@ fn flatten_history_lines(lines: Vec<ratatui::text::Line<'static>>) -> String {
 /// Read the workspace snapshot repository read-only and project its state
 /// (D8): only an existing repo is opened, never created.
 fn project_restore_points(workspace: &Path) -> RestorePointProjection {
-    match codewhale_snapshot::SnapshotRepo::open_existing(workspace) {
+    match stui_snapshot::SnapshotRepo::open_existing(workspace) {
         Ok(None) => RestorePointProjection::None,
         Err(err) => RestorePointProjection::Unreadable {
             reason: err.to_string(),
@@ -2294,8 +2294,8 @@ fn project_restore_points(workspace: &Path) -> RestorePointProjection {
     }
 }
 
-fn project_restore_snapshot(snapshot: &codewhale_snapshot::Snapshot) -> RestoreSnapshot {
-    let parsed = codewhale_engine::core::turn::parse_snapshot_label(&snapshot.label);
+fn project_restore_snapshot(snapshot: &stui_snapshot::Snapshot) -> RestoreSnapshot {
+    let parsed = stui_engine::core::turn::parse_snapshot_label(&snapshot.label);
     RestoreSnapshot {
         id: snapshot.id.as_str().to_string(),
         label: snapshot.label.clone(),
@@ -2418,13 +2418,13 @@ pub(crate) struct CostAdapter<'a> {
 fn command_cost_estimate(
     amount: f64,
     currency: CommandCurrency,
-) -> codewhale_engine::pricing::CostEstimate {
+) -> stui_engine::pricing::CostEstimate {
     match currency {
-        CommandCurrency::Usd => codewhale_engine::pricing::CostEstimate {
+        CommandCurrency::Usd => stui_engine::pricing::CostEstimate {
             usd: amount,
             cny: 0.0,
         },
-        CommandCurrency::Cny => codewhale_engine::pricing::CostEstimate {
+        CommandCurrency::Cny => stui_engine::pricing::CostEstimate {
             usd: 0.0,
             cny: amount,
         },
@@ -2505,8 +2505,8 @@ impl CommandModePolicyContext for ModePolicyAdapter<'_> {
     fn select_mode(
         &mut self,
         mode: CommandMode,
-    ) -> codewhale_command_contract::facets::CommandModeSelection {
-        use codewhale_command_contract::facets::CommandModeSelection;
+    ) -> stui_command_contract::facets::CommandModeSelection {
+        use stui_command_contract::facets::CommandModeSelection;
         match self
             .host
             .app
@@ -2588,14 +2588,14 @@ impl CommandWorkspaceContext for WorkspaceAdapter<'_> {
     }
 
     fn effective_home_dir(&self) -> Option<PathBuf> {
-        codewhale_paths::user_home()
+        stui_paths::user_home()
     }
 
     fn inspect_workspace_target(
         &self,
         candidate: &Path,
-    ) -> codewhale_command_contract::navigation::WorkspaceTarget {
-        use codewhale_command_contract::navigation::WorkspaceTarget;
+    ) -> stui_command_contract::navigation::WorkspaceTarget {
+        use stui_command_contract::navigation::WorkspaceTarget;
         match candidate.metadata() {
             Ok(metadata) if metadata.is_file() => WorkspaceTarget::File,
             Ok(metadata) if metadata.is_dir() => WorkspaceTarget::Directory {
@@ -2615,7 +2615,7 @@ impl CommandWorkspaceContext for WorkspaceAdapter<'_> {
     fn append_anchor_bytes(
         &mut self,
         parts: &[&[u8]],
-    ) -> Result<PathBuf, codewhale_command_contract::navigation::AnchorWriteError> {
+    ) -> Result<PathBuf, stui_command_contract::navigation::AnchorWriteError> {
         core_navigation::append_anchor_bytes(&self.workspace(), parts)
     }
 
@@ -2626,7 +2626,7 @@ impl CommandWorkspaceContext for WorkspaceAdapter<'_> {
     fn work_state_snapshot(&self) -> Result<Option<String>, String> {
         self.host.app.borrow().work_state_snapshot().map(|state| {
             state
-                .and_then(|state| codewhale_engine::todo_snapshot::todo_snapshot_body(&state.todos))
+                .and_then(|state| stui_engine::todo_snapshot::todo_snapshot_body(&state.todos))
         })
     }
 
@@ -2636,7 +2636,7 @@ impl CommandWorkspaceContext for WorkspaceAdapter<'_> {
             return Ok("No active operations or to-do items.".to_string());
         };
         match work.capture(app.current_session_id.as_deref()) {
-            Ok(snapshot) => Ok(codewhale_engine::work_graph::format_operation_digest(
+            Ok(snapshot) => Ok(stui_engine::work_graph::format_operation_digest(
                 snapshot.as_ref(),
             )),
             Err(error) => Err(format!(
@@ -2664,7 +2664,7 @@ pub(crate) fn resolve_message_id(key: &str) -> Option<MessageId> {
         .or_else(|| key_to_project_message_id(key))
         .or_else(|| key_to_plugin_message_id(key))
         .or_else(|| key_to_session_message_id(key))
-        .or_else(|| codewhale_engine::diagnostics_messages::resolve(key))
+        .or_else(|| stui_engine::diagnostics_messages::resolve(key))
         .or_else(|| config_policy_messages::resolve(key))
         .or_else(|| config_messages::resolve(key))
         .or_else(|| core_navigation::resolve_message(key))
@@ -2832,7 +2832,7 @@ pub(crate) fn key_to_project_message_id(key: &str) -> Option<MessageId> {
     })
 }
 
-pub(in crate::commands) use codewhale_engine::diagnostics_messages::apply_named_replacements;
+pub(in crate::commands) use stui_engine::diagnostics_messages::apply_named_replacements;
 
 /// Atomic composer/media adapter (FEAT-018 D4).
 ///
@@ -2858,7 +2858,7 @@ impl CommandMediaContext for MediaAdapter<'_> {
             );
         };
         if kind == "image"
-            && let Err(error) = codewhale_engine::image_attach::attach_image_from_path(&path)
+            && let Err(error) = stui_engine::image_attach::attach_image_from_path(&path)
         {
             return Err(error.to_string());
         }
@@ -2897,13 +2897,13 @@ pub(crate) struct MemoryAdapter<'a> {
 /// file path, mirroring the pre-migration `/memory` handler exactly.
 fn native_store_from_memory_path(
     memory_path: &Path,
-) -> codewhale_runtime::native_memory::NativeMemoryStore {
-    codewhale_runtime::native_memory::NativeMemoryStore::from_memory_anchor(memory_path)
+) -> stui_runtime::native_memory::NativeMemoryStore {
+    stui_runtime::native_memory::NativeMemoryStore::from_memory_anchor(memory_path)
 }
 
 /// Convert a TUI-owned native hit into the portable contract hit. Only the
 /// semantic fields the handler consumes for rendering cross the boundary (D2).
-fn portable_hit(hit: codewhale_runtime::native_memory::MemoryHit) -> MemoryHit {
+fn portable_hit(hit: stui_runtime::native_memory::MemoryHit) -> MemoryHit {
     MemoryHit {
         source: hit.source,
         line_start: hit.line_start,
@@ -2941,7 +2941,7 @@ impl CommandMemoryContext for MemoryAdapter<'_> {
     fn workspace_id(&self, workspace: &Path) -> Result<String, String> {
         let workspace = workspace.to_path_buf();
         run_owner_blocking(move || {
-            match codewhale_runtime::native_memory::NativeMemoryStore::workspace_id(&workspace) {
+            match stui_runtime::native_memory::NativeMemoryStore::workspace_id(&workspace) {
                 Ok(Some(id)) => Ok(id),
                 Ok(None) => {
                     Err("workspace memory requires a git repository with an origin".to_string())
@@ -2982,10 +2982,10 @@ impl CommandMemoryContext for MemoryAdapter<'_> {
         };
         let (scope, workspace_id) = match target {
             MemoryRememberTarget::Global => {
-                (codewhale_runtime::native_memory::MemoryScope::Global, None)
+                (stui_runtime::native_memory::MemoryScope::Global, None)
             }
             MemoryRememberTarget::Workspace { workspace_id } => (
-                codewhale_runtime::native_memory::MemoryScope::Workspace,
+                stui_runtime::native_memory::MemoryScope::Workspace,
                 Some(workspace_id),
             ),
         };
@@ -3065,7 +3065,7 @@ impl CommandMemoryContext for MemoryAdapter<'_> {
             let result = match scope {
                 MemoryDeleteScope::All => store.delete_all(None, None),
                 MemoryDeleteScope::Global => store.delete_all(
-                    Some(codewhale_runtime::native_memory::MemoryScope::Global),
+                    Some(stui_runtime::native_memory::MemoryScope::Global),
                     None,
                 ),
             };
@@ -3080,10 +3080,10 @@ impl CommandMemoryContext for MemoryAdapter<'_> {
         };
         let workspace = workspace.to_path_buf();
         run_owner_blocking(move || {
-            match codewhale_runtime::native_memory::NativeMemoryStore::workspace_id(&workspace) {
+            match stui_runtime::native_memory::NativeMemoryStore::workspace_id(&workspace) {
                 Ok(Some(id)) => store
                     .delete_all(
-                        Some(codewhale_runtime::native_memory::MemoryScope::Workspace),
+                        Some(stui_runtime::native_memory::MemoryScope::Workspace),
                         Some(&id),
                     )
                     .map(|()| MemoryDelete)
@@ -3113,33 +3113,33 @@ pub(crate) struct ProjectAdapter<'a> {
 }
 
 /// Map the TUI-owned goal status onto the portable project status.
-fn portable_goal_status(status: codewhale_engine::tools::goal::GoalStatus) -> ProjectGoalStatus {
+fn portable_goal_status(status: stui_engine::tools::goal::GoalStatus) -> ProjectGoalStatus {
     match status {
-        codewhale_engine::tools::goal::GoalStatus::Active => ProjectGoalStatus::Active,
-        codewhale_engine::tools::goal::GoalStatus::Paused => ProjectGoalStatus::Paused,
-        codewhale_engine::tools::goal::GoalStatus::Complete => ProjectGoalStatus::Complete,
-        codewhale_engine::tools::goal::GoalStatus::Blocked => ProjectGoalStatus::Blocked,
+        stui_engine::tools::goal::GoalStatus::Active => ProjectGoalStatus::Active,
+        stui_engine::tools::goal::GoalStatus::Paused => ProjectGoalStatus::Paused,
+        stui_engine::tools::goal::GoalStatus::Complete => ProjectGoalStatus::Complete,
+        stui_engine::tools::goal::GoalStatus::Blocked => ProjectGoalStatus::Blocked,
     }
 }
 
 /// Map the durable session goal status onto the portable project status.
 fn portable_session_goal_status(
-    status: codewhale_engine::session_manager::SessionGoalStatus,
+    status: stui_engine::session_manager::SessionGoalStatus,
 ) -> ProjectGoalStatus {
     match status {
-        codewhale_engine::session_manager::SessionGoalStatus::Active => ProjectGoalStatus::Active,
-        codewhale_engine::session_manager::SessionGoalStatus::Paused => ProjectGoalStatus::Paused,
-        codewhale_engine::session_manager::SessionGoalStatus::Complete => {
+        stui_engine::session_manager::SessionGoalStatus::Active => ProjectGoalStatus::Active,
+        stui_engine::session_manager::SessionGoalStatus::Paused => ProjectGoalStatus::Paused,
+        stui_engine::session_manager::SessionGoalStatus::Complete => {
             ProjectGoalStatus::Complete
         }
-        codewhale_engine::session_manager::SessionGoalStatus::Blocked => ProjectGoalStatus::Blocked,
+        stui_engine::session_manager::SessionGoalStatus::Blocked => ProjectGoalStatus::Blocked,
     }
 }
 
 impl CommandProjectContext for ProjectAdapter<'_> {
     fn lsp_status(&self) -> String {
         let app = self.host.app.borrow();
-        codewhale_lsp::approval::render_status(app.lsp_config.as_ref(), &app.workspace)
+        stui_lsp::approval::render_status(app.lsp_config.as_ref(), &app.workspace)
     }
 
     fn lsp_approve(&mut self, names: &[&str]) -> Result<String, String> {
@@ -3151,17 +3151,17 @@ impl CommandProjectContext for ProjectAdapter<'_> {
             return Err("Language servers are disabled (`[lsp] enabled = false`).".to_owned());
         }
         if names.is_empty() {
-            let mut text = codewhale_lsp::approval::approval_explanation(
-                &codewhale_lsp::approval::configured_servers(config),
+            let mut text = stui_lsp::approval::approval_explanation(
+                &stui_lsp::approval::configured_servers(config),
             );
             text.push_str("\nApprove one with `/lsp approve <name>`.");
             return Ok(text);
         }
-        let specs = codewhale_lsp::approval::resolve_names(config, names)?;
+        let specs = stui_lsp::approval::resolve_names(config, names)?;
         for spec in &specs {
-            codewhale_lsp::approval::approve(&app.workspace, spec)?;
+            stui_lsp::approval::approve(&app.workspace, spec)?;
         }
-        let mut text = codewhale_lsp::approval::approval_explanation(&specs);
+        let mut text = stui_lsp::approval::approval_explanation(&specs);
         text.push_str("\nApproved for this folder. Withdraw it with `/lsp revoke <name>`.");
         Ok(text)
     }
@@ -3174,10 +3174,10 @@ impl CommandProjectContext for ProjectAdapter<'_> {
         if names.is_empty() {
             return Err("Name the server to revoke, for example `/lsp revoke rust`.".to_owned());
         }
-        let specs = codewhale_lsp::approval::resolve_names(config, names)?;
+        let specs = stui_lsp::approval::resolve_names(config, names)?;
         let mut lines = Vec::new();
         for spec in &specs {
-            let removed = codewhale_lsp::approval::revoke(&app.workspace, spec)?;
+            let removed = stui_lsp::approval::revoke(&app.workspace, spec)?;
             lines.push(if removed {
                 format!("Revoked {}; it stops at its next use.", spec.name)
             } else {
@@ -3220,8 +3220,8 @@ impl CommandProjectContext for ProjectAdapter<'_> {
 
 /// The single new skills-specific host adapter.
 ///
-/// Owns every concrete skills touch: `App` skill state, `codewhale_skills`
-/// discovery/mutation/install/recommend services, `codewhale_plugins` authority
+/// Owns every concrete skills touch: `App` skill state, `stui_skills`
+/// discovery/mutation/install/recommend services, `stui_plugins` authority
 /// verification, `SnapshotRepo`, config/network policy, and the async bridge
 /// (`tokio::task::block_in_place`). Portable handlers never name these
 /// subsystems (D3); every method returns portable contract values or safe
@@ -3251,7 +3251,7 @@ where
     match tokio::runtime::Handle::try_current() {
         Ok(handle) if handle.runtime_flavor() == tokio::runtime::RuntimeFlavor::MultiThread => {
             run_async(async move {
-                codewhale_runtime::runtime_control::owner_work(move || {
+                stui_runtime::runtime_control::owner_work(move || {
                     work().map_err(anyhow::Error::msg)
                 })
                 .await
@@ -3294,33 +3294,33 @@ pub(crate) fn read_session_file_capped(path: &Path) -> Result<String, String> {
 /// the user's network policy, size cap and registry URL, the same refusal the
 /// Skills Manager path gives.
 fn installer_settings() -> Result<(NetworkPolicy, u64, String), String> {
-    let cfg = codewhale_plugins::providers::load_config(None, None).map_err(|err| {
+    let cfg = stui_plugins::providers::load_config(None, None).map_err(|err| {
         tracing::warn!(error = %err, "skills config unavailable; refusing skill mutation");
         format!("Skill mutation refused: config could not be loaded ({err:#})")
     })?;
     let network = cfg
         .network
         .clone()
-        .map(codewhale_net::network_policy::NetworkPolicy::from)
+        .map(stui_net::network_policy::NetworkPolicy::from)
         .unwrap_or_default();
     let skills_cfg = cfg.skills.as_ref();
     let max_size = skills_cfg
         .and_then(|s| s.max_install_size_bytes)
-        .unwrap_or(codewhale_skill_install::install::DEFAULT_MAX_SIZE_BYTES);
+        .unwrap_or(stui_skill_install::install::DEFAULT_MAX_SIZE_BYTES);
     let registry_url = skills_cfg
         .and_then(|s| s.registry_url.clone())
-        .unwrap_or_else(|| codewhale_skill_install::install::DEFAULT_REGISTRY_URL.to_string());
+        .unwrap_or_else(|| stui_skill_install::install::DEFAULT_REGISTRY_URL.to_string());
     Ok((network, max_size, registry_url))
 }
 
 /// Resolve the cache destination before loading settings or entering the network bridge.
 fn sync_registry_to_cache(cache_dir: Option<PathBuf>) -> Result<SkillSyncOutcome, String> {
-    use codewhale_skill_install::install::{SkillSyncOutcome as TuiSyncOutcome, SyncResult};
+    use stui_skill_install::install::{SkillSyncOutcome as TuiSyncOutcome, SyncResult};
     let cache_dir =
         cache_dir.ok_or_else(|| "global skill mutations require a home directory".to_string())?;
     let (network, max_size, registry_url) = run_owner_blocking(installer_settings)?;
     let result = run_async(async move {
-        codewhale_skill_install::install::sync_registry(
+        stui_skill_install::install::sync_registry(
             &network,
             &registry_url,
             &cache_dir,
@@ -3389,7 +3389,7 @@ fn registry_fetch_error_hint(err: &anyhow::Error) -> Option<&'static str> {
         || msg.contains("nodename nor servname")
     {
         Some(
-            "Hint: DNS lookup failed. Check internet/DNS connectivity, or override the registry URL in [skills] of ~/.codewhale/config.toml.",
+            "Hint: DNS lookup failed. Check internet/DNS connectivity, or override the registry URL in [skills] of ~/.stui/config.toml.",
         )
     } else if msg.contains("connection refused")
         || msg.contains("connection reset")
@@ -3408,7 +3408,7 @@ fn registry_fetch_error_hint(err: &anyhow::Error) -> Option<&'static str> {
         )
     } else if msg.contains(" 404") || msg.contains("not found") {
         Some(
-            "Hint: registry URL returned 404. Verify the registry URL in [skills] of ~/.codewhale/config.toml.",
+            "Hint: registry URL returned 404. Verify the registry URL in [skills] of ~/.stui/config.toml.",
         )
     } else if msg.contains(" 401") || msg.contains(" 403") || msg.contains("forbidden") {
         Some(
@@ -3438,22 +3438,22 @@ fn format_registry_error(prefix: &str, err: &anyhow::Error) -> String {
 fn discover_visible(
     workspace: &Path,
     skills_dir: &Path,
-    skills_config: &codewhale_runtime::config::SkillsConfig,
-    plugins: Option<&codewhale_plugins::PluginRegistry>,
-) -> codewhale_skills::SkillRegistry {
-    codewhale_skills::discover_for_workspace(workspace, Some(skills_dir), skills_config, plugins)
+    skills_config: &stui_runtime::config::SkillsConfig,
+    plugins: Option<&stui_plugins::PluginRegistry>,
+) -> stui_skills::SkillRegistry {
+    stui_skills::discover_for_workspace(workspace, Some(skills_dir), skills_config, plugins)
         .into_enabled()
 }
 
 /// Map a TUI skill to its portable projection entry.
 fn portable_skill_entry(
-    skill: &codewhale_skills::Skill,
-    locale: codewhale_localization::Locale,
-    skills_config: &codewhale_runtime::config::SkillsConfig,
+    skill: &stui_skills::Skill,
+    locale: stui_localization::Locale,
+    skills_config: &stui_runtime::config::SkillsConfig,
 ) -> SkillEntry {
     let source = match &skill.source {
-        codewhale_skills::SkillSource::Native => SkillSourceKind::Native,
-        codewhale_skills::SkillSource::Plugin {
+        stui_skills::SkillSource::Native => SkillSourceKind::Native,
+        stui_skills::SkillSource::Plugin {
             plugin_id,
             plugin_name,
             ..
@@ -3463,24 +3463,24 @@ fn portable_skill_entry(
         },
     };
     let path = match &skill.source {
-        codewhale_skills::SkillSource::Native => Some(skill.path.display().to_string()),
-        codewhale_skills::SkillSource::Plugin { .. } => None,
+        stui_skills::SkillSource::Native => Some(skill.path.display().to_string()),
+        stui_skills::SkillSource::Plugin { .. } => None,
     };
-    let bundled_tier = codewhale_skills::bundled_skill_tier(&skill.name).map(|tier| match tier {
-        codewhale_skills::BundledSkillTier::CoreAgentic => SkillBundledTier::CoreAgentic,
-        codewhale_skills::BundledSkillTier::FormatTooling => SkillBundledTier::FormatTooling,
+    let bundled_tier = stui_skills::bundled_skill_tier(&skill.name).map(|tier| match tier {
+        stui_skills::BundledSkillTier::CoreAgentic => SkillBundledTier::CoreAgentic,
+        stui_skills::BundledSkillTier::FormatTooling => SkillBundledTier::FormatTooling,
     });
     SkillEntry {
         name: skill.name.clone(),
         description: skill.description_for_locale(locale.tag()).to_string(),
-        index_note: codewhale_skills::description_index_cap_if_shortened(
+        index_note: stui_skills::description_index_cap_if_shortened(
             skill.description_for_locale(locale.tag()),
             skills_config,
         )
         .map(|cap| {
-            codewhale_localization::tr(
+            stui_localization::tr(
                 locale,
-                codewhale_localization::MessageId::SkillsIndexDescriptionLimit,
+                stui_localization::MessageId::SkillsIndexDescriptionLimit,
             )
             .replace("{limit}", &cap.to_string())
         }),
@@ -3492,9 +3492,9 @@ fn portable_skill_entry(
 
 /// Map a TUI mutation receipt to its portable receipt.
 fn portable_mutation_receipt(
-    receipt: &codewhale_skills::mutation::SkillMutationReceipt,
+    receipt: &stui_skills::mutation::SkillMutationReceipt,
 ) -> SkillMutationReceipt {
-    use codewhale_skills::mutation::SkillMutationOutcome as TuiOutcome;
+    use stui_skills::mutation::SkillMutationOutcome as TuiOutcome;
     let outcome = match &receipt.outcome {
         TuiOutcome::Installed => SkillMutationOutcome::Installed,
         TuiOutcome::Updated => SkillMutationOutcome::Updated,
@@ -3516,8 +3516,8 @@ fn portable_mutation_receipt(
 /// Map a portable target scope to the TUI scope.
 fn portable_scope(
     scope: Option<SkillTargetScope>,
-) -> Option<codewhale_skills::mutation::SkillTargetScope> {
-    use codewhale_skills::mutation::SkillTargetScope as TuiScope;
+) -> Option<stui_skills::mutation::SkillTargetScope> {
+    use stui_skills::mutation::SkillTargetScope as TuiScope;
     scope.map(|s| match s {
         SkillTargetScope::Project => TuiScope::Project,
         SkillTargetScope::Global => TuiScope::Global,
@@ -3526,7 +3526,7 @@ fn portable_scope(
 
 /// Map a curated registry document to portable entries.
 fn portable_registry_entries(
-    doc: &codewhale_skill_install::install::RegistryDocument,
+    doc: &stui_skill_install::install::RegistryDocument,
 ) -> Vec<RemoteSkillEntry> {
     doc.skills
         .iter()
@@ -3544,7 +3544,7 @@ fn portable_registry_entries(
 fn needs_approval_message(host: &str) -> String {
     format!(
         "Network policy requires approval for {host}.\n\
-         Add it to your allow list with `/network allow {host}` (or set [network].default = \"allow\" in ~/.codewhale/config.toml), then retry."
+         Add it to your allow list with `/network allow {host}` (or set [network].default = \"allow\" in ~/.stui/config.toml), then retry."
     )
 }
 
@@ -3553,7 +3553,7 @@ fn needs_approval_message(host: &str) -> String {
 fn network_denied_message(host: &str) -> String {
     format!(
         "Network policy denied access to {host}.\n\
-         Remove the deny entry from ~/.codewhale/config.toml under [network] or contact your administrator."
+         Remove the deny entry from ~/.stui/config.toml under [network] or contact your administrator."
     )
 }
 
@@ -3561,18 +3561,18 @@ impl CommandSkillGroupContext for SkillGroupAdapter<'_> {
     fn skill_registry_projection(&self) -> SkillRegistryProjection {
         let (workspace, skills_dir, skills_config, locale, plugin_view, mode_label, dirs) = {
             let app = self.host.app.borrow();
-            let mode = codewhale_skills::SkillDiscoveryMode::from_config(&app.skills_config);
-            let dirs = codewhale_skills::skill_directories_for_workspace_and_dir(
+            let mode = stui_skills::SkillDiscoveryMode::from_config(&app.skills_config);
+            let dirs = stui_skills::skill_directories_for_workspace_and_dir(
                 &app.workspace,
                 &app.skills_dir,
                 mode,
             );
             let mode_label = match mode {
-                codewhale_skills::SkillDiscoveryMode::Compatible => "compatible",
-                codewhale_skills::SkillDiscoveryMode::CompatibleWithFlatWorkspace => {
+                stui_skills::SkillDiscoveryMode::Compatible => "compatible",
+                stui_skills::SkillDiscoveryMode::CompatibleWithFlatWorkspace => {
                     "compatible (flat workspace enabled)"
                 }
-                codewhale_skills::SkillDiscoveryMode::CodeWhaleOnly => "codewhale-only",
+                stui_skills::SkillDiscoveryMode::StuiOnly => "stui-only",
             };
             (
                 app.workspace.clone(),
@@ -3595,7 +3595,7 @@ impl CommandSkillGroupContext for SkillGroupAdapter<'_> {
                 &skills_config,
                 Some(plugin_view.as_ref()),
             );
-            let bundled_status = codewhale_skills::bundled_skills_status(&skills_config, &registry)
+            let bundled_status = stui_skills::bundled_skills_status(&skills_config, &registry)
                 .map(|status| status.inspection())
                 .unwrap_or_default();
             let entries = registry
@@ -3700,15 +3700,15 @@ impl CommandSkillGroupContext for SkillGroupAdapter<'_> {
         scope: Option<SkillTargetScope>,
         spec: &str,
     ) -> Result<SkillMutationReceipt, String> {
-        use codewhale_skills::mutation::{MutationContext, SkillMutationRequest};
-        let source = match codewhale_skill_install::install::InstallSource::parse(spec) {
+        use stui_skills::mutation::{MutationContext, SkillMutationRequest};
+        let source = match stui_skill_install::install::InstallSource::parse(spec) {
             Ok(source) => source,
             Err(err) => return Err(format!("Invalid install source: {err}")),
         };
         let target =
-            portable_scope(scope).unwrap_or(codewhale_skills::mutation::SkillTargetScope::Global);
+            portable_scope(scope).unwrap_or(stui_skills::mutation::SkillTargetScope::Global);
         let workspace = self.host.app.borrow().workspace.clone();
-        let home = codewhale_paths::user_home();
+        let home = stui_paths::user_home();
         let (network, max_size, registry_url) = run_owner_blocking(installer_settings)?;
         let outcome = run_async(async move {
             let ctx = MutationContext {
@@ -3719,7 +3719,7 @@ impl CommandSkillGroupContext for SkillGroupAdapter<'_> {
                 max_size,
                 registry_url: &registry_url,
             };
-            codewhale_skills::mutation::execute(
+            stui_skills::mutation::execute(
                 SkillMutationRequest::InstallRemote { source, target },
                 &ctx,
             )
@@ -3736,9 +3736,9 @@ impl CommandSkillGroupContext for SkillGroupAdapter<'_> {
         scope: Option<SkillTargetScope>,
         name: &str,
     ) -> Result<SkillMutationReceipt, String> {
-        use codewhale_skills::mutation::{MutationContext, SkillMutationRequest};
+        use stui_skills::mutation::{MutationContext, SkillMutationRequest};
         let workspace = self.host.app.borrow().workspace.clone();
-        let home = codewhale_paths::user_home();
+        let home = stui_paths::user_home();
         let (network, max_size, registry_url) = run_owner_blocking(installer_settings)?;
         let owned_name = name.to_string();
         let scope = portable_scope(scope);
@@ -3751,7 +3751,7 @@ impl CommandSkillGroupContext for SkillGroupAdapter<'_> {
                 max_size,
                 registry_url: &registry_url,
             };
-            codewhale_skills::mutation::execute(
+            stui_skills::mutation::execute(
                 SkillMutationRequest::UpdateByName {
                     name: owned_name,
                     scope,
@@ -3772,9 +3772,9 @@ impl CommandSkillGroupContext for SkillGroupAdapter<'_> {
         scope: Option<SkillTargetScope>,
         name: &str,
     ) -> Result<SkillMutationReceipt, String> {
-        use codewhale_skills::mutation::{MutationContext, SkillMutationRequest};
+        use stui_skills::mutation::{MutationContext, SkillMutationRequest};
         let workspace = self.host.app.borrow().workspace.clone();
-        let home = codewhale_paths::user_home();
+        let home = stui_paths::user_home();
         let request = SkillMutationRequest::RemoveByName {
             name: name.to_string(),
             scope: portable_scope(scope),
@@ -3790,7 +3790,7 @@ impl CommandSkillGroupContext for SkillGroupAdapter<'_> {
                 max_size,
                 registry_url: &registry_url,
             };
-            codewhale_skills::mutation::execute_sync(request, &ctx)
+            stui_skills::mutation::execute_sync(request, &ctx)
                 .map(|receipt| portable_mutation_receipt(&receipt))
                 .map_err(|err| format!("Uninstall failed: {err:#}"))
         })
@@ -3801,9 +3801,9 @@ impl CommandSkillGroupContext for SkillGroupAdapter<'_> {
         scope: Option<SkillTargetScope>,
         name: &str,
     ) -> Result<SkillMutationReceipt, String> {
-        use codewhale_skills::mutation::{MutationContext, SkillMutationRequest};
+        use stui_skills::mutation::{MutationContext, SkillMutationRequest};
         let workspace = self.host.app.borrow().workspace.clone();
-        let home = codewhale_paths::user_home();
+        let home = stui_paths::user_home();
         let request = SkillMutationRequest::TrustByName {
             name: name.to_string(),
             scope: portable_scope(scope),
@@ -3819,7 +3819,7 @@ impl CommandSkillGroupContext for SkillGroupAdapter<'_> {
                 max_size,
                 registry_url: &registry_url,
             };
-            codewhale_skills::mutation::execute_sync(request, &ctx)
+            stui_skills::mutation::execute_sync(request, &ctx)
                 .map(|receipt| portable_mutation_receipt(&receipt))
                 .map_err(|err| format!("Trust failed: {err:#}"))
         })
@@ -3828,18 +3828,18 @@ impl CommandSkillGroupContext for SkillGroupAdapter<'_> {
     fn fetch_remote_registry(&mut self) -> Result<RemoteRegistryOutcome, String> {
         let (network, _max_size, registry_url) = run_owner_blocking(installer_settings)?;
         let registry = run_async(async move {
-            codewhale_skill_install::install::fetch_registry(&network, &registry_url).await
+            stui_skill_install::install::fetch_registry(&network, &registry_url).await
         });
         match registry {
-            Ok(codewhale_skill_install::install::RegistryFetchResult::Loaded(doc)) => {
+            Ok(stui_skill_install::install::RegistryFetchResult::Loaded(doc)) => {
                 Ok(RemoteRegistryOutcome::Loaded {
                     entries: portable_registry_entries(&doc),
                 })
             }
-            Ok(codewhale_skill_install::install::RegistryFetchResult::NeedsApproval(host)) => {
+            Ok(stui_skill_install::install::RegistryFetchResult::NeedsApproval(host)) => {
                 Ok(RemoteRegistryOutcome::NeedsApproval(host))
             }
-            Ok(codewhale_skill_install::install::RegistryFetchResult::Denied(host)) => {
+            Ok(stui_skill_install::install::RegistryFetchResult::Denied(host)) => {
                 Ok(RemoteRegistryOutcome::Denied(host))
             }
             Err(err) => Err(format_registry_error("Failed to fetch registry", &err)),
@@ -3849,12 +3849,12 @@ impl CommandSkillGroupContext for SkillGroupAdapter<'_> {
     fn recommend_skills(&mut self, task: &str) -> Result<Vec<SkillRecommendation>, String> {
         let (network, _max_size, registry_url) = run_owner_blocking(installer_settings)?;
         let registry = run_async(async move {
-            codewhale_skill_install::install::fetch_registry(&network, &registry_url).await
+            stui_skill_install::install::fetch_registry(&network, &registry_url).await
         });
         match registry {
-            Ok(codewhale_skill_install::install::RegistryFetchResult::Loaded(doc)) => {
+            Ok(stui_skill_install::install::RegistryFetchResult::Loaded(doc)) => {
                 let recommendations =
-                    codewhale_skill_install::recommend::recommend_remote_skills(task, &doc, 3);
+                    stui_skill_install::recommend::recommend_remote_skills(task, &doc, 3);
                 Ok(recommendations
                     .into_iter()
                     .map(|recommendation| SkillRecommendation {
@@ -3864,10 +3864,10 @@ impl CommandSkillGroupContext for SkillGroupAdapter<'_> {
                     })
                     .collect())
             }
-            Ok(codewhale_skill_install::install::RegistryFetchResult::NeedsApproval(host)) => {
+            Ok(stui_skill_install::install::RegistryFetchResult::NeedsApproval(host)) => {
                 Err(needs_approval_message(&host))
             }
-            Ok(codewhale_skill_install::install::RegistryFetchResult::Denied(host)) => {
+            Ok(stui_skill_install::install::RegistryFetchResult::Denied(host)) => {
                 Err(network_denied_message(&host))
             }
             Err(err) => Err(format_registry_error("Failed to fetch registry", &err)),
@@ -3875,22 +3875,22 @@ impl CommandSkillGroupContext for SkillGroupAdapter<'_> {
     }
 
     fn sync_registry(&mut self) -> Result<SkillSyncOutcome, String> {
-        sync_registry_to_cache(codewhale_skill_install::install::default_cache_skills_dir())
+        sync_registry_to_cache(stui_skill_install::install::default_cache_skills_dir())
     }
 
     fn run_review(&mut self) -> Result<ReviewOutcome, String> {
         let skills_dir = self.host.app.borrow().skills_dir.clone();
-        let global_dir = codewhale_skills::default_skills_dir();
+        let global_dir = stui_skills::default_skills_dir();
         let scan_dir = skills_dir.clone();
         let scan_global_dir = global_dir.clone();
         let (warnings, skill) = run_owner_blocking(move || {
-            let registry = codewhale_skills::SkillRegistry::discover(&scan_dir).into_enabled();
+            let registry = stui_skills::SkillRegistry::discover(&scan_dir).into_enabled();
             let mut warnings: Vec<String> = registry.warnings().to_vec();
             let mut skill = registry.get("review").cloned();
 
             if skill.is_none() && scan_global_dir != scan_dir {
                 let registry =
-                    codewhale_skills::SkillRegistry::discover(&scan_global_dir).into_enabled();
+                    stui_skills::SkillRegistry::discover(&scan_global_dir).into_enabled();
                 if warnings.is_empty() {
                     warnings = registry.warnings().to_vec();
                 } else if !registry.warnings().is_empty() {
@@ -3937,7 +3937,7 @@ impl CommandSkillGroupContext for SkillGroupAdapter<'_> {
         let workspace = self.host.app.borrow().workspace.clone();
         run_owner_blocking(move || {
             let repo =
-                codewhale_snapshot::SnapshotRepo::open_or_init(&workspace).map_err(|err| {
+                stui_snapshot::SnapshotRepo::open_or_init(&workspace).map_err(|err| {
                     format!(
                         "Snapshot repo unavailable for {}: {err}",
                         workspace.display(),
@@ -3966,7 +3966,7 @@ impl CommandSkillGroupContext for SkillGroupAdapter<'_> {
         let workspace = self.host.app.borrow().workspace.clone();
         let id = id.to_owned();
         let restore = move || {
-            let repo = match codewhale_snapshot::SnapshotRepo::open_or_init(&workspace) {
+            let repo = match stui_snapshot::SnapshotRepo::open_or_init(&workspace) {
                 Ok(repo) => repo,
                 Err(err) => {
                     return Err(format!(
@@ -3975,7 +3975,7 @@ impl CommandSkillGroupContext for SkillGroupAdapter<'_> {
                     ));
                 }
             };
-            let id = codewhale_snapshot::SnapshotId::parse(&id)
+            let id = stui_snapshot::SnapshotId::parse(&id)
                 .map_err(|err| format!("Restore failed: {err}"))?;
             repo.restore(&id)
                 .map_err(|err| format!("Restore failed: {err}"))
@@ -4030,14 +4030,14 @@ pub(crate) struct PluginAdapter<'a> {
 
 /// Convert a TUI-owned diagnostic to the portable contract diagnostic.
 fn portable_diagnostic(
-    diagnostic: &codewhale_plugins::types::PluginDiagnostic,
+    diagnostic: &stui_plugins::types::PluginDiagnostic,
 ) -> PluginDiagnostic {
     PluginDiagnostic {
         level: match diagnostic.level {
-            codewhale_plugins::types::PluginDiagnosticLevel::Warning => {
+            stui_plugins::types::PluginDiagnosticLevel::Warning => {
                 PluginDiagnosticLevel::Warning
             }
-            codewhale_plugins::types::PluginDiagnosticLevel::Error => PluginDiagnosticLevel::Error,
+            stui_plugins::types::PluginDiagnosticLevel::Error => PluginDiagnosticLevel::Error,
         },
         code: diagnostic.code.to_string(),
         message: diagnostic.message.clone(),
@@ -4047,14 +4047,14 @@ fn portable_diagnostic(
 
 /// Convert a TUI marketplace diagnostic into the portable contract diagnostic.
 fn portable_marketplace_diagnostic(
-    diagnostic: &codewhale_plugins::marketplace::types::MarketplaceDiagnostic,
+    diagnostic: &stui_plugins::marketplace::types::MarketplaceDiagnostic,
 ) -> PluginDiagnostic {
     PluginDiagnostic {
         level: match diagnostic.level {
-            codewhale_plugins::types::PluginDiagnosticLevel::Warning => {
+            stui_plugins::types::PluginDiagnosticLevel::Warning => {
                 PluginDiagnosticLevel::Warning
             }
-            codewhale_plugins::types::PluginDiagnosticLevel::Error => PluginDiagnosticLevel::Error,
+            stui_plugins::types::PluginDiagnosticLevel::Error => PluginDiagnosticLevel::Error,
         },
         code: diagnostic.code.clone(),
         message: diagnostic.message.clone(),
@@ -4063,12 +4063,12 @@ fn portable_marketplace_diagnostic(
 }
 
 /// Localize who approved a plugin using the same English phrases as
-/// `codewhale_plugins::host_services::approver_label`.
+/// `stui_plugins::host_services::approver_label`.
 pub(crate) fn localized_approver_label(
     locale: Locale,
-    approver: Option<&codewhale_plugins::host_services::PluginApprover>,
+    approver: Option<&stui_plugins::host_services::PluginApprover>,
 ) -> String {
-    use codewhale_plugins::host_services::{AgentPosture, PluginApprover};
+    use stui_plugins::host_services::{AgentPosture, PluginApprover};
     let id = match approver {
         Some(PluginApprover::Person { .. }) => MessageId::CmdPluginAuditApprovedByYou,
         Some(PluginApprover::Agent(agent)) => match agent.posture {
@@ -4085,9 +4085,9 @@ pub(crate) fn localized_approver_label(
 /// Localize who turned a plugin on.
 pub(crate) fn localized_turned_on_by_label(
     locale: Locale,
-    approver: Option<&codewhale_plugins::host_services::PluginApprover>,
+    approver: Option<&stui_plugins::host_services::PluginApprover>,
 ) -> String {
-    use codewhale_plugins::host_services::{AgentPosture, PluginApprover};
+    use stui_plugins::host_services::{AgentPosture, PluginApprover};
     let id = match approver {
         Some(PluginApprover::Person { .. }) => MessageId::CmdPluginAuditTurnedOnByYou,
         Some(PluginApprover::Agent(agent)) => match agent.posture {
@@ -4103,10 +4103,10 @@ pub(crate) fn localized_turned_on_by_label(
 
 /// Convert a TUI-owned loaded plugin into the portable list summary.
 fn portable_summary(
-    plugin: &codewhale_plugins::types::LoadedPlugin,
+    plugin: &stui_plugins::types::LoadedPlugin,
     locale: Locale,
 ) -> PluginSummary {
-    use codewhale_plugins::host_services::{
+    use stui_plugins::host_services::{
         PluginApprover, PluginCohort, cohort_of, short_review_date, workspace_folder_name,
     };
     let review_display = if plugin.trusted()
@@ -4164,7 +4164,7 @@ fn portable_summary(
     }
 }
 
-fn plugin_command_names(plugin: &codewhale_plugins::types::LoadedPlugin) -> Vec<String> {
+fn plugin_command_names(plugin: &stui_plugins::types::LoadedPlugin) -> Vec<String> {
     let mut names = std::collections::BTreeSet::new();
     for path in &plugin.components.commands {
         let entries = crate::commands::user_commands::load_command_entries_from_component(path);
@@ -4192,8 +4192,8 @@ fn plugin_command_names(plugin: &codewhale_plugins::types::LoadedPlugin) -> Vec<
     names.into_iter().collect()
 }
 
-fn plugin_profile_names(plugin: &codewhale_plugins::types::LoadedPlugin) -> Vec<String> {
-    let authority = codewhale_config::PluginAuthority {
+fn plugin_profile_names(plugin: &stui_plugins::types::LoadedPlugin) -> Vec<String> {
+    let authority = stui_config::PluginAuthority {
         plugin_id: plugin.id.clone(),
         plugin_name: plugin.name().to_string(),
         workspace: plugin.canonical_root.clone(),
@@ -4209,7 +4209,7 @@ fn plugin_profile_names(plugin: &codewhale_plugins::types::LoadedPlugin) -> Vec<
     let mut names = std::collections::BTreeSet::new();
     for path in &plugin.components.agents {
         if let Ok((profiles, issues)) =
-            codewhale_engine::fleet::profile::load_plugin_agent_profiles_from_component(
+            stui_engine::fleet::profile::load_plugin_agent_profiles_from_component(
                 path, &authority,
             )
         {
@@ -4231,7 +4231,7 @@ fn plugin_profile_names(plugin: &codewhale_plugins::types::LoadedPlugin) -> Vec<
 /// Convert one TUI MCP server config into the portable review detail.
 fn portable_mcp_server(
     name: &str,
-    server: &codewhale_mcp::config::McpServerConfig,
+    server: &stui_mcp::config::McpServerConfig,
 ) -> PluginMcpServerDetail {
     let transport = if server.url.is_some() {
         PluginMcpTransport::Http
@@ -4274,11 +4274,11 @@ fn portable_mcp_server(
 
 /// Convert a TUI-owned loaded plugin into the portable full detail.
 pub(crate) fn portable_detail(
-    plugin: &codewhale_plugins::types::LoadedPlugin,
-    registry: Option<&codewhale_plugins::PluginRegistry>,
+    plugin: &stui_plugins::types::LoadedPlugin,
+    registry: Option<&stui_plugins::PluginRegistry>,
     locale: Locale,
 ) -> PluginDetail {
-    use codewhale_plugins::host_services::{
+    use stui_plugins::host_services::{
         PluginApprover, PluginCohort, cohort_of, offered, short_review_date, workspace_folder_name,
     };
     let mcp_servers = plugin
@@ -4434,25 +4434,25 @@ pub(crate) fn portable_detail(
 
 /// Convert a TUI mutation receipt into the portable contract receipt.
 fn portable_plugin_mutation_receipt(
-    receipt: &codewhale_plugins::mutation::PluginMutationReceipt,
+    receipt: &stui_plugins::mutation::PluginMutationReceipt,
 ) -> PluginMutationReceipt {
     let outcome = match &receipt.outcome {
-        codewhale_plugins::mutation::PluginMutationOutcome::Installed => {
+        stui_plugins::mutation::PluginMutationOutcome::Installed => {
             PluginMutationOutcome::Installed
         }
-        codewhale_plugins::mutation::PluginMutationOutcome::Updated => {
+        stui_plugins::mutation::PluginMutationOutcome::Updated => {
             PluginMutationOutcome::Updated
         }
-        codewhale_plugins::mutation::PluginMutationOutcome::NoChange => {
+        stui_plugins::mutation::PluginMutationOutcome::NoChange => {
             PluginMutationOutcome::NoChange
         }
-        codewhale_plugins::mutation::PluginMutationOutcome::Uninstalled => {
+        stui_plugins::mutation::PluginMutationOutcome::Uninstalled => {
             PluginMutationOutcome::Uninstalled
         }
-        codewhale_plugins::mutation::PluginMutationOutcome::NeedsApproval(host) => {
+        stui_plugins::mutation::PluginMutationOutcome::NeedsApproval(host) => {
             PluginMutationOutcome::NeedsApproval(host.clone())
         }
-        codewhale_plugins::mutation::PluginMutationOutcome::NetworkDenied(host) => {
+        stui_plugins::mutation::PluginMutationOutcome::NetworkDenied(host) => {
             PluginMutationOutcome::NetworkDenied(host.clone())
         }
     };
@@ -4467,7 +4467,7 @@ fn portable_plugin_mutation_receipt(
 
 /// Convert a TUI export receipt into the portable contract receipt.
 fn portable_export_receipt(
-    receipt: &codewhale_plugins::export::PluginExportReceipt,
+    receipt: &stui_plugins::export::PluginExportReceipt,
 ) -> PluginExportReceipt {
     PluginExportReceipt {
         exported_name: receipt.exported_name.clone(),
@@ -4482,15 +4482,15 @@ fn portable_export_receipt(
 /// Convert one TUI legacy tool entry into the portable value.
 fn portable_legacy_tool(
     path: &Path,
-    metadata: &codewhale_engine::tools::plugin::PluginMetadata,
+    metadata: &stui_engine::tools::plugin::PluginMetadata,
 ) -> PluginLegacyTool {
     PluginLegacyTool {
         name: metadata.name.clone(),
         description: metadata.description.clone(),
         approval: match metadata.approval {
-            codewhale_engine::tools::spec::ApprovalRequirement::Auto => "auto",
-            codewhale_engine::tools::spec::ApprovalRequirement::Suggest => "suggest",
-            codewhale_engine::tools::spec::ApprovalRequirement::Required => "required",
+            stui_engine::tools::spec::ApprovalRequirement::Auto => "auto",
+            stui_engine::tools::spec::ApprovalRequirement::Suggest => "suggest",
+            stui_engine::tools::spec::ApprovalRequirement::Required => "required",
         }
         .to_string(),
         input_schema: Some(
@@ -4502,11 +4502,11 @@ fn portable_legacy_tool(
 
 /// Convert one TUI marketplace candidate into the portable value.
 fn portable_marketplace_candidate(
-    entry: &codewhale_plugins::marketplace::store::StoredMarketplaceCatalog,
-    candidate: &codewhale_plugins::marketplace::types::MarketplaceCandidate,
-    registry: &codewhale_plugins::PluginRegistry,
+    entry: &stui_plugins::marketplace::store::StoredMarketplaceCatalog,
+    candidate: &stui_plugins::marketplace::types::MarketplaceCandidate,
+    registry: &stui_plugins::PluginRegistry,
 ) -> PluginMarketplaceCandidate {
-    use codewhale_plugins::marketplace::document::{
+    use stui_plugins::marketplace::document::{
         CatalogInstallResolution, resolve_candidate_install,
     };
     let install_plan = match resolve_candidate_install(entry, candidate, registry) {
@@ -4556,8 +4556,8 @@ fn portable_marketplace_candidate(
 
 /// Convert one stored TUI marketplace catalog (with its source path).
 fn portable_marketplace_catalog_with_source(
-    entry: &codewhale_plugins::marketplace::store::StoredMarketplaceCatalog,
-    registry: &codewhale_plugins::PluginRegistry,
+    entry: &stui_plugins::marketplace::store::StoredMarketplaceCatalog,
+    registry: &stui_plugins::PluginRegistry,
 ) -> PluginMarketplaceCatalog {
     let catalog = &entry.catalog;
     PluginMarketplaceCatalog {
@@ -4595,7 +4595,7 @@ fn scan_managed_plugins_portable(
     use std::path::PathBuf;
 
     const MAX_MANAGED_CHILDREN: usize = 128;
-    const KIMI_PLUGIN_JSON_NAME: &str = codewhale_plugins::agent_plugin::KIMI_PLUGIN_JSON_NAME;
+    const KIMI_PLUGIN_JSON_NAME: &str = stui_plugins::agent_plugin::KIMI_PLUGIN_JSON_NAME;
 
     struct Candidate {
         name: String,
@@ -4617,7 +4617,7 @@ fn scan_managed_plugins_portable(
                 error
             )
         })?;
-        if codewhale_util::path_identity::metadata_is_link_or_reparse(&metadata)
+        if stui_util::path_identity::metadata_is_link_or_reparse(&metadata)
             || !metadata.is_file()
         {
             return Err(format!(
@@ -4626,7 +4626,7 @@ fn scan_managed_plugins_portable(
             ));
         }
         let validated =
-            codewhale_plugins::manifest::PluginManifest::validate_from_path(&manifest_path)
+            stui_plugins::manifest::PluginManifest::validate_from_path(&manifest_path)
                 .map_err(|error| {
                     format!(
                         "Kimi manifest invalid at {}: {error}",
@@ -4655,10 +4655,10 @@ fn scan_managed_plugins_portable(
 
     let home = match home_override {
         Some(home) => home.to_path_buf(),
-        None => codewhale_paths::user_home().ok_or_else(|| {
+        None => stui_paths::user_home().ok_or_else(|| {
             tr(
-                codewhale_localization::Locale::En,
-                codewhale_localization::MessageId::PluginKimiHomeMissing,
+                stui_localization::Locale::En,
+                stui_localization::MessageId::PluginKimiHomeMissing,
             )
             .into_owned()
             .to_string()
@@ -4681,21 +4681,21 @@ fn scan_managed_plugins_portable(
             );
             let error_text = escape_review_text(&error.to_string(), ReviewTextContext::Prose);
             return Err(tr(
-                codewhale_localization::Locale::En,
-                codewhale_localization::MessageId::PluginKimiRootInspectFailed,
+                stui_localization::Locale::En,
+                stui_localization::MessageId::PluginKimiRootInspectFailed,
             )
             .replace("{root}", &root_text)
             .replace("{error}", &error_text));
         }
     };
-    if codewhale_util::path_identity::metadata_is_link_or_reparse(&metadata) || !metadata.is_dir() {
+    if stui_util::path_identity::metadata_is_link_or_reparse(&metadata) || !metadata.is_dir() {
         let root_text = escape_review_text(
             &configured_root.display().to_string(),
             ReviewTextContext::Prose,
         );
         return Err(tr(
-            codewhale_localization::Locale::En,
-            codewhale_localization::MessageId::PluginKimiRootMustBeDirectory,
+            stui_localization::Locale::En,
+            stui_localization::MessageId::PluginKimiRootMustBeDirectory,
         )
         .replace("{root}", &root_text));
     }
@@ -4706,8 +4706,8 @@ fn scan_managed_plugins_portable(
         );
         let error_text = escape_review_text(&error.to_string(), ReviewTextContext::Prose);
         tr(
-            codewhale_localization::Locale::En,
-            codewhale_localization::MessageId::PluginKimiRootCanonicalizeFailed,
+            stui_localization::Locale::En,
+            stui_localization::MessageId::PluginKimiRootCanonicalizeFailed,
         )
         .replace("{root}", &root_text)
         .replace("{error}", &error_text)
@@ -4720,8 +4720,8 @@ fn scan_managed_plugins_portable(
             );
             let error_text = escape_review_text(&error.to_string(), ReviewTextContext::Prose);
             tr(
-                codewhale_localization::Locale::En,
-                codewhale_localization::MessageId::PluginKimiRootListFailed,
+                stui_localization::Locale::En,
+                stui_localization::MessageId::PluginKimiRootListFailed,
             )
             .replace("{root}", &root_text)
             .replace("{error}", &error_text)
@@ -4730,15 +4730,15 @@ fn scan_managed_plugins_portable(
         .map_err(|error| {
             let error_text = escape_review_text(&error.to_string(), ReviewTextContext::Prose);
             tr(
-                codewhale_localization::Locale::En,
-                codewhale_localization::MessageId::PluginKimiEntryReadFailed,
+                stui_localization::Locale::En,
+                stui_localization::MessageId::PluginKimiEntryReadFailed,
             )
             .replace("{error}", &error_text)
         })?;
     if entries.len() > MAX_MANAGED_CHILDREN {
         return Err(tr(
-            codewhale_localization::Locale::En,
-            codewhale_localization::MessageId::PluginKimiEntryLimit,
+            stui_localization::Locale::En,
+            stui_localization::MessageId::PluginKimiEntryLimit,
         )
         .replace("{count}", &entries.len().to_string())
         .replace("{max}", &MAX_MANAGED_CHILDREN.to_string()));
@@ -4757,8 +4757,8 @@ fn scan_managed_plugins_portable(
                 let error_text = escape_review_text(&error.to_string(), ReviewTextContext::Prose);
                 rejected.push(
                     tr(
-                        codewhale_localization::Locale::En,
-                        codewhale_localization::MessageId::PluginKimiEntryInspectFailed,
+                        stui_localization::Locale::En,
+                        stui_localization::MessageId::PluginKimiEntryInspectFailed,
                     )
                     .replace("{path}", &path_text)
                     .replace("{error}", &error_text),
@@ -4766,12 +4766,12 @@ fn scan_managed_plugins_portable(
                 continue;
             }
         };
-        if codewhale_util::path_identity::metadata_is_link_or_reparse(&metadata) {
+        if stui_util::path_identity::metadata_is_link_or_reparse(&metadata) {
             let path_text = escape_review_path(&path, ReviewTextContext::Prose);
             rejected.push(
                 tr(
-                    codewhale_localization::Locale::En,
-                    codewhale_localization::MessageId::PluginKimiEntryLinksRefused,
+                    stui_localization::Locale::En,
+                    stui_localization::MessageId::PluginKimiEntryLinksRefused,
                 )
                 .replace("{path}", &path_text),
             );
@@ -4791,8 +4791,8 @@ fn scan_managed_plugins_portable(
                 );
                 rejected.push(
                     tr(
-                        codewhale_localization::Locale::En,
-                        codewhale_localization::MessageId::PluginKimiEntryOutsideRoot,
+                        stui_localization::Locale::En,
+                        stui_localization::MessageId::PluginKimiEntryOutsideRoot,
                     )
                     .replace("{path}", &path_text)
                     .replace("{canonical_path}", &canonical_text),
@@ -4805,8 +4805,8 @@ fn scan_managed_plugins_portable(
                 let error_text = escape_review_text(&error.to_string(), ReviewTextContext::Prose);
                 rejected.push(
                     tr(
-                        codewhale_localization::Locale::En,
-                        codewhale_localization::MessageId::PluginKimiEntryCanonicalizeFailed,
+                        stui_localization::Locale::En,
+                        stui_localization::MessageId::PluginKimiEntryCanonicalizeFailed,
                     )
                     .replace("{path}", &path_text)
                     .replace("{error}", &error_text),
@@ -4872,7 +4872,7 @@ impl CommandPluginContext for PluginAdapter<'_> {
         let mut commands: std::collections::BTreeSet<String> =
             detail.commands.into_iter().collect();
         for entry in
-            codewhale_engine::extension_host::live_commands_for_plugins(&app.plugin_registry)
+            stui_engine::extension_host::live_commands_for_plugins(&app.plugin_registry)
         {
             if entry.authority.plugin_id == plugin.id {
                 commands.insert(format!("/{}", entry.registration.name.to_ascii_lowercase()));
@@ -4882,11 +4882,11 @@ impl CommandPluginContext for PluginAdapter<'_> {
         let mut profiles: std::collections::BTreeSet<String> =
             detail.profiles.into_iter().collect();
         for (preset, authority) in
-            codewhale_engine::extension_host::native_presets_for_plugins(&app.plugin_registry)
+            stui_engine::extension_host::native_presets_for_plugins(&app.plugin_registry)
         {
             if authority.plugin_id == plugin.id {
                 let label =
-                    codewhale_plugins::native_presets::metadata(&app.plugin_registry, &preset)
+                    stui_plugins::native_presets::metadata(&app.plugin_registry, &preset)
                         .map(|data| data.name.unwrap_or(data.id))
                         .unwrap_or_else(|| preset.entry.path.clone());
                 profiles.insert(label);
@@ -4931,7 +4931,7 @@ impl CommandPluginContext for PluginAdapter<'_> {
     fn reload_nudge(&mut self) -> Option<String> {
         let mut app = self.host.app.borrow_mut();
         let registry = app.plugin_registry.clone();
-        codewhale_plugins::plugin_reload_nudge(
+        stui_plugins::plugin_reload_nudge(
             registry.as_ref(),
             &mut app.plugin_reload_nudge_stamp,
         )
@@ -4953,26 +4953,26 @@ impl CommandPluginContext for PluginAdapter<'_> {
             return Err("Usage: /plugin suggest <task of at least 3 characters>".to_string());
         }
         let app = self.host.app.borrow();
-        let marketplace = codewhale_plugins::recommend::load_marketplace_candidates(
+        let marketplace = stui_plugins::recommend::load_marketplace_candidates(
             app.plugin_registry.state_path(),
         );
-        let recommendations = codewhale_plugins::recommend::recommend_plugins_for_task(
+        let recommendations = stui_plugins::recommend::recommend_plugins_for_task(
             task,
             app.plugin_registry.as_ref(),
             &marketplace,
-            codewhale_plugins::recommend::RecommendOptions::default(),
+            stui_plugins::recommend::RecommendOptions::default(),
         );
         Ok(recommendations
             .into_iter()
             .map(|recommendation| {
                 let description = match &recommendation.source {
-                    codewhale_plugins::recommend::PluginMatchSource::Installed { id } => app
+                    stui_plugins::recommend::PluginMatchSource::Installed { id } => app
                         .plugin_registry
                         .get(id)
                         .and_then(|plugin| plugin.manifest.plugin.description.clone())
                         .filter(|description| !description.trim().is_empty())
                         .unwrap_or_else(|| "No description provided.".to_string()),
-                    codewhale_plugins::recommend::PluginMatchSource::Marketplace { catalog_id } => {
+                    stui_plugins::recommend::PluginMatchSource::Marketplace { catalog_id } => {
                         marketplace
                             .iter()
                             .find(|candidate| {
@@ -4985,12 +4985,12 @@ impl CommandPluginContext for PluginAdapter<'_> {
                     }
                 };
                 let state_label = match &recommendation.source {
-                    codewhale_plugins::recommend::PluginMatchSource::Installed { id } => app
+                    stui_plugins::recommend::PluginMatchSource::Installed { id } => app
                         .plugin_registry
                         .get(id)
                         .map(|plugin| plugin.state_label().to_string())
                         .unwrap_or_else(|| "installed".to_string()),
-                    codewhale_plugins::recommend::PluginMatchSource::Marketplace { .. } => {
+                    stui_plugins::recommend::PluginMatchSource::Marketplace { .. } => {
                         "not installed".to_string()
                     }
                 };
@@ -5010,7 +5010,7 @@ impl CommandPluginContext for PluginAdapter<'_> {
             let app = self.host.app.borrow();
             app.plugin_registry
                 .get(selector)
-                .map(codewhale_plugins::types::LoadedPlugin::review_token)
+                .map(stui_plugins::types::LoadedPlugin::review_token)
                 .ok_or_else(|| format!("no plugin named {selector}"))?
         };
         if token != expected {
@@ -5088,8 +5088,8 @@ impl CommandPluginContext for PluginAdapter<'_> {
         source: &str,
         expected_content_hash: Option<&str>,
     ) -> Result<PluginMutationReceipt, String> {
-        use codewhale_plugins::install::PluginInstallSource;
-        use codewhale_plugins::mutation::{
+        use stui_plugins::install::PluginInstallSource;
+        use stui_plugins::mutation::{
             PluginMutationContext, PluginMutationOutcome, PluginMutationRequest,
         };
 
@@ -5107,7 +5107,7 @@ impl CommandPluginContext for PluginAdapter<'_> {
         let outcome = run_async(async move {
             let ctx = PluginMutationContext {
                 network: &network,
-                max_size: codewhale_plugins::install::DEFAULT_MAX_SIZE_BYTES,
+                max_size: stui_plugins::install::DEFAULT_MAX_SIZE_BYTES,
             };
             let request = match expected_for_request {
                 Some(expected_content_hash) => PluginMutationRequest::InstallExact {
@@ -5118,7 +5118,7 @@ impl CommandPluginContext for PluginAdapter<'_> {
                     source: plugin_source,
                 },
             };
-            codewhale_plugins::mutation::execute(request, &ctx, registry).await
+            stui_plugins::mutation::execute(request, &ctx, registry).await
         });
         match outcome {
             Ok(receipt) => {
@@ -5137,7 +5137,7 @@ impl CommandPluginContext for PluginAdapter<'_> {
     }
 
     fn update(&mut self, selector: &str) -> Result<PluginMutationReceipt, String> {
-        use codewhale_plugins::mutation::{
+        use stui_plugins::mutation::{
             PluginMutationContext, PluginMutationOutcome, PluginMutationRequest,
         };
         let network = plugin_network_policy();
@@ -5147,9 +5147,9 @@ impl CommandPluginContext for PluginAdapter<'_> {
         let outcome = run_async(async move {
             let ctx = PluginMutationContext {
                 network: &network,
-                max_size: codewhale_plugins::install::DEFAULT_MAX_SIZE_BYTES,
+                max_size: stui_plugins::install::DEFAULT_MAX_SIZE_BYTES,
             };
-            codewhale_plugins::mutation::execute(
+            stui_plugins::mutation::execute(
                 PluginMutationRequest::Update {
                     selector: selector_owned,
                 },
@@ -5174,7 +5174,7 @@ impl CommandPluginContext for PluginAdapter<'_> {
     }
 
     fn uninstall(&mut self, selector: &str) -> Result<PluginMutationReceipt, String> {
-        use codewhale_plugins::mutation::{
+        use stui_plugins::mutation::{
             PluginMutationContext, PluginMutationOutcome, PluginMutationRequest,
         };
         let network = plugin_network_policy();
@@ -5184,9 +5184,9 @@ impl CommandPluginContext for PluginAdapter<'_> {
         let outcome = run_async(async move {
             let ctx = PluginMutationContext {
                 network: &network,
-                max_size: codewhale_plugins::install::DEFAULT_MAX_SIZE_BYTES,
+                max_size: stui_plugins::install::DEFAULT_MAX_SIZE_BYTES,
             };
-            codewhale_plugins::mutation::execute(
+            stui_plugins::mutation::execute(
                 PluginMutationRequest::Uninstall {
                     selector: selector_owned,
                 },
@@ -5215,11 +5215,11 @@ impl CommandPluginContext for PluginAdapter<'_> {
     fn uninstall_path(&mut self, name: &str, plugins_dir: &Path) -> Result<(), String> {
         // File-level rollback removal for a bundle whose content hash
         // mismatched; no registry resolution, rediscovery, or skill side
-        // effects (FEAT-020 D1 — the `codewhale_plugins` call stays host-side).
+        // effects (FEAT-020 D1 — the `stui_plugins` call stays host-side).
         let name = name.to_string();
         let plugins_dir = plugins_dir.to_path_buf();
         run_owner_blocking(move || {
-            codewhale_plugins::install::uninstall(&name, &plugins_dir)
+            stui_plugins::install::uninstall(&name, &plugins_dir)
                 .map_err(|error| format!("{error:#}"))
         })
     }
@@ -5247,7 +5247,7 @@ impl CommandPluginContext for PluginAdapter<'_> {
             (plugin, existing_names, target)
         };
         run_owner_blocking(move || {
-            codewhale_plugins::export::export_plugin_bundle(&plugin, &target, &existing_names)
+            stui_plugins::export::export_plugin_bundle(&plugin, &target, &existing_names)
                 .map(|receipt| portable_export_receipt(&receipt))
                 .map_err(|error| format!("Export of `{}` failed: {}", plugin.name(), error))
         })
@@ -5258,7 +5258,7 @@ impl CommandPluginContext for PluginAdapter<'_> {
             let app = self.host.app.borrow();
             app.legacy_plugin_tools_dir
                 .clone()
-                .or_else(default_codewhale_tools_dir)
+                .or_else(default_stui_tools_dir)
         };
         let Some(dir) = dir else {
             return Ok(None);
@@ -5267,7 +5267,7 @@ impl CommandPluginContext for PluginAdapter<'_> {
             if !dir.exists() {
                 return Ok(None);
             }
-            let discovered = codewhale_engine::tools::plugin::scan_plugin_dir(&dir);
+            let discovered = stui_engine::tools::plugin::scan_plugin_dir(&dir);
             let diagnostics = discovered
                 .iter()
                 .filter(|(_, metadata)| metadata.auto_approval_ignored)
@@ -5277,7 +5277,7 @@ impl CommandPluginContext for PluginAdapter<'_> {
                     message: format!(
                         "script tool '{}': {}",
                         metadata.name,
-                        codewhale_engine::tools::plugin::AUTO_APPROVAL_UNSUPPORTED
+                        stui_engine::tools::plugin::AUTO_APPROVAL_UNSUPPORTED
                     ),
                     path: Some(path.clone()),
                 })
@@ -5302,15 +5302,15 @@ impl CommandPluginContext for PluginAdapter<'_> {
     fn dsh_preview(
         &self,
         package: &Path,
-    ) -> Result<codewhale_command_contract::facets::PluginDshPreview, String> {
+    ) -> Result<stui_command_contract::facets::PluginDshPreview, String> {
         let package = package.to_path_buf();
         let preview = move || {
             let canonical = package
                 .canonicalize()
                 .map_err(|_| format!("DSH package not found at {}", package.display()))?;
-            let (conversion, content_hash) = codewhale_plugins::install::preview_dsh(&canonical)
+            let (conversion, content_hash) = stui_plugins::install::preview_dsh(&canonical)
                 .map_err(|error| format!("{error:#}"))?;
-            Ok(codewhale_command_contract::facets::PluginDshPreview {
+            Ok(stui_command_contract::facets::PluginDshPreview {
                 package_path: canonical,
                 plugin_name: conversion.plugin_name,
                 source_package: conversion.source_package,
@@ -5366,8 +5366,8 @@ impl CommandPluginContext for PluginAdapter<'_> {
         canonical_path: &Path,
         expected_content_hash: &str,
     ) -> Result<PluginMutationReceipt, String> {
-        use codewhale_plugins::install::PluginInstallSource;
-        use codewhale_plugins::mutation::{
+        use stui_plugins::install::PluginInstallSource;
+        use stui_plugins::mutation::{
             PluginMutationContext, PluginMutationOutcome, PluginMutationRequest,
         };
         let network = plugin_network_policy();
@@ -5378,9 +5378,9 @@ impl CommandPluginContext for PluginAdapter<'_> {
         let outcome = run_async(async move {
             let ctx = PluginMutationContext {
                 network: &network,
-                max_size: codewhale_plugins::install::DEFAULT_MAX_SIZE_BYTES,
+                max_size: stui_plugins::install::DEFAULT_MAX_SIZE_BYTES,
             };
-            codewhale_plugins::mutation::execute(
+            stui_plugins::mutation::execute(
                 PluginMutationRequest::InstallExact {
                     source: PluginInstallSource::LocalPath(path),
                     expected_content_hash,
@@ -5415,7 +5415,7 @@ impl CommandPluginContext for PluginAdapter<'_> {
         };
         run_owner_blocking(move || {
             let store =
-                codewhale_plugins::marketplace::store::MarketplaceStore::open(state_path.as_deref())
+                stui_plugins::marketplace::store::MarketplaceStore::open(state_path.as_deref())
                     .ok_or_else(|| {
                         "This plugin registry has no persistence store, so marketplace catalogs cannot be saved."
                             .to_string()
@@ -5439,7 +5439,7 @@ impl CommandPluginContext for PluginAdapter<'_> {
         path: &Path,
     ) -> Result<PluginMarketplaceAddReceipt, String> {
         let app = self.host.app.borrow();
-        let store = codewhale_plugins::marketplace::store::MarketplaceStore::open(
+        let store = stui_plugins::marketplace::store::MarketplaceStore::open(
             app.plugin_registry.state_path(),
         )
         .ok_or_else(|| {
@@ -5447,7 +5447,7 @@ impl CommandPluginContext for PluginAdapter<'_> {
                 .to_string()
         })?;
         let raw_path = path.to_string_lossy();
-        let loaded = codewhale_plugins::marketplace::document::load_catalog_document(
+        let loaded = stui_plugins::marketplace::document::load_catalog_document(
             name,
             &app.workspace,
             &raw_path,
@@ -5467,7 +5467,7 @@ impl CommandPluginContext for PluginAdapter<'_> {
 
     fn marketplace_remove(&mut self, name: &str) -> Result<bool, String> {
         let app = self.host.app.borrow();
-        let store = codewhale_plugins::marketplace::store::MarketplaceStore::open(
+        let store = stui_plugins::marketplace::store::MarketplaceStore::open(
             app.plugin_registry.state_path(),
         )
         .ok_or_else(|| {
@@ -5483,7 +5483,7 @@ impl CommandPluginContext for PluginAdapter<'_> {
         candidate: &str,
     ) -> Result<PluginMutationReceipt, String> {
         let app = self.host.app.borrow();
-        let store = codewhale_plugins::marketplace::store::MarketplaceStore::open(
+        let store = stui_plugins::marketplace::store::MarketplaceStore::open(
             app.plugin_registry.state_path(),
         )
         .ok_or_else(|| {
@@ -5499,45 +5499,45 @@ impl CommandPluginContext for PluginAdapter<'_> {
         let candidate_entry = entry.catalog.candidate_by_name(candidate).ok_or_else(|| {
             format!("No candidate `{candidate_text}` in marketplace `{catalog_text}`.")
         })?;
-        let spec = match codewhale_plugins::marketplace::document::resolve_candidate_install(
+        let spec = match stui_plugins::marketplace::document::resolve_candidate_install(
             &entry,
             candidate_entry,
             &app.plugin_registry,
         ) {
-            codewhale_plugins::marketplace::document::CatalogInstallResolution::Supported {
+            stui_plugins::marketplace::document::CatalogInstallResolution::Supported {
                 spec,
                 ..
             } => spec,
-            codewhale_plugins::marketplace::document::CatalogInstallResolution::AlreadyPresent {
+            stui_plugins::marketplace::document::CatalogInstallResolution::AlreadyPresent {
                 plugin,
                 reason,
             } => {
-                // Installing a bundle Codewhale ships succeeds as a no-op
+                // Installing a bundle Selfactor TUI ships succeeds as a no-op
                 // (B5); any other occupied name stays a refusal.
-                if plugin.scope == codewhale_plugins::types::PluginScope::Builtin {
+                if plugin.scope == stui_plugins::types::PluginScope::Builtin {
                     return Ok(PluginMutationReceipt {
                         name: plugin.id.as_str().to_string(),
                         path: None,
                         content_hash: Some(plugin.content_hash.clone()),
                         installed_content_hash: None,
                         outcome:
-                            codewhale_command_contract::facets::PluginMutationOutcome::NoChange,
+                            stui_command_contract::facets::PluginMutationOutcome::NoChange,
                     });
                 }
                 return Err(escape_review_text(&reason, ReviewTextContext::Prose));
             }
-            codewhale_plugins::marketplace::document::CatalogInstallResolution::Unsupported {
+            stui_plugins::marketplace::document::CatalogInstallResolution::Unsupported {
                 reason,
             } => {
                 let localized = key_to_plugin_message_id(&reason)
                     .map(|message_id| tr(app.ui_locale, message_id).into_owned())
                     .unwrap_or(reason);
                 return Err(format!(
-                    "Candidate `{candidate_text}` cannot be installed by Codewhale: {}",
+                    "Candidate `{candidate_text}` cannot be installed by Selfactor TUI: {}",
                     escape_review_text(&localized, ReviewTextContext::Prose)
                 ));
             }
-            codewhale_plugins::marketplace::document::CatalogInstallResolution::HasErrors {
+            stui_plugins::marketplace::document::CatalogInstallResolution::HasErrors {
                 diagnostics,
             } => {
                 return Err(format!(
@@ -5552,11 +5552,11 @@ impl CommandPluginContext for PluginAdapter<'_> {
 
     fn suggestion_dismissals(
         &self,
-    ) -> Result<codewhale_command_contract::facets::PluginSuggestionDismissals, String> {
+    ) -> Result<stui_command_contract::facets::PluginSuggestionDismissals, String> {
         // Stored lowercase by the CTA, but a hand-edited settings file may not
         // be; fold here so the list matches what suggestions actually skip.
         let persisted: std::collections::BTreeSet<String> =
-            codewhale_runtime::settings::Settings::load()
+            stui_runtime::settings::Settings::load()
                 .map_err(|err| format!("could not read saved plugin dismissals: {err}"))?
                 .dismissed_plugin_suggestions
                 .iter()
@@ -5571,7 +5571,7 @@ impl CommandPluginContext for PluginAdapter<'_> {
             .cloned()
             .collect();
         Ok(
-            codewhale_command_contract::facets::PluginSuggestionDismissals {
+            stui_command_contract::facets::PluginSuggestionDismissals {
                 persisted: persisted.into_iter().collect(),
                 session,
             },
@@ -5582,7 +5582,7 @@ impl CommandPluginContext for PluginAdapter<'_> {
         let matches =
             |candidate: &String| name.is_none_or(|target| candidate.eq_ignore_ascii_case(target));
         let mut cleared = std::collections::BTreeSet::new();
-        codewhale_runtime::settings::Settings::transact_opt(|settings| {
+        stui_runtime::settings::Settings::transact_opt(|settings| {
             let before = settings.dismissed_plugin_suggestions.len();
             settings.dismissed_plugin_suggestions.retain(|candidate| {
                 let reset = matches(candidate);
@@ -5606,9 +5606,9 @@ impl CommandPluginContext for PluginAdapter<'_> {
     }
 }
 
-/// Resolve the default Codewhale tools directory (mirrors the legacy handler).
-fn default_codewhale_tools_dir() -> Option<PathBuf> {
-    codewhale_config::codewhale_home()
+/// Resolve the default Selfactor TUI tools directory (mirrors the legacy handler).
+fn default_stui_tools_dir() -> Option<PathBuf> {
+    stui_config::stui_home()
         .ok()
         .map(|home| home.join("tools"))
 }
@@ -5865,7 +5865,7 @@ impl App {
 
     pub(crate) fn command_contexts_with_config<'a>(
         &'a mut self,
-        config: Option<&'a codewhale_runtime::config::Config>,
+        config: Option<&'a stui_runtime::config::Config>,
     ) -> CommandContextBundle<'a> {
         let host = Rc::new(CommandHost {
             app: RefCell::new(self),
@@ -5925,8 +5925,8 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use codewhale_localization::Locale;
-    use codewhale_models::Role;
+    use stui_localization::Locale;
+    use stui_models::Role;
     use tempfile::TempDir;
 
     fn test_app() -> App {
@@ -6083,7 +6083,7 @@ mod tests {
     fn model_adapter_delegates_selection_and_route_invalidation_to_app() {
         let mut app = test_app();
         app.last_effective_model = Some("stale-model".to_string());
-        let config = codewhale_runtime::config::Config::default();
+        let config = stui_runtime::config::Config::default();
         {
             let mut bundle = app.command_contexts_with_config(Some(&config));
             let mut parts = bundle.parts();
@@ -6102,7 +6102,7 @@ mod tests {
 
     #[test]
     fn model_adapter_admits_cross_provider_and_case_distinct_custom_routes_from_borrowed_config() {
-        use codewhale_runtime::config::{Config, ProviderConfig, ProvidersConfig};
+        use stui_runtime::config::{Config, ProviderConfig, ProvidersConfig};
         let config = {
             let __cw_config_init_0_0 = Some("openai".to_string());
             let __cw_config_init_0_1 = Some(ProvidersConfig {
@@ -6312,7 +6312,7 @@ mod tests {
             .display_name()
             .to_string();
         let expected_support =
-            codewhale_runtime::config::provider_has_balance_api(harness.app.api_provider);
+            stui_runtime::config::provider_has_balance_api(harness.app.api_provider);
         let mut bundle = harness.app.command_contexts();
         let mut parts = bundle
             .contexts(CommandCapabilities::DEBUG_DIAGNOSTICS)
@@ -6327,7 +6327,7 @@ mod tests {
         let system = diagnostics.system_projection();
         assert_eq!(
             system.prompt,
-            codewhale_command_contract::facets::DebugSystemPrompt::Text("policy".into())
+            stui_command_contract::facets::DebugSystemPrompt::Text("policy".into())
         );
         let usage = diagnostics.token_projection();
         assert_eq!(usage.last_input, None);
@@ -6343,11 +6343,11 @@ mod tests {
             crate::commands::debug_diagnostics_test_support::DiagnosticsHarness::new();
         let app = &mut harness.app;
         app.session.cost_priced_turns = 1;
-        app.accrue_session_cost_estimate(codewhale_engine::pricing::CostEstimate {
+        app.accrue_session_cost_estimate(stui_engine::pricing::CostEstimate {
             usd: 0.05,
             cny: 0.0,
         });
-        app.accrue_subagent_cost_estimate(codewhale_engine::pricing::CostEstimate {
+        app.accrue_subagent_cost_estimate(stui_engine::pricing::CostEstimate {
             usd: 0.02,
             cny: 0.0,
         });
@@ -6368,7 +6368,7 @@ mod tests {
             recorded_at: std::time::Instant::now(),
         });
         let expected_total =
-            app.displayed_session_cost_for_currency(codewhale_config::pricing::CostCurrency::Usd);
+            app.displayed_session_cost_for_currency(stui_config::pricing::CostCurrency::Usd);
         let mut bundle = app.command_contexts();
         let mut parts = bundle
             .contexts(CommandCapabilities::DEBUG_DIAGNOSTICS)
@@ -6425,7 +6425,7 @@ mod tests {
         let system = diagnostics.system_projection();
         assert_eq!(
             system.prompt,
-            codewhale_command_contract::facets::DebugSystemPrompt::Text(secret.into())
+            stui_command_contract::facets::DebugSystemPrompt::Text(secret.into())
         );
         assert!(
             serde_json::to_string(&diagnostics.prompt_context())
@@ -6439,7 +6439,7 @@ mod tests {
         let mut harness =
             crate::commands::debug_diagnostics_test_support::DiagnosticsHarness::new();
         let snapshot =
-            codewhale_engine::tool_inspection::ToolInspectionSnapshot::from_prepared_request(
+            stui_engine::tool_inspection::ToolInspectionSnapshot::from_prepared_request(
                 "turn-1",
                 2,
                 Some(&[]),
@@ -6467,7 +6467,7 @@ mod tests {
         let mut harness =
             crate::commands::debug_diagnostics_test_support::DiagnosticsHarness::new();
         harness.app.system_prompt = Some(SystemPrompt::Text("source-map policy".into()));
-        let tool = codewhale_models::Tool {
+        let tool = stui_models::Tool {
             tool_type: Some("function".into()),
             name: "search".into(),
             description: "Find records".into(),
@@ -6481,7 +6481,7 @@ mod tests {
         harness.app.session.last_tool_catalog = Some(vec![tool.clone()]);
         let original_context = crate::context_report::build_prompt_context(&harness.app);
         let original_snapshot =
-            codewhale_engine::tool_inspection::ToolInspectionSnapshot::from_prepared_request(
+            stui_engine::tool_inspection::ToolInspectionSnapshot::from_prepared_request(
                 "turn",
                 3,
                 Some(&[tool]),
@@ -6524,7 +6524,7 @@ mod tests {
                 .contexts(CommandCapabilities::DEBUG_DIAGNOSTICS)
                 .into_parts();
             let diagnostics = parts.debug_diagnostics.as_mut().unwrap();
-            assert_eq!(diagnostics.inspect_cache(), Err(codewhale_command_contract::facets::DebugCacheInspectionUnavailable::NoConcreteRoute));
+            assert_eq!(diagnostics.inspect_cache(), Err(stui_command_contract::facets::DebugCacheInspectionUnavailable::NoConcreteRoute));
         }
         assert!(harness.app.session.last_cache_inspection.is_none());
         harness.app.auto_model = false;
@@ -6563,7 +6563,7 @@ mod tests {
                 .into_parts();
             assert_eq!(
                 parts.debug_diagnostics.as_mut().unwrap().inspect_cache(),
-                Err(codewhale_command_contract::facets::DebugCacheInspectionUnavailable::MissingCapturedEndpoint),
+                Err(stui_command_contract::facets::DebugCacheInspectionUnavailable::MissingCapturedEndpoint),
             );
         }
         assert_eq!(
@@ -6977,7 +6977,7 @@ mod tests {
         let folder = tempfile::tempdir().unwrap();
         let mut app = test_app();
         app.workspace = folder.path().to_path_buf();
-        app.lsp_config = Some(codewhale_lsp::LspConfig::default());
+        app.lsp_config = Some(stui_lsp::LspConfig::default());
         let mut bundle = app.command_contexts();
         let project = bundle
             .parts()
@@ -6985,7 +6985,7 @@ mod tests {
             .expect("project facet must be present");
 
         assert!(project.lsp_approve(&["rust"]).is_err(), "needs saved trust");
-        codewhale_runtime::test_support::trust_workspace(folder.path());
+        stui_runtime::test_support::trust_workspace(folder.path());
         assert!(project.lsp_approve(&["nonsense"]).is_err());
         assert!(project.lsp_approve(&[]).unwrap().contains("rust-analyzer"));
         project.lsp_approve(&["rust"]).unwrap();
@@ -7005,7 +7005,7 @@ mod tests {
     fn project_adapter_goal_projection_preserves_visible_and_effective_state() {
         let mut app = test_app();
         app.goal.objective = Some("Ship FEAT-021".to_string());
-        app.goal.status = codewhale_engine::tools::goal::GoalStatus::Active;
+        app.goal.status = stui_engine::tools::goal::GoalStatus::Active;
         app.goal.time_used_seconds = 42;
         app.goal.token_budget = Some(50_000);
         app.goal.tokens_used = 1_000;
@@ -7013,9 +7013,9 @@ mod tests {
         app.session.total_conversation_tokens = 2_000;
         app.goal_continuation_waiting = true;
         app.is_loading = false;
-        app.api_messages_mut().push(codewhale_models::Message {
-            role: codewhale_models::Role::User,
-            content: vec![codewhale_models::ContentBlock::Text {
+        app.api_messages_mut().push(stui_models::Message {
+            role: stui_models::Role::User,
+            content: vec![stui_models::ContentBlock::Text {
                 text: "work".to_string(),
                 cache_control: None,
             }],
@@ -7043,19 +7043,19 @@ mod tests {
             .push_back(crate::tui::app::PendingGoalControl {
                 goal_id: None,
                 intent: crate::tui::app::GoalControlIntent::SetStatus {
-                    status: codewhale_engine::tools::goal::GoalStatus::Paused,
+                    status: stui_engine::tools::goal::GoalStatus::Paused,
                     clear: false,
                 },
                 dispatched: false,
             });
-        app.last_known_goal_state = Some(codewhale_engine::session_manager::SessionGoalState {
+        app.last_known_goal_state = Some(stui_engine::session_manager::SessionGoalState {
             schema_version: 1,
             goal_id: None,
             last_gap_fingerprint: None,
             repeated_gap_count: 0,
             last_gap_pass: None,
             objective: "Durable objective".to_string(),
-            status: codewhale_engine::session_manager::SessionGoalStatus::Paused,
+            status: stui_engine::session_manager::SessionGoalStatus::Paused,
             token_budget: None,
             tokens_used: 0,
             time_used_seconds: 0,
@@ -7550,7 +7550,7 @@ mod tests {
                     assert_eq!(found_dir, skills_dir.display().to_string());
                     assert_eq!(
                         global_dir,
-                        codewhale_skills::default_skills_dir().display().to_string()
+                        stui_skills::default_skills_dir().display().to_string()
                     );
                     assert!(warnings.is_empty());
                 }
@@ -7567,7 +7567,7 @@ mod tests {
             let _home = scoped_home(&tmp);
             let skills_dir = tmp.path().join("skills");
             let file = tmp.path().join("a.txt");
-            let repo = codewhale_snapshot::SnapshotRepo::open_or_init(tmp.path()).unwrap();
+            let repo = stui_snapshot::SnapshotRepo::open_or_init(tmp.path()).unwrap();
             std::fs::write(&file, b"v1").unwrap();
             repo.snapshot("pre-turn:1").unwrap();
             std::fs::write(&file, b"v2").unwrap();
@@ -7640,7 +7640,7 @@ mod tests {
 
     #[test]
     fn portable_scope_maps_both_scopes_and_none() {
-        use codewhale_skills::mutation::SkillTargetScope as TuiScope;
+        use stui_skills::mutation::SkillTargetScope as TuiScope;
         assert_eq!(
             portable_scope(Some(SkillTargetScope::Project)),
             Some(TuiScope::Project)
@@ -7654,11 +7654,11 @@ mod tests {
 
     #[test]
     fn portable_mutation_receipt_maps_distinct_outcomes() {
-        use codewhale_skills::audit::SkillActionKind;
-        use codewhale_skills::mutation::{
+        use stui_skills::audit::SkillActionKind;
+        use stui_skills::mutation::{
             SkillMutationOutcome as TuiOutcome, SkillMutationReceipt as TuiReceipt,
         };
-        use codewhale_skills::roots::SkillScope;
+        use stui_skills::roots::SkillScope;
         let make = |outcome: TuiOutcome| TuiReceipt {
             action: SkillActionKind::Install,
             name: "demo".to_string(),
@@ -7711,9 +7711,9 @@ mod tests {
     }
 
     /// Write a minimal plugin bundle into the temp workspace's
-    /// `.codewhale/plugins` so the adapter can read real host data.
+    /// `.stui/plugins` so the adapter can read real host data.
     fn write_demo_bundle(root: &Path) {
-        let bundle = root.join(".codewhale/plugins/demo");
+        let bundle = root.join(".stui/plugins/demo");
         std::fs::create_dir_all(bundle.join("skills/hello")).unwrap();
         std::fs::write(
             bundle.join("plugin.toml"),
@@ -7732,19 +7732,19 @@ mod tests {
         let tmp = TempDir::new().unwrap();
         write_demo_bundle(tmp.path());
         let mut app = plugin_test_app(&tmp);
-        // Discover only the demo bundle: the host's real `~/.codewhale/plugins`
+        // Discover only the demo bundle: the host's real `~/.stui/plugins`
         // and materialized builtin plugins must not leak diagnostics into this
         // assertion (they did on a shared CI agent).
-        let plugin_config = codewhale_plugins::discovery::DiscoveryConfig {
+        let plugin_config = stui_plugins::discovery::DiscoveryConfig {
             workspace: tmp.path().to_path_buf(),
             user_plugins_dir: tmp.path().join("user-plugins"),
-            workspace_plugins_dir: tmp.path().join(".codewhale/plugins"),
+            workspace_plugins_dir: tmp.path().join(".stui/plugins"),
             builtin_plugin_dirs: Vec::new(),
             state_path: tmp.path().join("user-plugins/state.json"),
         };
-        let discovery = codewhale_plugins::PluginDiscoveryContext::from_config_and_environment(
+        let discovery = stui_plugins::PluginDiscoveryContext::from_config_and_environment(
             &plugin_config,
-            codewhale_plugins::HostEnvironment::capture(),
+            stui_plugins::HostEnvironment::capture(),
         );
         app.plugin_registry = discovery.registry_for_workspace(tmp.path());
         let mut bundle = app.command_contexts();
@@ -7786,7 +7786,7 @@ mod tests {
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn plugin_adapter_dsh_preview_runs_from_live_runtime() {
         let _home = crate::test_support::SealedHome::new();
-        if codewhale_engine::extension_host::test_support::node_for_tests(
+        if stui_engine::extension_host::test_support::node_for_tests(
             "plugin_adapter_dsh_preview_runs_from_live_runtime",
         )
         .is_none()
@@ -7796,7 +7796,7 @@ mod tests {
         let tmp = TempDir::new().unwrap();
         let mut app = plugin_test_app(&tmp);
         let before = app.plugin_registry.len();
-        let package = codewhale_engine::extension_host::test_support::fixtures_dir()
+        let package = stui_engine::extension_host::test_support::fixtures_dir()
             .join("raw-agent-presets/source");
         let mut bundle = app.command_contexts();
         let mut parts = bundle.contexts(CommandCapabilities::PLUGIN).into_parts();
@@ -7819,19 +7819,19 @@ mod tests {
         let tmp = TempDir::new().unwrap();
         write_demo_bundle(tmp.path());
         let mut app = plugin_test_app(&tmp);
-        // Discover only the demo bundle: the host's real `~/.codewhale/plugins`
+        // Discover only the demo bundle: the host's real `~/.stui/plugins`
         // and materialized builtin plugins must not leak diagnostics into this
         // assertion (they did on a shared CI agent).
-        let plugin_config = codewhale_plugins::discovery::DiscoveryConfig {
+        let plugin_config = stui_plugins::discovery::DiscoveryConfig {
             workspace: tmp.path().to_path_buf(),
             user_plugins_dir: tmp.path().join("user-plugins"),
-            workspace_plugins_dir: tmp.path().join(".codewhale/plugins"),
+            workspace_plugins_dir: tmp.path().join(".stui/plugins"),
             builtin_plugin_dirs: Vec::new(),
             state_path: tmp.path().join("user-plugins/state.json"),
         };
-        let discovery = codewhale_plugins::PluginDiscoveryContext::from_config_and_environment(
+        let discovery = stui_plugins::PluginDiscoveryContext::from_config_and_environment(
             &plugin_config,
-            codewhale_plugins::HostEnvironment::capture(),
+            stui_plugins::HostEnvironment::capture(),
         );
         app.plugin_registry = discovery.registry_for_workspace(tmp.path());
         // Capture the review token before borrowing the mutable facet.
@@ -7907,7 +7907,7 @@ mod tests {
 
     // ---------------------------------------------------------------------------
     // FEAT-023 Phase 3: SessionLifecycleAdapter tests (Tasks 3.2/3.4).
-    // Every delegate is exercised over the real App with an isolated CODEWHALE_HOME
+    // Every delegate is exercised over the real App with an isolated STUI_HOME
     // so SessionManager writes stay inside the temp directory. The bundle borrows
     // `App` for its whole life, so each test scopes the facet and re-reads `App`
     // only after dropping it (adapters borrow through the host `RefCell` at call
@@ -7916,22 +7916,22 @@ mod tests {
 
     fn lifecycle_test_app(tmpdir: &TempDir) -> App {
         let options = crate::tui::test_support::test_tui_options(tmpdir.path());
-        App::new(options, &codewhale_runtime::config::Config::default())
+        App::new(options, &stui_runtime::config::Config::default())
     }
 
-    /// Point CODEWHALE_HOME at `tmp/home` with a pre-created sessions directory so
+    /// Point STUI_HOME at `tmp/home` with a pre-created sessions directory so
     /// `SessionManager::default_location()` resolves inside the temp sandbox.
     fn lifecycle_home_guard(tmpdir: &TempDir) -> crate::test_support::EnvVarGuard {
         let home = tmpdir.path().join("home");
         let sessions = home.join("sessions");
         std::fs::create_dir_all(&sessions).expect("create sandbox sessions dir");
-        crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", &home)
+        crate::test_support::EnvVarGuard::set("STUI_HOME", &home)
     }
 
     fn user_message(text: &str) -> Message {
         Message {
-            role: codewhale_models::Role::User,
-            content: vec![codewhale_models::ContentBlock::Text {
+            role: stui_models::Role::User,
+            content: vec![stui_models::ContentBlock::Text {
                 text: text.to_string(),
                 cache_control: None,
             }],
@@ -8012,7 +8012,7 @@ mod tests {
         assert_ne!(child_id, parent_id);
 
         let manager =
-            codewhale_engine::session_manager::SessionManager::default_location().unwrap();
+            stui_engine::session_manager::SessionManager::default_location().unwrap();
         let parent = manager.load_session(&parent_id).expect("parent loadable");
         let child = manager.load_session(&child_id).expect("child loadable");
         assert_eq!(parent.messages.len(), 1, "parent history preserved");
@@ -8043,7 +8043,7 @@ mod tests {
             .expect("save sets session id");
         let source_len = {
             let manager =
-                codewhale_engine::session_manager::SessionManager::default_location().unwrap();
+                stui_engine::session_manager::SessionManager::default_location().unwrap();
             manager
                 .load_session(&parent_id)
                 .expect("saved parent")
@@ -8053,7 +8053,7 @@ mod tests {
         app.add_message(HistoryCell::System {
             content: "another conversation".to_string(),
         });
-        let config = codewhale_runtime::config::Config::default();
+        let config = stui_runtime::config::Config::default();
         {
             let mut bundle = app.command_contexts_with_config(Some(&config));
             let mut parts = bundle.parts();
@@ -8062,7 +8062,7 @@ mod tests {
             assert_eq!(forked.spawn_depth, 1);
             assert_eq!(
                 forked.parent_label,
-                codewhale_engine::session_manager::truncate_id(&parent_id)
+                stui_engine::session_manager::truncate_id(&parent_id)
             );
             assert_eq!(forked.sync.messages.len(), 1);
         }
@@ -8071,7 +8071,7 @@ mod tests {
             [HistoryCell::User { content }] if content == "parent turn"
         ));
         let manager =
-            codewhale_engine::session_manager::SessionManager::default_location().unwrap();
+            stui_engine::session_manager::SessionManager::default_location().unwrap();
         let reloaded = manager
             .load_session(&parent_id)
             .expect("source still loadable");
@@ -8223,7 +8223,7 @@ mod tests {
             let receipt = facet.set_archived(&archived_id, true).expect("archive ok");
             assert_eq!(
                 receipt.truncated_id,
-                codewhale_engine::session_manager::truncate_id(&archived_id)
+                stui_engine::session_manager::truncate_id(&archived_id)
             );
             assert!(!receipt.title.is_empty());
             let restored = facet.set_archived(&archived_id, false).expect("restore ok");
@@ -8237,7 +8237,7 @@ mod tests {
             "picker pushed a view"
         );
         let manager =
-            codewhale_engine::session_manager::SessionManager::default_location().unwrap();
+            stui_engine::session_manager::SessionManager::default_location().unwrap();
         assert!(
             manager.load_session(&archived_id).is_ok(),
             "active session survives pruning"
@@ -8330,8 +8330,8 @@ mod tests {
 
     fn save_control_session(tmpdir: &TempDir, id: &str) {
         let manager =
-            codewhale_engine::session_manager::SessionManager::default_location().unwrap();
-        let mut session = codewhale_engine::session_manager::create_saved_session_with_mode(
+            stui_engine::session_manager::SessionManager::default_location().unwrap();
+        let mut session = stui_engine::session_manager::create_saved_session_with_mode(
             &[],
             "deepseek-v4-pro",
             tmpdir.path(),
@@ -8370,11 +8370,11 @@ mod tests {
             assert_eq!(projection.goal_token_budget, Some(42_000));
             assert_eq!(
                 projection.compact_template.trim(),
-                codewhale_engine::prompts::COMPACT_TEMPLATE.trim()
+                stui_engine::prompts::COMPACT_TEMPLATE.trim()
             );
             assert_eq!(
                 projection.handoff_path,
-                codewhale_engine::prompts::HANDOFF_RELATIVE_PATH
+                stui_engine::prompts::HANDOFF_RELATIVE_PATH
             );
             assert!(matches!(projection.todos, TodoProjection::Absent));
             assert!(matches!(projection.plan, PlanProjection::Absent));
@@ -8401,13 +8401,13 @@ mod tests {
         {
             let plan_state = app.plan_state.clone();
             let mut plan = plan_state.try_lock().unwrap();
-            plan.update(codewhale_engine::tools::plan::UpdatePlanArgs {
+            plan.update(stui_engine::tools::plan::UpdatePlanArgs {
                 title: Some("Relay Plan".to_string()),
-                plan: vec![codewhale_engine::tools::plan::PlanItemArg {
+                plan: vec![stui_engine::tools::plan::PlanItemArg {
                     step: "port the control slice".to_string(),
-                    status: codewhale_engine::tools::plan::StepStatus::InProgress,
+                    status: stui_engine::tools::plan::StepStatus::InProgress,
                 }],
-                ..codewhale_engine::tools::plan::UpdatePlanArgs::default()
+                ..stui_engine::tools::plan::UpdatePlanArgs::default()
             });
         }
         {
@@ -8434,7 +8434,7 @@ mod tests {
         let mut app = control_test_app(&tmpdir);
         init_control_git_repo(
             tmpdir.path(),
-            &format!("https://hunter:{secret}@github.com/codewhale-hq/CodeWhale.git"),
+            &format!("https://hunter:{secret}@github.com/selfactor/stui.git"),
             "main",
         );
 
@@ -8443,11 +8443,11 @@ mod tests {
             let mut parts = bundle.parts();
             let facet = parts.control.as_deref_mut().expect("control slot");
             let target = facet.resolve_hosted_work_target().expect("target");
-            assert_eq!(target.repo, "codewhale-hq/CodeWhale");
+            assert_eq!(target.repo, "selfactor/stui");
             assert_eq!(target.branch, "main");
             assert_eq!(
                 target.url,
-                "https://app.codewhale.net/work?repo=codewhale-hq%2FCodeWhale&branch=main"
+                "https://app.stui.net/work?repo=selfactor%2FStui&branch=main"
             );
             assert!(!target.url.contains(secret));
             assert!(!target.repo.contains(secret));
@@ -8506,7 +8506,7 @@ mod tests {
         assert_eq!(receipt.title, "Brand New Title");
         assert_eq!(app.session_title.as_deref(), Some("Brand New Title"));
         let manager =
-            codewhale_engine::session_manager::SessionManager::default_location().unwrap();
+            stui_engine::session_manager::SessionManager::default_location().unwrap();
         let reloaded = manager.load_session("rename-1").unwrap();
         assert_eq!(reloaded.metadata.title, "Brand New Title");
 
@@ -8528,8 +8528,8 @@ mod tests {
         let _lock = crate::test_support::lock_test_env();
         let _home = control_home_guard(&tmpdir);
         let manager =
-            codewhale_engine::session_manager::SessionManager::default_location().unwrap();
-        let mut checkpoint = codewhale_engine::session_manager::create_saved_session_with_mode(
+            stui_engine::session_manager::SessionManager::default_location().unwrap();
+        let mut checkpoint = stui_engine::session_manager::create_saved_session_with_mode(
             &[],
             "deepseek-v4-pro",
             tmpdir.path(),
@@ -8610,7 +8610,7 @@ mod tests {
             "/title never changes the session name"
         );
         let manager =
-            codewhale_engine::session_manager::SessionManager::default_location().unwrap();
+            stui_engine::session_manager::SessionManager::default_location().unwrap();
         let reloaded = manager.load_session("title-1").unwrap();
         assert_eq!(reloaded.window_title.as_deref(), Some("parallel-task"));
         assert_eq!(reloaded.metadata.title, "Control Session");
@@ -8746,8 +8746,8 @@ mod tests {
         // A real export container round-trips through import and mutates the
         // active session atomically.
         let manager =
-            codewhale_engine::session_manager::SessionManager::default_location().unwrap();
-        let mut source = codewhale_engine::session_manager::create_saved_session_with_mode(
+            stui_engine::session_manager::SessionManager::default_location().unwrap();
+        let mut source = stui_engine::session_manager::create_saved_session_with_mode(
             &[],
             "deepseek-v4-pro",
             tmpdir.path(),
@@ -8764,8 +8764,8 @@ mod tests {
 
         // This window is on a non-default route; the import must bind to it.
         app.set_provider_identity_record(
-            codewhale_runtime::config::Config::default()
-                .resolve_provider_identity(codewhale_config::ProviderKind::Openai.as_str())
+            stui_runtime::config::Config::default()
+                .resolve_provider_identity(stui_config::ProviderKind::Openai.as_str())
                 .expect("captured fixture provider"),
         );
         let receipt = {
@@ -8835,8 +8835,8 @@ mod tests {
 
         // A live advertised link composes without spawning a browser.
         app.remote_control.install_live_link_for_test(
-            "https://app.codewhale.net/session?run=run-1",
-            Some("https://app.codewhale.net/settings"),
+            "https://app.stui.net/session?run=run-1",
+            Some("https://app.stui.net/settings"),
         );
         let link = {
             let mut bundle = app.command_contexts();
@@ -8844,10 +8844,10 @@ mod tests {
             let facet = parts.control.as_deref_mut().expect("control slot");
             facet.remote_link().expect("live link")
         };
-        assert_eq!(link.url, "https://app.codewhale.net/session?run=run-1");
+        assert_eq!(link.url, "https://app.stui.net/session?run=run-1");
         assert_eq!(
             link.computer_url.as_deref(),
-            Some("https://app.codewhale.net/settings")
+            Some("https://app.stui.net/settings")
         );
     }
 
@@ -8877,7 +8877,7 @@ mod tests {
 
     #[test]
     fn control_browser_open_outcome_mapping_is_exact() {
-        let url = "https://app.codewhale.net/session?run=run-9".to_string();
+        let url = "https://app.stui.net/session?run=run-9".to_string();
         assert!(matches!(
             map_browser_open_result(url.clone(), true),
             RemoteOpenOutcome::Opened { url: u } if u == url

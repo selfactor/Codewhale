@@ -12,7 +12,7 @@ import { FallbackRegion } from "@/components/fallback-region";
 
 export const revalidate = 300;
 
-const MARKETPLACE_REPO = "https://github.com/codewhale-hq/codewhale-plugin-marketplace";
+const MARKETPLACE_REPO = "https://github.com/selfactor/stui-plugin-marketplace";
 
 const AUTH_LABEL: Record<ConnectorAuth, LocalizedText> = {
   oauth: PLUGINS_COPY.authOauth,
@@ -21,7 +21,7 @@ const AUTH_LABEL: Record<ConnectorAuth, LocalizedText> = {
 };
 
 const featuredConnectors = FEATURED_CONNECTORS.flatMap((id) => CONNECTORS.find((connector) => connector.id === id) ?? []);
-const connectorCommands = "codewhale mcp add notion --url https://mcp.notion.com/mcp\ncodewhale mcp login notion";
+const connectorCommands = "stui mcp add notion --url https://mcp.notion.com/mcp\nstui mcp login notion";
 const pluginVersions = new Map(CATALOG_PLUGINS.map((plugin) => [plugin.name, plugin.version]));
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -130,7 +130,7 @@ export default async function PluginsPage({ params }: { params: Promise<{ locale
                         {entry.status ? <span className="plugin-version">{` · ${t(entry.status)}`}</span> : null}
                       </span>
                       <span className="dir-purpose">{t(entry.detail)}</span>
-                      {flagship ? null : <span className="dir-meta">{`/plugin marketplace install codewhale ${entry.name}`}</span>}
+                      {flagship ? null : <span className="dir-meta">{`/plugin marketplace install stui ${entry.name}`}</span>}
                     </span>
                     <span className="dir-action" aria-hidden="true"><Icon name={flagship ? "arrow-right" : "external"} className={flagship ? "icon-flip" : undefined} /></span>
                   </Link>

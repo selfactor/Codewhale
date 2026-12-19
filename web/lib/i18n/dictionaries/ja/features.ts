@@ -1,8 +1,8 @@
 import type { FeaturesDict } from "../types";
 
 export const features: FeaturesDict = {
-  title: "Codewhale の機能を確認",
-  description: "Codewhale のコマンド、ツール、Runtime の機能と対応状況、ドキュメントを確認できます。",
+  title: "Selfactor TUI の機能を確認",
+  description: "Selfactor TUI のコマンド、ツール、Runtime の機能と対応状況、ドキュメントを確認できます。",
   notice: "この一覧にはソース v{version} の {count} 項目が含まれます。名前と説明は英語です。インストールしたバージョンを確認してください。",
   stable: "安定",
   flagged: "フラグが必要",

@@ -7,11 +7,11 @@ const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 
-const { allReleaseAssetNames, CHECKSUM_MANIFEST, CHECKSUM_SIGNATURE } = require("../../npm/codewhale/scripts/artifacts");
-const compiledHosts = require("../../npm/codewhale/scripts/compiled-hosts");
+const { allReleaseAssetNames, CHECKSUM_MANIFEST, CHECKSUM_SIGNATURE } = require("../../npm/stui/scripts/artifacts");
+const compiledHosts = require("../../npm/stui/scripts/compiled-hosts");
 const { run } = require("./verify-release-inventory");
 
-const REPO = "codewhale-hq/CodeWhale";
+const REPO = "selfactor/stui";
 const TAG = "v0.10.1";
 
 function localAssets(t) {
@@ -90,12 +90,12 @@ test("zero or several drafts for the tag need a maintainer, not a guess", () => 
 });
 
 test("republish derives only from a release carrying exactly its own checksum manifest", () => {
-  const names = ["codewhale-linux-x64", "codewhale-macos-arm64"];
+  const names = ["stui-linux-x64", "stui-macos-arm64"];
   const manifest = names.map((name, index) => `${crypto.hash("sha256", "x".repeat(index + 1))}  ${name}`).join("\n");
   const complete = [{ id: 3, tag_name: TAG, draft: false, assets: uploaded([...names, CHECKSUM_MANIFEST]) }];
   assert.doesNotThrow(() => run(["--manifest", REPO, TAG], fakeGh(complete, { manifest }).gh, () => {}));
   const partial = [{ id: 3, tag_name: TAG, draft: false, assets: uploaded([names[0], CHECKSUM_MANIFEST]) }];
-  assert.throws(() => run(["--manifest", REPO, TAG], fakeGh(partial, { manifest }).gh, () => {}), /missing: codewhale-macos-arm64/);
+  assert.throws(() => run(["--manifest", REPO, TAG], fakeGh(partial, { manifest }).gh, () => {}), /missing: stui-macos-arm64/);
 });
 
 test("usage refuses publish without draft and manifest with a local directory", () => {
@@ -278,7 +278,7 @@ test("compiled-key signature verifier runs before draft publication and aborts o
   };
   const verifierCalls = [];
   run(
-    ["--draft", "--asset-dir", dir, "--publish", "--verify-signature-bin", "/bin/fake-codewhale", REPO, TAG],
+    ["--draft", "--asset-dir", dir, "--publish", "--verify-signature-bin", "/bin/fake-stui", REPO, TAG],
     trackingGh,
     () => {},
     (bin, args) => {
@@ -291,7 +291,7 @@ test("compiled-key signature verifier runs before draft publication and aborts o
   assert.deepEqual(events, ["verify", "patch"]);
   assert.deepEqual(verifierCalls, [
     {
-      bin: "/bin/fake-codewhale",
+      bin: "/bin/fake-stui",
       args: [
         "update",
         "--verify-manifest",
@@ -309,7 +309,7 @@ test("compiled-key signature verifier runs before draft publication and aborts o
   assert.throws(
     () =>
       run(
-        ["--draft", "--asset-dir", dir, "--publish", "--verify-signature-bin", "/bin/fake-codewhale", REPO, TAG],
+        ["--draft", "--asset-dir", dir, "--publish", "--verify-signature-bin", "/bin/fake-stui", REPO, TAG],
         failing.gh,
         () => {},
         () => {
@@ -332,7 +332,7 @@ test("verify-signature-bin refuses unsigned drafts and missing asset-dir", (t) =
   assert.throws(
     () =>
       run(
-        ["--draft", "--asset-dir", dir, "--publish", "--verify-signature-bin", "/bin/fake-codewhale", REPO, TAG],
+        ["--draft", "--asset-dir", dir, "--publish", "--verify-signature-bin", "/bin/fake-stui", REPO, TAG],
         gh,
         () => {},
       ),
@@ -341,7 +341,7 @@ test("verify-signature-bin refuses unsigned drafts and missing asset-dir", (t) =
   assert.equal(releases[0].draft, true);
   assert.equal(calls.some((call) => call.includes("PATCH")), false);
   assert.throws(
-    () => run(["--draft", "--verify-signature-bin", "/bin/fake-codewhale", REPO, TAG], () => "[]", () => {}),
+    () => run(["--draft", "--verify-signature-bin", "/bin/fake-stui", REPO, TAG], () => "[]", () => {}),
     /Usage/,
   );
 });

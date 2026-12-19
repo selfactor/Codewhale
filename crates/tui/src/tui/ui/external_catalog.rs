@@ -41,12 +41,12 @@ pub(crate) async fn apply_external_catalog_change(
             message.push_str(&format!(" ({delta})"));
         }
         message.push('.');
-        if codewhale_plugins::provider_declarations_changed(
+        if stui_plugins::provider_declarations_changed(
             before.as_ref(),
             app.plugin_registry.as_ref(),
         ) {
             message.push(' ');
-            message.push_str(codewhale_plugins::PLUGIN_PROVIDER_NEW_SESSION_NOTICE);
+            message.push_str(stui_plugins::PLUGIN_PROVIDER_NEW_SESSION_NOTICE);
         }
         let result = commands::CommandResult::with_message_and_action(
             message,

@@ -107,7 +107,7 @@ if (!existsSync(featuresPath) || JSON.stringify(JSON.parse(readFileSync(features
   process.exit(1);
 }
 
-const allowShallow = process.argv.includes("--allow-shallow") || process.env.CODEWHALE_ALLOW_SHALLOW_CHECKOUT === "1";
+const allowShallow = process.argv.includes("--allow-shallow") || process.env.STUI_ALLOW_SHALLOW_CHECKOUT === "1";
 const committedBaseline = readCommittedBaseline();
 const tagAvailable = Boolean(committedBaseline && tagResolves(committedBaseline.tag));
 const derivedBaseline =

@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use anyhow::{Context, Result};
-use codewhale_release::InstallMethod;
+use stui_release::InstallMethod;
 use serde::Serialize;
 
 /// Canonical user-scoped paths reported by both human and JSON doctor output.
@@ -32,37 +32,37 @@ pub(crate) struct DoctorPathReport {
 
 impl DoctorPathReport {
     pub(crate) fn resolve(config_override: Option<&Path>) -> Result<Self> {
-        let home = codewhale_paths::codewhale_home()
+        let home = stui_paths::stui_home()
             .map_err(anyhow::Error::new)?
-            .context("could not resolve the canonical Codewhale state root")?;
+            .context("could not resolve the canonical Selfactor TUI state root")?;
         let config = match config_override {
-            Some(path) => codewhale_config::resolve_config_path(Some(path.to_path_buf()))
+            Some(path) => stui_config::resolve_config_path(Some(path.to_path_buf()))
                 .context("could not normalize the explicit config path")?,
-            None => codewhale_config::resolve_config_path(None)
-                .unwrap_or_else(|_| home.join(codewhale_config::CONFIG_FILE_NAME)),
+            None => stui_config::resolve_config_path(None)
+                .unwrap_or_else(|_| home.join(stui_config::CONFIG_FILE_NAME)),
         };
-        let settings = codewhale_runtime::settings::Settings::path()
+        let settings = stui_runtime::settings::Settings::path()
             .context("could not resolve the canonical settings path")?;
-        let sessions = codewhale_config::resolve_state_dir("sessions")
+        let sessions = stui_config::resolve_state_dir("sessions")
             .context("could not resolve the sessions path")?;
-        let logs = codewhale_runtime::runtime_log::log_directory()
+        let logs = stui_runtime::runtime_log::log_directory()
             .context("could not resolve the runtime log directory")?;
-        let automations = codewhale_engine::automation_manager::default_automations_dir();
-        let task_manager_root = codewhale_engine::task_manager::default_tasks_dir();
+        let automations = stui_engine::automation_manager::default_automations_dir();
+        let task_manager_root = stui_engine::task_manager::default_tasks_dir();
         let task_manager_tasks = task_manager_root.join("tasks");
         let task_manager_artifacts = task_manager_root.join("artifacts");
         let runtime_config =
-            codewhale_engine::runtime_threads::manager::RuntimeThreadManagerConfig::from_task_data_dir(
+            stui_engine::runtime_threads::manager::RuntimeThreadManagerConfig::from_task_data_dir(
                 task_manager_root.clone(),
             );
         let runtime_store = runtime_config.data_dir;
         let runtime_events = runtime_store.join("events");
         let personal_fleet_definitions =
-            codewhale_engine::fleet::exact::personal_fleet_definitions_dir()
+            stui_engine::fleet::exact::personal_fleet_definitions_dir()
                 .context("could not resolve the personal Fleet definitions directory")?;
-        let personal_fleet_agents = codewhale_engine::fleet::profile::personal_agent_profile_dir()
+        let personal_fleet_agents = stui_engine::fleet::profile::personal_agent_profile_dir()
             .context("could not resolve the personal Fleet agent directory")?;
-        let (secrets, _) = codewhale_secrets::FileKeyringStore::default_paths_read_only()
+        let (secrets, _) = stui_secrets::FileKeyringStore::default_paths_read_only()
             .context("could not resolve the file secret backend path")?;
         Ok(Self {
             home,
@@ -133,7 +133,7 @@ pub(crate) fn latest_session_route_line(
                     .and_then(|stem| stem.to_str())
                     .is_some_and(|stem| {
                         stem != "session_boot_owners"
-                            && codewhale_runtime::artifacts::is_valid_session_id(stem)
+                            && stui_runtime::artifacts::is_valid_session_id(stem)
                     })
                 && entry.file_type().is_ok_and(|kind| kind.is_file())
         })
@@ -145,7 +145,7 @@ pub(crate) fn latest_session_route_line(
         .into_iter()
         .take(32)
         .filter_map(|(_, path)| {
-            codewhale_engine::session_manager::SessionManager::load_session_metadata(&path).ok()
+            stui_engine::session_manager::SessionManager::load_session_metadata(&path).ok()
         })
         .filter(|meta| {
             let provider = meta
@@ -180,7 +180,7 @@ pub(crate) fn latest_session_route_line(
 
 pub(crate) fn session_store_counts(sessions: &Path) -> Result<Option<SessionStoreCounts>, String> {
     let Some(manager) =
-        codewhale_engine::session_manager::SessionManager::open_read_only(sessions.to_path_buf())
+        stui_engine::session_manager::SessionManager::open_read_only(sessions.to_path_buf())
             .map_err(|error| error.to_string())?
     else {
         return Ok(None);
@@ -201,9 +201,9 @@ pub(crate) fn session_store_counts(sessions: &Path) -> Result<Option<SessionStor
 /// The input type cannot carry secret values, keeping this renderer safe by
 /// construction.
 pub(crate) fn secret_backend_human_lines(
-    diagnostic: &codewhale_secrets::SecretBackendDiagnostic,
+    diagnostic: &stui_secrets::SecretBackendDiagnostic,
 ) -> Vec<String> {
-    use codewhale_secrets::{
+    use stui_secrets::{
         SecretBackendDiagnosticKind, SecretBackendInspection, SecretBackendPresence,
     };
 
@@ -333,7 +333,7 @@ where
         .into_iter()
         .filter_map(|(key, value)| {
             let key = key.as_ref().to_str()?;
-            let matches_prefix = (key.starts_with("CODEWHALE_") && key.len() > "CODEWHALE_".len())
+            let matches_prefix = (key.starts_with("STUI_") && key.len() > "STUI_".len())
                 || (key.starts_with("DEEPSEEK_") && key.len() > "DEEPSEEK_".len());
             if !matches_prefix {
                 return None;
@@ -373,7 +373,7 @@ pub(crate) struct DoctorPermissionsReport {
 
 impl DoctorPermissionsReport {
     pub(crate) fn inspect(config_path: &Path) -> Self {
-        match codewhale_config::load_permissions_snapshot(Some(config_path.to_path_buf())) {
+        match stui_config::load_permissions_snapshot(Some(config_path.to_path_buf())) {
             Ok(snapshot) => Self {
                 path: snapshot.path().to_path_buf(),
                 present: snapshot.file_exists(),
@@ -390,7 +390,7 @@ impl DoctorPermissionsReport {
                 error: None,
             },
             Err(error) => {
-                let path = codewhale_config::permissions_path_for_config_path(config_path);
+                let path = stui_config::permissions_path_for_config_path(config_path);
                 let present = path.exists();
                 Self {
                     path,
@@ -426,7 +426,7 @@ pub(crate) fn permissions_short_attention(report: &DoctorPermissionsReport) -> O
     }
     (!report.warnings.is_empty()).then(|| {
         format!(
-            "permissions.toml has {} unreachable rule(s): `codewhale doctor --full` or `/permissions` shows them",
+            "permissions.toml has {} unreachable rule(s): `stui doctor --full` or `/permissions` shows them",
             report.warnings.len()
         )
     })
@@ -480,7 +480,7 @@ const SEARCH_PROBE_TIMEOUT: Duration = Duration::from_secs(5);
 pub(crate) enum DoctorSearchProbeReport {
     NotChecked,
     FeatureDisabled,
-    ConfigurationError(codewhale_engine::tools::web_search::SearchProbeTargetError),
+    ConfigurationError(stui_engine::tools::web_search::SearchProbeTargetError),
     PolicyDenied {
         authority: String,
     },
@@ -507,17 +507,17 @@ pub(crate) enum DoctorSearchProbeFailure {
 /// Probe the selected search provider without reading credentials, issuing a
 /// query, following redirects, or writing a network-policy audit receipt.
 pub(crate) async fn doctor_search_probe(
-    config: &codewhale_runtime::config::Config,
+    config: &stui_runtime::config::Config,
     probes: DoctorProbeRequest,
 ) -> DoctorSearchProbeReport {
-    use codewhale_net::network_policy::{Decision, NetworkPolicyDecider};
+    use stui_net::network_policy::{Decision, NetworkPolicyDecider};
 
     if !probes.should_probe_search() {
         return DoctorSearchProbeReport::NotChecked;
     }
     if !config
         .features()
-        .enabled(codewhale_runtime::features::Feature::WebSearch)
+        .enabled(stui_runtime::features::Feature::WebSearch)
     {
         return DoctorSearchProbeReport::FeatureDisabled;
     }
@@ -527,18 +527,18 @@ pub(crate) async fn doctor_search_probe(
         .search
         .as_ref()
         .and_then(|search| search.base_url.as_deref());
-    let target = match codewhale_engine::tools::web_search::search_probe_target(provider, base_url)
+    let target = match stui_engine::tools::web_search::search_probe_target(provider, base_url)
     {
         Ok(target) => target,
         Err(error) => return DoctorSearchProbeReport::ConfigurationError(error),
     };
-    let authority = codewhale_config::structural_url_authority(target.url.as_str());
+    let authority = stui_config::structural_url_authority(target.url.as_str());
 
     if let Some(policy) = config.network.clone().map(|network| {
         // Doctor is a read-only diagnostic. Evaluate the same typed policy as
         // web_search, but do not attach the runtime audit writer.
         NetworkPolicyDecider::new(
-            codewhale_net::network_policy::NetworkPolicy::from(network),
+            stui_net::network_policy::NetworkPolicy::from(network),
             None,
         )
     }) {
@@ -551,11 +551,11 @@ pub(crate) async fn doctor_search_probe(
         }
     }
 
-    let client = match codewhale_release::tls::reqwest_client_builder()
+    let client = match stui_release::tls::reqwest_client_builder()
         .redirect(reqwest::redirect::Policy::none())
         .connect_timeout(SEARCH_PROBE_TIMEOUT)
         .timeout(SEARCH_PROBE_TIMEOUT)
-        .user_agent(concat!("codewhale-doctor/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("stui-doctor/", env!("CARGO_PKG_VERSION")))
         .build()
     {
         Ok(client) => client,
@@ -587,12 +587,12 @@ pub(crate) async fn doctor_search_probe(
 
 /// Plain, bounded doctor copy for a search reachability result.
 pub(crate) fn doctor_search_probe_lines(report: &DoctorSearchProbeReport) -> Vec<String> {
-    use codewhale_engine::tools::web_search::SearchProbeTargetError;
+    use stui_engine::tools::web_search::SearchProbeTargetError;
 
     match report {
         DoctorSearchProbeReport::NotChecked => vec![
             "· not checked (offline default)".to_string(),
-            "Run `codewhale doctor --probe-search` to test the selected provider authority."
+            "Run `stui doctor --probe-search` to test the selected provider authority."
                 .to_string(),
         ],
         DoctorSearchProbeReport::FeatureDisabled => vec![
@@ -661,7 +661,7 @@ fn doctor_update_report<E>(
     let Some(latest) = doctor_safe_release_tag(&raw_latest) else {
         return DoctorUpdateReport::ReleaseMetadataInvalid;
     };
-    match codewhale_release::compare_release_versions(current_version, &latest) {
+    match stui_release::compare_release_versions(current_version, &latest) {
         Ok(std::cmp::Ordering::Less) => DoctorUpdateReport::UpdateAvailable { latest },
         Ok(std::cmp::Ordering::Equal) => DoctorUpdateReport::UpToDate { latest },
         Ok(std::cmp::Ordering::Greater) => DoctorUpdateReport::CurrentNewer { latest },
@@ -681,14 +681,14 @@ fn doctor_safe_release_tag(raw: &str) -> Option<String> {
 }
 
 /// `update_command` is the install-method-aware upgrade command
-/// ([`codewhale_release::InstallMethod::update_command`]): an npm, Homebrew,
+/// ([`stui_release::InstallMethod::update_command`]): an npm, Homebrew,
 /// cargo or Omarchy install must be upgraded by its package manager, never by
-/// `codewhale update`, which refuses to replace a managed binary.
+/// `stui update`, which refuses to replace a managed binary.
 fn doctor_update_report_lines(report: &DoctorUpdateReport, update_command: &str) -> Vec<String> {
     match report {
         DoctorUpdateReport::NotChecked => vec![
             "latest: unknown (not checked; offline default)".to_string(),
-            "Run `codewhale doctor --check-updates` to opt in.".to_string(),
+            "Run `stui doctor --check-updates` to opt in.".to_string(),
         ],
         DoctorUpdateReport::UpdateAvailable { latest } => vec![
             format!("latest: {latest}"),
@@ -706,11 +706,11 @@ fn doctor_update_report_lines(report: &DoctorUpdateReport, update_command: &str)
         ],
         DoctorUpdateReport::ReleaseMetadataInvalid => vec![
             "latest: unknown (release metadata invalid; details omitted)".to_string(),
-            "Run `codewhale update --check` to retry.".to_string(),
+            "Run `stui update --check` to retry.".to_string(),
         ],
         DoctorUpdateReport::ReleaseCheckFailed => vec![
             "latest: unknown (release check failed; details omitted)".to_string(),
-            "Run `codewhale update --check` to retry.".to_string(),
+            "Run `stui update --check` to retry.".to_string(),
         ],
     }
 }
@@ -723,7 +723,7 @@ fn doctor_update_report_lines(report: &DoctorUpdateReport, update_command: &str)
 /// transport errors and release metadata are untrusted strings.
 pub(crate) async fn print_update_report(
     probes: DoctorProbeRequest,
-    update: &codewhale_runtime::config::UpdateConfig,
+    update: &stui_runtime::config::UpdateConfig,
 ) {
     let current_version = env!("CARGO_PKG_VERSION");
     println!("  · current: v{current_version}");
@@ -731,10 +731,10 @@ pub(crate) async fn print_update_report(
         println!("  · {line}");
     }
     let cached = (!probes.should_check_updates())
-        .then(codewhale_config::codewhale_home)
+        .then(stui_config::stui_home)
         .and_then(Result::ok)
         .and_then(|home| {
-            codewhale_release::UpdateCheckCache::load(&codewhale_release::check::cache_path_in(
+            stui_release::UpdateCheckCache::load(&stui_release::check::cache_path_in(
                 &home,
             ))
         })
@@ -742,7 +742,7 @@ pub(crate) async fn print_update_report(
     let report = if probes.should_check_updates() {
         doctor_update_report(
             current_version,
-            codewhale_release::latest_release_tag_async(codewhale_release::ReleaseChannel::Stable)
+            stui_release::latest_release_tag_async(stui_release::ReleaseChannel::Stable)
                 .await,
         )
     } else if let Some(tag) = cached.as_deref() {
@@ -751,9 +751,9 @@ pub(crate) async fn print_update_report(
         DoctorUpdateReport::NotChecked
     };
     let update_command = std::env::current_exe().map_or_else(
-        |_| "codewhale update".to_string(),
+        |_| "stui update".to_string(),
         |exe| {
-            codewhale_release::installs::manager_update_command(InstallMethod::detect(&exe), &exe)
+            stui_release::installs::manager_update_command(InstallMethod::detect(&exe), &exe)
         },
     );
     for (index, line) in doctor_update_report_lines(&report, &update_command)
@@ -765,18 +765,18 @@ pub(crate) async fn print_update_report(
     }
     if cached.is_some() {
         println!(
-            "    (latest is from the last automatic check; `codewhale doctor --check-updates` asks again)"
+            "    (latest is from the last automatic check; `stui doctor --check-updates` asks again)"
         );
     }
 }
 
-pub(crate) fn is_keyless_ds4_route(config: &codewhale_runtime::config::Config) -> bool {
+pub(crate) fn is_keyless_ds4_route(config: &stui_runtime::config::Config) -> bool {
     config
         .provider
         .as_deref()
         .is_some_and(|provider| provider.eq_ignore_ascii_case("ds4"))
-        && codewhale_runtime::config::base_url_uses_local_host(&config.active_route_base_url())
-        && codewhale_config::auth_mode_disables_api_key(
+        && stui_runtime::config::base_url_uses_local_host(&config.active_route_base_url())
+        && stui_config::auth_mode_disables_api_key(
             config
                 .active_provider_identity()
                 .ok()
@@ -788,14 +788,14 @@ pub(crate) fn is_keyless_ds4_route(config: &codewhale_runtime::config::Config) -
 /// Probe DS4 through its cheap `/v1/models` contract instead of waking the
 /// model for a completion. The selected model must be advertised.
 pub(crate) async fn probe_ds4_models(
-    config: &codewhale_runtime::config::Config,
+    config: &stui_runtime::config::Config,
 ) -> anyhow::Result<()> {
-    use codewhale_engine::client::CodewhaleClient;
-    use codewhale_engine::core::model_client::ModelClient;
+    use stui_engine::client::StuiClient;
+    use stui_engine::core::model_client::ModelClient;
 
     let endpoint =
-        codewhale_sanitize::sanitize::redact_url_for_display(&config.active_route_base_url());
-    let client = CodewhaleClient::new(config)?;
+        stui_sanitize::sanitize::redact_url_for_display(&config.active_route_base_url());
+    let client = StuiClient::new(config)?;
     let configured_alias = client.model().to_string();
     let models = match tokio::time::timeout(
         std::time::Duration::from_secs(15),
@@ -830,9 +830,9 @@ pub(crate) async fn probe_ds4_models(
     Ok(())
 }
 
-fn ds4_probe_error(config: &codewhale_runtime::config::Config, error: &str) -> String {
+fn ds4_probe_error(config: &stui_runtime::config::Config, error: &str) -> String {
     let endpoint =
-        codewhale_sanitize::sanitize::redact_url_for_display(&config.active_route_base_url());
+        stui_sanitize::sanitize::redact_url_for_display(&config.active_route_base_url());
     let status = error
         .split_whitespace()
         .collect::<Vec<_>>()
@@ -881,9 +881,9 @@ pub(crate) enum DoctorShortCheck {
     NeedsAttention(String),
 }
 
-const SHORT_REPORT_READY_STEP: &str = "Run `codewhale` in the folder you want to work in.";
-const SHORT_REPORT_DETAIL_STEP: &str = "Run `codewhale doctor --full` to see every check.";
-pub(crate) const SHORT_REPORT_FOOTER: &str = "`codewhale doctor --full` prints every check.";
+const SHORT_REPORT_READY_STEP: &str = "Run `stui` in the folder you want to work in.";
+const SHORT_REPORT_DETAIL_STEP: &str = "Run `stui doctor --full` to see every check.";
+pub(crate) const SHORT_REPORT_FOOTER: &str = "`stui doctor --full` prints every check.";
 
 pub(crate) fn short_report_lines(verdict: &str, checks: &[DoctorShortCheck]) -> Vec<String> {
     let (head, step) = match verdict.split_once(" → ") {
@@ -943,16 +943,16 @@ pub(crate) fn short_report_lines(verdict: &str, checks: &[DoctorShortCheck]) -> 
 #[path = "doctor/tests.rs"]
 mod tests;
 
-pub(crate) fn update_mode_lines(update: &codewhale_runtime::config::UpdateConfig) -> Vec<String> {
-    use codewhale_release::autoupdate;
+pub(crate) fn update_mode_lines(update: &stui_runtime::config::UpdateConfig) -> Vec<String> {
+    use stui_release::autoupdate;
     let exe = std::env::current_exe().unwrap_or_default();
     let method = InstallMethod::detect(&exe);
     let resolved = autoupdate::resolve_mode(update.mode.as_deref(), update.check_for_updates);
-    let mut lines = vec![codewhale_release::installs::update_answer(method, &exe)];
+    let mut lines = vec![stui_release::installs::update_answer(method, &exe)];
     if method.supports_self_update() {
         lines.push(format!("automatic updates: {}", resolved.describe()));
     }
-    if let Ok(home) = codewhale_config::codewhale_home() {
+    if let Ok(home) = stui_config::stui_home() {
         if let Some(staged) = autoupdate::load_staged(&home) {
             lines.push(format!(
                 "staged: v{} ({}){}",
@@ -963,7 +963,7 @@ pub(crate) fn update_mode_lines(update: &codewhale_runtime::config::UpdateConfig
                     "checksum verified; waits for your OK"
                 },
                 if staged.declined {
-                    "; you declined it, run `codewhale update` to install"
+                    "; you declined it, run `stui update` to install"
                 } else {
                     ""
                 }
@@ -973,7 +973,7 @@ pub(crate) fn update_mode_lines(update: &codewhale_runtime::config::UpdateConfig
             lines.push(
                 match autoupdate::rollback_blocker(&previous.version, env!("CARGO_PKG_VERSION")) {
                     None => format!(
-                        "rollback: v{} is kept (`codewhale update --rollback`)",
+                        "rollback: v{} is kept (`stui update --rollback`)",
                         previous.version
                     ),
                     Some(blocker) => {
@@ -990,7 +990,7 @@ pub(crate) fn update_mode_lines(update: &codewhale_runtime::config::UpdateConfig
         }
         if let Some(reason) = state.last_failure {
             lines.push(format!(
-                "last automatic update failed: {reason}. Run `codewhale update` to retry and see the full error."
+                "last automatic update failed: {reason}. Run `stui update` to retry and see the full error."
             ));
         }
     }
@@ -1005,23 +1005,23 @@ pub(crate) fn installation_lines(brief: bool) -> Vec<String> {
 
 pub(crate) fn install_summary_lines(brief: bool) -> Vec<String> {
     let running = std::env::current_exe().ok();
-    let inventory = codewhale_release::installs::inventory(running.as_deref());
+    let inventory = stui_release::installs::inventory(running.as_deref());
     inventory.summary_lines(brief, env!("CARGO_PKG_VERSION"))
 }
 
 pub(crate) fn recovery_lines() -> Vec<String> {
     let mut lines = Vec::new();
-    if let Ok(home) = codewhale_config::codewhale_home() {
-        let now = codewhale_release::check::now_unix();
-        for folder in codewhale_release::installs::recovery_folders(&home) {
+    if let Ok(home) = stui_config::stui_home() {
+        let now = stui_release::check::now_unix();
+        for folder in stui_release::installs::recovery_folders(&home) {
             if folder.records.is_empty() {
                 continue;
             }
             lines.push(format!(
-                "Recovery {}: {} item(s), {}, deleted in {} day(s). Undo: codewhale doctor --restore {}",
+                "Recovery {}: {} item(s), {}, deleted in {} day(s). Undo: stui doctor --restore {}",
                 folder.stamp,
                 folder.records.len(),
-                codewhale_release::installs::human_bytes(folder.bytes()),
+                stui_release::installs::human_bytes(folder.bytes()),
                 folder.expires_in_days(now).unwrap_or(0),
                 folder.stamp
             ));
@@ -1035,7 +1035,7 @@ pub(crate) fn recovery_lines() -> Vec<String> {
 pub(crate) fn run_installs_report(
     json: bool,
     brief: bool,
-    update: Option<&codewhale_runtime::config::UpdateConfig>,
+    update: Option<&stui_runtime::config::UpdateConfig>,
 ) -> Result<()> {
     if !json {
         for line in installation_lines(brief) {
@@ -1046,12 +1046,12 @@ pub(crate) fn run_installs_report(
             for line in update_mode_lines(update).into_iter().skip(1) {
                 println!("{line}");
             }
-            println!("Change it with: codewhale config set update.mode auto|notify|off");
+            println!("Change it with: stui config set update.mode auto|notify|off");
         }
         return Ok(());
     }
     let running = std::env::current_exe().ok();
-    let inventory = codewhale_release::installs::inventory(running.as_deref());
+    let inventory = stui_release::installs::inventory(running.as_deref());
     let rows: Vec<_> = inventory
         .entries
         .iter()
@@ -1060,11 +1060,11 @@ pub(crate) fn run_installs_report(
                 "path": entry.path,
                 "class": entry.class.label(),
                 "reason": match &entry.class {
-                    codewhale_release::installs::InstallClass::NotOurs(reason) => Some(*reason),
+                    stui_release::installs::InstallClass::NotOurs(reason) => Some(*reason),
                     _ => None,
                 },
                 "owner": match &entry.class {
-                    codewhale_release::installs::InstallClass::PackageManaged(method) => Some(method.label()),
+                    stui_release::installs::InstallClass::PackageManaged(method) => Some(method.label()),
                     _ => None,
                 },
                 "owner_command": entry.owner_command(),
@@ -1076,8 +1076,8 @@ pub(crate) fn run_installs_report(
             })
         })
         .collect();
-    let recovery: Vec<_> = codewhale_config::codewhale_home()
-        .map(|home| codewhale_release::installs::recovery_folders(&home))
+    let recovery: Vec<_> = stui_config::stui_home()
+        .map(|home| stui_release::installs::recovery_folders(&home))
         .unwrap_or_default()
         .into_iter()
         .map(|folder| {
@@ -1086,7 +1086,7 @@ pub(crate) fn run_installs_report(
                 "path": folder.dir,
                 "items": folder.records.len(),
                 "bytes": folder.bytes(),
-                "expires_in_days": folder.expires_in_days(codewhale_release::check::now_unix()),
+                "expires_in_days": folder.expires_in_days(stui_release::check::now_unix()),
             })
         })
         .collect();
@@ -1104,9 +1104,9 @@ pub(crate) fn run_installs_report(
 }
 
 pub(crate) fn run_restore(stamp: &str) -> Result<()> {
-    let home = codewhale_config::codewhale_home()?;
+    let home = stui_config::stui_home()?;
     let stamp = (stamp != "latest").then_some(stamp);
-    let (stamp, report) = codewhale_release::installs::restore(&home, stamp)?;
+    let (stamp, report) = stui_release::installs::restore(&home, stamp)?;
     for path in &report.restored {
         println!("Restored {}", path.display());
     }
@@ -1115,7 +1115,7 @@ pub(crate) fn run_restore(stamp: &str) -> Result<()> {
     }
     if let Some(displaced) = &report.displaced {
         println!(
-            "The files that were in those places are kept in recovery {displaced}. Undo: codewhale doctor --restore {displaced}"
+            "The files that were in those places are kept in recovery {displaced}. Undo: stui doctor --restore {displaced}"
         );
     }
     println!(

@@ -28,7 +28,7 @@ use std::fmt;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use codewhale_runtime::stall_report::{StallReport, report_stall};
+use stui_runtime::stall_report::{StallReport, report_stall};
 use tokio::sync::mpsc;
 use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
@@ -398,14 +398,14 @@ fn spawn_turn_stall_watchdog_every(
         feature = "test-support",
         all(feature = "test-thread-scoped-state", debug_assertions)
     ))]
-    let test_dir = codewhale_runtime::stall_report::stall_record_dir();
+    let test_dir = stui_runtime::stall_report::stall_record_dir();
     tokio::spawn(async move {
         #[cfg(any(
             test,
             feature = "test-support",
             all(feature = "test-thread-scoped-state", debug_assertions)
         ))]
-        codewhale_runtime::stall_report::set_test_stall_record_dir(test_dir);
+        stui_runtime::stall_report::set_test_stall_record_dir(test_dir);
         let mut ticker = tokio::time::interval(tick);
         ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
         loop {
@@ -447,7 +447,7 @@ fn spawn_turn_stall_watchdog_every(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use codewhale_runtime::stall_report::set_test_stall_record_dir;
+    use stui_runtime::stall_report::set_test_stall_record_dir;
 
     fn later(secs: u64) -> Instant {
         Instant::now() + Duration::from_secs(secs)

@@ -1,8 +1,8 @@
 //! `/agent` command.
 
-use codewhale_command_contract::handler::CommandHandler;
-use codewhale_command_contract::metadata::{CommandInfo, RegisterCommand};
-use codewhale_command_contract::outcome::{CommandResult, CoreAction};
+use stui_command_contract::handler::CommandHandler;
+use stui_command_contract::metadata::{CommandInfo, RegisterCommand};
+use stui_command_contract::outcome::{CommandResult, CoreAction};
 
 const COMMAND_INFO: CommandInfo = CommandInfo {
     name: "agent",

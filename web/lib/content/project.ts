@@ -26,7 +26,7 @@ const issue = (number: number): ProjectLink => ({
 export const PROJECT_GOALS: ProjectGoal[] = [
   {
     title: projectText("oneEngineBehindEverySurface"),
-    body: projectText("theTerminalCodewhaleExecTheLocalBrowser"),
+    body: projectText("theTerminalStuiExecTheLocalBrowser"),
     open: projectText("theLargestCratesStillNeedToBe"),
     links: [issue(5316), issue(4986)],
   },
@@ -38,19 +38,19 @@ export const PROJECT_GOALS: ProjectGoal[] = [
   },
   {
     title: projectText("youStayInControl"),
-    body: projectText("codewhaleAsksBeforeItActsOutsideWhat"),
+    body: projectText("stuiAsksBeforeItActsOutsideWhat"),
     open: projectText("windowsStillHasNoSandboxApprovalPrompts"),
     links: [{ label: projectText("sandboxGuide"), href: `${DOCS}/SANDBOX.md` }],
   },
   {
     title: projectText("manyAgentsWorkInOnePlace"),
     body: projectText("splitAJobAcrossSubAgentsA"),
-    open: projectText("otherCodingAgentsCannotRunInsideCodewhale"),
+    open: projectText("otherCodingAgentsCannotRunInsideSelfactor TUI"),
     links: [issue(6013), issue(7206)],
   },
   {
     title: projectText("bringWhatYouAlreadyHave"),
-    body: projectText("codewhaleReadsAGENTSMdImportsClaudeCode"),
+    body: projectText("stuiReadsAGENTSMdImportsClaudeCode"),
     open: projectText("deepseekHarnessPluginsAreNotYetFully"),
     links: [{ label: projectText("compatibilityChecklist"), href: `${DOCS}/DSH_PLUGIN_COMPAT.md` }],
   },
@@ -65,7 +65,7 @@ export const PROJECT_GOALS: ProjectGoal[] = [
   },
   {
     title: projectText("aProjectThatHelpsBuildItself"),
-    body: projectText("codewhaleIsUsedToWorkOnCodewhale"),
+    body: projectText("stuiIsUsedToWorkOnSelfactor TUI"),
     open: projectText("memoryAcrossSessionsAndSkillsLearnedWith"),
     links: [issue(6050), issue(5860)],
   },
@@ -96,8 +96,8 @@ export const PROJECT_RELEASES: { name: string; state: ReleaseState; body: Locali
 
 export const PROJECT_COPY = {
   goalsLabel: projectText("roadmap"),
-  goalsHeading: projectText("whereCodewhaleIsGoing"),
-  goalsScope: projectText("codewhaleHasSevenLongTermGoalsAnd"),
+  goalsHeading: projectText("whereStuiIsGoing"),
+  goalsScope: projectText("stuiHasSevenLongTermGoalsAnd"),
   goalsListHeading: projectText("sevenLongTermGoals"),
   goalsListScope: projectText("eachOneNamesWhatIsStillOpen"),
   goalsLink: projectText("readTheRoadmap"),
@@ -107,8 +107,8 @@ export const PROJECT_COPY = {
   releasesScope: projectText("aMilestoneIsAPlanNotA"),
 
   liveLabel: projectText("liveFromGitHub"),
-  liveHeading: projectText("meetThePeopleBuildingCodewhale"),
-  liveScope: projectText("codewhaleImprovesThroughThePeopleWhoUse"),
+  liveHeading: projectText("meetThePeopleBuildingSelfactor TUI"),
+  liveScope: projectText("stuiImprovesThroughThePeopleWhoUse"),
   liveLink: projectText("allActivity"),
   mergedHeading: projectText("justMerged"),
   mergedAge: projectText("mergedAge"),
@@ -193,7 +193,7 @@ export const CONTRIBUTION_ROUTES: ContributionRoute[] = [
   {
     have: projectText("aPluginCatalogEntry"),
     place: projectText("pluginMarketplace"),
-    href: "https://github.com/codewhale-hq/codewhale-plugin-marketplace",
+    href: "https://github.com/selfactor/stui-plugin-marketplace",
   },
   {
     have: projectText("aNewFeature"),

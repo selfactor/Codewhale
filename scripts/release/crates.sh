@@ -1,64 +1,64 @@
 #!/usr/bin/env bash
 
-# Crates published for each codewhale release, in dependency order.
+# Crates published for each stui release, in dependency order.
 release_crates=(
-  codewhale-build-support
-  codewhale-mcp
-  codewhale-paths
-  codewhale-app-server-protocol
-  codewhale-protocol
-  codewhale-ratatui
-  codewhale-sanitize
-  codewhale-release
-  codewhale-secrets
-  codewhale-state
-  codewhale-workflow
-  codewhale-workflow-py
-  codewhale-execpolicy
-  codewhale-tools
-  codewhale-error-taxonomy
-  codewhale-config
-  codewhale-agent-contract
-  codewhale-cloud-facts
+  stui-build-support
+  stui-mcp
+  stui-paths
+  stui-app-server-protocol
+  stui-protocol
+  stui-ratatui
+  stui-sanitize
+  stui-release
+  stui-secrets
+  stui-state
+  stui-workflow
+  stui-workflow-py
+  stui-execpolicy
+  stui-tools
+  stui-error-taxonomy
+  stui-config
+  stui-agent-contract
+  stui-cloud-facts
   # Path+version dependency of cli/tui — must publish before those crates.
-  codewhale-telemetry
-  codewhale-lane
-  codewhale-core
+  stui-telemetry
+  stui-lane
+  stui-core
   # Shared command shapes depend on protocol, never on core/runtime services.
-  codewhale-command-contract
-  codewhale-commands
+  stui-command-contract
+  stui-commands
   # TUI support crates added in 0.9.13: localization (i18n), models (catalog
   # facade), palette (design tokens). Their Engine, host and TUI consumers
   # publish after core/config/build-support and these prerequisites.
-  codewhale-localization
-  codewhale-models
-  codewhale-palette
+  stui-localization
+  stui-models
+  stui-palette
   # Scoped memory store; tui's native memory backend. No workspace deps.
-  codewhale-memory
+  stui-memory
   # Shared helpers used by runtime, snapshot, plugins, skills, lsp, tui and
   # dependencies, so it must publish before all of them.
-  codewhale-util
-  codewhale-hooks
+  stui-util
+  stui-hooks
   # Headless runtime split out of the TUI (docs/design/TUI_DECONSTRUCTION.md).
   # Depends on config, core, memory, models and util; the published tui depends
   # on it, so it publishes after those and before tui.
-  codewhale-runtime
-  codewhale-net
-  codewhale-notify
-  codewhale-account-cli
-  codewhale-sandbox
-  codewhale-dependencies
-  codewhale-snapshot
-  codewhale-lsp
-  codewhale-repl
-  codewhale-skill-install
-  codewhale-plugins
-  codewhale-skills
-  codewhale-tui-kit
-  codewhale-engine
-  codewhale-app-server
-  codewhale-tui
-  codewhale-cli
+  stui-runtime
+  stui-net
+  stui-notify
+  stui-account-cli
+  stui-sandbox
+  stui-dependencies
+  stui-snapshot
+  stui-lsp
+  stui-repl
+  stui-skill-install
+  stui-plugins
+  stui-skills
+  stui-tui-kit
+  stui-engine
+  stui-app-server
+  stui-tui
+  stui-cli
 )
 
 crate_index_path() {
@@ -73,7 +73,7 @@ crate_index_path() {
 
 crate_index_has() {
   local body
-  body="$(curl -fsSL -A "CodeWhale release (https://github.com/codewhale-hq/CodeWhale)" \
+  body="$(curl -fsSL -A "Stui release (https://github.com/selfactor/stui)" \
     "https://index.crates.io/$(crate_index_path "$1")" 2>/dev/null)" || return 1
   grep -qF "\"vers\":\"$2\"" <<<"${body}"
 }

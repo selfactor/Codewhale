@@ -20,9 +20,9 @@
 use crate::compaction::CompactionConfig;
 use crate::reasoning_preference::ReasoningEffort;
 use crate::route_runtime::{ResolvedRuntimeRoute, resolve_runtime_route_for_identity};
-use codewhale_config::AppMode;
-use codewhale_config::ProviderKind;
-use codewhale_runtime::config::{Config, ProviderIdentity};
+use stui_config::AppMode;
+use stui_config::ProviderKind;
+use stui_runtime::config::{Config, ProviderIdentity};
 
 /// Everything the shared turn-route planner needs.
 ///
@@ -328,10 +328,10 @@ pub async fn plan_turn_route(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use codewhale_config::descriptors::defaults::DEFAULT_TEXT_MODEL;
+    use stui_config::descriptors::defaults::DEFAULT_TEXT_MODEL;
 
     fn deepseek_identity() -> ProviderIdentity {
-        codewhale_runtime::config::Config::default()
+        stui_runtime::config::Config::default()
             .builtin_provider_identity(ProviderKind::Deepseek)
             .unwrap()
     }
@@ -353,7 +353,7 @@ mod tests {
                 "auto-router:plan-usage".to_string(),
                 crate::cost_status::EffectiveRouteUsage {
                     route: route.clone(),
-                    usage: codewhale_models::Usage {
+                    usage: stui_models::Usage {
                         input_tokens: 4,
                         output_tokens: 2,
                         ..Default::default()

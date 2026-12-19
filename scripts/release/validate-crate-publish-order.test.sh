@@ -12,42 +12,42 @@ cat >"${metadata_file}" <<'JSON'
   "packages": [
     {
       "id": "build",
-      "name": "codewhale-build-support",
+      "name": "stui-build-support",
       "version": "0.9.5",
       "dependencies": []
     },
     {
       "id": "core",
-      "name": "codewhale-core",
+      "name": "stui-core",
       "version": "0.9.5",
       "dependencies": [
-        {"name": "codewhale-cli", "path": "/workspace/cli", "kind": "dev"}
+        {"name": "stui-cli", "path": "/workspace/cli", "kind": "dev"}
       ]
     },
     {
       "id": "tui",
-      "name": "codewhale-tui",
+      "name": "stui-tui",
       "version": "0.9.5",
       "dependencies": [
-        {"name": "codewhale-build-support", "path": "/workspace/build", "kind": "build"},
-        {"name": "codewhale-core", "path": "/workspace/core", "kind": null}
+        {"name": "stui-build-support", "path": "/workspace/build", "kind": "build"},
+        {"name": "stui-core", "path": "/workspace/core", "kind": null}
       ]
     },
     {
       "id": "app",
-      "name": "codewhale-app-server",
+      "name": "stui-app-server",
       "version": "0.9.5",
       "dependencies": [
-        {"name": "codewhale-core", "path": "/workspace/core", "kind": null}
+        {"name": "stui-core", "path": "/workspace/core", "kind": null}
       ]
     },
     {
       "id": "cli",
-      "name": "codewhale-cli",
+      "name": "stui-cli",
       "version": "0.9.5",
       "dependencies": [
-        {"name": "codewhale-tui", "path": "/workspace/tui", "kind": null},
-        {"name": "codewhale-app-server", "path": "/workspace/app", "kind": null}
+        {"name": "stui-tui", "path": "/workspace/tui", "kind": null},
+        {"name": "stui-app-server", "path": "/workspace/app", "kind": null}
       ]
     }
   ]
@@ -75,34 +75,34 @@ expect_validation_failure() {
 
 expect_validation_failure \
   duplicate-crate \
-  "publish package list contains duplicates: codewhale-core" \
+  "publish package list contains duplicates: stui-core" \
   "${metadata_file}" \
-  codewhale-build-support \
-  codewhale-core \
-  codewhale-core \
-  codewhale-tui \
-  codewhale-app-server \
-  codewhale-cli
+  stui-build-support \
+  stui-core \
+  stui-core \
+  stui-tui \
+  stui-app-server \
+  stui-cli
 
 expect_validation_failure \
   missing-crate \
-  "publish package list is missing workspace crates: codewhale-app-server" \
+  "publish package list is missing workspace crates: stui-app-server" \
   "${metadata_file}" \
-  codewhale-build-support \
-  codewhale-core \
-  codewhale-tui \
-  codewhale-cli
+  stui-build-support \
+  stui-core \
+  stui-tui \
+  stui-cli
 
 expect_validation_failure \
   extra-crate \
-  "publish package list contains non-workspace crates: codewhale-extra" \
+  "publish package list contains non-workspace crates: stui-extra" \
   "${metadata_file}" \
-  codewhale-build-support \
-  codewhale-core \
-  codewhale-tui \
-  codewhale-app-server \
-  codewhale-cli \
-  codewhale-extra
+  stui-build-support \
+  stui-core \
+  stui-tui \
+  stui-app-server \
+  stui-cli \
+  stui-extra
 
 mixed_metadata_file="${tmp_dir}/mixed-metadata.json"
 python3 - "${metadata_file}" "${mixed_metadata_file}" <<'PY'
@@ -119,11 +119,11 @@ expect_validation_failure \
   mixed-versions \
   "workspace packages have mixed versions: 0.9.4, 0.9.5" \
   "${mixed_metadata_file}" \
-  codewhale-build-support \
-  codewhale-core \
-  codewhale-tui \
-  codewhale-app-server \
-  codewhale-cli
+  stui-build-support \
+  stui-core \
+  stui-tui \
+  stui-app-server \
+  stui-cli
 
 nonrelease_metadata_file="${tmp_dir}/nonrelease-metadata.json"
 cat >"${nonrelease_metadata_file}" <<'JSON'
@@ -138,7 +138,7 @@ cat >"${nonrelease_metadata_file}" <<'JSON'
     },
     {
       "id": "core",
-      "name": "codewhale-core",
+      "name": "stui-core",
       "version": "0.9.5",
       "dependencies": [
         {"name": "internal-helper", "path": "/workspace/helper", "kind": null}
@@ -149,35 +149,35 @@ cat >"${nonrelease_metadata_file}" <<'JSON'
 JSON
 expect_validation_failure \
   nonrelease-workspace-dependency \
-  "codewhale-core depends on workspace crate internal-helper [normal], which is not in the codewhale-* release inventory" \
+  "stui-core depends on workspace crate internal-helper [normal], which is not in the stui-* release inventory" \
   "${nonrelease_metadata_file}" \
-  codewhale-core
+  stui-core
 
 bad_output="${tmp_dir}/bad-order.txt"
 if python3 "${script_dir}/validate-crate-publish-order.py" \
   --metadata-file "${metadata_file}" \
-  codewhale-build-support \
-  codewhale-tui \
-  codewhale-core \
-  codewhale-app-server \
-  codewhale-cli >"${bad_output}" 2>&1; then
+  stui-build-support \
+  stui-tui \
+  stui-core \
+  stui-app-server \
+  stui-cli >"${bad_output}" 2>&1; then
   echo "v0.9.5 publication order unexpectedly passed" >&2
   exit 1
 fi
 grep -F \
-  "codewhale-tui (position 2) depends on codewhale-core (position 3) [normal]" \
+  "stui-tui (position 2) depends on stui-core (position 3) [normal]" \
   "${bad_output}" >/dev/null
 
 good_output="${tmp_dir}/good-order.txt"
 python3 "${script_dir}/validate-crate-publish-order.py" \
   --metadata-file "${metadata_file}" \
-  codewhale-build-support \
-  codewhale-core \
-  codewhale-tui \
-  codewhale-app-server \
-  codewhale-cli >"${good_output}"
+  stui-build-support \
+  stui-core \
+  stui-tui \
+  stui-app-server \
+  stui-cli >"${good_output}"
 grep -F $'version\t0.9.5\t' "${good_output}" >/dev/null
-grep -F $'crate\tcodewhale-core\t1' "${good_output}" >/dev/null
+grep -F $'crate\tstui-core\t1' "${good_output}" >/dev/null
 
 independent_metadata_file="${tmp_dir}/independent-metadata.json"
 python3 - "${metadata_file}" "${independent_metadata_file}" <<'PY'
@@ -188,21 +188,21 @@ import sys
 metadata = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
 metadata["workspace_members"].append("ratatui")
 metadata["packages"].append(
-    {"id": "ratatui", "name": "codewhale-ratatui", "version": "0.2.0", "dependencies": []}
+    {"id": "ratatui", "name": "stui-ratatui", "version": "0.2.0", "dependencies": []}
 )
 pathlib.Path(sys.argv[2]).write_text(json.dumps(metadata), encoding="utf-8")
 PY
 independent_output="${tmp_dir}/independent-order.txt"
 python3 "${script_dir}/validate-crate-publish-order.py" \
   --metadata-file "${independent_metadata_file}" \
-  codewhale-build-support \
-  codewhale-ratatui \
-  codewhale-core \
-  codewhale-tui \
-  codewhale-app-server \
-  codewhale-cli >"${independent_output}"
+  stui-build-support \
+  stui-ratatui \
+  stui-core \
+  stui-tui \
+  stui-app-server \
+  stui-cli >"${independent_output}"
 grep -F $'version\t0.9.5\t' "${independent_output}" >/dev/null
-grep -F $'own-version\tcodewhale-ratatui\t0.2.0' "${independent_output}" >/dev/null
+grep -F $'own-version\tstui-ratatui\t0.2.0' "${independent_output}" >/dev/null
 
 # Keep the checked-in order synchronized with the live locked workspace graph.
 # shellcheck source=scripts/release/crates.sh

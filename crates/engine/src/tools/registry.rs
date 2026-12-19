@@ -11,19 +11,19 @@ use std::sync::{Arc, OnceLock};
 
 use std::path::{Path, PathBuf};
 
-use codewhale_app_server_protocol::runtime::DynamicToolSpec;
+use stui_app_server_protocol::runtime::DynamicToolSpec;
 use serde_json::Value;
 
-use crate::client::CodewhaleClient;
+use crate::client::StuiClient;
 use crate::tools::goal::SharedGoalState;
-use codewhale_models::Tool;
+use stui_models::Tool;
 
 use super::spec::{
     ApprovalRequirement, RichToolResult, ToolCapability, ToolContext, ToolError, ToolResult,
     ToolResultContentBlock, ToolSpec,
 };
-use codewhale_models::schema_canonicalize;
-use codewhale_models::schema_sanitize;
+use stui_models::schema_canonicalize;
+use stui_models::schema_sanitize;
 
 // === Types ===
 
@@ -44,7 +44,7 @@ pub struct ToolRegistry {
 pub fn override_refusal_notice(tool_name: &str) -> String {
     format!(
         "Refused [tools.overrides.{name}]: a script or command override cannot replace the built-in tool '{name}', which stays active. Set type = \"disabled\" to turn it off, or key the override by a new tool name.",
-        name = codewhale_runtime::safe_label::SafeLabel::identifier(tool_name)
+        name = stui_runtime::safe_label::SafeLabel::identifier(tool_name)
     )
 }
 
@@ -86,7 +86,7 @@ impl ToolRegistry {
         if !self
             .context
             .features
-            .enabled(codewhale_runtime::features::Feature::ShellTool)
+            .enabled(stui_runtime::features::Feature::ShellTool)
             && crate::core::engine::tool_catalog::is_shell_tool_name(tool.name())
         {
             return false;
@@ -96,7 +96,7 @@ impl ToolRegistry {
             tracing::warn!(
                 previous_origin = ?previous.registration_origin(),
                 replacement_origin = ?tool.registration_origin(),
-                "Overwriting existing tool: {}", codewhale_runtime::safe_label::SafeLabel::identifier(&name)
+                "Overwriting existing tool: {}", stui_runtime::safe_label::SafeLabel::identifier(&name)
             );
         }
         self.tools.insert(name, tool);
@@ -219,7 +219,7 @@ impl ToolRegistry {
         let result = &mut rich.result;
 
         // Adaptive evidence routing (#4619) is an explicit opt-in
-        // (`CODEWHALE_ADAPTIVE_OUTPUT_ROUTING`) and is storage-free here
+        // (`STUI_ADAPTIVE_OUTPUT_ROUTING`) and is storage-free here
         // because this layer does not own a call id. The engine/subagent
         // completion boundary publishes the exact artifact. Under the default
         // classic lane nothing happens at this layer — the same boundary owns
@@ -305,7 +305,7 @@ impl ToolRegistry {
 
     pub fn set_plugin_registry(
         &mut self,
-        plugins: Option<std::sync::Arc<codewhale_plugins::PluginRegistry>>,
+        plugins: Option<std::sync::Arc<stui_plugins::PluginRegistry>>,
     ) {
         self.context.plugin_registry = plugins;
     }
@@ -363,7 +363,7 @@ impl ToolRegistry {
                 } else if tool.name() == "bash"
                     && (self.read_only_shell
                         || self.context.shell_policy
-                            == codewhale_agent_contract::worker_profile::ShellPolicy::ReadOnly)
+                            == stui_agent_contract::worker_profile::ShellPolicy::ReadOnly)
                 {
                     super::shell::strip_readonly_bash_schema_properties(&mut schema);
                 }
@@ -378,7 +378,7 @@ impl ToolRegistry {
                         format!(
                             "{} {}",
                             tool.description(),
-                            codewhale_execpolicy::command_safety::readonly_command_help()
+                            stui_execpolicy::command_safety::readonly_command_help()
                         )
                     } else {
                         tool.description().to_string()
@@ -521,7 +521,7 @@ impl ToolRegistry {
     #[cfg(any(test, feature = "test-support"))]
     pub fn apply_overrides(
         &mut self,
-        overrides: &std::collections::HashMap<String, codewhale_runtime::config::ToolOverride>,
+        overrides: &std::collections::HashMap<String, stui_runtime::config::ToolOverride>,
         plugin_dir: &Path,
         builtin_names: &std::collections::HashSet<String>,
     ) -> Vec<String> {
@@ -534,7 +534,7 @@ impl ToolRegistry {
     }
     pub fn apply_overrides_with_executor(
         &mut self,
-        overrides: &std::collections::HashMap<String, codewhale_runtime::config::ToolOverride>,
+        overrides: &std::collections::HashMap<String, stui_runtime::config::ToolOverride>,
         plugin_dir: &Path,
         builtin_names: &std::collections::HashSet<String>,
         executor: crate::tools::plugin::PluginExecutor,
@@ -542,7 +542,7 @@ impl ToolRegistry {
         let mut refused = Vec::new();
         for (tool_name, override_cfg) in overrides {
             match override_cfg {
-                codewhale_runtime::config::ToolOverride::Disabled => {
+                stui_runtime::config::ToolOverride::Disabled => {
                     let names = disabled_tool_aliases(tool_name);
                     let mut removed = false;
                     for alias in names {
@@ -624,7 +624,7 @@ impl ToolRegistry {
                     previous_origin = ?previous.registration_origin(),
                     plugin_origin = ?tool.registration_origin(),
                     "Cannot load plugin tool '{}': name is already registered; script tools cannot replace a registered tool, so give the script its own name",
-                    codewhale_runtime::safe_label::SafeLabel::identifier(tool.name())
+                    stui_runtime::safe_label::SafeLabel::identifier(tool.name())
                 );
                 continue;
             }
@@ -633,7 +633,7 @@ impl ToolRegistry {
                     previous_origin = "reserved built-in tool",
                     plugin_origin = ?tool.registration_origin(),
                     "Cannot load plugin tool '{}': name is already registered; script tools cannot replace a registered tool, so give the script its own name",
-                    codewhale_runtime::safe_label::SafeLabel::identifier(tool.name())
+                    stui_runtime::safe_label::SafeLabel::identifier(tool.name())
                 );
                 continue;
             }
@@ -659,7 +659,7 @@ pub fn apply_tool_cache_breakpoint(tools: &mut [Tool]) {
         .rposition(|tool| !tool.defer_loading.unwrap_or(false))
         .or_else(|| (!tools.is_empty()).then(|| tools.len() - 1));
     if let Some(idx) = idx {
-        tools[idx].cache_control = Some(codewhale_models::CacheControl {
+        tools[idx].cache_control = Some(stui_models::CacheControl {
             cache_type: "ephemeral".to_string(),
         });
     }
@@ -734,17 +734,17 @@ pub fn enforce_tool_authority(
     if crate::core::engine::tool_catalog::is_shell_tool_name(name)
         && !context
             .features
-            .enabled(codewhale_runtime::features::Feature::ShellTool)
+            .enabled(stui_runtime::features::Feature::ShellTool)
     {
         return Err(ToolError::not_available(format!(
             "Tool '{name}' is disabled by feature flag"
         )));
     }
     if let Some(mode) = context.acp_host {
-        let canonical = codewhale_execpolicy::canonical_action::canonical_action_alias(name, input);
+        let canonical = stui_execpolicy::canonical_action::canonical_action_alias(name, input);
         if matches!(name, "bash" | "Bash" | "exec_shell") || canonical.starts_with("exec_shell") {
             let prepared = tool.prepare(input.clone(), context)?;
-            if context.shell_policy == codewhale_agent_contract::worker_profile::ShellPolicy::None
+            if context.shell_policy == stui_agent_contract::worker_profile::ShellPolicy::None
                 || prepared
                     .input
                     .get("action")
@@ -789,7 +789,7 @@ pub fn enforce_tool_authority(
                 "{name} is outside the ACP foreground tool profile"
             )));
         }
-        if mode == codewhale_config::AppMode::Plan
+        if mode == stui_config::AppMode::Plan
             && !tool.prepare(input.clone(), context)?.read_only
         {
             return Err(ToolError::permission_denied(
@@ -837,7 +837,7 @@ pub fn enforce_tool_authority(
                 format!(
                     "worker '{}' cannot run {name}: arbitrary command execution is outside its machine-readable authority envelope. {}",
                     authority.owner,
-                    codewhale_execpolicy::command_safety::readonly_command_help()
+                    stui_execpolicy::command_safety::readonly_command_help()
                 )
             }));
         }
@@ -854,10 +854,10 @@ pub fn enforce_tool_authority(
         let hosts = input
             .get("command")
             .and_then(Value::as_str)
-            .map(codewhale_execpolicy::command_safety::readonly_network_reads)
+            .map(stui_execpolicy::command_safety::readonly_network_reads)
             .unwrap_or_default()
             .into_iter()
-            .map(codewhale_execpolicy::command_safety::NetworkRead::host)
+            .map(stui_execpolicy::command_safety::NetworkRead::host)
             .collect::<Vec<_>>();
         if !hosts.is_empty() && authority.network_access != Some(true) {
             return Err(ToolError::permission_denied(format!(
@@ -873,7 +873,7 @@ pub fn enforce_tool_authority(
             use crate::tools::execution_envelope::{VerificationBound, classify_verification};
 
             let canonical =
-                codewhale_execpolicy::canonical_action::canonical_action_alias(name, input);
+                stui_execpolicy::canonical_action::canonical_action_alias(name, input);
             if matches!(
                 classify_verification(canonical, input),
                 Some(VerificationBound::Default | VerificationBound::Filter)
@@ -888,7 +888,7 @@ pub fn enforce_tool_authority(
         return Err(ToolError::permission_denied(format!(
             "worker '{}' cannot run {name}: arbitrary command execution is outside its machine-readable authority envelope. {}",
             authority.owner,
-            codewhale_execpolicy::command_safety::readonly_command_help()
+            stui_execpolicy::command_safety::readonly_command_help()
         )));
     }
     if name == "Git" || name.starts_with("git_") || name == "review" {
@@ -930,14 +930,14 @@ pub fn enforce_tool_authority(
 }
 
 fn authority_mutation_paths(name: &str, input: &Value) -> Result<Option<Vec<String>>, ToolError> {
-    let canonical = codewhale_execpolicy::canonical_action::canonical_action_alias(name, input);
+    let canonical = stui_execpolicy::canonical_action::canonical_action_alias(name, input);
     if canonical == "apply_patch" {
         let mut patch_input =
-            codewhale_tools::param_alias::with_canonical_path_argument(input).into_owned();
+            stui_tools::param_alias::with_canonical_path_argument(input).into_owned();
         if let Some(object) = patch_input.as_object_mut() {
             object.remove("action");
         }
-        let paths = codewhale_tools::patch_preflight::preflight_apply_patch(&patch_input)
+        let paths = stui_tools::patch_preflight::preflight_apply_patch(&patch_input)
             .map_err(|error| ToolError::invalid_input(error.to_string()))?
             .touched_files;
         return Ok(Some(paths));
@@ -960,7 +960,7 @@ pub(crate) fn mutation_target_paths(name: &str, input: &Value) -> Vec<String> {
             .collect();
     }
     let mut paths = Vec::new();
-    for key in codewhale_tools::param_alias::path_argument_keys() {
+    for key in stui_tools::param_alias::path_argument_keys() {
         if let Some(path) = input.get(key).and_then(Value::as_str)
             && !paths.iter().any(|seen| seen == path)
         {
@@ -1116,7 +1116,7 @@ pub fn validate_dynamic_tool_names(dynamic_tools: &[DynamicToolSpec]) -> Result<
         if let Some(refusal) = dynamic_tool_name_refusal(&spec.name, &dynamic_tools[..index]) {
             return Err(format!(
                 "invalid request: dynamic tool `{}` uses {}",
-                codewhale_runtime::safe_label::SafeLabel::identifier(&spec.name),
+                stui_runtime::safe_label::SafeLabel::identifier(&spec.name),
                 refusal.reason()
             ));
         }
@@ -1137,11 +1137,11 @@ pub struct ToolRegistryBuilder {
 /// gated behind feature flags or config state.
 #[derive(Clone)]
 pub struct AgentToolSurfaceOptions {
-    pub shell_policy: codewhale_agent_contract::worker_profile::ShellPolicy,
+    pub shell_policy: stui_agent_contract::worker_profile::ShellPolicy,
     pub apply_patch_enabled: bool,
     pub web_search_enabled: bool,
     pub memory_tool_enabled: bool,
-    pub vision_config: Option<codewhale_runtime::config::VisionModelConfig>,
+    pub vision_config: Option<stui_runtime::config::VisionModelConfig>,
     pub speech_output_dir: Option<PathBuf>,
     pub goal_state: Option<SharedGoalState>,
     pub goal_complete_judge: bool,
@@ -1158,7 +1158,7 @@ pub struct AgentToolSurfaceOptions {
 
 impl AgentToolSurfaceOptions {
     #[must_use]
-    pub fn new(shell_policy: codewhale_agent_contract::worker_profile::ShellPolicy) -> Self {
+    pub fn new(shell_policy: stui_agent_contract::worker_profile::ShellPolicy) -> Self {
         Self {
             shell_policy,
             apply_patch_enabled: false,
@@ -1225,7 +1225,7 @@ impl ToolRegistryBuilder {
                     refused_origin = ?tool.registration_origin(),
                     "Refusing runtime dynamic tool with {}: {}",
                     refusal.reason(),
-                    codewhale_runtime::safe_label::SafeLabel::identifier(tool.name())
+                    stui_runtime::safe_label::SafeLabel::identifier(tool.name())
                 );
                 continue;
             }
@@ -1238,7 +1238,7 @@ impl ToolRegistryBuilder {
                     existing_origin = ?existing.registration_origin(),
                     refused_origin = ?tool.registration_origin(),
                     "Refusing runtime dynamic tool that collides with a registered tool: {}",
-                    codewhale_runtime::safe_label::SafeLabel::identifier(tool.name())
+                    stui_runtime::safe_label::SafeLabel::identifier(tool.name())
                 );
                 continue;
             }
@@ -1371,8 +1371,8 @@ impl ToolRegistryBuilder {
     /// sees a binary it can't actually use.
     #[must_use]
     pub fn with_pandoc_tools(self) -> Self {
-        if codewhale_dependencies::host_tool_available("pandoc_convert", || {
-            codewhale_dependencies::resolve_pandoc().is_some()
+        if stui_dependencies::host_tool_available("pandoc_convert", || {
+            stui_dependencies::resolve_pandoc().is_some()
         }) {
             use super::pandoc::PandocConvertTool;
             self.with_tool(Arc::new(PandocConvertTool))
@@ -1386,7 +1386,7 @@ impl ToolRegistryBuilder {
     /// Tesseract when installed.
     #[must_use]
     pub fn with_image_ocr_tools(self) -> Self {
-        if codewhale_dependencies::host_tool_available("image_ocr", super::image_ocr::ocr_available)
+        if stui_dependencies::host_tool_available("image_ocr", super::image_ocr::ocr_available)
         {
             use super::image_ocr::ImageOcrTool;
             self.with_tool(Arc::new(ImageOcrTool))
@@ -1508,8 +1508,8 @@ impl ToolRegistryBuilder {
     #[must_use]
     pub fn with_vision_tools(
         self,
-        config: codewhale_runtime::config::VisionModelConfig,
-        route_client: Option<CodewhaleClient>,
+        config: stui_runtime::config::VisionModelConfig,
+        route_client: Option<StuiClient>,
     ) -> Self {
         use crate::vision::tools::ImageAnalyzeTool;
         self.with_tool(Arc::new(ImageAnalyzeTool::new_with_route_client(
@@ -1537,7 +1537,7 @@ impl ToolRegistryBuilder {
     /// Include the `revert_turn` tool. Approval-gated since it mutates
     /// the workspace; the model uses it when the user asks to "undo my
     /// last edit". Backed by the per-workspace snapshot side-repo
-    /// (`codewhale_snapshot`).
+    /// (`stui_snapshot`).
     #[must_use]
     pub fn with_revert_turn_tool(self) -> Self {
         use super::revert_turn::RevertTurnTool;
@@ -1548,7 +1548,7 @@ impl ToolRegistryBuilder {
     #[must_use]
     pub fn with_speech_tools(
         self,
-        client: Option<CodewhaleClient>,
+        client: Option<StuiClient>,
         output_dir: Option<PathBuf>,
     ) -> Self {
         use super::speech::SpeechTool;
@@ -1572,16 +1572,16 @@ impl ToolRegistryBuilder {
 
     /// Include the review tool.
     #[must_use]
-    pub fn with_review_tool(self, client: Option<CodewhaleClient>, model: String) -> Self {
+    pub fn with_review_tool(self, client: Option<StuiClient>, model: String) -> Self {
         use super::review::ReviewTool;
         self.with_tool(Arc::new(ReviewTool::new(client, model)))
     }
 
     /// Include the FIM (Fill-in-the-Middle) edit tool.
     #[must_use]
-    pub fn with_fim_tool(self, client: Option<CodewhaleClient>, model: String) -> Self {
+    pub fn with_fim_tool(self, client: Option<StuiClient>, model: String) -> Self {
         use super::fim::FimEditTool;
-        let Some(client) = client.filter(CodewhaleClient::can_request_fim_completion) else {
+        let Some(client) = client.filter(StuiClient::can_request_fim_completion) else {
             return self;
         };
         self.with_tool(Arc::new(FimEditTool::new(Some(client), model)))
@@ -1613,7 +1613,7 @@ impl ToolRegistryBuilder {
     }
 
     /// Include the model-facing LSP intelligence tools. They reuse the
-    /// session [`codewhale_lsp::LspManager`] attached to `ToolContext` and never
+    /// session [`stui_lsp::LspManager`] attached to `ToolContext` and never
     /// spawn a second server lifecycle.
     #[must_use]
     pub fn with_lsp_tool(self) -> Self {
@@ -1715,7 +1715,7 @@ impl ToolRegistryBuilder {
     #[must_use]
     pub fn with_agent_tools_policy(
         self,
-        shell_policy: codewhale_agent_contract::worker_profile::ShellPolicy,
+        shell_policy: stui_agent_contract::worker_profile::ShellPolicy,
         user_input_limits: super::user_input::UserInputLimits,
     ) -> Self {
         let builder = self
@@ -1741,13 +1741,13 @@ impl ToolRegistryBuilder {
             .with_read_media_tool();
 
         match shell_policy {
-            codewhale_agent_contract::worker_profile::ShellPolicy::Full => {
+            stui_agent_contract::worker_profile::ShellPolicy::Full => {
                 builder.with_shell_tools().with_runtime_task_shell_tools()
             }
-            codewhale_agent_contract::worker_profile::ShellPolicy::ReadOnly => {
+            stui_agent_contract::worker_profile::ShellPolicy::ReadOnly => {
                 builder.with_read_only_shell_tool()
             }
-            codewhale_agent_contract::worker_profile::ShellPolicy::None => builder,
+            stui_agent_contract::worker_profile::ShellPolicy::None => builder,
         }
     }
 
@@ -1756,7 +1756,7 @@ impl ToolRegistryBuilder {
     #[must_use]
     pub fn with_agent_runtime_surface(
         self,
-        client: Option<CodewhaleClient>,
+        client: Option<StuiClient>,
         model: String,
         options: AgentToolSurfaceOptions,
         todo_list: super::todo::SharedTodoList,
@@ -1810,7 +1810,7 @@ impl ToolRegistryBuilder {
     #[allow(clippy::too_many_arguments)]
     pub fn with_full_agent_surface_options(
         self,
-        client: Option<CodewhaleClient>,
+        client: Option<StuiClient>,
         model: String,
         manager: super::subagent::SharedSubAgentManager,
         runtime: super::subagent::SubAgentRuntime,
@@ -1887,7 +1887,7 @@ impl ToolRegistryBuilder {
         // A route known to be text-only cannot see what `read_media` returns,
         // so it is not offered there (`image_ocr` remains for text in images).
         let blind = context.route_capabilities.image_input
-            == codewhale_config::route::CapabilityState::Unsupported;
+            == stui_config::route::CapabilityState::Unsupported;
         let mut registry = ToolRegistry::new(context);
         registry.read_only_shell = self.read_only_shell;
         registry.register_all(
@@ -1949,7 +1949,7 @@ impl ToolSpec for McpToolAdapter {
     }
 
     fn registration_origin(&self) -> std::borrow::Cow<'_, str> {
-        use codewhale_runtime::safe_label::SafeLabel;
+        use stui_runtime::safe_label::SafeLabel;
         match &self.server_name {
             Some(server) => format!(
                 "MCP server {}, tool {}",
@@ -2167,7 +2167,7 @@ pub(super) fn mcp_tool_adapter_for_test(name: &str) -> Arc<dyn ToolSpec> {
             meta: None,
         },
         pool: Arc::new(tokio::sync::Mutex::new(crate::mcp::McpPool::new(
-            codewhale_mcp::config::McpConfig::default(),
+            stui_mcp::config::McpConfig::default(),
         ))),
     })
 }
@@ -2193,14 +2193,14 @@ mod reserved_name_tests {
 
     #[test]
     fn reserved_tool_names_cover_a_fully_enabled_builder() {
-        use codewhale_agent_contract::worker_profile::ShellPolicy;
+        use stui_agent_contract::worker_profile::ShellPolicy;
 
         let _ = rustls::crypto::ring::default_provider().install_default();
         let tmp = tempfile::tempdir().expect("tempdir");
         let ctx = ToolContext::new(tmp.path().to_path_buf());
-        let config = codewhale_runtime::config::Config::default()
+        let config = stui_runtime::config::Config::default()
             .with_legacy_root(Some("test-key".to_string()), None);
-        let client = CodewhaleClient::new(&config).expect("stub client should construct");
+        let client = StuiClient::new(&config).expect("stub client should construct");
         let model = "deepseek-v4-flash".to_string();
         let manager =
             crate::tools::subagent::new_shared_subagent_manager(tmp.path().to_path_buf(), 2);
@@ -2217,14 +2217,14 @@ mod reserved_name_tests {
         options.web_search_enabled = true;
         options.memory_tool_enabled = true;
         options.goal_state = Some(crate::tools::goal::new_shared_goal_state());
-        options.vision_config = Some(codewhale_runtime::config::VisionModelConfig {
+        options.vision_config = Some(stui_runtime::config::VisionModelConfig {
             model_http_policy: None,
             model: "vision-model".to_string(),
             api_key: None,
             base_url: None,
         });
         let pool = Arc::new(tokio::sync::Mutex::new(crate::mcp::McpPool::new(
-            codewhale_mcp::config::McpConfig::default(),
+            stui_mcp::config::McpConfig::default(),
         )));
         let builder = ToolRegistryBuilder::new()
             .with_full_agent_surface_options(

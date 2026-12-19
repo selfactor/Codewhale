@@ -1,4 +1,4 @@
-//! Codewhale color palette and semantic roles.
+//! Selfactor TUI color palette and semantic roles.
 //!
 //! This crate defines the color system for the TUI in three layers:
 //!

@@ -1,9 +1,9 @@
 #[cfg(test)]
 mod tests {
     use crate::tui::app::{App, TuiOptions};
-    use codewhale_lane::control::operations_for_domain;
-    use codewhale_lane::{ControlDomain, ControlOperation, ControlSurface};
-    use codewhale_runtime::config::Config;
+    use stui_lane::control::operations_for_domain;
+    use stui_lane::{ControlDomain, ControlOperation, ControlSurface};
+    use stui_runtime::config::Config;
     use std::path::PathBuf;
 
     fn test_app() -> App {
@@ -81,7 +81,7 @@ mod tests {
         assert!(help.contains("read"));
         assert!(help.contains("write"));
         assert!(
-            help.contains("$CODEWHALE_HOME/lanes/"),
+            help.contains("$STUI_HOME/lanes/"),
             "help must say which durable store it reads"
         );
     }
@@ -121,7 +121,7 @@ mod tests {
         let descriptor = ControlOperation::LaneList.descriptor();
         assert_eq!(
             descriptor.authority,
-            codewhale_lane::ControlAuthority::Read,
+            stui_lane::ControlAuthority::Read,
             "a bare hotbar press must not be a write"
         );
         assert!(

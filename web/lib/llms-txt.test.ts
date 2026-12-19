@@ -29,16 +29,16 @@ const desktopRelease: DesktopReleaseFact = {
   version: "1.2.3",
   publishedAt: "2026-12-01T10:00:00Z",
   readAt: "2026-12-01T11:00:00Z",
-  url: "https://github.com/codewhale-hq/codewhale-app/releases/tag/v1.2.3",
+  url: "https://github.com/selfactor/stui-app/releases/tag/v1.2.3",
   assets: [
     {
-      name: "Codewhale-1.2.3-arm64.dmg",
+      name: "Selfactor TUI-1.2.3-arm64.dmg",
       platform: "macos",
       size: 123_456_789,
       sha256: "a".repeat(64),
       signed: true,
       notarized: true,
-      url: "https://github.com/codewhale-hq/codewhale-app/releases/download/v1.2.3/Codewhale-1.2.3-arm64.dmg",
+      url: "https://github.com/selfactor/stui-app/releases/download/v1.2.3/Selfactor TUI-1.2.3-arm64.dmg",
     },
   ],
 };
@@ -74,7 +74,7 @@ describe("llms.txt", () => {
     for (const path of ["/en/install", "/en/docs/guide", "/en/models", "/en/changelog", "/en/app", "/en/faq", "/en/computer-use", "/en/contribute", "/en/docs", "/en/ratatui", "/en/legal/terms", "/en/legal/privacy"]) {
       expect(body, path).toContain(`${SITE_URL}${path}`);
     }
-    const linked = [...body.matchAll(/https:\/\/codewhale\.net\/en\/([a-z-]+)/g)].map((match) => match[1]);
+    const linked = [...body.matchAll(/https:\/\/stui\.net\/en\/([a-z-]+)/g)].map((match) => match[1]);
     expect(linked.length).toBeGreaterThan(DOC_TOPICS.length);
     for (const segment of linked) expect(REDIRECTED_ROUTES, segment).not.toContain(segment);
   });
@@ -82,13 +82,13 @@ describe("llms.txt", () => {
   it("names the published release and never the source version", () => {
     const body = buildLlmsTxt({ surface: { desktopRelease: null } });
     expect(body).toContain(`The latest release is v${release.version}.`);
-    expect(body).toContain(`codewhale ${release.version}`);
+    expect(body).toContain(`stui ${release.version}`);
     if (FACTS.version && FACTS.version !== release.version) expect(body).not.toContain(FACTS.version);
     if (FACTS.version && FACTS.version !== release.version && FACTS.version !== DESKTOP_RELEASE?.version) expect(buildLlmsTxt()).not.toContain(FACTS.version);
 
     const other = buildLlmsTxt({ facts: withRelease("9.8.7"), surface: { desktopRelease: null } });
     expect(other).toContain("The latest release is v9.8.7.");
-    expect(other).toContain("codewhale 9.8.7");
+    expect(other).toContain("stui 9.8.7");
     expect(other).not.toContain(release.version);
   });
 

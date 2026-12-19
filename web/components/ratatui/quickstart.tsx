@@ -29,7 +29,7 @@ export function RatatuiQuickstart({ copy }: { copy: RatatuiCopy }) {
         <CopyButton text={INSTALL} copy={copy} />
         <CodeBlock code={INSTALL} language="toml" />
         <p>{copy.themeNote}</p>
-        <CodeBlock code={"let theme = codewhale_ratatui::Theme::detect().tui();"} language="rust" />
+        <CodeBlock code={"let theme = stui_ratatui::Theme::detect().tui();"} language="rust" />
         {composer && <><CopyButton text={composer.code} copy={copy} /><CodeBlock code={composer.code} language="rust" /></>}
         <dl className="rat-host-flow">
           <div><dt>{copy.stateTitle}</dt><dd>{copy.stateDescription}</dd></div>

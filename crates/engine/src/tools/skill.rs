@@ -16,7 +16,7 @@ use std::collections::{BTreeMap, HashSet};
 use async_trait::async_trait;
 use serde_json::{Value, json};
 
-use codewhale_skills::{
+use stui_skills::{
     Skill, SkillCatalogGroup, SkillDiscoveryMode, SkillListingConfig, SkillRootCatalog,
     SkillSource, discover_for_workspace, skill_directories_for_workspace_and_dir,
     skill_root_catalog_for_workspace, skills_directories_for_mode,
@@ -32,13 +32,13 @@ const MAX_UNKNOWN_SKILL_HINTS: usize = 20;
 pub(crate) fn spawn_skill_task<T: Send + 'static>(
     task: impl FnOnce() -> T + Send + 'static,
 ) -> tokio::task::JoinHandle<T> {
-    let policy = codewhale_plugins::activation::extension_host_policy_enabled();
+    let policy = stui_plugins::activation::extension_host_policy_enabled();
     #[cfg(any(test, feature = "test-support"))]
     let env_ticket = crate::test_support::env_scope_ticket();
     #[cfg(any(test, feature = "test-support"))]
     let test_manager = crate::extension_host::TestManagerGuard::current();
     tokio::task::spawn_blocking(move || {
-        let _policy_scope = codewhale_plugins::activation::PolicyScope::propagate(policy);
+        let _policy_scope = stui_plugins::activation::PolicyScope::propagate(policy);
         #[cfg(any(test, feature = "test-support"))]
         let _membership = crate::test_support::join_env_scope(env_ticket);
         #[cfg(any(test, feature = "test-support"))]
@@ -92,7 +92,7 @@ impl ToolSpec for LoadSkillTool {
     fn description(&self) -> &'static str {
         "Load a named skill's SKILL.md body and companion file list into this turn. There is \
          no skills index in the prompt: pass query=\"...\" to search names, aliases, and descriptions, \
-         or name=\"list\" for project and Codewhale skills. Use include_external=true to list \
+         or name=\"list\" for project and Selfactor TUI skills. Use include_external=true to list \
          global compatible skills too. Load the matching skill by name before \
          starting that work. Resolves global and plugin skills that `read` cannot reach."
     }
@@ -149,7 +149,7 @@ impl LoadSkillTool {
             .trim();
 
         let discovery_mode =
-            codewhale_skills::SkillDiscoveryMode::from_config(&context.skills_config);
+            stui_skills::SkillDiscoveryMode::from_config(&context.skills_config);
         let registry = discover_for_workspace(
             &context.workspace,
             context.skills_dir.as_deref(),
@@ -232,11 +232,11 @@ impl LoadSkillTool {
                     .map(|p| p.display().to_string())
                     .collect();
                 if dirs.is_empty() {
-                    if discovery_mode == SkillDiscoveryMode::CodeWhaleOnly {
-                        "no skills directories found; install skills under `<workspace>/.codewhale/skills/<name>/SKILL.md` or `~/.codewhale/skills/<name>/SKILL.md`"
+                    if discovery_mode == SkillDiscoveryMode::StuiOnly {
+                        "no skills directories found; install skills under `<workspace>/.stui/skills/<name>/SKILL.md` or `~/.stui/skills/<name>/SKILL.md`"
                                 .to_string()
                     } else {
-                        "no skills directories found; install skills under `<workspace>/.agents/skills/<name>/SKILL.md`, `~/.codewhale/skills/<name>/SKILL.md`, or `~/.deepseek/skills/<name>/SKILL.md`"
+                        "no skills directories found; install skills under `<workspace>/.agents/skills/<name>/SKILL.md`, `~/.stui/skills/<name>/SKILL.md`, or `~/.deepseek/skills/<name>/SKILL.md`"
                                 .to_string()
                     }
                 } else {
@@ -268,8 +268,8 @@ impl LoadSkillTool {
         let mut body = format_skill_body(skill);
         if skill.name == "forget"
             && context.memory_path.is_none()
-            && codewhale_runtime::config::owned_skills_dir().is_some_and(|owned| {
-                codewhale_skills::is_bundled_copy(&skill.path, &skill.name, &owned)
+            && stui_runtime::config::owned_skills_dir().is_some_and(|owned| {
+                stui_skills::is_bundled_copy(&skill.path, &skill.name, &owned)
             })
         {
             body = format!(
@@ -305,7 +305,7 @@ fn format_skill_list_line(
     external_source: Option<&str>,
     description_cap: usize,
 ) -> String {
-    let description = codewhale_skills::compact_description(&skill.description, description_cap);
+    let description = stui_skills::compact_description(&skill.description, description_cap);
     match (description.is_empty(), external_source) {
         (true, None) => format!("  - {}\n", skill.name),
         (true, Some(source)) => format!("  - {} ({source})\n", skill.name),
@@ -341,7 +341,7 @@ fn render_skill_listing(
             listing.push_str(&format_skill_list_line(skill, None, description_cap));
         }
     } else if !include_external {
-        listing.push_str("No project or Codewhale-native skills installed.\n");
+        listing.push_str("No project or Selfactor TUI-native skills installed.\n");
     }
 
     if !external.is_empty() {
@@ -486,7 +486,7 @@ fn render_query_results(
 
     if ranked.is_empty() {
         return format!(
-            "No skill matches {query_lower:?}. Pass name=\"list\" for project/Codewhale skills or refine your query."
+            "No skill matches {query_lower:?}. Pass name=\"list\" for project/Selfactor TUI skills or refine your query."
         );
     }
 
@@ -587,12 +587,12 @@ fn ensure_native_skill_file_present(skill: &Skill) -> Result<(), ToolError> {
     let message = format!(
         "Skill `{}` is registered at {} but that file no longer exists on disk, \
          so the skill did not load. Restore the file, or fix the skills directory it \
-         came from (`skills_dir` in config.toml, `$CODEWHALE_HOME`, or the OS home) — \
+         came from (`skills_dir` in config.toml, `$STUI_HOME`, or the OS home) — \
          the path above shows exactly where the runtime looked.",
         skill.name,
         skill.path.display()
     );
-    codewhale_runtime::logging::warn(&message);
+    stui_runtime::logging::warn(&message);
     Err(ToolError::execution_failed(message))
 }
 
@@ -606,7 +606,7 @@ fn ensure_reviewed_plugin_skill_is_current(
 pub(crate) fn ensure_loadable_skill(
     skill: &Skill,
     workspace: &std::path::Path,
-    plugins: Option<&codewhale_plugins::PluginRegistry>,
+    plugins: Option<&stui_plugins::PluginRegistry>,
 ) -> Result<(), ToolError> {
     ensure_reviewed_plugin_skill_is_current_for(skill, workspace, plugins)?;
     ensure_native_skill_file_present(skill)
@@ -615,7 +615,7 @@ pub(crate) fn ensure_loadable_skill(
 fn ensure_reviewed_plugin_skill_is_current_for(
     skill: &Skill,
     workspace: &std::path::Path,
-    plugins: Option<&codewhale_plugins::PluginRegistry>,
+    plugins: Option<&stui_plugins::PluginRegistry>,
 ) -> Result<(), ToolError> {
     let Some(provenance) = skill.source.provenance() else {
         return Ok(());
@@ -635,10 +635,10 @@ pub(crate) fn format_skill_body(skill: &Skill) -> String {
         out.push_str(&format!("> {}\n\n", skill.description.trim()));
     }
     let invocation = match skill.invocation {
-        codewhale_skill_install::skill_parse::SkillInvocation::ModelAndUser => "model+user",
-        codewhale_skill_install::skill_parse::SkillInvocation::ExplicitOnly => "explicit-only",
-        codewhale_skill_install::skill_parse::SkillInvocation::ModelOnly => "model-only",
-        codewhale_skill_install::skill_parse::SkillInvocation::Disabled => "disabled",
+        stui_skill_install::skill_parse::SkillInvocation::ModelAndUser => "model+user",
+        stui_skill_install::skill_parse::SkillInvocation::ExplicitOnly => "explicit-only",
+        stui_skill_install::skill_parse::SkillInvocation::ModelOnly => "model-only",
+        stui_skill_install::skill_parse::SkillInvocation::Disabled => "disabled",
     };
     out.push_str(&format!("Invocation: `{invocation}`\n"));
     if !skill.aliases.is_empty() {
@@ -763,7 +763,7 @@ fn collect_companion_files(skill: &Skill) -> Vec<std::path::PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use codewhale_skills::SkillRegistry;
+    use stui_skills::SkillRegistry;
     use std::fs;
     use tempfile::tempdir;
 
@@ -780,13 +780,13 @@ mod tests {
     #[tokio::test]
     async fn skill_script_records_verified_launches_under_workspace_write() {
         use crate::tools::shell::LowercaseBashTool;
-        use codewhale_sandbox::SandboxPolicy;
+        use stui_sandbox::SandboxPolicy;
 
         let tmp = tempdir().unwrap();
         let root = tmp.path().canonicalize().unwrap();
         let _home = crate::test_support::SealedHome::at(&root.join("home"));
         let workspace = root.join("workspace");
-        let skills = workspace.join(".codewhale/skills");
+        let skills = workspace.join(".stui/skills");
         write_skill(&skills, "fixture-open", "Model skill", "Run its companion");
         write_skill(
             &skills,
@@ -801,7 +801,7 @@ mod tests {
             "Run only when enabled",
         );
         fs::write(skills.join("fixture-off/main.mjs"), "console.log(1);").unwrap();
-        codewhale_runtime::skill_state::SkillStateStore::load_default()
+        stui_runtime::skill_state::SkillStateStore::load_default()
             .unwrap()
             .set_enabled("fixture-off", false)
             .unwrap();
@@ -821,8 +821,8 @@ mod tests {
         let context = ToolContext::new(&workspace)
             .with_skills_config(
                 skills.clone(),
-                std::sync::Arc::new(codewhale_runtime::config::SkillsConfig {
-                    scan_codewhale_only: Some(true),
+                std::sync::Arc::new(stui_runtime::config::SkillsConfig {
+                    scan_stui_only: Some(true),
                     ..Default::default()
                 }),
             )
@@ -852,7 +852,7 @@ mod tests {
         assert_eq!(metadata["skill_name"], "fixture-open");
         assert_eq!(
             metadata["script_sha256"],
-            codewhale_runtime::hashing::sha256_hex(fs::read(&entry).unwrap())
+            stui_runtime::hashing::sha256_hex(fs::read(&entry).unwrap())
         );
         #[cfg(unix)]
         {
@@ -863,7 +863,7 @@ mod tests {
             assert_eq!(failed.metadata().unwrap()["exit_code"], 7);
             assert_eq!(failed.metadata().unwrap()["skill_invocation"], "script");
             assert!(failed.to_string().contains("literal"));
-            assert!(!failed.to_string().contains("codewhale-skill-launch-"));
+            assert!(!failed.to_string().contains("stui-skill-launch-"));
         }
         let ordinary = LowercaseBashTool
             .execute(json!({"command":"echo ordinary"}), &context)
@@ -899,7 +899,7 @@ mod tests {
         let root = tmp.path().canonicalize().unwrap();
         let _home = crate::test_support::SealedHome::at(&root.join("home"));
         let workspace = root.join("workspace");
-        let skills = workspace.join(".codewhale/skills");
+        let skills = workspace.join(".stui/skills");
         write_skill(&skills, "fixture-open", "Model skill", "Read the fixture");
         write_skill(
             &skills,
@@ -926,16 +926,16 @@ mod tests {
             "policy:\n  allow_implicit_invocation: false\n",
         )
         .unwrap();
-        codewhale_runtime::skill_state::SkillStateStore::load_default()
+        stui_runtime::skill_state::SkillStateStore::load_default()
             .unwrap()
             .set_enabled("fixture-disabled", false)
             .unwrap();
         crate::test_support::trust_workspace(&workspace);
         let workspace_context = |dir: &std::path::Path| {
             ToolContext::new(dir).with_skills_config(
-                dir.join(".codewhale/skills"),
-                std::sync::Arc::new(codewhale_runtime::config::SkillsConfig {
-                    scan_codewhale_only: Some(true),
+                dir.join(".stui/skills"),
+                std::sync::Arc::new(stui_runtime::config::SkillsConfig {
+                    scan_stui_only: Some(true),
                     ..Default::default()
                 }),
             )
@@ -943,7 +943,7 @@ mod tests {
         let context = workspace_context(&workspace);
         let result = ReadTool
             .execute(
-                json!({"path":".codewhale/skills/fixture-open/SKILL.md"}),
+                json!({"path":".stui/skills/fixture-open/SKILL.md"}),
                 &context,
             )
             .await
@@ -952,8 +952,8 @@ mod tests {
         assert_eq!(metadata["skill_invocation"], "implicit_read");
         assert_eq!(metadata["skill_name"], "fixture-open");
         for path in [
-            ".codewhale/skills/fixture-closed/SKILL.md",
-            ".codewhale/skills/fixture-disabled/SKILL.md",
+            ".stui/skills/fixture-closed/SKILL.md",
+            ".stui/skills/fixture-disabled/SKILL.md",
             "fixture-ordinary/SKILL.md",
         ] {
             let result = ReadTool
@@ -964,7 +964,7 @@ mod tests {
         }
         let empty = ReadTool
             .execute(
-                json!({"path":".codewhale/skills/fixture-open/SKILL.md","limit":0}),
+                json!({"path":".stui/skills/fixture-open/SKILL.md","limit":0}),
                 &context,
             )
             .await
@@ -1067,7 +1067,7 @@ mod tests {
             name: "delegate".to_string(),
             description: "delegate work".to_string(),
             localized_descriptions: std::collections::HashMap::new(),
-            invocation: codewhale_skill_install::skill_parse::SkillInvocation::ModelAndUser,
+            invocation: stui_skill_install::skill_parse::SkillInvocation::ModelAndUser,
             dependencies: Default::default(),
             aliases: Vec::new(),
             argument_hint: None,
@@ -1100,8 +1100,8 @@ mod tests {
             plugin_id: "workspace/1/demo".to_string(),
             plugin_name: "demo".to_string(),
             native_registration: None,
-            authority: Box::new(codewhale_config::PluginAuthority {
-                plugin_id: codewhale_config::PluginId("workspace/1/demo".to_string()),
+            authority: Box::new(stui_config::PluginAuthority {
+                plugin_id: stui_config::PluginId("workspace/1/demo".to_string()),
                 plugin_name: "demo".to_string(),
                 workspace: tmp.path().to_path_buf(),
                 state_path: tmp.path().join("state.json"),
@@ -1128,7 +1128,7 @@ mod tests {
             name: "demo:hello".to_string(),
             description: "hello".to_string(),
             localized_descriptions: std::collections::HashMap::new(),
-            invocation: codewhale_skill_install::skill_parse::SkillInvocation::ModelAndUser,
+            invocation: stui_skill_install::skill_parse::SkillInvocation::ModelAndUser,
             dependencies: Default::default(),
             aliases: Vec::new(),
             argument_hint: None,
@@ -1138,8 +1138,8 @@ mod tests {
                 plugin_id: "workspace/123/demo".to_string(),
                 plugin_name: "demo".to_string(),
                 native_registration: None,
-                authority: Box::new(codewhale_config::PluginAuthority {
-                    plugin_id: codewhale_config::PluginId("workspace/123/demo".to_string()),
+                authority: Box::new(stui_config::PluginAuthority {
+                    plugin_id: stui_config::PluginId("workspace/123/demo".to_string()),
                     plugin_name: "demo".to_string(),
                     workspace: tmp.path().to_path_buf(),
                     state_path: tmp.path().join("state.json"),
@@ -1166,8 +1166,8 @@ mod tests {
         let _lock = crate::test_support::lock_test_env();
         let tmp = tempdir().unwrap();
         let home = tmp.path().join("home");
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", &home);
-        let bundle = tmp.path().join(".codewhale/plugins/demo");
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", &home);
+        let bundle = tmp.path().join(".stui/plugins/demo");
         let skill_dir = bundle.join("skills/hello");
         fs::create_dir_all(&skill_dir).unwrap();
         fs::write(
@@ -1182,7 +1182,7 @@ mod tests {
         .unwrap();
         fs::write(skill_dir.join("companion.txt"), "reviewed companion").unwrap();
 
-        let discovery = codewhale_plugins::PluginDiscoveryContext::capture_pre_dotenv();
+        let discovery = stui_plugins::PluginDiscoveryContext::capture_pre_dotenv();
         let mut plugins = discovery.registry_for_workspace(tmp.path());
         std::sync::Arc::make_mut(&mut plugins)
             .trust("demo")
@@ -1190,9 +1190,9 @@ mod tests {
         std::sync::Arc::make_mut(&mut plugins)
             .enable("demo")
             .unwrap();
-        let registry = codewhale_skills::discover_in_workspace_with_mode_and_plugins(
+        let registry = stui_skills::discover_in_workspace_with_mode_and_plugins(
             tmp.path(),
-            SkillDiscoveryMode::CodeWhaleOnly,
+            SkillDiscoveryMode::StuiOnly,
             Some(plugins.as_ref()),
         );
         let skill = registry.get("demo:hello").expect("active plugin skill");
@@ -1311,10 +1311,10 @@ mod tests {
         // never leak into the listing count.
         let _home = crate::test_support::EnvVarGuard::set("HOME", tmp.path().join("home"));
         let _cw_home =
-            crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", tmp.path().join("cw-home"));
+            crate::test_support::EnvVarGuard::set("STUI_HOME", tmp.path().join("cw-home"));
         let workspace = tmp.path().to_path_buf();
         crate::test_support::trust_workspace(&workspace);
-        let skills_dir = workspace.join(".codewhale").join("skills");
+        let skills_dir = workspace.join(".stui").join("skills");
         write_skill(&skills_dir, "alpha-skill", "First demo skill", "Body A.");
         write_skill(&skills_dir, "beta-skill", "", "Body B.");
 
@@ -1353,7 +1353,7 @@ mod tests {
         let tmp = tempdir().unwrap();
         let _home = crate::test_support::EnvVarGuard::set("HOME", tmp.path().join("home"));
         let _cw_home =
-            crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", tmp.path().join("cw-home"));
+            crate::test_support::EnvVarGuard::set("STUI_HOME", tmp.path().join("cw-home"));
         let context = ToolContext::new(tmp.path().to_path_buf());
         let result = LoadSkillTool
             .execute(json!({"name": "list"}), &context)
@@ -1416,7 +1416,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn execute_respects_codewhale_only_skill_discovery() {
+    async fn execute_respects_stui_only_skill_discovery() {
         let tmp = tempdir().unwrap();
         let _home = crate::test_support::SealedHome::at(&tmp.path().join("home"));
         let workspace = tmp.path().to_path_buf();
@@ -1427,36 +1427,36 @@ mod tests {
             "Claude skill",
             "Body content marker.",
         );
-        let codewhale_dir = workspace.join(".codewhale").join("skills");
+        let stui_dir = workspace.join(".stui").join("skills");
         write_skill(
-            &codewhale_dir,
-            "codewhale-only",
-            "CodeWhale skill",
+            &stui_dir,
+            "stui-only",
+            "Stui skill",
             "Body content marker.",
         );
 
         let context = ToolContext::new(workspace).with_skills_config(
-            codewhale_dir,
-            std::sync::Arc::new(codewhale_runtime::config::SkillsConfig {
-                scan_codewhale_only: Some(true),
+            stui_dir,
+            std::sync::Arc::new(stui_runtime::config::SkillsConfig {
+                scan_stui_only: Some(true),
                 ..Default::default()
             }),
         );
         let tool = LoadSkillTool;
 
         let result = tool
-            .execute(json!({"name": "codewhale-only"}), &context)
+            .execute(json!({"name": "stui-only"}), &context)
             .await
-            .expect("CodeWhale skill should load");
+            .expect("Stui skill should load");
         assert!(result.success);
 
         let err = tool
             .execute(json!({"name": "claude-only"}), &context)
             .await
-            .expect_err("Claude skill should be hidden in CodeWhale-only mode");
+            .expect_err("Claude skill should be hidden in Stui-only mode");
         let msg = err.to_string();
         assert!(
-            msg.contains("claude-only") && msg.contains("codewhale-only"),
+            msg.contains("claude-only") && msg.contains("stui-only"),
             "error should name the missing skill and available strict catalog: {msg}"
         );
     }
@@ -1466,7 +1466,7 @@ mod tests {
         let tmp = tempdir().unwrap();
         let workspace = tmp.path().join("workspace");
         let home = tmp.path().join("home");
-        let global_skills = home.join(".codewhale/skills");
+        let global_skills = home.join(".stui/skills");
         fs::create_dir_all(&workspace).unwrap();
         write_skill(
             &global_skills,
@@ -1476,9 +1476,9 @@ mod tests {
         );
 
         // Keep this test independent of the process-native home directory:
-        // `codewhale_paths::user_home()` cannot be redirected reliably after process start
-        // on Windows. The injected-home discovery test in `codewhale_skills::tests`
-        // separately proves that ~/.codewhale/skills enters the default catalog.
+        // `stui_paths::user_home()` cannot be redirected reliably after process start
+        // on Windows. The injected-home discovery test in `stui_skills::tests`
+        // separately proves that ~/.stui/skills enters the default catalog.
         let context = ToolContext::new(&workspace)
             .with_skills_config(global_skills.clone(), Default::default());
         assert!(!context.trust_mode);
@@ -1534,7 +1534,7 @@ mod tests {
         let _home = crate::test_support::SealedHome::at(&tmp.path().join("home"));
         let workspace = tmp.path().join("workspace");
         crate::test_support::trust_workspace(&workspace);
-        let root = workspace.join(".codewhale/skills");
+        let root = workspace.join(".stui/skills");
         for (name, policy) in [
             ("explicit", "disable-model-invocation: true"),
             (
@@ -1549,8 +1549,8 @@ mod tests {
         }
         let context = ToolContext::new(&workspace).with_skills_config(
             &root,
-            std::sync::Arc::new(codewhale_runtime::config::SkillsConfig {
-                scan_codewhale_only: Some(true),
+            std::sync::Arc::new(stui_runtime::config::SkillsConfig {
+                scan_stui_only: Some(true),
                 ..Default::default()
             }),
         );
@@ -1595,10 +1595,10 @@ mod tests {
             let tmp = tempdir().unwrap();
             let _home = crate::test_support::EnvVarGuard::set("HOME", tmp.path().join("home"));
             let _cw_home =
-                crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", tmp.path().join("cw-home"));
-            let owned = codewhale_runtime::config::owned_skills_dir().unwrap();
+                crate::test_support::EnvVarGuard::set("STUI_HOME", tmp.path().join("cw-home"));
+            let owned = stui_runtime::config::owned_skills_dir().unwrap();
             if bundled {
-                codewhale_skills::install_system_skills(&owned, &Default::default()).unwrap();
+                stui_skills::install_system_skills(&owned, &Default::default()).unwrap();
             } else {
                 write_skill(&owned, "forget", "Forget a stash", "Drop the named stash.");
             }
@@ -1622,7 +1622,7 @@ mod tests {
     #[test]
     fn native_starter_reports_its_installed_base_directory() {
         let tmp = tempdir().unwrap();
-        codewhale_skills::install_system_skills(tmp.path(), &Default::default()).unwrap();
+        stui_skills::install_system_skills(tmp.path(), &Default::default()).unwrap();
         let pack = tmp.path().join(".system");
         let registry = SkillRegistry::discover(&pack);
         let skill = registry.get("plugin-creator").unwrap();
@@ -1643,7 +1643,7 @@ mod tests {
         let cw_home = tmp.path().join("cw-home");
         let workspace = tmp.path().join("workspace");
         let _home = crate::test_support::EnvVarGuard::set("HOME", &home);
-        let _cw_home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", &cw_home);
+        let _cw_home = crate::test_support::EnvVarGuard::set("STUI_HOME", &cw_home);
         fs::create_dir_all(&workspace).unwrap();
         crate::test_support::trust_workspace(&workspace);
 
@@ -1652,7 +1652,7 @@ mod tests {
             "Extra verbose detail. ".repeat(10)
         );
         write_skill(
-            &workspace.join(".codewhale").join("skills"),
+            &workspace.join(".stui").join("skills"),
             "proj-deploy",
             &long_description,
             "Project body.",
@@ -1660,7 +1660,7 @@ mod tests {
         write_skill(
             &cw_home.join("skills"),
             "cw-helper",
-            "Codewhale native helper",
+            "Selfactor TUI native helper",
             "Native body.",
         );
         write_skill(
@@ -1693,7 +1693,7 @@ mod tests {
         assert!(
             default_list
                 .content
-                .contains("cw-helper — Codewhale native helper")
+                .contains("cw-helper — Selfactor TUI native helper")
         );
         assert!(!default_list.content.contains("  - claude-figma"));
         assert!(!default_list.content.contains("  - agents-social"));
@@ -1742,11 +1742,11 @@ mod tests {
         let cw_home = tmp.path().join("cw-home");
         let workspace = tmp.path().join("workspace");
         let _home = crate::test_support::EnvVarGuard::set("HOME", &home);
-        let _cw_home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", &cw_home);
+        let _cw_home = crate::test_support::EnvVarGuard::set("STUI_HOME", &cw_home);
         fs::create_dir_all(&workspace).unwrap();
         crate::test_support::trust_workspace(&workspace);
 
-        let project_skills = workspace.join(".codewhale").join("skills");
+        let project_skills = workspace.join(".stui").join("skills");
         let gates_dir = project_skills.join("cw-gates");
         fs::create_dir_all(&gates_dir).unwrap();
         fs::write(

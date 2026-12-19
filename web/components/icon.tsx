@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 
 /**
- * The site's one icon system, ported from codewhale-platform/apps/web-next
+ * The site's one icon system, ported from stui-platform/apps/web-next
  * (components/icon.tsx): 24×24 Lucide-style round strokes, the same family
  * the GPUI rail draws, inlined as currentColor SVG so every glyph takes the
  * surrounding ink in both schemes. Add a glyph here when a caller needs it;

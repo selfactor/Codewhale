@@ -3,8 +3,8 @@ set -euo pipefail
 
 : "${ARTIFACTS_DIR:?}" "${GH_TOKEN:?}" "${APP_ID:?}" "${GITHUB_REPOSITORY:?}" "${RUN_URL:?}" "${TRUSTED_DIR:?}"
 
-git config user.name 'codewhale-agent[bot]'
-git config user.email "${APP_ID}+codewhale-agent[bot]@users.noreply.github.com"
+git config user.name 'stui-agent[bot]'
+git config user.email "${APP_ID}+stui-agent[bot]@users.noreply.github.com"
 git fetch --quiet origin main
 base=$(git rev-parse origin/main)
 
@@ -55,7 +55,7 @@ for lane in derived copy-freshness link-health docs-drift; do
     if [ "$lane" = derived ]; then
       echo "Deterministic: regenerated files only. No model wrote these changes."
     else
-      echo "A model (DeepSeek through \`codewhale exec\`) edited existing website copy inside this lane's path allowlist. The job checked every changed path against \`web/maintainer/allowlist.txt\`, then ran \`npm run check\` and \`vitest\` in \`web/\` before this pull request was opened."
+      echo "A model (DeepSeek through \`stui exec\`) edited existing website copy inside this lane's path allowlist. The job checked every changed path against \`web/maintainer/allowlist.txt\`, then ran \`npm run check\` and \`vitest\` in \`web/\` before this pull request was opened."
     fi
     echo
     echo "Files changed ($(git diff --name-only "$base" HEAD | wc -l | tr -d ' ')):"

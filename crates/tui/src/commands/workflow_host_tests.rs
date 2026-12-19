@@ -1,9 +1,9 @@
 use crate::commands::CommandResult;
 use crate::tui::app::{App, AppAction};
-use codewhale_command_contract::workflow::*;
-use codewhale_execpolicy::ApprovalMode;
-use codewhale_models::ContentBlock;
-use codewhale_models::Role;
+use stui_command_contract::workflow::*;
+use stui_execpolicy::ApprovalMode;
+use stui_models::ContentBlock;
+use stui_models::Role;
 use std::path::PathBuf;
 
 use crate::tui::app::TuiOptions;
@@ -12,13 +12,13 @@ fn test_app() -> App {
     let options = TuiOptions {
         ..crate::tui::test_support::test_tui_options(PathBuf::from("."))
     };
-    App::new(options, &codewhale_runtime::config::Config::default())
+    App::new(options, &stui_runtime::config::Config::default())
 }
 
 #[test]
 fn auto_sets_auto_review_and_explains_the_trio() {
     let mut app = test_app();
-    app.ui_locale = codewhale_localization::Locale::En;
+    app.ui_locale = stui_localization::Locale::En;
     app.set_agent_approval_posture(ApprovalMode::Suggest);
 
     let result = auto(&mut app, None);
@@ -60,7 +60,7 @@ fn auto_errors_when_managed_auto_review_is_disabled() {
 #[test]
 fn auto_emits_broad_allow_pause_note_only_when_broad_rules_are_suspended() {
     let mut plain_app = test_app();
-    plain_app.ui_locale = codewhale_localization::Locale::En;
+    plain_app.ui_locale = stui_localization::Locale::En;
     plain_app.set_agent_approval_posture(ApprovalMode::Suggest);
     let plain_result = auto(&mut plain_app, None);
     assert!(!plain_result.is_error);
@@ -75,15 +75,15 @@ fn auto_emits_broad_allow_pause_note_only_when_broad_rules_are_suspended() {
     );
 
     let mut broad_app = test_app();
-    broad_app.ui_locale = codewhale_localization::Locale::En;
+    broad_app.ui_locale = stui_localization::Locale::En;
     broad_app.set_agent_approval_posture(ApprovalMode::Suggest);
     broad_app.exec_policy_engine.set_ruleset(
-        codewhale_execpolicy::Ruleset::user(vec![], vec![]).with_ask_rules(vec![
-            codewhale_execpolicy::ToolAskRule {
+        stui_execpolicy::Ruleset::user(vec![], vec![]).with_ask_rules(vec![
+            stui_execpolicy::ToolAskRule {
                 tool: "exec_shell".to_string(),
                 command: Some("*".to_string()),
-                action: codewhale_execpolicy::PermissionAction::Allow,
-                ..codewhale_execpolicy::ToolAskRule::new("")
+                action: stui_execpolicy::PermissionAction::Allow,
+                ..stui_execpolicy::ToolAskRule::new("")
             },
         ]),
     );
@@ -151,14 +151,14 @@ fn oversized_multibyte_objective_is_bounded_once_and_confirmed_exactly() {
     assert_eq!(objective.chars().count(), WORKFLOW_OBJECTIVE_MAX_CHARS);
     assert!(objective.ends_with('…'));
 
-    app.api_messages_mut().push(codewhale_models::Message {
+    app.api_messages_mut().push(stui_models::Message {
         role: Role::User,
         content: vec![ContentBlock::Text {
             text: instruction,
             cache_control: None,
         }],
     });
-    app.api_messages_mut().push(codewhale_models::Message {
+    app.api_messages_mut().push(stui_models::Message {
         role: Role::Assistant,
         content: vec![ContentBlock::Text {
             text: "Reviewed bounded objective and proposed phases.".to_string(),
@@ -191,14 +191,14 @@ fn confirm_survives_ordinary_messages_between_draft_and_confirm() {
     else {
         panic!("expected WorkflowInstruction action");
     };
-    app.api_messages_mut().push(codewhale_models::Message {
+    app.api_messages_mut().push(stui_models::Message {
         role: Role::User,
         content: vec![ContentBlock::Text {
             text: format!("{instruction}\n\n---\n\nUser request: {display}"),
             cache_control: None,
         }],
     });
-    app.api_messages_mut().push(codewhale_models::Message {
+    app.api_messages_mut().push(stui_models::Message {
         role: Role::Assistant,
         content: vec![ContentBlock::Text {
             text: "Objective, phases, workers, and risks. Run /workflow confirm to start."
@@ -211,7 +211,7 @@ fn confirm_survives_ordinary_messages_between_draft_and_confirm() {
     // explicit confirm must still find the reviewed draft (regression: the
     // old supersede rule cancelled the draft on any ordinary message and
     // made repeated confirm attempts impossible).
-    app.api_messages_mut().push(codewhale_models::Message {
+    app.api_messages_mut().push(stui_models::Message {
         role: Role::User,
         content: vec![ContentBlock::Text {
             text: "hmm it won't let me confirm it lol".to_string(),
@@ -234,7 +234,7 @@ fn confirm_survives_ordinary_messages_between_draft_and_confirm() {
     else {
         panic!("expected WorkflowInstruction action");
     };
-    app.api_messages_mut().push(codewhale_models::Message {
+    app.api_messages_mut().push(stui_models::Message {
         role: Role::User,
         content: vec![ContentBlock::Text {
             text: format!("{redraft_instruction}\n\n---\n\nUser request: {redraft_display}"),
@@ -265,7 +265,7 @@ fn workflow_confirmation_is_a_separate_tool_enabled_turn() {
     else {
         panic!("expected WorkflowInstruction action");
     };
-    app.api_messages_mut().push(codewhale_models::Message {
+    app.api_messages_mut().push(stui_models::Message {
         role: Role::User,
         content: vec![ContentBlock::Text {
             text: format!("{instruction}\n\n---\n\nUser request: {display}"),
@@ -276,7 +276,7 @@ fn workflow_confirmation_is_a_separate_tool_enabled_turn() {
         workflow(&mut app, Some("confirm")).is_error,
         "a failed or unfinished draft turn is not a reviewed plan"
     );
-    app.api_messages_mut().push(codewhale_models::Message {
+    app.api_messages_mut().push(stui_models::Message {
         role: Role::Assistant,
         content: vec![ContentBlock::Text {
             text: "Objective, phases, workers, and risks. Run /workflow confirm to start."
@@ -302,7 +302,7 @@ fn workflow_confirmation_is_a_separate_tool_enabled_turn() {
         "only the later explicit confirmation restores the normal catalog"
     );
 
-    app.api_messages_mut().push(codewhale_models::Message {
+    app.api_messages_mut().push(stui_models::Message {
         role: Role::User,
         content: vec![ContentBlock::Text {
             text: instruction,
@@ -335,14 +335,14 @@ fn workflow_status_and_cancel_answer_from_the_host_without_a_model_turn() {
             .unwrap()
             .contains("No workflow runs")
     );
-    assert!(!dir.path().join(".codewhale/workflow-runs.jsonl").exists());
+    assert!(!dir.path().join(".stui/workflow-runs.jsonl").exists());
 
     let result = workflow(&mut app, Some("status wf_missing"));
     assert!(result.is_error);
     assert!(result.action.is_none());
 
     // A seeded run is listed and described from host state.
-    codewhale_engine::tools::workflow::structcopy_test_seed_run(
+    stui_engine::tools::workflow::structcopy_test_seed_run(
         dir.path(),
         "workflow_seed",
         app.current_session_id
@@ -364,7 +364,7 @@ fn workflow_status_and_cancel_answer_from_the_host_without_a_model_turn() {
     let text = result.message.as_deref().unwrap();
     assert!(text.contains("workflow_seed"), "{text}");
     assert!(text.contains("cancelled"), "{text}");
-    let after = codewhale_engine::tools::workflow::host_workflow_runs(
+    let after = stui_engine::tools::workflow::host_workflow_runs(
         &app.workspace,
         app.current_session_id.as_deref(),
     );
@@ -405,14 +405,14 @@ fn workflow_status_and_cancel_answer_from_the_host_without_a_model_turn() {
         Some(Vec::new())
     );
 
-    app.api_messages_mut().push(codewhale_models::Message {
+    app.api_messages_mut().push(stui_models::Message {
         role: Role::User,
         content: vec![ContentBlock::Text {
             text: instruction,
             cache_control: None,
         }],
     });
-    app.api_messages_mut().push(codewhale_models::Message {
+    app.api_messages_mut().push(stui_models::Message {
         role: Role::Assistant,
         content: vec![ContentBlock::Text {
             text: "Saved Workflow path and risks reviewed.".to_string(),
@@ -488,9 +488,9 @@ fn workflow_settings_explains_the_session_table() {
 
 #[test]
 fn workflow_settings_and_tool_share_a_refreshed_session_table() {
-    use codewhale_engine::tools::spec::{ApprovalRequirement, ToolContext, ToolSpec};
-    use codewhale_engine::tools::subagent::{SubAgentRuntime, new_shared_subagent_manager};
-    use codewhale_engine::tools::workflow::WorkflowTool;
+    use stui_engine::tools::spec::{ApprovalRequirement, ToolContext, ToolSpec};
+    use stui_engine::tools::subagent::{SubAgentRuntime, new_shared_subagent_manager};
+    use stui_engine::tools::workflow::WorkflowTool;
     use serde_json::json;
 
     let dir = tempfile::tempdir().expect("tempdir");
@@ -501,7 +501,7 @@ fn workflow_settings_and_tool_share_a_refreshed_session_table() {
     table.automatic = false;
     table.require_approval_for_writes = false;
     table.auto_start_read_only = false;
-    codewhale_engine::tools::workflow::set_session_workflow_config(&app.workspace, table.clone());
+    stui_engine::tools::workflow::set_session_workflow_config(&app.workspace, table.clone());
     app.workflow_config = table;
 
     let result = workflow(&mut app, Some("settings"));
@@ -514,8 +514,8 @@ fn workflow_settings_and_tool_share_a_refreshed_session_table() {
     let ctx = ToolContext::new(dir.path().to_path_buf());
     let manager = new_shared_subagent_manager(dir.path().to_path_buf(), 2);
     let _ = rustls::crypto::ring::default_provider().install_default();
-    let client = codewhale_engine::client::CodewhaleClient::new(
-        &codewhale_runtime::config::Config::default()
+    let client = stui_engine::client::StuiClient::new(
+        &stui_runtime::config::Config::default()
             .with_legacy_root(Some("test-key".to_string()), None),
     )
     .expect("stub client");
@@ -529,7 +529,7 @@ fn workflow_settings_and_tool_share_a_refreshed_session_table() {
     );
     // Stale snapshot: product defaults still require write approval.
     runtime.api_config = Some(std::sync::Arc::new(
-        codewhale_runtime::config::Config::default(),
+        stui_runtime::config::Config::default(),
     ));
     let tool = WorkflowTool::new(manager, runtime);
 

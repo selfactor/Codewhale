@@ -1,7 +1,7 @@
 # Whale B (vendored)
 
 `whale-b.json` holds the view box, the body gradient's axis and the eight
-paths of `codewhale-design/whale/svg/whale-b.svg`, with the path data
+paths of `stui-design/whale/svg/whale-b.svg`, with the path data
 unchanged. The source file's SHA-256 is
 `75bbb9ef40b0bcb3ae2b27dda3d63923fa65a47d203c53ec83bc8ce9fb16a6f1`.
 `whale-b-dark.svg`

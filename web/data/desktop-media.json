@@ -1,8 +1,8 @@
 {
   "capture": {
-    "surface": "Codewhale Desktop 0.10.5 for macOS, the published build",
-    "app": "Codewhale-0.10.5-arm64.dmg (sha256 1a440cbd4d6630889ffd7ecb404e089d5eadb3e556b86b329a0202067d3326bb), Developer ID signed and notarized, built from codewhale-app 7272e20f; run from the mounted disk image with a throwaway profile and driven over the Chromium DevTools protocol",
-    "engine": "codewhale 0.10.5 (fbfb04730783), the engine bundled in the app",
+    "surface": "Selfactor TUI Desktop 0.10.5 for macOS, the published build",
+    "app": "Selfactor TUI-0.10.5-arm64.dmg (sha256 1a440cbd4d6630889ffd7ecb404e089d5eadb3e556b86b329a0202067d3326bb), Developer ID signed and notarized, built from stui-app 7272e20f; run from the mounted disk image with a throwaway profile and driven over the Chromium DevTools protocol",
+    "engine": "stui 0.10.5 (fbfb04730783), the engine bundled in the app",
     "provider": "StepFun",
     "model": "step-5 on StepFun's Step Plan",
     "simulator": false,

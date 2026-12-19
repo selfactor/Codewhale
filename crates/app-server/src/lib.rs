@@ -16,16 +16,16 @@ use crate::stdio::{BoundedLines, run_stdio_loop};
 use anyhow::Context as _;
 use anyhow::{Result, anyhow};
 use axum::http::{Method, StatusCode};
-use codewhale_app_server_protocol::rpc::{
+use stui_app_server_protocol::rpc::{
     RequestId, RpcCall, RpcErrorDetails, RpcErrorResponse, RpcResponse,
 };
 #[cfg(test)]
-use codewhale_app_server_protocol::runtime::MAX_RUNTIME_IMAGE_BODY_BYTES;
-use codewhale_app_server_protocol::runtime::RuntimeImageInput;
-use codewhale_config::ConfigStore;
-use codewhale_core::Runtime;
-use codewhale_protocol::EventFrame;
-use codewhale_state::StateStore;
+use stui_app_server_protocol::runtime::MAX_RUNTIME_IMAGE_BODY_BYTES;
+use stui_app_server_protocol::runtime::RuntimeImageInput;
+use stui_config::ConfigStore;
+use stui_core::Runtime;
+use stui_protocol::EventFrame;
+use stui_state::StateStore;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -46,7 +46,7 @@ mod connection;
 pub mod native_runtime;
 mod thread_control;
 mod websocket;
-pub use codewhale_protocol::{
+pub use stui_protocol::{
     ThreadListParams, ThreadReadParams, ThreadRequest, ThreadResponse, ThreadSetNameParams,
 };
 pub use thread_control::{ThreadControlSelection, request_thread_control};
@@ -71,7 +71,7 @@ mod daemon_windows;
 
 /// Legacy DeepSeek-era naming kept for external compatibility.
 ///
-/// CodeWhale began life as DeepSeek-TUI; existing health probes, SDK
+/// Stui began life as DeepSeek-TUI; existing health probes, SDK
 /// harnesses, and on-disk layouts still key off these names. Every remaining
 /// legacy reference in this crate routes through this shim so a future
 /// coordinated migration touches exactly one place (repo policy: preserve
@@ -120,7 +120,7 @@ impl std::fmt::Debug for AppServerOptions {
     }
 }
 
-pub use codewhale_runtime::runtime_control::RuntimeControlFrontend;
+pub use stui_runtime::runtime_control::RuntimeControlFrontend;
 
 /// A bounded listener request admitted only over the authenticated owner channel.
 /// The bearer is explicit operator input, never discovery or response data.
@@ -250,7 +250,7 @@ pub struct RuntimeOwnerEventFrame {
 pub enum RuntimeOwnerRequest {
     Native {
         workspace: PathBuf,
-        request: codewhale_app_server_protocol::runtime::NativeRuntimeRequest,
+        request: stui_app_server_protocol::runtime::NativeRuntimeRequest,
     },
     Capabilities,
     Providers,
@@ -283,10 +283,10 @@ pub enum RuntimeOwnerRequest {
     HistorySnapshot {
         thread_id: String,
     },
-    HistoryImport(codewhale_protocol::CanonicalHistoryImportRequest),
-    HistoryMutate(codewhale_protocol::CanonicalThreadMutationRequest),
-    HistoryLookup(codewhale_protocol::CanonicalThreadOperationLookup),
-    HistoryRecover(codewhale_protocol::CanonicalThreadOperationRecovery),
+    HistoryImport(stui_protocol::CanonicalHistoryImportRequest),
+    HistoryMutate(stui_protocol::CanonicalThreadMutationRequest),
+    HistoryLookup(stui_protocol::CanonicalThreadOperationLookup),
+    HistoryRecover(stui_protocol::CanonicalThreadOperationRecovery),
     LookupTurnOperation {
         thread_id: String,
         operation_key: String,
@@ -301,14 +301,14 @@ pub enum RuntimeOwnerRequest {
     },
     DecideApproval {
         approval_id: String,
-        binding: Option<codewhale_engine::runtime_threads::manager::ExternalApprovalBinding>,
-        decision: codewhale_engine::runtime_threads::manager::ExternalApprovalDecision,
+        binding: Option<stui_engine::runtime_threads::manager::ExternalApprovalBinding>,
+        decision: stui_engine::runtime_threads::manager::ExternalApprovalDecision,
     },
     SubmitUserInput {
         thread_id: String,
         input_id: String,
         turn_id: Option<String>,
-        response: codewhale_engine::tools::user_input::UserInputResponse,
+        response: stui_engine::tools::user_input::UserInputResponse,
     },
     CancelUserInput {
         thread_id: String,
@@ -319,7 +319,7 @@ pub enum RuntimeOwnerRequest {
         thread_id: String,
         turn_id: String,
         call_id: String,
-        result: codewhale_app_server_protocol::runtime::DynamicToolCallResult,
+        result: stui_app_server_protocol::runtime::DynamicToolCallResult,
     },
 }
 
@@ -392,12 +392,12 @@ type SharedRuntimeBridge = Arc<Mutex<RuntimeBridge>>;
 
 #[derive(Clone)]
 pub struct AppState {
-    captured_owner: Option<codewhale_protocol::RuntimeOwnerReceipt>,
+    captured_owner: Option<stui_protocol::RuntimeOwnerReceipt>,
     captured_routing: Option<RuntimeOwnerRouting>,
     frontend_workspace: Option<PathBuf>,
     owner_frontend: Option<Arc<dyn RuntimeOwnerFrontend>>,
     config_path: Option<PathBuf>,
-    config: Arc<RwLock<codewhale_config::ConfigToml>>,
+    config: Arc<RwLock<stui_config::ConfigToml>>,
     /// Bookkeeping config and read-only historical archive access.
     /// Actual turns and transcript writes belong to the captured owner.
     runtime: Arc<RwLock<Runtime>>,
@@ -668,7 +668,7 @@ pub async fn bind_runtime_owner(
     config_path: Option<PathBuf>,
     endpoint: SocketAddr,
     auth_token: Option<String>,
-    owner: codewhale_protocol::RuntimeOwnerReceipt,
+    owner: stui_protocol::RuntimeOwnerReceipt,
 ) -> Result<daemon_socket::DaemonSocket> {
     let (daemon, _) = bind_runtime_frontends(
         config_path,
@@ -703,7 +703,7 @@ pub async fn bind_runtime_owner(
 pub async fn bind_runtime_frontends(
     config_path: Option<PathBuf>,
     auth_token: Option<String>,
-    owner: codewhale_protocol::RuntimeOwnerReceipt,
+    owner: stui_protocol::RuntimeOwnerReceipt,
     routing: RuntimeOwnerRouting,
     owner_frontend: Option<Arc<dyn RuntimeOwnerFrontend>>,
     recovery: Option<Arc<daemon_client::UnavailablePublication>>,
@@ -823,7 +823,7 @@ async fn build_state_off_runtime(
     auth_token: Option<String>,
     transport: AppTransport,
 ) -> Result<AppState> {
-    codewhale_runtime::runtime_control::owner_work(move || {
+    stui_runtime::runtime_control::owner_work(move || {
         build_state_with_transport(config_path, auth_token, transport)
     })
     .await
@@ -923,10 +923,10 @@ impl DispatchError {
         Self {
             wire: RpcErrorDetails {
             code: -32602,
-            message: "Compatibility transports cannot answer approvals or clarification requests. Use codewhale app-server --http and /v1/* for interactive turns and goal execution; tool-free turn requests require explicit allowed_tools: [].".to_string(),
+            message: "Compatibility transports cannot answer approvals or clarification requests. Use stui app-server --http and /v1/* for interactive turns and goal execution; tool-free turn requests require explicit allowed_tools: [].".to_string(),
             data: Some(json!({
                 "error": "interactive_execution_unsupported",
-                "entrypoint": "codewhale app-server --http",
+                "entrypoint": "stui app-server --http",
                 "allowed_tools_required": [],
                 "goal_execution": false,
             })),

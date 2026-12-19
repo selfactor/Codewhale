@@ -4,14 +4,14 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use codewhale_command_contract::facets::{
+use stui_command_contract::facets::{
     CommandDebugDiagnosticsContext, CommandPresentationContext, DebugBalanceProjection,
     DebugCacheInspectionObservation, DebugCacheInspectionUnavailable, DebugCacheTelemetry,
     DebugCostProjection, DebugPromptContext, DebugPromptInspection, DebugPromptSourceMap,
     DebugSystemProjection, DebugSystemPrompt, DebugTokenProjection, DebugToolSnapshot,
     DebugWarmupKey,
 };
-use codewhale_command_contract::handler::CommandContexts;
+use stui_command_contract::handler::CommandContexts;
 
 use super::{balance, cache, preview_request, tokens, tool_inspection};
 

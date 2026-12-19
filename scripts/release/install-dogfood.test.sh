@@ -25,33 +25,33 @@ git -C "${fixture}" -c commit.gpgsign=false commit --quiet -m "fixture"
 source_sha="$(git -C "${fixture}" rev-parse HEAD)"
 
 make_binary() {
-  cat >"${src_dir}/codewhale" <<EOF
+  cat >"${src_dir}/stui" <<EOF
 #!/usr/bin/env bash
 set -euo pipefail
 if [[ "\${1:-}" == "--version" ]]; then
-  printf '%s\n' 'codewhale 0.9.1 (${source_sha})'
+  printf '%s\n' 'stui 0.9.1 (${source_sha})'
   printf '%s\n' "\${0##*/}" >>"\${DOGFOOD_TEST_MARKER}"
   exit 0
 fi
 exit 2
 EOF
-  chmod +x "${src_dir}/codewhale"
+  chmod +x "${src_dir}/stui"
 }
 
 make_binary
 
 # Reproduce the old dogfood state: codew was a symlink to the dispatcher.
-printf 'old dispatcher\n' >"${dest_dir}/codewhale"
-ln -s "${dest_dir}/codewhale" "${dest_dir}/codew"
+printf 'old dispatcher\n' >"${dest_dir}/stui"
+ln -s "${dest_dir}/stui" "${dest_dir}/codew"
 
 cat >"${fake_bin}/zsh" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 [[ "${1:-}" == "-lc" ]]
 case "${2:-}" in
-  "command -v codewhale") printf '%s\n' "${DOGFOOD_TEST_DEST}/codewhale" ;;
+  "command -v stui") printf '%s\n' "${DOGFOOD_TEST_DEST}/stui" ;;
   "command -v codew") printf '%s\n' "${DOGFOOD_TEST_DEST}/codew" ;;
-  "codewhale --version") exec "${DOGFOOD_TEST_DEST}/codewhale" --version ;;
+  "stui --version") exec "${DOGFOOD_TEST_DEST}/stui" --version ;;
   "codew --version") exec "${DOGFOOD_TEST_DEST}/codew" --version ;;
   *) exit 2 ;;
 esac
@@ -62,12 +62,12 @@ HOME="${tmp_dir}/home" \
 PATH="${fake_bin}:${PATH}" \
 DOGFOOD_TEST_DEST="${dest_dir}" \
 DOGFOOD_TEST_MARKER="${marker}" \
-CODEWHALE_INSTALL_DIRS="${dest_dir}" \
-CODEWHALE_DOGFOOD_RECEIPT_DIR="${receipt_dir}" \
+STUI_INSTALL_DIRS="${dest_dir}" \
+STUI_DOGFOOD_RECEIPT_DIR="${receipt_dir}" \
   "${fixture}/scripts/release/install-dogfood.sh" "${src_dir}" >/dev/null
 
-for name in codewhale codew; do
-  cmp -s "${src_dir}/codewhale" "${dest_dir}/${name}" || {
+for name in stui codew; do
+  cmp -s "${src_dir}/stui" "${dest_dir}/${name}" || {
     echo "installed ${name} differs from the built fixture" >&2
     exit 1
   }
@@ -100,24 +100,24 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
 #include <string.h>
 int main(int argc, char **argv) {
   if (argc == 2 && strcmp(argv[1], "--version") == 0) {
-    puts("codewhale 0.9.1 (${source_sha})");
+    puts("stui 0.9.1 (${source_sha})");
     return 0;
   }
   return 2;
 }
 EOF
-  /usr/bin/cc "${tmp_dir}/native.c" -o "${src_dir}/codewhale"
+  /usr/bin/cc "${tmp_dir}/native.c" -o "${src_dir}/stui"
   PATH="${fake_bin}:${PATH}" \
   DOGFOOD_TEST_DEST="${dest_dir}" \
   DOGFOOD_TEST_MARKER="${marker}" \
-  CODEWHALE_INSTALL_DIRS="${dest_dir}" \
-  CODEWHALE_DOGFOOD_RECEIPT_DIR="${receipt_dir}" \
+  STUI_INSTALL_DIRS="${dest_dir}" \
+  STUI_DOGFOOD_RECEIPT_DIR="${receipt_dir}" \
     "${fixture}/scripts/release/install-dogfood.sh" "${src_dir}" >/dev/null
-  cmp -s "${dest_dir}/codewhale" "${dest_dir}/codew" || {
+  cmp -s "${dest_dir}/stui" "${dest_dir}/codew" || {
     echo "native dogfood aliases acquired different code signatures" >&2
     exit 1
   }
-  codesign --verify --strict "${dest_dir}/codewhale"
+  codesign --verify --strict "${dest_dir}/stui"
   codesign --verify --strict "${dest_dir}/codew"
   echo "native macOS dogfood identity test passed"
 fi

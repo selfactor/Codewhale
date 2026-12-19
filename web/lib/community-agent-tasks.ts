@@ -39,7 +39,7 @@ function dsEnv(env: AgentEnv): DeepSeekEnv {
 }
 
 async function generateDigest(env: AgentEnv): Promise<Record<string, unknown>> {
-  const repo = env.GITHUB_REPO ?? "codewhale-hq/CodeWhale";
+  const repo = env.GITHUB_REPO ?? "selfactor/stui";
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
 
   // Compute week ID
@@ -61,7 +61,7 @@ async function generateDigest(env: AgentEnv): Promise<Record<string, unknown>> {
           headers: {
             Accept: "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "codewhale-web",
+            "User-Agent": "stui-web",
             ...(env.GITHUB_TOKEN ? { Authorization: `Bearer ${env.GITHUB_TOKEN}` } : {}),
           },
         }
@@ -73,7 +73,7 @@ async function generateDigest(env: AgentEnv): Promise<Record<string, unknown>> {
           headers: {
             Accept: "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "codewhale-web",
+            "User-Agent": "stui-web",
             ...(env.GITHUB_TOKEN ? { Authorization: `Bearer ${env.GITHUB_TOKEN}` } : {}),
           },
         }

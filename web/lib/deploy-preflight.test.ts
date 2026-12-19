@@ -210,19 +210,19 @@ describe("web workflow deploy trigger contract", () => {
     );
     if (!result.success) throw new Error(String(result.error));
     const config = convertToWranglerConfig(result.data);
-    expect(config.name).toBe("codewhale-web");
+    expect(config.name).toBe("stui-web");
     expect(config.kv_namespaces).toEqual([
       { binding: "CURATED_KV", id: "abaa6a753c9d45bfa5c0afaf26dc67b3" },
       { binding: "NEXT_INC_CACHE_KV", id: "a2e6f324db9b4b03bbc940a4ba246985" },
     ]);
     expect(config.durable_objects?.bindings).toEqual([
-      { name: "DRAFT_CLAIM_LOCK", class_name: "DraftClaimLock", script_name: "codewhale-web" },
+      { name: "DRAFT_CLAIM_LOCK", class_name: "DraftClaimLock", script_name: "stui-web" },
     ]);
     expect(config.exports).toEqual({ DraftClaimLock: { type: "durable-object", storage: "sqlite" } });
     expect(config.routes).toEqual([
-      { pattern: "codewhale.net", custom_domain: true },
-      { pattern: "www.codewhale.net", custom_domain: true },
+      { pattern: "stui.net", custom_domain: true },
+      { pattern: "www.stui.net", custom_domain: true },
     ]);
-    expect(config.services).toEqual([{ binding: "WORKER_SELF_REFERENCE", service: "codewhale-web" }]);
+    expect(config.services).toEqual([{ binding: "WORKER_SELF_REFERENCE", service: "stui-web" }]);
   });
 });

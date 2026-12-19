@@ -12,9 +12,9 @@ use ratatui::layout::Rect;
 use ratatui::style::Color;
 use serde_json::Value;
 
-use codewhale_config::{AppMode, ProviderChain, route::RouteLimits};
-use codewhale_core::ContextReference;
-use codewhale_execpolicy::ApprovalMode;
+use stui_config::{AppMode, ProviderChain, route::RouteLimits};
+use stui_core::ContextReference;
+use stui_execpolicy::ApprovalMode;
 
 use crate::tui::active_cell::ActiveCell;
 use crate::tui::clipboard::ClipboardHandler;
@@ -27,35 +27,35 @@ use crate::tui::selection::{SelectionAutoscroll, TranscriptSelection};
 use crate::tui::shell_key_routing::Focus;
 use crate::tui::transcript::TranscriptViewCache;
 use crate::tui::views::{ModalKind, ViewStack};
-use codewhale_config::ProviderKind;
-use codewhale_config::descriptors::defaults::DEFAULT_TEXT_MODEL;
-use codewhale_config::hooks::HookEvent;
-use codewhale_config::pricing::CostCurrency;
-use codewhale_engine::client::{CacheWarmupKey, PromptInspection};
-use codewhale_engine::compaction::CompactionConfig;
-use codewhale_engine::core::authority::{ModeSessionPrefs, base_policy_for_mode};
-use codewhale_engine::core::events::TurnRoute;
-use codewhale_engine::hooks::{HookContext, HookExecutor};
-use codewhale_engine::pricing::CostEstimate;
-use codewhale_engine::provider_readiness::{has_api_key, has_api_key_for};
-use codewhale_engine::reasoning_preference::{EffectiveReasoningEffort, ReasoningEffort};
-use codewhale_engine::session_manager::{
+use stui_config::ProviderKind;
+use stui_config::descriptors::defaults::DEFAULT_TEXT_MODEL;
+use stui_config::hooks::HookEvent;
+use stui_config::pricing::CostCurrency;
+use stui_engine::client::{CacheWarmupKey, PromptInspection};
+use stui_engine::compaction::CompactionConfig;
+use stui_engine::core::authority::{ModeSessionPrefs, base_policy_for_mode};
+use stui_engine::core::events::TurnRoute;
+use stui_engine::hooks::{HookContext, HookExecutor};
+use stui_engine::pricing::CostEstimate;
+use stui_engine::provider_readiness::{has_api_key, has_api_key_for};
+use stui_engine::reasoning_preference::{EffectiveReasoningEffort, ReasoningEffort};
+use stui_engine::session_manager::{
     SessionContextReference, SessionMetadata, SessionWorkState,
 };
-use codewhale_engine::tools::plan::{PlanState, SharedPlanState, new_shared_plan_state};
-use codewhale_engine::tools::shell::new_shared_shell_manager;
-use codewhale_engine::tools::spec::RuntimeToolServices;
-use codewhale_engine::tools::subagent::{AgentWorkerStatus, SubAgentResult};
-use codewhale_engine::tools::todo::{SharedTodoList, TodoList, new_shared_todo_list};
-use codewhale_localization::{Locale, MessageId, resolve_locale, tr};
-use codewhale_models::{ContentBlock, Message, SystemPrompt, Tool, Usage};
-use codewhale_palette::{self as palette, UiTheme};
-use codewhale_runtime::artifacts::ArtifactRecord;
-use codewhale_runtime::config::{ApprovalPolicyControl, Config};
-use codewhale_runtime::settings::{InlineDiffMode, Settings};
-use codewhale_tui_kit::paste_burst::{FlushResult, PasteBurst};
-use codewhale_tui_kit::scrolling::{MouseScrollState, TranscriptLineMeta, TranscriptScroll};
-use codewhale_tui_kit::streaming::StreamingState;
+use stui_engine::tools::plan::{PlanState, SharedPlanState, new_shared_plan_state};
+use stui_engine::tools::shell::new_shared_shell_manager;
+use stui_engine::tools::spec::RuntimeToolServices;
+use stui_engine::tools::subagent::{AgentWorkerStatus, SubAgentResult};
+use stui_engine::tools::todo::{SharedTodoList, TodoList, new_shared_todo_list};
+use stui_localization::{Locale, MessageId, resolve_locale, tr};
+use stui_models::{ContentBlock, Message, SystemPrompt, Tool, Usage};
+use stui_palette::{self as palette, UiTheme};
+use stui_runtime::artifacts::ArtifactRecord;
+use stui_runtime::config::{ApprovalPolicyControl, Config};
+use stui_runtime::settings::{InlineDiffMode, Settings};
+use stui_tui_kit::paste_burst::{FlushResult, PasteBurst};
+use stui_tui_kit::scrolling::{MouseScrollState, TranscriptLineMeta, TranscriptScroll};
+use stui_tui_kit::streaming::StreamingState;
 
 mod composer;
 mod init;
@@ -91,9 +91,9 @@ const AGENT_APPROVED_PLUGINS_NOTICE: &str = "agent-approved-plugins-notice";
 
 fn account_sign_in_marker(profile: Option<&str>) -> String {
     use sha2::{Digest, Sha256};
-    let api_base = codewhale_engine::profile_constitution::runtime_account_api_base();
-    let session = codewhale_secrets::account::AccountSessionStore::new(
-        codewhale_secrets::Secrets::file_backed_read_only(),
+    let api_base = stui_engine::profile_constitution::runtime_account_api_base();
+    let session = stui_secrets::account::AccountSessionStore::new(
+        stui_secrets::Secrets::file_backed_read_only(),
         profile,
         &api_base,
     )
@@ -133,7 +133,7 @@ pub(crate) struct PendingMcpRetry {
     /// that turn to finish before it connects.
     pub queued: bool,
     pub result: std::sync::Arc<
-        std::sync::Mutex<Option<Result<codewhale_engine::core::ops::McpManagerUpdate, String>>>,
+        std::sync::Mutex<Option<Result<stui_engine::core::ops::McpManagerUpdate, String>>>,
     >,
 }
 
@@ -153,7 +153,7 @@ pub struct ActiveTurnMetadata {
     pub created_at: DateTime<Utc>,
     pub route: Option<TurnRoute>,
     /// Auto decision metadata captured with this exact authoritative route.
-    pub auto_route_receipt: Option<codewhale_engine::model_routing::AutoRouteReceipt>,
+    pub auto_route_receipt: Option<stui_engine::model_routing::AutoRouteReceipt>,
     /// Non-secret proof of the exact endpoint + credential this turn launched
     /// against, adopted at `TurnStarted` from the engine's route receipt — not
     /// re-resolved from mutable config. Only populated for routes that can
@@ -186,7 +186,7 @@ pub(crate) struct AutoRouteBudget {
     pub provider_identity: String,
     pub model: String,
     pub limits: Option<RouteLimits>,
-    pub window: codewhale_engine::route_runtime::ContextWindowResolution,
+    pub window: stui_engine::route_runtime::ContextWindowResolution,
     pub restored: bool,
 }
 
@@ -232,22 +232,22 @@ pub(crate) fn resolve_skills_dir(
     config: &Config,
 ) -> PathBuf {
     let admitted =
-        |dir: &Path| codewhale_skills::skills_dir_allowed_by_workspace_trust(workspace, dir);
-    if config.skills_config().scan_codewhale_only() {
+        |dir: &Path| stui_skills::skills_dir_allowed_by_workspace_trust(workspace, dir);
+    if config.skills_config().scan_stui_only() {
         if config.skills_dir.is_some() {
             return global_skills_dir.to_path_buf();
         }
-        if let Some(codewhale_skills_dir) =
-            codewhale_skills::codewhale_workspace_skills_dir(workspace)
-            && admitted(&codewhale_skills_dir)
+        if let Some(stui_skills_dir) =
+            stui_skills::stui_workspace_skills_dir(workspace)
+            && admitted(&stui_skills_dir)
         {
-            return codewhale_skills_dir;
+            return stui_skills_dir;
         }
         return global_skills_dir.to_path_buf();
     }
 
     for local_skills_dir in [
-        workspace.join(".codewhale/skills"),
+        workspace.join(".stui/skills"),
         workspace.join(".agents/skills"),
         workspace.join(".claude/skills"),
         workspace.join(".opencode/skills"),
@@ -266,7 +266,7 @@ pub(crate) fn resolve_skills_dir(
         return global_skills_dir.to_path_buf();
     }
     if config.skills_dir.is_none()
-        && let Some(global_agents) = codewhale_skills::agents_global_skills_dir()
+        && let Some(global_agents) = stui_skills::agents_global_skills_dir()
         && global_agents.exists()
     {
         return global_agents;
@@ -422,7 +422,7 @@ pub struct TurnCacheRecord {
     /// The turn's cost with its provenance and per-class completeness, taken
     ///   from the same call that fed the session total. `None` for records made
     ///   without route provenance (legacy rows, synthetic test rows).
-    pub cost_audit: Option<codewhale_engine::pricing::TurnCostAudit>,
+    pub cost_audit: Option<stui_engine::pricing::TurnCostAudit>,
     /// Approximate tokens spent re-sending prior `reasoning_content` on
     ///   V4-thinking tool-calling turns (chars/3 heuristic). Helps separate
     ///   cache misses caused by reasoning-replay churn from misses caused by
@@ -549,9 +549,9 @@ impl AgentCurrentActivity {
 /// can enter the parent transcript/sidebar pass through this seam.
 pub(crate) fn bound_agent_activity_text(value: &str) -> String {
     let mut visible = String::with_capacity(value.len());
-    codewhale_sanitize::sanitize::strip_ansi_into(value, &mut visible);
-    let redacted = codewhale_config::persistence::redact_secrets(&visible);
-    codewhale_app_server::exec_agent::summarize_tool_output(&redacted)
+    stui_sanitize::sanitize::strip_ansi_into(value, &mut visible);
+    let redacted = stui_config::persistence::redact_secrets(&visible);
+    stui_app_server::exec_agent::summarize_tool_output(&redacted)
 }
 
 /// One bounded, structured tool outcome for the Agent Details projection.
@@ -768,14 +768,14 @@ pub(crate) const LAUNCH_CARD_DISSOLVE_MS: u128 = 240;
 /// exist at all so the card never claims "no recent sessions" while
 /// `/resume` has some.
 fn load_launch_recent(workspace: &std::path::Path) -> (Vec<LaunchRecentSession>, usize, bool) {
-    let manager = codewhale_engine::session_manager::SessionManager::default_location().ok();
+    let manager = stui_engine::session_manager::SessionManager::default_location().ok();
     let sessions = manager
         .as_ref()
         .map(|manager| manager.list_sessions_lenient())
         .unwrap_or_default();
     let any_scoped = sessions.iter().any(|session| {
         !session.archived
-            && codewhale_engine::session_manager::workspace_scope_matches(
+            && stui_engine::session_manager::workspace_scope_matches(
                 &session.workspace,
                 workspace,
             )
@@ -784,8 +784,8 @@ fn load_launch_recent(workspace: &std::path::Path) -> (Vec<LaunchRecentSession>,
         .into_iter()
         .filter(|session| {
             !session.archived
-                && !codewhale_engine::session_manager::is_empty_auto_created_session(session)
-                && codewhale_engine::session_manager::workspace_scope_matches(
+                && !stui_engine::session_manager::is_empty_auto_created_session(session)
+                && stui_engine::session_manager::workspace_scope_matches(
                     &session.workspace,
                     workspace,
                 )
@@ -831,7 +831,7 @@ impl LaunchState {
                     .is_dir()
             })
             .unwrap_or(false);
-        let import_already_reviewed = codewhale_config::codewhale_home()
+        let import_already_reviewed = stui_config::stui_home()
             .map(|home| {
                 home.join("imports")
                     .join("claude-import-report.md")
@@ -1075,7 +1075,7 @@ pub struct ViewportState {
     pub(crate) detected_background: Option<ratatui::style::Color>,
     /// Per-draw copy of the owning backend's negotiated capability facts.
     /// Unavailable outside a backend draw; never redetect or infer depth.
-    pub(crate) ocean_caps: Option<codewhale_ratatui::Caps>,
+    pub(crate) ocean_caps: Option<stui_ratatui::Caps>,
     /// Explicit semantic grounds projected by the current transcript painter.
     /// Like hitboxes, cleared/rebuilt each frame, never persisted authority.
     pub(crate) ocean_semantic_surfaces: Vec<Rect>,
@@ -1202,7 +1202,7 @@ pub struct HostGoalState {
     pub continuation_count: u32,
     /// Why an unfinished goal is paused. Kept separate from the four-state
     /// status so usage, budget, and run-limit stops stay distinguishable.
-    pub pause_reason: Option<codewhale_engine::tools::goal::GoalPauseReason>,
+    pub pause_reason: Option<stui_engine::tools::goal::GoalPauseReason>,
     pub started_at: Option<Instant>,
     /// When the goal reached a terminal status (Complete/Blocked).
     /// While `None`, elapsed time keeps growing; once set, the sidebar freezes
@@ -1210,8 +1210,8 @@ pub struct HostGoalState {
     pub finished_at: Option<Instant>,
     /// Latest progress the model reported for the active goal. Runtime-only
     /// display state; never persisted and never treated as verified.
-    pub progress: Option<codewhale_engine::tools::goal::GoalProgressReport>,
-    pub status: codewhale_engine::tools::goal::GoalStatus,
+    pub progress: Option<stui_engine::tools::goal::GoalProgressReport>,
+    pub status: stui_engine::tools::goal::GoalStatus,
 }
 
 /// Session cost and token telemetry state.
@@ -1238,10 +1238,10 @@ pub struct SessionState {
     pub subagent_cost_cny: f64,
     /// Redacted provider-response identities settled by parent or routed owners.
     /// Membership never adds a child amount; parent usage keeps its own pricing.
-    pub subagent_usage_sources: codewhale_engine::cost_status::OrderedFingerprintSet,
+    pub subagent_usage_sources: stui_engine::cost_status::OrderedFingerprintSet,
     pub pinned_late_usage_sources: HashSet<String>,
     pub accounted_usage_sources:
-        std::collections::BTreeMap<String, codewhale_engine::cost_status::UsageSourceContribution>,
+        std::collections::BTreeMap<String, stui_engine::cost_status::UsageSourceContribution>,
     pub displayed_cost_high_water: f64,
     pub displayed_cost_high_water_cny: f64,
     pub last_prompt_tokens: Option<u32>,
@@ -1321,7 +1321,7 @@ pub struct SessionState {
     pub last_tool_catalog: Option<Vec<Tool>>,
     /// Exact tool field captured at the latest model request seam.
     pub last_tool_request_snapshot:
-        Option<codewhale_engine::tool_inspection::ToolInspectionSnapshot>,
+        Option<stui_engine::tool_inspection::ToolInspectionSnapshot>,
     /// API base URL used by the most recent model request or cache warmup.
     pub last_base_url: Option<String>,
 }
@@ -1335,11 +1335,11 @@ pub struct SidebarHoverState {
 
 #[derive(Debug, Clone, Default)]
 pub struct LiveFleetBoardState {
-    pub plan: Option<codewhale_engine::tools::subagent::FleetPlan>,
-    pub posts: std::collections::VecDeque<codewhale_engine::tools::subagent::FleetBoardPost>,
+    pub plan: Option<stui_engine::tools::subagent::FleetPlan>,
+    pub posts: std::collections::VecDeque<stui_engine::tools::subagent::FleetBoardPost>,
     pub members: std::collections::BTreeMap<
         String,
-        codewhale_engine::tools::subagent::FleetBoardMemberCursor,
+        stui_engine::tools::subagent::FleetBoardMemberCursor,
     >,
 }
 
@@ -1355,25 +1355,25 @@ impl LiveFleetBoardState {
         self.members.clear();
     }
 
-    pub fn apply_post(&mut self, post: codewhale_engine::tools::subagent::FleetBoardPost) {
+    pub fn apply_post(&mut self, post: stui_engine::tools::subagent::FleetBoardPost) {
         if self.posts.iter().any(|existing| existing.seq == post.seq) {
             return;
         }
-        if self.posts.len() >= codewhale_engine::tools::subagent::board::MAX_BOARD_POSTS {
+        if self.posts.len() >= stui_engine::tools::subagent::board::MAX_BOARD_POSTS {
             self.posts.pop_front();
         }
         self.posts.push_back(post);
     }
 
-    pub fn apply_plan(&mut self, plan: codewhale_engine::tools::subagent::FleetPlan) {
+    pub fn apply_plan(&mut self, plan: stui_engine::tools::subagent::FleetPlan) {
         self.plan = Some(plan);
     }
 
     pub fn apply_member(
         &mut self,
-        member: codewhale_engine::tools::subagent::FleetBoardMemberCursor,
+        member: stui_engine::tools::subagent::FleetBoardMemberCursor,
     ) {
-        let key = codewhale_engine::tools::subagent::board::normalize_member_key(&member.name);
+        let key = stui_engine::tools::subagent::board::normalize_member_key(&member.name);
         if !key.is_empty() {
             self.members.insert(key, member);
         }
@@ -1461,7 +1461,7 @@ impl Default for SessionState {
             pending_turn_cache_write_tokens: 0,
             subagent_cost: 0.0,
             subagent_cost_cny: 0.0,
-            subagent_usage_sources: codewhale_engine::cost_status::OrderedFingerprintSet::new(),
+            subagent_usage_sources: stui_engine::cost_status::OrderedFingerprintSet::new(),
             pinned_late_usage_sources: HashSet::new(),
             accounted_usage_sources: Default::default(),
             displayed_cost_high_water: 0.0,
@@ -1534,7 +1534,7 @@ impl SessionState {
             || usage.prompt_cache_miss_tokens.is_some()
             || usage.prompt_cache_write_tokens.is_some()
         {
-            let classes = codewhale_engine::pricing::token_usage_for_pricing(usage);
+            let classes = stui_engine::pricing::token_usage_for_pricing(usage);
             self.pending_turn_cache_hit_tokens = self
                 .pending_turn_cache_hit_tokens
                 .saturating_add(u32::try_from(classes.cache_read).unwrap_or(u32::MAX));
@@ -1603,7 +1603,7 @@ pub struct ToolEvidence {
 
 pub(crate) struct LocalOllamaProbe {
     pub task:
-        tokio::task::JoinHandle<Option<codewhale_engine::local_ollama::LiveLocalOllamaCatalog>>,
+        tokio::task::JoinHandle<Option<stui_engine::local_ollama::LiveLocalOllamaCatalog>>,
     pub requested: bool,
 }
 
@@ -1614,8 +1614,8 @@ pub(crate) struct PendingProviderSwitch {
     pub previous_model_ids_passthrough: bool,
     pub previous_route_limits: Option<RouteLimits>,
     pub previous_route_base_url: String,
-    pub previous_context_window_source: codewhale_engine::route_runtime::ContextWindowSource,
-    pub previous_context_window: Option<codewhale_engine::route_runtime::ContextWindowResolution>,
+    pub previous_context_window_source: stui_engine::route_runtime::ContextWindowSource,
+    pub previous_context_window: Option<stui_engine::route_runtime::ContextWindowResolution>,
     pub previous_context_window_override: Option<u32>,
     pub previous_config: Config,
     pub previous_onboarding: OnboardingState,
@@ -1628,8 +1628,8 @@ pub(crate) struct PendingProviderSwitch {
 pub type DispatchApplyFn = Box<
     dyn FnOnce(
             &mut App,
-            &codewhale_engine::core::engine::EngineHandle,
-            &codewhale_runtime::config::Config,
+            &stui_engine::core::engine::EngineHandle,
+            &stui_runtime::config::Config,
         ) -> anyhow::Result<()>
         + Send,
 >;
@@ -1646,14 +1646,14 @@ pub struct PendingRouteSave {
     /// Exact model id the session is now on.
     pub model: String,
     /// The selected Fleet at change time, when one exists.
-    pub fleet: Option<(String, codewhale_engine::fleet::store::FleetScope)>,
+    pub fleet: Option<(String, stui_engine::fleet::store::FleetScope)>,
 }
 
 /// Write `provider_identity`/`model` to the user-global config as the route the next
 /// launch should open with, and return the line to show the operator.
 fn persist_route_as_startup_default(
     locale: Locale,
-    identity: &codewhale_runtime::config::ProviderIdentity,
+    identity: &stui_runtime::config::ProviderIdentity,
     model: &str,
 ) -> String {
     let route = format!("{}/{model}", identity.key);
@@ -1664,12 +1664,12 @@ fn persist_route_as_startup_default(
 }
 
 fn try_persist_route_as_startup_default(
-    identity: &codewhale_runtime::config::ProviderIdentity,
+    identity: &stui_runtime::config::ProviderIdentity,
     model: &str,
 ) -> anyhow::Result<()> {
-    let path = codewhale_runtime::config::home_config_path()
+    let path = stui_runtime::config::home_config_path()
         .ok_or_else(|| anyhow::anyhow!("Cannot resolve the user-global model configuration."))?;
-    codewhale_engine::route_preferences::persist_provider_selection(
+    stui_engine::route_preferences::persist_provider_selection(
         Some(&path),
         identity,
         Some(model),
@@ -1684,8 +1684,8 @@ pub(crate) struct SkillCacheScope {
     pub(crate) epoch: u64,
     pub(crate) workspace: std::path::PathBuf,
     pub(crate) skills_dir: std::path::PathBuf,
-    pub(crate) config: std::sync::Arc<codewhale_runtime::config::SkillsConfig>,
-    pub(crate) plugins: std::sync::Arc<codewhale_plugins::PluginRegistry>,
+    pub(crate) config: std::sync::Arc<stui_runtime::config::SkillsConfig>,
+    pub(crate) plugins: std::sync::Arc<stui_plugins::PluginRegistry>,
 }
 
 pub(crate) const MAX_QUEUED_MESSAGES: usize = 64;
@@ -1754,7 +1754,7 @@ pub struct App {
     pub(crate) window_reroot_cause: Option<&'static str>,
     /// Full saved history, including inactive branches. API messages remain
     /// the active projection; snapshots reconcile it without rebuilding IDs.
-    pub session_journal: codewhale_runtime::session_tree::SessionJournal,
+    pub session_journal: stui_runtime::session_tree::SessionJournal,
     /// User-visible assistant text that crossed typed completion boundaries.
     /// Receipts are aligned to transcript cells because provider context can
     /// be compacted or purged without changing what remains visible.
@@ -1763,7 +1763,7 @@ pub struct App {
     pub(crate) pending_plan_handoff: Option<crate::tui::plan_handoff::PendingPlanHandoff>,
     pub(crate) context_token_cache: RefCell<ContextTokenCache>,
     /// Typed account-owned browser relay for this exact TUI session.
-    pub remote_control: codewhale_app_server::remote_control::RemoteControlController,
+    pub remote_control: stui_app_server::remote_control::RemoteControlController,
     pub start_remote_control_on_launch: bool,
     pub is_loading: bool,
     /// One local report edit awaiting the ordinary composer dispatch.
@@ -1794,7 +1794,7 @@ pub struct App {
     /// Generated asynchronously after each completed turn; cleared on new input.
     pub prompt_suggestion: Option<String>,
     /// Read-only view of the current Config, refreshed by its notification delta owner.
-    pub notification_settings: codewhale_config::notifications::NotificationsConfig,
+    pub notification_settings: stui_config::notifications::NotificationsConfig,
     /// Monotonic turn counter for stale-suggestion protection. Incremented on
     /// each TurnStarted; background suggestion tasks capture the token and
     /// discard their result if the token no longer matches.
@@ -1810,7 +1810,7 @@ pub struct App {
     /// `turn_error_posted`. A turn that then ends `Failed` persists exactly
     /// this text, so resume shows what the live transcript showed.
     pub(crate) turn_error_notice: Option<String>,
-    pub(crate) turn_error_cause: Option<codewhale_engine::llm_error_envelope::ProviderFailureCause>,
+    pub(crate) turn_error_cause: Option<stui_engine::llm_error_envelope::ProviderFailureCause>,
     /// Recent status toasts (ephemeral, newest at back).
     pub status_toasts: VecDeque<StatusToast>,
     /// Metrics-line label (e.g. `↑ v0.9.5`) set once by the fire-and-forget
@@ -1824,9 +1824,9 @@ pub struct App {
     /// the operator explicitly dismisses its sticky warning. Reset when the
     /// pressure falls below the warning threshold or compaction starts.
     pub context_pressure_warning_dismissed:
-        Option<codewhale_runtime::context_budget::PressureLevel>,
+        Option<stui_runtime::context_budget::PressureLevel>,
     /// Last on-disk plugin catalog stamp we already nudged `/plugin reload` for.
-    pub plugin_reload_nudge_stamp: Option<codewhale_plugins::PluginCatalogStamp>,
+    pub plugin_reload_nudge_stamp: Option<stui_plugins::PluginCatalogStamp>,
     /// Last idle catalog fingerprint poll, so disk changes can surface between turns.
     pub last_plugin_catalog_poll: Option<Instant>,
     pub mcp_config_watch: Option<crate::tui::plugin_suggestions::McpConfigWatch>,
@@ -1840,12 +1840,12 @@ pub struct App {
     /// Which routes this person actually used recently (#6533): built from
     /// saved sessions off the UI thread at startup, bumped on route switches.
     /// The `/model` picker's default view ranks by it.
-    pub route_usage: codewhale_engine::model_relevance::SharedRouteUsage,
+    pub route_usage: stui_engine::model_relevance::SharedRouteUsage,
     /// Non-secret declarations from the loaded config snapshot. Completion
     /// reads this snapshot without reloading credentials on each keystroke.
-    pub configured_models: Vec<codewhale_config::catalog::configured::ConfiguredModel>,
+    pub configured_models: Vec<stui_config::catalog::configured::ConfiguredModel>,
     /// Exact provider/model pins loaded from settings, in user order.
-    pub pinned_models: Vec<codewhale_runtime::settings::PinnedModel>,
+    pub pinned_models: Vec<stui_runtime::settings::PinnedModel>,
     /// When true, the model is auto-selected rather than using a fixed
     /// model. The `/model auto` command sets this. The flash classifier
     /// picks the per-turn model when available; otherwise the configured
@@ -1861,13 +1861,13 @@ pub struct App {
     /// `ProviderKind::Custom` enum variant.
     pub(crate) last_effective_provider_identity: Option<String>,
     /// Auto decision metadata for the most recently resolved Auto turn.
-    pub(crate) last_auto_route_receipt: Option<codewhale_engine::model_routing::AutoRouteReceipt>,
+    pub(crate) last_auto_route_receipt: Option<stui_engine::model_routing::AutoRouteReceipt>,
     /// Route selected for the next turn, retained for in-flight UI details
     /// until the engine confirms the authoritative `TurnStarted` route.
     pub pending_turn_route: Option<(ProviderKind, String, bool)>,
     /// Auto decision metadata waiting to be paired with `pending_turn_route`.
     pub(crate) pending_auto_route_receipt:
-        Option<codewhale_engine::model_routing::AutoRouteReceipt>,
+        Option<stui_engine::model_routing::AutoRouteReceipt>,
     /// Authoritative lifecycle metadata attached to the most recent
     /// `TurnStarted`. Kept separate from `pending_turn_route` so a preceding
     /// compaction completion cannot consume the next model turn's route.
@@ -1883,7 +1883,7 @@ pub struct App {
     /// Exact configured provider key for persistence and route restoration.
     /// Built-ins use their canonical slug; named custom providers retain the
     /// user-owned key instead of collapsing to `custom`.
-    pub(crate) provider_identity: Option<codewhale_runtime::config::ProviderIdentity>,
+    pub(crate) provider_identity: Option<stui_runtime::config::ProviderIdentity>,
     /// Primary provider plus configured fallback providers for this session.
     pub provider_chain: Option<ProviderChain>,
     /// Per-provider auth/local readiness snapshot for the fallback chain (#2574).
@@ -1894,11 +1894,11 @@ pub struct App {
     /// providers (Ollama/vLLM/SGLang) are always ready. Stored as `(provider,
     /// ready)` pairs; lookups fall back to "ready" for providers not present so
     /// an unknown entry is tried rather than silently skipped.
-    provider_readiness: Vec<(codewhale_runtime::config::ProviderIdentity, bool)>,
+    provider_readiness: Vec<(stui_runtime::config::ProviderIdentity, bool)>,
     /// Session-local evidence from real provider requests and verification
     /// probes. Unlike `provider_readiness` above, this never treats a saved key
     /// as proof that the endpoint is healthy.
-    pub(crate) provider_health: codewhale_engine::provider_readiness::ProviderReadinessSnapshot,
+    pub(crate) provider_health: stui_engine::provider_readiness::ProviderReadinessSnapshot,
     /// Human-readable description of the last provider fallback event.
     pub last_fallback_reason: Option<String>,
     /// True when the active provider/base URL accepts arbitrary model IDs
@@ -1913,9 +1913,9 @@ pub struct App {
     pub active_route_base_url: String,
     /// Provenance for `active_route_limits`' effective context window. This
     /// is an operator-facing receipt, not a claim about provider billing.
-    pub active_context_window_source: codewhale_engine::route_runtime::ContextWindowSource,
+    pub active_context_window_source: stui_engine::route_runtime::ContextWindowSource,
     pub(crate) active_context_window:
-        Option<codewhale_engine::route_runtime::ContextWindowResolution>,
+        Option<stui_engine::route_runtime::ContextWindowResolution>,
     /// User-configured provider context-window override for the active route.
     pub active_context_window_override: Option<u32>,
     /// `[providers.<id>.model_context_windows]` for the active provider
@@ -1934,13 +1934,13 @@ pub struct App {
     /// default or compatibility inference and must not constrain Auto routing.
     pub(crate) reasoning_effort_preference: Option<ReasoningEffort>,
     pub(crate) configured_reasoning_source:
-        Option<codewhale_runtime::config::PreferenceConfigSource>,
+        Option<stui_runtime::config::PreferenceConfigSource>,
     pub(crate) fleet_reasoning_applied: bool,
     /// Last effective thinking receipt for the most recently accepted route.
     pub(crate) last_effective_reasoning_effort: Option<EffectiveReasoningEffort>,
     pub workspace: PathBuf,
     /// Effective `[workflow]` table for this session (`/workflow settings`).
-    pub workflow_config: codewhale_config::WorkflowConfigToml,
+    pub workflow_config: stui_config::WorkflowConfigToml,
     /// Effective `[goal] max_continuations` backstop; `0` means unlimited.
     pub goal_max_continuations: u32,
     /// Effective `[goal] enforce_token_budget`; `true` makes a goal's token
@@ -1959,13 +1959,13 @@ pub struct App {
     /// available (Linux with `prefer_bwrap = false` or no working bwrap, and
     /// all Windows), so surfaces must not claim the session is sandboxed
     /// (2026-08-04 audit).
-    pub sandbox_backend: Option<codewhale_sandbox::SandboxType>,
+    pub sandbox_backend: Option<stui_sandbox::SandboxType>,
     /// Off-event-loop worker for durable Lane control writes. `/lane interrupt`
     /// submits here instead of tearing down a Runtime on the composer thread
     /// (#4022).
-    pub lane_control: codewhale_runtime::lane_control::LaneControlQueue,
+    pub lane_control: stui_runtime::lane_control::LaneControlQueue,
     /// Immutable plugin catalogue scoped to this App's effective workspace.
-    pub plugin_registry: std::sync::Arc<codewhale_plugins::PluginRegistry>,
+    pub plugin_registry: std::sync::Arc<stui_plugins::PluginRegistry>,
     pub config_path: Option<PathBuf>,
     pub config_profile: Option<String>,
     /// Legacy executable plugin-tool directory resolved from the already
@@ -1975,7 +1975,7 @@ pub struct App {
     pub legacy_plugin_tools_dir: Option<PathBuf>,
     pub mcp_config_path: PathBuf,
     pub skills_dir: PathBuf,
-    pub skills_config: std::sync::Arc<codewhale_runtime::config::SkillsConfig>,
+    pub skills_config: std::sync::Arc<stui_runtime::config::SkillsConfig>,
     /// Whether the optional project context pack was enabled when this
     /// session loaded its configuration. Context diagnostics consult this
     /// source of truth even before the first system prompt is assembled.
@@ -2027,7 +2027,7 @@ pub struct App {
     pub bracketed_paste_trusted: bool,
     pub system_prompt: Option<SystemPrompt>,
     pub instruction_assembly:
-        Option<std::sync::Arc<codewhale_engine::project_context::InstructionAssembly>>,
+        Option<std::sync::Arc<stui_engine::project_context::InstructionAssembly>>,
     pub auto_compact: bool,
     pub auto_compact_user_configured: bool,
     pub auto_compact_threshold_percent: f64,
@@ -2115,8 +2115,8 @@ pub struct App {
     pub cost_currency: CostCurrency,
     /// Route payment truth. Model pricing alone cannot distinguish metered
     /// API calls from OAuth or token-plan quota.
-    pub billing_presentation: codewhale_engine::route_billing::BillingPresentation,
-    pub chrome_density: codewhale_runtime::settings::ChromeDensity,
+    pub billing_presentation: stui_engine::route_billing::BillingPresentation,
+    pub chrome_density: stui_runtime::settings::ChromeDensity,
     pub composer_density: ComposerDensity,
     pub composer_border: bool,
     pub composer_multiline_mode: bool,
@@ -2141,11 +2141,11 @@ pub struct App {
     /// restores the view mode and highlighted row instead of resetting to the
     /// top (#4109 picker memory). Session-scoped, never persisted.
     pub model_picker_memory: Option<ModelPickerMemory>,
-    pub(crate) onboarding_model_choice: Option<codewhale_runtime::config::ProviderIdentity>,
-    pub external_agents: Vec<codewhale_app_server::runtime_api::ExternalAgentDiscoveryRow>,
+    pub(crate) onboarding_model_choice: Option<stui_runtime::config::ProviderIdentity>,
+    pub external_agents: Vec<stui_app_server::runtime_api::ExternalAgentDiscoveryRow>,
     pub external_agents_rx: Option<
         tokio::sync::oneshot::Receiver<
-            Vec<codewhale_app_server::runtime_api::ExternalAgentDiscoveryRow>,
+            Vec<stui_app_server::runtime_api::ExternalAgentDiscoveryRow>,
         >,
     >,
     pub external_agent: Option<crate::tui::external_agent::ExternalAgentSession>,
@@ -2240,7 +2240,7 @@ pub struct App {
     /// Updated incrementally from session-scoped agent lifecycle events and
     /// reconciled by `AgentList`; shared by `/agents`, the Agents register
     /// and the Price view.
-    pub agent_roster: Vec<codewhale_engine::agent_roster::AgentRosterRow>,
+    pub agent_roster: Vec<stui_engine::agent_roster::AgentRosterRow>,
     /// Original conversation owner of the retained snapshot. A process boot
     /// marker or a worker's parent run is not a conversation identity.
     pub agent_roster_session_id: Option<String>,
@@ -2311,7 +2311,7 @@ pub struct App {
     pub hooks: HookExecutor,
     /// Lifecycle event outbox (`[lifecycle_outbox]` config). Disabled
     /// (all emits no-ops) when no path is configured.
-    pub lifecycle_outbox: codewhale_hooks::LifecycleOutbox,
+    pub lifecycle_outbox: stui_hooks::LifecycleOutbox,
     pub yolo: bool,
     /// One-shot YOLO→Act+Bypass migration notice for this session (#0.8.68 M6).
     yolo_compat_notified: bool,
@@ -2344,7 +2344,7 @@ pub struct App {
     approval_policy_requirements_managed: bool,
     pub auto_review_disabled: bool,
     pub auto_review_reviewer_model: Option<String>,
-    pub exec_policy_engine: codewhale_execpolicy::ExecPolicyEngine,
+    pub exec_policy_engine: stui_execpolicy::ExecPolicyEngine,
     pub auto_review_broad_allow_warnings: Vec<String>,
     // Clipboard handler
     pub clipboard: ClipboardHandler,
@@ -2362,7 +2362,7 @@ pub struct App {
     /// Last `request_user_input` prompt, retained so a failed modal submit can reopen (#1198).
     pub pending_user_input_prompt: Option<(
         String,
-        codewhale_engine::tools::user_input::UserInputRequest,
+        stui_engine::tools::user_input::UserInputRequest,
     )>,
     /// Child-agent approval requests shown to the person and not yet
     /// answered, keyed by approval id (approvals C1). The footer row, the
@@ -2383,18 +2383,18 @@ pub struct App {
     pub(crate) conversation_mode: Option<String>,
     pub(crate) conversation_mode_unavailable: Option<String>,
     pub(crate) session_write_receipt:
-        Option<codewhale_engine::session_manager::SessionWriteReceipt>,
-    pub(crate) session_write_owner: Option<codewhale_engine::session_manager::SessionWriteOwner>,
+        Option<stui_engine::session_manager::SessionWriteReceipt>,
+    pub(crate) session_write_owner: Option<stui_engine::session_manager::SessionWriteOwner>,
     /// Exclusive editor ownership, shared with outstanding queue writes.
     pub(crate) offline_queue_lease:
-        Option<std::sync::Arc<codewhale_engine::session_manager::OfflineQueueLease>>,
+        Option<std::sync::Arc<stui_engine::session_manager::OfflineQueueLease>>,
     /// Last non-contended Work snapshot captured in this App. The outer
     /// option distinguishes "never captured" from a captured empty state.
     pub(crate) last_known_work_state: Option<Option<SessionWorkState>>,
     /// Latest bounded runtime goal projection. Persistence stores this beside
     /// the owning saved session so a resumed process rebuilds the same goal
     /// control state instead of inferring it from transcript prose.
-    pub(crate) last_known_goal_state: Option<codewhale_engine::session_manager::SessionGoalState>,
+    pub(crate) last_known_goal_state: Option<stui_engine::session_manager::SessionGoalState>,
     /// FIFO of accepted typed controls not yet reconciled by GoalUpdated.
     /// The durable desired state lives in `last_known_goal_state`; this queue
     /// preserves in-process ordering and mailbox retry state only.
@@ -2408,7 +2408,7 @@ pub struct App {
     pub session_artifacts: Vec<ArtifactRecord>,
     /// Turns in this session that ended `Failed`, persisted with the session
     /// so the reason survives the TUI closing.
-    pub(crate) session_turn_outcomes: Vec<codewhale_engine::session_manager::SavedTurnOutcome>,
+    pub(crate) session_turn_outcomes: Vec<stui_engine::session_manager::SavedTurnOutcome>,
     /// Trust mode - allow access outside workspace
     pub trust_mode: bool,
     /// Translation mode — when enabled, the model is instructed to respond in
@@ -2419,7 +2419,7 @@ pub struct App {
     /// `[mini_window]` in config.toml at startup and mutated live by
     /// `/config mini_window.keep_*`. The renderer reads this instead of the
     /// parsed Config so runtime changes apply without a restart.
-    pub(crate) mini_window: codewhale_runtime::config::MiniWindowConfig,
+    pub(crate) mini_window: stui_runtime::config::MiniWindowConfig,
     /// What the bottom chrome shows. Sourced from `tui.status_items` in
     /// `~/.deepseek/config.toml` at startup; mutated live by `/statusline`.
     ///
@@ -2429,17 +2429,17 @@ pub struct App {
     /// fetch. Every variant in the list paints exactly one of those; the
     /// items that painted nothing were retired in #5950 rather than left as
     /// toggles that lie.
-    pub status_items: Vec<codewhale_runtime::config::StatusItem>,
+    pub status_items: Vec<stui_runtime::config::StatusItem>,
     /// How much of the posture bar to paint (`tui.posture_bar`, #5950):
     /// full, compact, or hidden. Sourced from `config.toml` at startup and
     /// mutated live by `/config posture_bar`. `hidden` gives the row to the
     /// transcript; `compact` starts the bar's shed ladder past the clocks,
     /// counts and hints. `status_items` composes the row; this sizes it.
-    pub posture_bar: codewhale_runtime::config::ChromeRowPreset,
+    pub posture_bar: stui_runtime::config::ChromeRowPreset,
     /// The same setting for the metrics line (`tui.metrics_line`, #5950).
     /// `compact` keeps the route, context, cost and balance and drops the
     /// telemetry and the help hint.
-    pub metrics_line: codewhale_runtime::config::ChromeRowPreset,
+    pub metrics_line: stui_runtime::config::ChromeRowPreset,
     /// Plan state for tracking tasks
     pub plan_state: SharedPlanState,
     /// Todo list for the canonical `work_update` progress surface.
@@ -2450,9 +2450,9 @@ pub struct App {
     /// the same typed projection returned to headless inspection; the TUI does
     /// not parse tool text to reconstruct it.
     pub coordination_detail:
-        Option<codewhale_engine::tools::subagent::CoordinationDetailProjection>,
+        Option<stui_engine::tools::subagent::CoordinationDetailProjection>,
     /// Last MCP manager/discovery snapshot shown in the UI.
-    pub mcp_snapshot: Option<codewhale_engine::mcp::McpManagerSnapshot>,
+    pub mcp_snapshot: Option<stui_engine::mcp::McpManagerSnapshot>,
     /// True while the engine-owned MCP boot connection pass is in flight.
     /// Configured rows render as connecting until its snapshot lands.
     pub mcp_initializing: bool,
@@ -2486,7 +2486,7 @@ pub struct App {
     pub active_skill: Option<String>,
     /// Content-bound plugin authority carried with `active_skill`, when the
     /// selected skill came from a reviewed plugin bundle.
-    pub active_skill_provenance: Option<codewhale_skills::SkillProvenance>,
+    pub active_skill_provenance: Option<stui_skills::SkillProvenance>,
     /// Cached (name, description) pairs from the skill registry.
     /// Populated once at startup and refreshed on install/uninstall so
     /// the slash menu can show skills without filesystem I/O on every keystroke.
@@ -2568,7 +2568,7 @@ pub struct App {
     pub last_billed_input_tokens: Option<u32>,
     /// Last successful compaction, so `/context` and the inspector can name
     /// the path and the last-round floor instead of looking empty.
-    pub last_compaction: Option<codewhale_engine::compaction::LastCompactionSnapshot>,
+    pub last_compaction: Option<stui_engine::compaction::LastCompactionSnapshot>,
     /// Accumulated reasoning text
     pub reasoning_buffer: String,
     /// Live reasoning header extracted from bold text
@@ -2586,7 +2586,7 @@ pub struct App {
     /// that child is focused. Session-resident only.
     pub child_gate_receipts: std::collections::HashMap<String, Vec<(String, String)>>,
     pub auto_review_blocked_receipts:
-        Vec<codewhale_engine::core::authority::auto_review::AutoReviewBlockedAction>,
+        Vec<stui_engine::core::authority::auto_review::AutoReviewBlockedAction>,
     /// User messages queued while a turn is running
     pub queued_messages: VecDeque<QueuedMessage>,
     pub held_restored_queue: usize,
@@ -2619,7 +2619,7 @@ pub struct App {
     /// DeepSeek account balance, refreshed once per turn completion.
     /// Shared cell updated by background fetch tasks; read lock in the UI thread.
     pub balance_cell:
-        std::sync::Arc<std::sync::Mutex<Option<codewhale_engine::pricing::BalanceInfo>>>,
+        std::sync::Arc<std::sync::Mutex<Option<stui_engine::pricing::BalanceInfo>>>,
     /// The route `balance_cell` belongs to (provider, endpoint, key
     /// fingerprint). A route change swaps in a fresh cell; see
     /// `provider_routes::balance_cell_for_route`.
@@ -2648,7 +2648,7 @@ pub struct App {
                 // The reasoning tier selected when the operator pressed `m`
                 // (#4137). `None` means inherit.
                 Option<String>,
-                Result<Box<codewhale_engine::fleet::profile::FleetProfileDraft>, String>,
+                Result<Box<stui_engine::fleet::profile::FleetProfileDraft>, String>,
             )>,
         >,
     >,
@@ -2661,8 +2661,8 @@ pub struct App {
             Option<(
                 u64,
                 String,
-                codewhale_localization::Locale,
-                Result<Box<codewhale_config::UserConstitution>, String>,
+                stui_localization::Locale,
+                Result<Box<stui_config::UserConstitution>, String>,
             )>,
         >,
     >,
@@ -2844,7 +2844,7 @@ pub struct App {
 
     /// Whether the config has an enabled `[lsp]` table.
     pub lsp_enabled: bool,
-    pub lsp_config: Option<codewhale_lsp::LspConfig>,
+    pub lsp_config: Option<stui_lsp::LspConfig>,
     /// Current-turn LSP repair-loop summary for Ctrl-O Turn Inspector (#4107).
     pub lsp_repair: LspRepairState,
     /// Derived title for the current session shown in the composer border.
@@ -3083,7 +3083,7 @@ impl App {
             return true;
         }
         self.local_ollama_probe =
-            codewhale_engine::local_ollama::spawn_local_ollama_adoption_probe(config, true)
+            stui_engine::local_ollama::spawn_local_ollama_adoption_probe(config, true)
                 .map(|task| LocalOllamaProbe { task, requested });
         self.local_ollama_probe.is_some()
     }
@@ -3092,12 +3092,12 @@ impl App {
         let picker_interacted = self.view_stack.provider_picker_interacted();
         if self.api_provider == ProviderKind::Ollama {
             return self.provider_identity_for_persistence() == "ollama"
-                && codewhale_runtime::config::is_unresolved_local_ollama_model(&self.model)
+                && stui_runtime::config::is_unresolved_local_ollama_model(&self.model)
                 && !self.is_loading
                 && !picker_interacted
                 && self.view_stack.top_kind() != Some(ModalKind::ModelPicker);
         }
-        codewhale_engine::local_ollama::should_adopt_live_local_ollama(
+        stui_engine::local_ollama::should_adopt_live_local_ollama(
             self.startup_route_configured,
             self.api_provider,
             picker_interacted,
@@ -3106,7 +3106,7 @@ impl App {
     }
 
     /// A retained roster remains readable only in its owning conversation.
-    pub(crate) fn current_agent_roster(&self) -> &[codewhale_engine::agent_roster::AgentRosterRow] {
+    pub(crate) fn current_agent_roster(&self) -> &[stui_engine::agent_roster::AgentRosterRow] {
         if self
             .current_session_id
             .as_deref()
@@ -3159,7 +3159,7 @@ impl App {
         choice: crate::tui::views::route_save_prompt::RouteSaveChoice,
     ) -> String {
         use crate::tui::views::route_save_prompt::RouteSaveChoice;
-        use codewhale_engine::fleet::store::{FleetFile, FleetOperator, save_fleet, set_selected};
+        use stui_engine::fleet::store::{FleetFile, FleetOperator, save_fleet, set_selected};
         let locale = self.ui_locale;
         let Some(pending) = self.pending_route_save.take() else {
             return tr(locale, MessageId::RouteSaveNothingPending).into_owned();
@@ -3170,7 +3170,7 @@ impl App {
                 let Some((name, scope)) = pending.fleet.clone() else {
                     return tr(locale, MessageId::RouteSaveNoTeamSelected).into_owned();
                 };
-                match codewhale_engine::fleet::store::load_fleet_in_scope(
+                match stui_engine::fleet::store::load_fleet_in_scope(
                     &name,
                     scope,
                     &self.workspace,
@@ -3197,7 +3197,7 @@ impl App {
             RouteSaveChoice::SaveAsNewFleet => {
                 let display = format!(
                     "{} {}",
-                    codewhale_config::ProviderKind::parse(&pending.provider_identity)
+                    stui_config::ProviderKind::parse(&pending.provider_identity)
                         .map(|p| p.provider().display_name().to_string())
                         .unwrap_or_else(|| pending.provider_identity.clone()),
                     pending.model
@@ -3215,13 +3215,13 @@ impl App {
                 });
                 match save_fleet(
                     &fleet,
-                    codewhale_engine::fleet::store::FleetScope::Personal,
+                    stui_engine::fleet::store::FleetScope::Personal,
                     &self.workspace,
                 ) {
                     Ok(path) => {
                         let selected_note = match set_selected(
                             &display,
-                            codewhale_engine::fleet::store::FleetScope::Personal,
+                            stui_engine::fleet::store::FleetScope::Personal,
                             &self.workspace,
                         ) {
                             Ok(sel_path) => tr(locale, MessageId::RouteSaveSelectedNote)
@@ -3287,7 +3287,7 @@ impl App {
     /// `model`. The change is temporary until the user explicitly chooses how
     /// to save it; nothing is written here.
     pub fn note_session_route_change(&mut self, provider_identity: &str, model: &str) {
-        let fleet = codewhale_engine::fleet::store::selected_fleet(&self.workspace)
+        let fleet = stui_engine::fleet::store::selected_fleet(&self.workspace)
             .map(|sel| (sel.name, sel.scope));
         self.pending_route_save = Some(PendingRouteSave {
             provider_identity: provider_identity.to_string(),
@@ -3303,8 +3303,8 @@ impl App {
     /// an unpriced turn turns a displayed amount into a subtotal rather than a
     /// complete total.
     #[must_use]
-    pub fn cumulative_usage_chip(&self) -> codewhale_engine::route_billing::UsageChip {
-        use codewhale_engine::pricing::UnpricedReason;
+    pub fn cumulative_usage_chip(&self) -> stui_engine::route_billing::UsageChip {
+        use stui_engine::pricing::UnpricedReason;
         let displayed = self.displayed_session_cost_for_currency(self.cost_currency);
         let (priced, unpriced) = match self.cost_display_currency(self.cost_currency) {
             CostCurrency::Usd => (
@@ -3331,36 +3331,36 @@ impl App {
         }
         if self.session.cost_coverage_unknown_legacy {
             return if displayed.is_finite() && displayed > 0.0 {
-                codewhale_engine::route_billing::UsageChip::PricedSubtotal {
+                stui_engine::route_billing::UsageChip::PricedSubtotal {
                     amount: self.format_cost_amount(displayed),
                     legacy: true,
                     reasons,
                 }
             } else {
-                codewhale_engine::route_billing::UsageChip::Unknown(reasons)
+                stui_engine::route_billing::UsageChip::Unknown(reasons)
             };
         }
         if unpriced > 0 {
             return if displayed.is_finite() && displayed > 0.0 {
-                codewhale_engine::route_billing::UsageChip::PricedSubtotal {
+                stui_engine::route_billing::UsageChip::PricedSubtotal {
                     amount: self.format_cost_amount(displayed),
                     legacy: false,
                     reasons,
                 }
             } else {
-                codewhale_engine::route_billing::UsageChip::Unknown(reasons)
+                stui_engine::route_billing::UsageChip::Unknown(reasons)
             };
         }
         if priced > 0 {
             return if displayed.is_finite() && displayed > 0.0 {
-                codewhale_engine::route_billing::UsageChip::Money(
+                stui_engine::route_billing::UsageChip::Money(
                     self.format_cost_amount(displayed),
                 )
             } else {
-                codewhale_engine::route_billing::UsageChip::Hidden
+                stui_engine::route_billing::UsageChip::Hidden
             };
         }
-        codewhale_engine::route_billing::usage_chip(
+        stui_engine::route_billing::usage_chip(
             self.billing_presentation,
             self.api_provider,
             &self.model,
@@ -3456,10 +3456,10 @@ impl App {
     pub(crate) fn discover_cached_skills(
         workspace: &std::path::Path,
         skills_dir: &std::path::Path,
-        config: &codewhale_runtime::config::SkillsConfig,
-        plugins: &codewhale_plugins::PluginRegistry,
+        config: &stui_runtime::config::SkillsConfig,
+        plugins: &stui_plugins::PluginRegistry,
     ) -> Vec<(String, String)> {
-        codewhale_skills::discover_for_workspace(workspace, Some(skills_dir), config, Some(plugins))
+        stui_skills::discover_for_workspace(workspace, Some(skills_dir), config, Some(plugins))
             .into_enabled()
             .list()
             .iter()
@@ -3470,8 +3470,8 @@ impl App {
 
     pub(crate) fn extension_plugin_view(
         &self,
-    ) -> std::sync::Arc<codewhale_plugins::PluginRegistry> {
-        codewhale_engine::extension_host::caller_view(
+    ) -> std::sync::Arc<stui_plugins::PluginRegistry> {
+        stui_engine::extension_host::caller_view(
             &self.workspace,
             self.current_session_id.as_deref(),
             self.agent_focus
@@ -3482,7 +3482,7 @@ impl App {
     }
 
     pub fn refresh_skill_cache(&mut self) {
-        codewhale_skills::clear_skill_discovery_cache();
+        stui_skills::clear_skill_discovery_cache();
         let skills_dir = self.skills_dir.clone();
         let cached_skills = Self::discover_cached_skills(
             &self.workspace,
@@ -3543,7 +3543,7 @@ impl App {
                 .replace("{error}", &err.to_string());
             self.add_message(HistoryCell::Error {
                 message: message.clone(),
-                severity: codewhale_error_taxonomy::ErrorSeverity::Error,
+                severity: stui_error_taxonomy::ErrorSeverity::Error,
                 code: None,
             });
             self.push_status_toast(message, StatusToastLevel::Error, None);
@@ -3607,7 +3607,7 @@ impl App {
             settings.set("locale", tag)?;
             Ok(settings.locale.clone())
         })?;
-        self.ui_locale = codewhale_localization::resolve_locale(&locale);
+        self.ui_locale = stui_localization::resolve_locale(&locale);
         self.needs_redraw = true;
         Ok(())
     }
@@ -3790,14 +3790,14 @@ impl App {
         self.yolo_compat_notified = true;
         // Per-install suppression: check the persisted flag so the toast
         // appears exactly once across sessions, not every launch.
-        if let Ok(settings) = codewhale_runtime::settings::Settings::load()
+        if let Ok(settings) = stui_runtime::settings::Settings::load()
             && settings.yolo_deprecation_shown
         {
             return;
         }
         // Persist the flag best-effort; toast still fires even if the write
         // fails (retries on the next attempt).
-        let _ = codewhale_runtime::settings::Settings::transact(|settings| {
+        let _ = stui_runtime::settings::Settings::transact(|settings| {
             settings.yolo_deprecation_shown = true;
             Ok(())
         });
@@ -3814,12 +3814,12 @@ impl App {
             return;
         }
         self.operate_retired_notified = true;
-        if let Ok(settings) = codewhale_runtime::settings::Settings::load()
+        if let Ok(settings) = stui_runtime::settings::Settings::load()
             && settings.operate_deprecation_shown
         {
             return;
         }
-        let _ = codewhale_runtime::settings::Settings::transact(|settings| {
+        let _ = stui_runtime::settings::Settings::transact(|settings| {
             settings.operate_deprecation_shown = true;
             Ok(())
         });
@@ -3849,7 +3849,7 @@ impl App {
         }
         let text = self
             .tr(MessageId::AccountPreferencesNotLoaded)
-            .replace("{command}", "codewhale login");
+            .replace("{command}", "stui login");
         self.push_status_toast_record(StatusToast::standing(
             text,
             StatusToastLevel::Warning,
@@ -4021,7 +4021,7 @@ impl App {
             |(_, provider_identity, _, _)| provider_identity.to_string(),
         );
         let endpoint_identity = route_truth.map(|(_, _, endpoint, _)| {
-            codewhale_engine::route_receipt::endpoint_identity(endpoint)
+            stui_engine::route_receipt::endpoint_identity(endpoint)
         });
         let model = route_truth.map(|(_, _, _, model)| model.to_string());
         if let Some(work) = self.runtime_services.work.clone()
@@ -4209,7 +4209,7 @@ impl App {
         }
 
         let active_config_path =
-            codewhale_runtime::config::resolve_load_config_path(self.config_path.clone())
+            stui_runtime::config::resolve_load_config_path(self.config_path.clone())
                 .map_err(|error| error.to_string())?;
         // The posture commit, the root-key release, and the rollback are one
         // critical section. Two `Settings::transact` calls would expose the
@@ -4224,7 +4224,7 @@ impl App {
         }
 
         let posture = Self::approval_posture_setting(next).to_string();
-        let outcome = codewhale_runtime::settings::with_settings_transaction(|transaction| {
+        let outcome = stui_runtime::settings::with_settings_transaction(|transaction| {
             let mut settings = match transaction.load() {
                 Ok(settings) => settings,
                 Err(err) => {
@@ -4241,7 +4241,7 @@ impl App {
                 )));
             }
 
-            if let Err(err) = codewhale_runtime::config_persistence::persist_unset_root_key(
+            if let Err(err) = stui_runtime::config_persistence::persist_unset_root_key(
                 active_config_path.as_deref(),
                 "approval_policy",
             ) {
@@ -4386,13 +4386,13 @@ impl App {
 
     pub fn apply_cli_permission_mode(
         &mut self,
-        permission_mode: Option<codewhale_engine::runtime_options::PermissionMode>,
+        permission_mode: Option<stui_engine::runtime_options::PermissionMode>,
     ) {
         let Some(permission_mode) = permission_mode else {
             return;
         };
         match permission_mode {
-            codewhale_engine::runtime_options::PermissionMode::Plan => {
+            stui_engine::runtime_options::PermissionMode::Plan => {
                 self.set_mode(AppMode::Plan);
             }
             other => {
@@ -4569,7 +4569,7 @@ impl App {
             self.auto_review_blocked_receipts.remove(0);
         }
         self.auto_review_blocked_receipts.push(
-            codewhale_engine::core::authority::auto_review::AutoReviewBlockedAction {
+            stui_engine::core::authority::auto_review::AutoReviewBlockedAction {
                 receipt_id: receipt_id.unwrap_or_default(),
                 call_digest: call_digest.unwrap_or_default(),
                 tool_id,
@@ -4705,7 +4705,7 @@ impl App {
                 // the placeholder `format_task_list` already uses.
                 let duration = task
                     .duration_ms
-                    .map(codewhale_engine::agent_roster::format_duration)
+                    .map(stui_engine::agent_roster::format_duration)
                     .unwrap_or_else(|| "-".to_string());
                 // Panel summaries carry the `shell: ` prefix the Work rows
                 // strip; a blocker row names the command, not its source kind.
@@ -4747,7 +4747,7 @@ impl App {
         rows.iter()
             .map(|(id, status, duration, summary)| {
                 let summary =
-                    codewhale_tui_kit::ui_text::truncate_line_to_width(summary, summary_width);
+                    stui_tui_kit::ui_text::truncate_line_to_width(summary, summary_width);
                 format!(
                     "{id:<id_width$}  {status:<status_width$}  {duration:<duration_width$}  {summary}"
                 )
@@ -4811,7 +4811,7 @@ impl App {
     /// Create a hook context with common fields pre-populated
     pub fn base_hook_context(&self) -> HookContext {
         HookContext::new()
-            .with_caller(codewhale_engine::hooks::HookCaller {
+            .with_caller(stui_engine::hooks::HookCaller {
                 workspace: self.workspace.clone(),
                 plugins: Some(self.extension_plugin_view()),
                 session_id: self.current_session_id.clone(),
@@ -4891,7 +4891,7 @@ impl App {
     /// Routes that do not meter money at all (OAuth, token plans, local models)
     /// are not counted in either bucket — there is no dollar figure to be
     /// incomplete about.
-    pub fn record_turn_cost_audit(&mut self, audit: &codewhale_engine::pricing::TurnCostAudit) {
+    pub fn record_turn_cost_audit(&mut self, audit: &stui_engine::pricing::TurnCostAudit) {
         // Provenance is recorded for every audited turn, priced or not: knowing
         // *which* row a total was built from is part of explaining the total.
         if let Some(provenance) = audit.provenance.as_ref() {
@@ -4972,7 +4972,7 @@ impl App {
     /// value, so the two can never disagree.
     pub fn absorb_background_cost_coverage(
         &mut self,
-        pool: &codewhale_engine::cost_status::PendingBackgroundCost,
+        pool: &stui_engine::cost_status::PendingBackgroundCost,
     ) {
         self.session.cost_priced_turns = self
             .session
@@ -5031,7 +5031,7 @@ impl App {
     /// ordinary TurnComplete save).
     pub fn absorb_pending_background_cost(
         &mut self,
-        pool: &codewhale_engine::cost_status::PendingBackgroundCost,
+        pool: &stui_engine::cost_status::PendingBackgroundCost,
     ) -> bool {
         let runtime_usage_arrived = !pool.usage_source_fingerprints.is_empty();
         if pool.estimate.is_positive() {
@@ -5072,7 +5072,7 @@ impl App {
             .subagent_usage_sources
             .extend(pool.usage_source_fingerprints.iter().cloned());
         self.compact_subagent_usage_sources();
-        codewhale_engine::cost_status::prune_settled_missing_reasons(
+        stui_engine::cost_status::prune_settled_missing_reasons(
             &self.session.accounted_usage_sources,
             self.session.cost_unpriced_turns,
             self.session.cost_cny_unpriced_turns,
@@ -5086,7 +5086,7 @@ impl App {
         let accounted = &self.session.accounted_usage_sources;
         let pinned = &self.session.pinned_late_usage_sources;
         self.session.subagent_usage_sources.compact_keeping_pinned(
-            codewhale_engine::cost_status::MAX_USAGE_SOURCE_FINGERPRINTS,
+            stui_engine::cost_status::MAX_USAGE_SOURCE_FINGERPRINTS,
             |fp| accounted.contains_key(fp) || pinned.contains(fp),
         );
     }
@@ -5173,7 +5173,7 @@ impl App {
     /// for persistence.
     pub(crate) fn copy_cost_to_snapshot(
         &self,
-        cost: &mut codewhale_engine::session_manager::SessionCostSnapshot,
+        cost: &mut stui_engine::session_manager::SessionCostSnapshot,
     ) {
         cost.session_cost_usd = self.session.session_cost;
         cost.session_cost_cny = self.session.session_cost_cny;
@@ -5208,7 +5208,7 @@ impl App {
 
     pub(crate) fn restore_cost_snapshot(
         &mut self,
-        cost: &codewhale_engine::session_manager::SessionCostSnapshot,
+        cost: &stui_engine::session_manager::SessionCostSnapshot,
     ) {
         let parent = CostEstimate {
             usd: cost.session_cost_usd,
@@ -5272,17 +5272,17 @@ impl App {
 
     pub(crate) fn absorb_usage_source(
         &mut self,
-        record: &codewhale_engine::cost_status::RuntimeUsageRecord,
+        record: &stui_engine::cost_status::RuntimeUsageRecord,
     ) -> Result<bool, String> {
-        if codewhale_engine::cost_status::is_usage_source_retired(
-            codewhale_engine::cost_status::scope_token(),
+        if stui_engine::cost_status::is_usage_source_retired(
+            stui_engine::cost_status::scope_token(),
             &record.source_id,
         ) {
             return Ok(false);
         }
-        let key = codewhale_engine::cost_status::usage_source_fingerprint(&record.source_id);
+        let key = stui_engine::cost_status::usage_source_fingerprint(&record.source_id);
         let previous = self.session.accounted_usage_sources.get(&key).cloned();
-        let mut cost = codewhale_engine::session_manager::SessionCostSnapshot::default();
+        let mut cost = stui_engine::session_manager::SessionCostSnapshot::default();
         self.copy_cost_to_snapshot(&mut cost);
         if previous
             .as_ref()
@@ -5331,8 +5331,8 @@ impl App {
             old_usage.map_or(0, |usage| usage.output_tokens),
             next_usage.output_tokens,
         );
-        let before = old_usage.map(codewhale_engine::pricing::token_usage_for_pricing);
-        let after = codewhale_engine::pricing::token_usage_for_pricing(next_usage);
+        let before = old_usage.map(stui_engine::pricing::token_usage_for_pricing);
+        let after = stui_engine::pricing::token_usage_for_pricing(next_usage);
         replace_breakdown(
             &mut self.session.total_cache_hit_tokens,
             before.as_ref().map_or(0, |usage| {
@@ -5360,7 +5360,7 @@ impl App {
 
     pub fn sync_cost_to_metadata(
         &self,
-        metadata: &mut codewhale_engine::session_manager::SessionMetadata,
+        metadata: &mut stui_engine::session_manager::SessionMetadata,
     ) {
         self.copy_cost_to_snapshot(&mut metadata.cost);
         // Persist cumulative turn duration so the footer "worked" chip
@@ -5456,7 +5456,7 @@ impl App {
     }
 
     pub fn format_cost_amount(&self, amount: f64) -> String {
-        codewhale_engine::pricing::format_cost_amount(
+        stui_engine::pricing::format_cost_amount(
             amount,
             self.cost_display_currency(self.cost_currency),
         )
@@ -5466,7 +5466,7 @@ impl App {
     /// `format_cost_amount` applies, so a turn receipt and the session total
     /// never disagree on `$` versus `¥`.
     pub fn format_cost_estimate(&self, estimate: CostEstimate) -> String {
-        codewhale_engine::pricing::format_cost_estimate(
+        stui_engine::pricing::format_cost_estimate(
             estimate,
             self.cost_display_currency(self.cost_currency),
         )
@@ -5478,14 +5478,14 @@ impl App {
     /// subscription, local, and unpriced sessions say `unknown` rather than
     /// printing plan names, `"local"`, or an invented zero.
     pub(crate) fn status_cost_label(&self) -> Option<String> {
-        use codewhale_engine::route_billing::UsageChip;
+        use stui_engine::route_billing::UsageChip;
         match self.cumulative_usage_chip() {
             UsageChip::Money(_) | UsageChip::Hidden => None,
             UsageChip::PricedSubtotal { amount, .. } => Some(amount),
             UsageChip::Allowance { .. } | UsageChip::Local | UsageChip::Unknown(_) => Some(
-                codewhale_localization::tr(
+                stui_localization::tr(
                     self.ui_locale,
-                    codewhale_localization::MessageId::CmdCostUnknownValue,
+                    stui_localization::MessageId::CmdCostUnknownValue,
                 )
                 .into_owned(),
             ),
@@ -5672,7 +5672,7 @@ impl App {
         self.subagent_cache
             .iter()
             .find(|agent| agent.agent_id == agent_id)
-            .map(codewhale_engine::tools::subagent::subagent_result_display_name)
+            .map(stui_engine::tools::subagent::subagent_result_display_name)
             .or_else(|| {
                 self.agent_progress_meta
                     .get(agent_id)
@@ -5721,7 +5721,7 @@ impl App {
             .subagent_cache
             .iter()
             .find(|agent| agent.agent_id == agent_id)?;
-        codewhale_engine::tools::subagent::explicit_nickname(agent_id, agent.nickname.as_deref())
+        stui_engine::tools::subagent::explicit_nickname(agent_id, agent.nickname.as_deref())
             .map(str::to_string)
             .or_else(|| self.agent_session_name(agent_id))
     }
@@ -5934,7 +5934,7 @@ impl App {
 
     pub(crate) fn owns_session_projection(
         &self,
-        source: Option<&codewhale_engine::core::ops::SessionSnapshotSource>,
+        source: Option<&stui_engine::core::ops::SessionSnapshotSource>,
     ) -> bool {
         self.session_write_owner
             .as_ref()
@@ -5942,10 +5942,10 @@ impl App {
             .is_some_and(|(owner, source)| owner.matches_source(source))
     }
 
-    pub(crate) fn session_sync_control(&mut self) -> codewhale_engine::core::ops::SessionControlId {
-        let id = codewhale_engine::core::ops::SessionControlId::new();
+    pub(crate) fn session_sync_control(&mut self) -> stui_engine::core::ops::SessionControlId {
+        let id = stui_engine::core::ops::SessionControlId::new();
         self.session_write_owner =
-            Some(codewhale_engine::session_manager::SessionWriteOwner::Control(id.clone()));
+            Some(stui_engine::session_manager::SessionWriteOwner::Control(id.clone()));
         id
     }
 
@@ -6087,7 +6087,7 @@ impl App {
     /// Restored/older receipts cannot cause a new hand-off.
     pub(crate) fn prepare_plan_handoff(
         &mut self,
-        status: codewhale_engine::core::events::TurnOutcomeStatus,
+        status: stui_engine::core::events::TurnOutcomeStatus,
         turn_id: Option<&str>,
         has_open_todos: bool,
     ) -> Option<String> {
@@ -6269,7 +6269,7 @@ impl App {
                 .iter()
                 .zip(&messages[exact..])
                 .take_while(|(old, new)| {
-                    codewhale_models::turn_classify::same_recorded_turn(old, new)
+                    stui_models::turn_classify::same_recorded_turn(old, new)
                 })
                 .count();
         self.api_message_stamps
@@ -6312,15 +6312,15 @@ impl App {
     pub fn restore_api_messages(
         &mut self,
         messages: Vec<Message>,
-        session: &codewhale_engine::session_manager::SavedSession,
+        session: &stui_engine::session_manager::SavedSession,
     ) {
         self.session_write_receipt = session.write_receipt.clone();
         self.session_write_owner = session
             .write_receipt
             .as_ref()
-            .map(|_| codewhale_engine::session_manager::SessionWriteOwner::control());
+            .map(|_| stui_engine::session_manager::SessionWriteOwner::control());
         let journal = session.journal.clone().unwrap_or_else(|| {
-            codewhale_runtime::session_tree::SessionJournal::from_messages(
+            stui_runtime::session_tree::SessionJournal::from_messages(
                 session.messages.clone(),
                 session.metadata.spawn_depth,
             )
@@ -6335,24 +6335,24 @@ impl App {
     /// note M3). `session.journal` and `session.messages` are left empty.
     pub fn restore_api_messages_from_owned(
         &mut self,
-        session: &mut codewhale_engine::session_manager::SavedSession,
+        session: &mut stui_engine::session_manager::SavedSession,
     ) {
         self.session_write_receipt = session.write_receipt.clone();
         self.session_write_owner = session
             .write_receipt
             .as_ref()
-            .map(|_| codewhale_engine::session_manager::SessionWriteOwner::control());
+            .map(|_| stui_engine::session_manager::SessionWriteOwner::control());
         let stamps = session.journal_message_stamps();
         let journal = match session.journal.take() {
             Some(journal) => journal,
             // Legacy session without a journal: rebuild it from the saved
             // history, as the borrowing path does.
-            None => codewhale_runtime::session_tree::SessionJournal::from_messages(
+            None => stui_runtime::session_tree::SessionJournal::from_messages(
                 session.messages.clone(),
                 session.metadata.spawn_depth,
             ),
         };
-        let messages = codewhale_engine::runtime_handoff::project_owned_messages_for_restore(
+        let messages = stui_engine::runtime_handoff::project_owned_messages_for_restore(
             std::mem::take(&mut session.messages),
         );
         self.install_restored_api_messages(messages, journal, stamps);
@@ -6361,7 +6361,7 @@ impl App {
     fn install_restored_api_messages(
         &mut self,
         messages: Vec<Message>,
-        journal: codewhale_runtime::session_tree::SessionJournal,
+        journal: stui_runtime::session_tree::SessionJournal,
         stamps: Vec<DateTime<Utc>>,
     ) {
         self.session_journal = journal;
@@ -6375,7 +6375,7 @@ impl App {
     }
 
     pub fn clear_api_messages(&mut self) {
-        self.session_journal = codewhale_runtime::session_tree::SessionJournal::new();
+        self.session_journal = stui_runtime::session_tree::SessionJournal::new();
         self.api_messages_mut().clear();
         self.api_message_stamps.clear();
         self.window_reroot_cause = None;
@@ -6693,7 +6693,7 @@ impl App {
     }
 
     pub(crate) fn record_submit_rewrite(&mut self, history_cell: usize, content: &str) {
-        if let Some(recorded) = codewhale_models::turn_classify::submit_rewrite_text(content) {
+        if let Some(recorded) = stui_models::turn_classify::submit_rewrite_text(content) {
             self.submit_rewrites_by_cell
                 .insert(history_cell, recorded.to_string());
         }
@@ -7582,9 +7582,9 @@ impl App {
 
     pub(crate) fn settle_queue_after_turn(
         &mut self,
-        status: codewhale_engine::core::events::TurnOutcomeStatus,
+        status: stui_engine::core::events::TurnOutcomeStatus,
     ) -> Option<QueuedMessage> {
-        if status == codewhale_engine::core::events::TurnOutcomeStatus::Completed {
+        if status == stui_engine::core::events::TurnOutcomeStatus::Completed {
             self.pop_queued_message()
         } else {
             self.held_restored_queue = self.queued_messages.len();
@@ -7956,7 +7956,7 @@ impl App {
         let (provider, model, limits, window) = self.effective_budget_route();
         let model = model.to_string();
         self.compact_threshold =
-            codewhale_engine::route_budget::compaction_threshold_for_route_at_percent_with_window(
+            stui_engine::route_budget::compaction_threshold_for_route_at_percent_with_window(
                 provider,
                 &model,
                 limits,
@@ -7964,14 +7964,14 @@ impl App {
                 self.auto_compact_threshold_percent,
             );
         if !self.auto_compact_user_configured {
-            self.auto_compact = codewhale_engine::route_budget::auto_compact_default_for_route(
+            self.auto_compact = stui_engine::route_budget::auto_compact_default_for_route(
                 provider, &model, limits,
             );
         }
     }
 
     pub fn set_active_route_limits(&mut self, limits: RouteLimits) {
-        self.active_route_limits = codewhale_engine::route_budget::known_route_limits(limits);
+        self.active_route_limits = stui_engine::route_budget::known_route_limits(limits);
     }
 
     /// Install an already-resolved runtime route receipt in one operation so
@@ -7980,7 +7980,7 @@ impl App {
         &mut self,
         base_url: impl Into<String>,
         limits: RouteLimits,
-        context_window: codewhale_engine::route_runtime::ContextWindowResolution,
+        context_window: stui_engine::route_runtime::ContextWindowResolution,
     ) {
         self.active_route_base_url = base_url.into();
         self.set_active_route_limits(limits);
@@ -7992,8 +7992,8 @@ impl App {
     /// identity: the provider-level default plus its per-model table (#6108).
     pub fn set_active_context_window_override(
         &mut self,
-        config: &codewhale_runtime::config::Config,
-        identity: &codewhale_runtime::config::ProviderIdentity,
+        config: &stui_runtime::config::Config,
+        identity: &stui_runtime::config::ProviderIdentity,
     ) {
         self.active_context_window_override = config.context_window_for_provider_config(identity);
         self.active_model_context_windows = config.model_context_windows_for(identity).cloned();
@@ -8012,25 +8012,25 @@ impl App {
     pub(crate) fn configured_context_window_for(
         &self,
         model: &str,
-    ) -> Option<codewhale_engine::route_runtime::ContextWindowResolution> {
+    ) -> Option<stui_engine::route_runtime::ContextWindowResolution> {
         self.active_model_context_windows
             .as_ref()
             .and_then(|table| table.get(model).copied())
             .filter(|window| *window > 0)
             .map(
-                |tokens| codewhale_engine::route_runtime::ContextWindowResolution {
+                |tokens| stui_engine::route_runtime::ContextWindowResolution {
                     tokens,
-                    source: codewhale_engine::route_runtime::ContextWindowSource::ConfiguredModel,
+                    source: stui_engine::route_runtime::ContextWindowSource::ConfiguredModel,
                 },
             )
             .or_else(|| {
                 self.active_context_window_override
                     .filter(|window| *window > 0)
                     .map(
-                        |tokens| codewhale_engine::route_runtime::ContextWindowResolution {
+                        |tokens| stui_engine::route_runtime::ContextWindowResolution {
                             tokens,
                             source:
-                                codewhale_engine::route_runtime::ContextWindowSource::Configured,
+                                stui_engine::route_runtime::ContextWindowSource::Configured,
                         },
                     )
             })
@@ -8073,7 +8073,7 @@ impl App {
             self.active_context_window = self.configured_context_window_for(&self.model);
             self.active_context_window_source = self.active_context_window.map_or_else(
                 || {
-                    codewhale_engine::route_runtime::resolve_context_window(
+                    stui_engine::route_runtime::resolve_context_window(
                         self.api_provider,
                         &self.model,
                         self.active_route_limits,
@@ -8123,7 +8123,7 @@ impl App {
     #[must_use]
     pub(crate) fn auto_route_for_persistence(
         &self,
-    ) -> Option<codewhale_engine::session_manager::SavedAutoRouteReceipt> {
+    ) -> Option<stui_engine::session_manager::SavedAutoRouteReceipt> {
         if !self.auto_model {
             return None;
         }
@@ -8145,7 +8145,7 @@ impl App {
                     provider.as_str().to_string()
                 }
             });
-        Some(codewhale_engine::session_manager::SavedAutoRouteReceipt {
+        Some(stui_engine::session_manager::SavedAutoRouteReceipt {
             provider,
             provider_identity,
             model: model.clone(),
@@ -8166,7 +8166,7 @@ impl App {
     pub(crate) fn provider_id_for_persistence(&self) -> Option<&str> {
         self.provider_identity
             .as_ref()
-            .and_then(codewhale_runtime::config::ProviderIdentity::persisted_id)
+            .and_then(stui_runtime::config::ProviderIdentity::persisted_id)
     }
 
     #[cfg(test)]
@@ -8179,13 +8179,13 @@ impl App {
         // This fixture helper has no parsed Config proof for an absent ID.
         // Legacy-root tests must install their actually captured record instead.
         self.set_provider_identity_record(
-            codewhale_runtime::config::ProviderIdentity::test_exact_identity(provider, key),
+            stui_runtime::config::ProviderIdentity::test_exact_identity(provider, key),
         );
     }
 
     pub(crate) fn set_provider_identity_record(
         &mut self,
-        identity: codewhale_runtime::config::ProviderIdentity,
+        identity: stui_runtime::config::ProviderIdentity,
     ) {
         self.api_provider = identity.provider;
         self.provider_identity = Some(identity);
@@ -8193,14 +8193,14 @@ impl App {
 
     pub(crate) fn admitted_provider_identity(
         &self,
-    ) -> Result<&codewhale_runtime::config::ProviderIdentity, String> {
+    ) -> Result<&stui_runtime::config::ProviderIdentity, String> {
         self.provider_identity.as_ref().filter(|identity| identity.provider == self.api_provider)
             .ok_or_else(|| "The active provider route was not admitted; repair its configuration before running a request.".to_string())
     }
 
     pub fn accepts_custom_model_ids(&self) -> bool {
         self.model_ids_passthrough
-            || codewhale_config::descriptors::provider_passes_model_through(self.api_provider)
+            || stui_config::descriptors::provider_passes_model_through(self.api_provider)
     }
 
     pub(crate) fn apply_provider_switch_reasoning_effort(
@@ -8211,7 +8211,7 @@ impl App {
     ) {
         let wire_model = model_override.unwrap_or(&self.model);
         let inferred = model_override.and_then(|model| {
-            codewhale_runtime::config::legacy_deepseek_alias_effort_for_route(
+            stui_runtime::config::legacy_deepseek_alias_effort_for_route(
                 provider, base_url, model,
             )
         });
@@ -8253,7 +8253,7 @@ impl App {
     pub(crate) fn effective_context_window(&self) -> u32 {
         let (provider, model, limits, window) = self.effective_budget_route();
         window.map_or_else(
-            || codewhale_engine::route_budget::route_context_window_tokens(provider, model, limits),
+            || stui_engine::route_budget::route_context_window_tokens(provider, model, limits),
             |window| window.tokens,
         )
     }
@@ -8274,7 +8274,7 @@ impl App {
         ProviderKind,
         &str,
         Option<RouteLimits>,
-        Option<codewhale_engine::route_runtime::ContextWindowResolution>,
+        Option<stui_engine::route_runtime::ContextWindowResolution>,
     ) {
         if let Some(budget) = self.matching_auto_budget()
             && !budget.restored
@@ -8296,7 +8296,7 @@ impl App {
 
     pub(crate) fn effective_context_window_source(
         &self,
-    ) -> codewhale_engine::route_runtime::ContextWindowSource {
+    ) -> stui_engine::route_runtime::ContextWindowSource {
         self.effective_budget_route()
             .3
             .map_or(self.active_context_window_source, |window| window.source)
@@ -8408,7 +8408,7 @@ impl App {
         // or active foreign route could make that identity stale.
         if let Some((provider, _, base_url, model)) = route_truth {
             if let Some(constrained) =
-                codewhale_engine::work_graph::constrained_effective_reasoning_for_route(
+                stui_engine::work_graph::constrained_effective_reasoning_for_route(
                     requested.into(),
                     provider,
                     base_url,
@@ -8664,16 +8664,16 @@ impl App {
         provider: ProviderKind,
         model: &str,
         route_limits: Option<RouteLimits>,
-        context_window: Option<codewhale_engine::route_runtime::ContextWindowResolution>,
+        context_window: Option<stui_engine::route_runtime::ContextWindowResolution>,
     ) -> CompactionConfig {
         CompactionConfig {
             enabled: if self.auto_compact_user_configured {
                 self.auto_compact
             } else {
-                codewhale_engine::route_budget::auto_compact_default_for_route(provider, model, route_limits)
+                stui_engine::route_budget::auto_compact_default_for_route(provider, model, route_limits)
             },
             token_threshold:
-                codewhale_engine::route_budget::compaction_threshold_for_route_at_percent_with_window(
+                stui_engine::route_budget::compaction_threshold_for_route_at_percent_with_window(
                     provider,
                     model,
                     route_limits,
@@ -8682,7 +8682,7 @@ impl App {
                 ),
             model: model.to_string(),
             effective_context_window: Some(context_window.map_or_else(
-                || codewhale_engine::route_budget::route_context_window_tokens(provider, model, route_limits),
+                || stui_engine::route_budget::route_context_window_tokens(provider, model, route_limits),
                 |window| window.tokens,
             )),
             summary_instructions: self.compaction_summary_instructions.clone(),
@@ -8760,7 +8760,7 @@ impl App {
             .and_then(|chain| chain.providers().first().copied())
             .is_some_and(|kind| {
                 kind.provider().credential_help().acquisition
-                    == codewhale_config::provider::CredentialAcquisition::LocalOptional
+                    == stui_config::provider::CredentialAcquisition::LocalOptional
             });
 
         let mut skip_notes: Vec<String> = Vec::new();
@@ -8773,7 +8773,7 @@ impl App {
             let candidate = next_kind;
             if origin_is_local
                 && candidate.provider().credential_help().acquisition
-                    != codewhale_config::provider::CredentialAcquisition::LocalOptional
+                    != stui_config::provider::CredentialAcquisition::LocalOptional
             {
                 skip_notes.push(format!(
                     "skipped {}: local/private policy (no local->cloud fallback)",
@@ -8830,7 +8830,7 @@ impl App {
     }
 }
 
-fn active_agent_approved_plugin_names(registry: &codewhale_plugins::PluginRegistry) -> Vec<String> {
+fn active_agent_approved_plugin_names(registry: &stui_plugins::PluginRegistry) -> Vec<String> {
     registry
         .list()
         .iter()
@@ -8838,7 +8838,7 @@ fn active_agent_approved_plugin_names(registry: &codewhale_plugins::PluginRegist
             plugin.active()
                 && matches!(
                     plugin.approved_by,
-                    Some(codewhale_plugins::host_services::PluginApprover::Agent(_))
+                    Some(stui_plugins::host_services::PluginApprover::Agent(_))
                 )
         })
         .map(|plugin| {
@@ -8869,7 +8869,7 @@ mod tests;
 #[cfg(test)]
 impl App {
     pub(crate) fn capture_session_fixture_source(&mut self) {
-        use codewhale_engine::session_manager::{SessionManager, SessionWriteOwner};
+        use stui_engine::session_manager::{SessionManager, SessionWriteOwner};
         let Some(id) = self.current_session_id.as_deref() else {
             return;
         };

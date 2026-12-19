@@ -3,8 +3,8 @@
 //!
 //! Bare `/fleet` opens the roster/setup face for the selected Fleet. This view
 //! is only for switching between named configurations. One row per saved Fleet
-//! across both scopes: user-global (`$CODEWHALE_HOME/fleets/`) and folder
-//! (`.codewhale/fleets/`). Rows show name, scope badge, and operator summary —
+//! across both scopes: user-global (`$STUI_HOME/fleets/`) and folder
+//! (`.stui/fleets/`). Rows show name, scope badge, and operator summary —
 //! not filesystem paths (paths belong in receipts). Same-name Fleets in both
 //! scopes are two rows, never a silent shadow. Legacy per-role profiles get
 //! one migration banner, not a pile of shadow badges.
@@ -28,14 +28,14 @@ use crate::tui::app::App;
 use crate::tui::views::{
     ActionHint, ModalKind, ModalView, ViewAction, ViewEvent, render_modal_footer,
 };
-use codewhale_engine::fleet::store::{
+use stui_engine::fleet::store::{
     FleetEntry, FleetScope, SelectedFleet, delete_fleet, list_fleets,
     migrate_legacy_roster_localized, selected_fleet, set_selected,
 };
-use codewhale_localization::{Locale, MessageId, tr};
-use codewhale_palette as palette;
-use codewhale_runtime::config::Config;
-use codewhale_tui_kit::menu_style;
+use stui_localization::{Locale, MessageId, tr};
+use stui_palette as palette;
+use stui_runtime::config::Config;
+use stui_tui_kit::menu_style;
 
 /// Rows one PageUp/PageDown travels. Pages clamp at the ends per the shared
 /// vocabulary instead of wrapping (#6290).
@@ -70,7 +70,7 @@ pub struct FleetListView {
     /// Entry under the pointer, tinted with the shared hover style. Hover
     /// never moves the keyboard row.
     hovered_row: Cell<Option<usize>>,
-    fleet_config: codewhale_config::FleetConfigToml,
+    fleet_config: stui_config::FleetConfigToml,
     workspace: PathBuf,
     /// UI locale, for the one hint whose wording changes with the entry path.
     locale: Locale,
@@ -194,20 +194,20 @@ impl FleetListView {
         if rows == 0 {
             return;
         }
-        self.row = codewhale_tui_kit::list_nav::wrap_index(self.row, rows, delta);
+        self.row = stui_tui_kit::list_nav::wrap_index(self.row, rows, delta);
         self.hovered_row.set(None);
     }
 
-    /// Apply one [`list_nav`](codewhale_tui_kit::list_nav) motion (#6290), returning
+    /// Apply one [`list_nav`](stui_tui_kit::list_nav) motion (#6290), returning
     /// whether it was consumed. Steps wrap; pages travel [`FLEET_LIST_PAGE`]
     /// rows and clamp. The list is single-column, so the region axis is a
     /// no-op.
-    fn apply_motion(&mut self, motion: codewhale_tui_kit::list_nav::Motion) -> bool {
+    fn apply_motion(&mut self, motion: stui_tui_kit::list_nav::Motion) -> bool {
         let len = self.entries.len();
         if len == 0 {
             return false;
         }
-        let Some(next) = codewhale_tui_kit::list_nav::apply(self.row, len, FLEET_LIST_PAGE, motion)
+        let Some(next) = stui_tui_kit::list_nav::apply(self.row, len, FLEET_LIST_PAGE, motion)
         else {
             return false;
         };
@@ -291,7 +291,7 @@ impl FleetListView {
         scope: FleetScope,
         path: &std::path::Path,
     ) -> String {
-        codewhale_protocol::display::interpolate(
+        stui_protocol::display::interpolate(
             &tr(self.locale, id),
             &[
                 (
@@ -350,7 +350,7 @@ impl ModalView for FleetListView {
             // Movement keys come from the shared vocabulary (#6290), j/k
             // aliases included — this surface captures no text. Pages are new
             // here; they used to do nothing.
-            _ if codewhale_tui_kit::list_nav::motion(&key)
+            _ if stui_tui_kit::list_nav::motion(&key)
                 .is_some_and(|m| self.apply_motion(m)) =>
             {
                 ViewAction::None
@@ -366,7 +366,7 @@ impl ModalView for FleetListView {
                         content: format!(
                             "{}\n\n{}",
                             tr(self.locale, MessageId::FleetLegacyGuide),
-                            codewhale_protocol::display::interpolate(
+                            stui_protocol::display::interpolate(
                                 &tr(self.locale, MessageId::FleetStoreErrorParse),
                                 &[
                                     ("{path}", &entry.path.display().to_string()),
@@ -709,7 +709,7 @@ fn entry_summary(entry: &FleetEntry, locale: Locale) -> String {
     let Ok(text) = std::fs::read_to_string(&entry.path) else {
         return tr(locale, MessageId::FleetListSummaryUnreadable).into_owned();
     };
-    match codewhale_engine::fleet::store::FleetFile::parse(&text) {
+    match stui_engine::fleet::store::FleetFile::parse(&text) {
         Ok(fleet) => {
             let coordinator = match &fleet.operator {
                 Some(op) => format!("{}/{}", op.provider, op.model),
@@ -734,7 +734,7 @@ fn entry_summary(entry: &FleetEntry, locale: Locale) -> String {
 /// How many legacy per-role profile files exist across both scopes.
 fn legacy_profile_file_count(workspace: &std::path::Path) -> usize {
     let mut count = 0;
-    if let Ok(dir) = codewhale_engine::fleet::profile::personal_agent_profile_dir()
+    if let Ok(dir) = stui_engine::fleet::profile::personal_agent_profile_dir()
         && let Ok(read) = std::fs::read_dir(dir)
     {
         count += read
@@ -742,7 +742,7 @@ fn legacy_profile_file_count(workspace: &std::path::Path) -> usize {
             .filter(|e| e.path().extension().is_some_and(|x| x == "toml"))
             .count();
     }
-    let ws_dir = workspace.join(".codewhale").join("agents");
+    let ws_dir = workspace.join(".stui").join("agents");
     if let Ok(read) = std::fs::read_dir(ws_dir) {
         count += read
             .filter_map(|e| e.ok())
@@ -756,14 +756,14 @@ fn legacy_profile_file_count(workspace: &std::path::Path) -> usize {
 mod tests {
     use super::*;
     use crate::tui::app::{App, TuiOptions};
-    use codewhale_engine::fleet::store::{FleetFile, save_fleet};
-    use codewhale_runtime::config::Config;
+    use stui_engine::fleet::store::{FleetFile, save_fleet};
+    use stui_runtime::config::Config;
     use std::sync::OnceLock;
 
     fn sealed_home() -> &'static std::path::Path {
         static HOME: OnceLock<PathBuf> = OnceLock::new();
         HOME.get_or_init(|| {
-            let dir = crate::test_support::test_scratch_dir("codewhale-fleet-list-home");
+            let dir = crate::test_support::test_scratch_dir("stui-fleet-list-home");
             std::fs::create_dir_all(dir.join("fleets")).expect("fleets dir");
             dir
         })
@@ -780,7 +780,7 @@ mod tests {
 
     fn sample_fleet(name: &str) -> FleetFile {
         let mut fleet = FleetFile::new(name.to_string(), None).unwrap();
-        fleet.operator = Some(codewhale_engine::fleet::store::FleetOperator {
+        fleet.operator = Some(stui_engine::fleet::store::FleetOperator {
             provider: "deepseek".to_string(),
             model: "deepseek-v4-flash".to_string(),
             reasoning: None,
@@ -882,9 +882,9 @@ mod tests {
     #[test]
     fn list_renders_both_scopes_and_marks_selection() {
         let _lock = crate::test_support::lock_test_env();
-        let prev = std::env::var_os("CODEWHALE_HOME");
+        let prev = std::env::var_os("STUI_HOME");
         // SAFETY: serialised by lock_test_env.
-        unsafe { std::env::set_var("CODEWHALE_HOME", sealed_home()) };
+        unsafe { std::env::set_var("STUI_HOME", sealed_home()) };
         let ws = tempfile::TempDir::new().unwrap();
 
         save_in(ws.path(), FleetScope::Personal, "DeepSeek Flash");
@@ -919,8 +919,8 @@ mod tests {
         // SAFETY: serialised by lock_test_env.
         unsafe {
             match prev {
-                Some(v) => std::env::set_var("CODEWHALE_HOME", v),
-                None => std::env::remove_var("CODEWHALE_HOME"),
+                Some(v) => std::env::set_var("STUI_HOME", v),
+                None => std::env::remove_var("STUI_HOME"),
             }
         }
         let _ = &mut app;
@@ -930,7 +930,7 @@ mod tests {
     fn saved_team_list_renders_the_selected_ui_language() {
         let _lock = crate::test_support::lock_test_env();
         let home = tempfile::TempDir::new().unwrap();
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", home.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", home.path());
         let ws = tempfile::TempDir::new().unwrap();
         let mut app = app_in(ws.path().to_path_buf());
         let render = |view: &FleetListView| {
@@ -995,9 +995,9 @@ mod tests {
     #[test]
     fn select_user_global_writes_receipt_naming_the_file() {
         let _lock = crate::test_support::lock_test_env();
-        let prev = std::env::var_os("CODEWHALE_HOME");
+        let prev = std::env::var_os("STUI_HOME");
         // SAFETY: serialised by lock_test_env.
-        unsafe { std::env::set_var("CODEWHALE_HOME", sealed_home()) };
+        unsafe { std::env::set_var("STUI_HOME", sealed_home()) };
         let ws = tempfile::TempDir::new().unwrap();
 
         save_in(ws.path(), FleetScope::Personal, "DeepSeek Flash");
@@ -1016,7 +1016,7 @@ mod tests {
 
         // The selection really persisted, at the personal scope. The
         // SelectedFleet path is the fleet file the marker names.
-        let sel = codewhale_engine::fleet::store::selected_fleet(ws.path()).expect("selection");
+        let sel = stui_engine::fleet::store::selected_fleet(ws.path()).expect("selection");
         assert_eq!(sel.name, "DeepSeek Flash");
         assert_eq!(sel.scope, FleetScope::Personal);
         assert!(
@@ -1028,8 +1028,8 @@ mod tests {
         // SAFETY: serialised by lock_test_env.
         unsafe {
             match prev {
-                Some(v) => std::env::set_var("CODEWHALE_HOME", v),
-                None => std::env::remove_var("CODEWHALE_HOME"),
+                Some(v) => std::env::set_var("STUI_HOME", v),
+                None => std::env::remove_var("STUI_HOME"),
             }
         }
     }
@@ -1038,7 +1038,7 @@ mod tests {
     fn delete_requires_confirmation_and_removes_the_file() {
         let _lock = crate::test_support::lock_test_env();
         let home = tempfile::TempDir::new().unwrap();
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", home.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", home.path());
         let ws = tempfile::TempDir::new().unwrap();
 
         save_in(ws.path(), FleetScope::Workspace, "Temp Fleet");
@@ -1083,9 +1083,9 @@ mod tests {
     #[test]
     fn enter_selects_in_the_row_scope_without_opening_detail() {
         let _lock = crate::test_support::lock_test_env();
-        let prev = std::env::var_os("CODEWHALE_HOME");
+        let prev = std::env::var_os("STUI_HOME");
         // SAFETY: serialised by lock_test_env.
-        unsafe { std::env::set_var("CODEWHALE_HOME", sealed_home()) };
+        unsafe { std::env::set_var("STUI_HOME", sealed_home()) };
         let ws = tempfile::TempDir::new().unwrap();
 
         save_in(ws.path(), FleetScope::Workspace, "Folder Fleet");
@@ -1103,15 +1103,15 @@ mod tests {
         };
         assert!(message.contains("Folder Fleet"), "{message}");
         assert!(message.contains("folder"), "{message}");
-        let sel = codewhale_engine::fleet::store::selected_fleet(ws.path()).expect("selection");
+        let sel = stui_engine::fleet::store::selected_fleet(ws.path()).expect("selection");
         assert_eq!(sel.name, "Folder Fleet");
         assert_eq!(sel.scope, FleetScope::Workspace);
 
         // SAFETY: serialised by lock_test_env.
         unsafe {
             match prev {
-                Some(v) => std::env::set_var("CODEWHALE_HOME", v),
-                None => std::env::remove_var("CODEWHALE_HOME"),
+                Some(v) => std::env::set_var("STUI_HOME", v),
+                None => std::env::remove_var("STUI_HOME"),
             }
         }
     }
@@ -1120,7 +1120,7 @@ mod tests {
     fn legacy_entry_opens_a_pager_instead_of_editing() {
         let _lock = crate::test_support::lock_test_env();
         let home = tempfile::TempDir::new().expect("personal home");
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", home.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", home.path());
         let ws = tempfile::TempDir::new().unwrap();
 
         // A legacy exact fleet file (workflow schema) in the personal dir.
@@ -1166,14 +1166,14 @@ members = []"#;
             std::fs::read_to_string(&legacy_path).unwrap(),
             legacy_source
         );
-        assert!(codewhale_engine::fleet::store::selected_fleet(ws.path()).is_none());
+        assert!(stui_engine::fleet::store::selected_fleet(ws.path()).is_none());
     }
 
     #[test]
     fn migration_banner_appears_only_when_needed_and_migrates() {
         let _lock = crate::test_support::lock_test_env();
         let home = tempfile::TempDir::new().unwrap();
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", home.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", home.path());
         let ws = tempfile::TempDir::new().unwrap();
 
         // No legacy profiles: no banner.
@@ -1181,7 +1181,7 @@ members = []"#;
         assert!(!view.banner_visible());
 
         // A workspace legacy role profile.
-        let agents = ws.path().join(".codewhale/agents");
+        let agents = ws.path().join(".stui/agents");
         std::fs::create_dir_all(&agents).unwrap();
         std::fs::write(
             agents.join("scout.toml"),
@@ -1221,7 +1221,7 @@ provider = "deepseek"
             entries.iter().any(|e| e.name == "Default" && !e.legacy),
             "{entries:?}"
         );
-        let sel = codewhale_engine::fleet::store::selected_fleet(ws.path())
+        let sel = stui_engine::fleet::store::selected_fleet(ws.path())
             .expect("selection after migration");
         assert_eq!(sel.name, "Default");
     }
@@ -1230,7 +1230,7 @@ provider = "deepseek"
     fn pointer_click_selects_the_painted_row() {
         let _lock = crate::test_support::lock_test_env();
         let home = tempfile::TempDir::new().unwrap();
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", home.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", home.path());
         let ws = tempfile::TempDir::new().unwrap();
 
         save_in(ws.path(), FleetScope::Workspace, "First Fleet");
@@ -1262,7 +1262,7 @@ provider = "deepseek"
     fn hover_tints_list_entry_without_moving_row() {
         let _lock = crate::test_support::lock_test_env();
         let home = tempfile::TempDir::new().unwrap();
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", home.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", home.path());
         let ws = tempfile::TempDir::new().unwrap();
 
         save_in(ws.path(), FleetScope::Workspace, "First Fleet");
@@ -1296,7 +1296,7 @@ provider = "deepseek"
         view.render(area, &mut hovered_buf);
         assert_eq!(
             hovered_buf[(second.x, second.y)].bg,
-            codewhale_palette::SURFACE_ELEVATED,
+            stui_palette::SURFACE_ELEVATED,
             "hovered entry must show the shared hover band"
         );
     }
@@ -1308,7 +1308,7 @@ provider = "deepseek"
     fn selected_entry_stays_on_screen_when_entries_are_two_rows() {
         let _lock = crate::test_support::lock_test_env();
         let home = tempfile::TempDir::new().unwrap();
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", home.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", home.path());
         let ws = tempfile::TempDir::new().unwrap();
         for name in ["Alpha", "Bravo", "Charlie", "Delta", "Echo"] {
             save_in(ws.path(), FleetScope::Workspace, name);
@@ -1338,7 +1338,7 @@ provider = "deepseek"
     fn reload_picks_up_a_saved_coordinator_change() {
         let _lock = crate::test_support::lock_test_env();
         let home = tempfile::TempDir::new().unwrap();
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", home.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", home.path());
         let ws = tempfile::TempDir::new().unwrap();
         save_in(ws.path(), FleetScope::Workspace, "Reload Probe");
         let app = app_in(ws.path().to_path_buf());

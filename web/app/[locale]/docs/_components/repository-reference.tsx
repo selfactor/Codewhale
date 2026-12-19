@@ -8,7 +8,7 @@ import { getReferenceGuide } from "@/lib/reference-guides";
 
 export function referenceMetadata(slug: string, locale: string) {
   const { spec } = getReferenceGuide(slug);
-  return buildPageMetadata({ path: `/docs/${slug}`, locale, title: `${pickText(spec.title, locale)} · Codewhale Docs`, description: pickText(spec.lead, locale) });
+  return buildPageMetadata({ path: `/docs/${slug}`, locale, title: `${pickText(spec.title, locale)} · Selfactor TUI Docs`, description: pickText(spec.lead, locale) });
 }
 
 export async function RepositoryReference({ slug, locale }: { slug: string; locale: string }) {
@@ -34,10 +34,10 @@ export async function RepositoryReference({ slug, locale }: { slug: string; loca
       </div>
       {tag && (
         <p>
-          <a href={`https://github.com/codewhale-hq/CodeWhale/blob/${tag}/${source.path}`} className="docs-inline-link underline">{fill(pickText(REFERENCE_GUIDE_COPY.published, locale), { tag })}</a>
+          <a href={`https://github.com/selfactor/stui/blob/${tag}/${source.path}`} className="docs-inline-link underline">{fill(pickText(REFERENCE_GUIDE_COPY.published, locale), { tag })}</a>
         </p>
       )}
-      <a href={`https://github.com/codewhale-hq/CodeWhale/blob/main/${source.path}`} className="docs-inline-link underline">{pickText(REFERENCE_GUIDE_COPY.source, locale)}</a>
+      <a href={`https://github.com/selfactor/stui/blob/main/${source.path}`} className="docs-inline-link underline">{pickText(REFERENCE_GUIDE_COPY.source, locale)}</a>
       <details>
         <summary>{pickText(REFERENCE_GUIDE_COPY.revision, locale)}</summary>
         {sources.map((entry) => <p key={entry.path} className="text-xs font-mono break-all mt-2">{entry.path} · SHA-256: {entry.sha256}</p>)}

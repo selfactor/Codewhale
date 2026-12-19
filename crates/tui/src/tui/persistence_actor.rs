@@ -35,11 +35,11 @@ use std::time::Duration;
 
 use tokio::sync::{mpsc, oneshot};
 
-use codewhale_engine::session_manager::{
+use stui_engine::session_manager::{
     OfflineQueueLease, OfflineQueueState, SavedSession, SessionManager, SessionPublication,
     SessionPublicationKind as PublicationKind,
 };
-use codewhale_util::utils::spawn_supervised;
+use stui_util::utils::spawn_supervised;
 
 // ---------------------------------------------------------------------------
 // Request type
@@ -88,7 +88,7 @@ pub enum PersistRequest {
 }
 
 impl PersistRequest {
-    fn receipt(&self) -> Option<codewhale_engine::session_manager::SessionWriteReceipt> {
+    fn receipt(&self) -> Option<stui_engine::session_manager::SessionWriteReceipt> {
         match self {
             Self::SaveCheckpoint { session }
             | Self::AcknowledgedCheckpoint { session, .. }
@@ -570,7 +570,7 @@ pub fn spawn_persistence_actor(
                     .collect();
                 let manager = manager.clone();
                 let worker_health = health.clone();
-                let cycle = codewhale_runtime::runtime_control::owner_work(move || {
+                let cycle = stui_runtime::runtime_control::owner_work(move || {
                     Ok(flush_inner(&manager, &mut pending, &worker_health))
                 })
                 .await;
@@ -762,8 +762,8 @@ impl PendingState {
                         _ => false,
                     };
                 let explicit_control = publication.session.write_receipt.as_ref().and_then(|receipt| receipt.owner())
-                    .is_some_and(|owner| matches!(owner, codewhale_engine::session_manager::SessionWriteOwner::Control(_))
-                        || matches!(owner, codewhale_engine::session_manager::SessionWriteOwner::Engine(source) if source.compaction_id.is_some()));
+                    .is_some_and(|owner| matches!(owner, stui_engine::session_manager::SessionWriteOwner::Control(_))
+                        || matches!(owner, stui_engine::session_manager::SessionWriteOwner::Engine(source) if source.compaction_id.is_some()));
                 if !same_execution && !history_follows {
                     if explicit_control && slot.barrier.is_none() {
                         slot.barrier = Some(previous);
@@ -1043,7 +1043,7 @@ mod tests {
     use super::*;
     use std::time::Duration;
 
-    use codewhale_engine::session_manager::{OfflineQueueState, QueuedSessionMessage};
+    use stui_engine::session_manager::{OfflineQueueState, QueuedSessionMessage};
 
     async fn wait_until(mut predicate: impl FnMut() -> bool) {
         let deadline = tokio::time::Instant::now() + Duration::from_secs(2);
@@ -1201,7 +1201,7 @@ mod tests {
         let sessions_dir = tmp.path().join("sessions");
         let manager = SessionManager::new(sessions_dir.clone()).expect("manager");
         let verification_manager = SessionManager::new(sessions_dir).expect("verification manager");
-        let mut session = codewhale_engine::session_manager::create_saved_session_with_mode(
+        let mut session = stui_engine::session_manager::create_saved_session_with_mode(
             &[],
             "deepseek-v4-pro",
             tmp.path(),
@@ -1215,7 +1215,7 @@ mod tests {
                 .expect("native fresh source"),
         );
         session
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .expect("native producer");
         let (tx, mut receiver) = persistence_request_channel();
         let retained = PersistActorHandle { tx };
@@ -1241,7 +1241,7 @@ mod tests {
         let session_id = session.metadata.id.clone();
         session.write_receipt = Some(manager.expect_absent_session(&session_id).unwrap());
         session
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .unwrap();
         let (handle, task) = spawn_persistence_actor(manager);
 
@@ -1261,7 +1261,7 @@ mod tests {
         let sessions_dir = tmp.path().join("sessions");
         let manager = SessionManager::new(sessions_dir.clone()).expect("manager");
         let verification_manager = SessionManager::new(sessions_dir).expect("verification manager");
-        let mut first = codewhale_engine::session_manager::create_saved_session_with_mode(
+        let mut first = stui_engine::session_manager::create_saved_session_with_mode(
             &[],
             "deepseek-v4-pro",
             tmp.path(),
@@ -1275,10 +1275,10 @@ mod tests {
                 .expect("native fresh source"),
         );
         first
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .expect("native producer");
         first.metadata.title = "Session A".to_string();
-        let mut second = codewhale_engine::session_manager::create_saved_session_with_mode(
+        let mut second = stui_engine::session_manager::create_saved_session_with_mode(
             &[],
             "deepseek-v4-pro",
             tmp.path(),
@@ -1292,7 +1292,7 @@ mod tests {
                 .expect("native fresh source"),
         );
         second
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .expect("native producer");
         second.metadata.title = "Session B".to_string();
         let first_id = first.metadata.id.clone();
@@ -1328,7 +1328,7 @@ mod tests {
         let sessions_dir = tmp.path().join("sessions");
         let manager = SessionManager::new(sessions_dir.clone()).expect("manager");
         let verification_manager = SessionManager::new(sessions_dir).expect("verification manager");
-        let mut session = codewhale_engine::session_manager::create_saved_session_with_mode(
+        let mut session = stui_engine::session_manager::create_saved_session_with_mode(
             &[],
             "deepseek-v4-pro",
             tmp.path(),
@@ -1342,7 +1342,7 @@ mod tests {
                 .expect("native fresh source"),
         );
         session
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .expect("native producer");
         for completion in [false, true] {
             let mut pending = PendingState::default();
@@ -1355,13 +1355,13 @@ mod tests {
             );
             checkpoint
                 .capture_publication(
-                    codewhale_engine::session_manager::SessionWriteOwner::control(),
+                    stui_engine::session_manager::SessionWriteOwner::control(),
                 )
                 .unwrap();
             let mut successor = checkpoint.clone();
             successor
                 .capture_publication(
-                    codewhale_engine::session_manager::SessionWriteOwner::control(),
+                    stui_engine::session_manager::SessionWriteOwner::control(),
                 )
                 .unwrap();
             let (reply, mut receiver) = oneshot::channel();
@@ -1385,7 +1385,7 @@ mod tests {
         }
         let mut snapshot = session.clone();
         snapshot
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .unwrap();
         let (handle, task) = spawn_persistence_actor(manager);
         let (checkpoint_reply, checkpoint_result) = oneshot::channel();
@@ -1427,7 +1427,7 @@ mod tests {
         let manager = SessionManager::new(sessions_dir.clone()).expect("manager");
         let checkpoint_blocker = sessions_dir.join("checkpoints");
         std::fs::write(&checkpoint_blocker, b"not a directory").expect("block checkpoints dir");
-        let mut session = codewhale_engine::session_manager::create_saved_session_with_mode(
+        let mut session = stui_engine::session_manager::create_saved_session_with_mode(
             &[],
             "deepseek-v4-pro",
             tmp.path(),
@@ -1441,7 +1441,7 @@ mod tests {
                 .expect("native fresh source"),
         );
         session
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .expect("native producer");
         let session_id = session.metadata.id.clone();
         // A directory where the document goes makes its save fail.
@@ -1495,7 +1495,7 @@ mod tests {
         let tmp = tempfile::tempdir().expect("tempdir");
         let sessions_dir = tmp.path().join("sessions");
         let manager = SessionManager::new(sessions_dir).expect("manager");
-        let mut session = codewhale_engine::session_manager::create_saved_session_with_mode(
+        let mut session = stui_engine::session_manager::create_saved_session_with_mode(
             &[],
             "deepseek-v4-pro",
             tmp.path(),
@@ -1509,7 +1509,7 @@ mod tests {
                 .expect("native fresh source"),
         );
         session
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .expect("native producer");
         let session_id = session.metadata.id.clone();
         let (handle, task) = spawn_persistence_actor(manager);
@@ -1561,7 +1561,7 @@ mod tests {
         // checkpoint write deterministically fails on all platforms.
         std::fs::write(sessions_dir.join("checkpoints"), b"not a directory")
             .expect("block checkpoints dir");
-        let mut session = codewhale_engine::session_manager::create_saved_session_with_mode(
+        let mut session = stui_engine::session_manager::create_saved_session_with_mode(
             &[],
             "deepseek-v4-pro",
             tmp.path(),
@@ -1575,7 +1575,7 @@ mod tests {
                 .expect("native fresh source"),
         );
         session
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .expect("native producer");
         let session_id = session.metadata.id.clone();
         let (handle, task) = spawn_persistence_actor(manager);
@@ -1611,7 +1611,7 @@ mod tests {
         session_id: &str,
     ) -> SessionPublication {
         let manager = SessionManager::new(sessions_dir.to_path_buf()).expect("checkpoint manager");
-        let mut session = codewhale_engine::session_manager::create_saved_session_with_id_and_mode(
+        let mut session = stui_engine::session_manager::create_saved_session_with_id_and_mode(
             session_id.to_string(),
             &[],
             "deepseek-v4-pro",
@@ -1622,7 +1622,7 @@ mod tests {
         );
         session.write_receipt = Some(manager.expect_absent_session(session_id).unwrap());
         session
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .unwrap();
         manager
             .publish_checkpoint_owned(session)
@@ -1642,7 +1642,7 @@ mod tests {
         let tmp = tempfile::tempdir().expect("tempdir");
         let sessions_dir = tmp.path().join("sessions");
         let manager = SessionManager::new(sessions_dir.clone()).expect("manager");
-        let mut session = codewhale_engine::session_manager::create_saved_session_with_mode(
+        let mut session = stui_engine::session_manager::create_saved_session_with_mode(
             &[],
             "deepseek-v4-pro",
             tmp.path(),
@@ -1656,14 +1656,14 @@ mod tests {
                 .expect("native fresh source"),
         );
         session
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .expect("native producer");
         let session_id = session.metadata.id.clone();
         let checkpoint_publication = seed_checkpoint_file(&sessions_dir, &session_id);
         let checkpoint_path = checkpoint_publication.path.clone();
         session.write_receipt = Some(checkpoint_publication.write_receipt());
         session
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .expect("checkpoint successor");
         block_session_file(&sessions_dir, &session_id);
         let (handle, task) = spawn_persistence_actor(manager);
@@ -1704,7 +1704,7 @@ mod tests {
         let sessions_dir = tmp.path().join("sessions");
         let manager = SessionManager::new(sessions_dir.clone()).expect("manager");
         let verification_manager = SessionManager::new(sessions_dir.clone()).expect("verify");
-        let mut session = codewhale_engine::session_manager::create_saved_session_with_mode(
+        let mut session = stui_engine::session_manager::create_saved_session_with_mode(
             &[],
             "deepseek-v4-pro",
             tmp.path(),
@@ -1718,14 +1718,14 @@ mod tests {
                 .expect("native fresh source"),
         );
         session
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .expect("native producer");
         let session_id = session.metadata.id.clone();
         let checkpoint_publication = seed_checkpoint_file(&sessions_dir, &session_id);
         let checkpoint_path = checkpoint_publication.path.clone();
         session.write_receipt = Some(checkpoint_publication.write_receipt());
         session
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .expect("checkpoint successor");
         let (handle, task) = spawn_persistence_actor(manager);
 
@@ -1757,7 +1757,7 @@ mod tests {
         let sessions_dir = tmp.path().join("sessions");
         let manager = SessionManager::new(sessions_dir.clone()).expect("manager");
         let verification_manager = SessionManager::new(sessions_dir.clone()).expect("verify");
-        let mut committed = codewhale_engine::session_manager::create_saved_session_with_mode(
+        let mut committed = stui_engine::session_manager::create_saved_session_with_mode(
             &[],
             "deepseek-v4-pro",
             tmp.path(),
@@ -1771,9 +1771,9 @@ mod tests {
                 .expect("native fresh source"),
         );
         committed
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .expect("native producer");
-        let mut inflight = codewhale_engine::session_manager::create_saved_session_with_mode(
+        let mut inflight = stui_engine::session_manager::create_saved_session_with_mode(
             &[],
             "deepseek-v4-pro",
             tmp.path(),
@@ -1787,7 +1787,7 @@ mod tests {
                 .expect("native fresh source"),
         );
         inflight
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .expect("native producer");
         let committed_id = committed.metadata.id.clone();
         let inflight_id = inflight.metadata.id.clone();
@@ -1795,7 +1795,7 @@ mod tests {
         let committed_checkpoint = checkpoint_publication.path.clone();
         committed.write_receipt = Some(checkpoint_publication.write_receipt());
         committed
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .expect("checkpoint successor");
         // The concurrent session's checkpoint must carry a loadable body too.
         let inflight_checkpoint = verification_manager
@@ -1829,7 +1829,7 @@ mod tests {
         let sessions_dir = tmp.path().join("sessions");
         let manager = SessionManager::new(sessions_dir.clone()).expect("manager");
         let verification_manager = SessionManager::new(sessions_dir.clone()).expect("verify");
-        let mut session = codewhale_engine::session_manager::create_saved_session_with_mode(
+        let mut session = stui_engine::session_manager::create_saved_session_with_mode(
             &[],
             "deepseek-v4-pro",
             tmp.path(),
@@ -1843,14 +1843,14 @@ mod tests {
                 .expect("native fresh source"),
         );
         session
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .expect("native producer");
         let session_id = session.metadata.id.clone();
         let checkpoint_publication = seed_checkpoint_file(&sessions_dir, &session_id);
         let checkpoint_path = checkpoint_publication.path.clone();
         session.write_receipt = Some(checkpoint_publication.write_receipt());
         session
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .expect("checkpoint successor");
         let (handle, task) = spawn_persistence_actor(manager);
 
@@ -1874,7 +1874,7 @@ mod tests {
         let tmp = tempfile::tempdir().expect("tempdir");
         let sessions_dir = tmp.path().join("sessions");
         let manager = SessionManager::new(sessions_dir.clone()).expect("manager");
-        let mut completed = codewhale_engine::session_manager::create_saved_session_with_mode(
+        let mut completed = stui_engine::session_manager::create_saved_session_with_mode(
             &[],
             "deepseek-v4-pro",
             tmp.path(),
@@ -1888,11 +1888,11 @@ mod tests {
                 .expect("native fresh source"),
         );
         completed
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .expect("native producer");
         completed.metadata.title = "Completed turn".to_string();
         completed.metadata.total_tokens = 7;
-        let mut inflight = codewhale_engine::session_manager::create_saved_session_with_mode(
+        let mut inflight = stui_engine::session_manager::create_saved_session_with_mode(
             &[],
             "deepseek-v4-pro",
             tmp.path(),
@@ -1906,7 +1906,7 @@ mod tests {
                 .expect("native fresh source"),
         );
         inflight
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .expect("native producer");
         // The new turn reuses the same session id: a fresh in-flight
         // checkpoint arrives while the previous completion is still queued.
@@ -1916,7 +1916,7 @@ mod tests {
         inflight.write_receipt = completed.write_receipt.clone();
         inflight
             .capture_publication(
-                codewhale_engine::session_manager::SessionWriteOwner::Submission(
+                stui_engine::session_manager::SessionWriteOwner::Submission(
                     uuid::Uuid::new_v4().to_string(),
                 ),
             )

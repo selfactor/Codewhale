@@ -1,7 +1,7 @@
 //! The kill switch has to reach the in-process runtime that would emit.
 //!
-//! The single `codewhale` binary resolves dispatcher overrides, states the
-//! telemetry floor in its environment, and then calls `codewhale_tui::run`.
+//! The single `stui` binary resolves dispatcher overrides, states the
+//! telemetry floor in its environment, and then calls `stui_tui::run`.
 //! That runtime re-resolves telemetry before it can arm. These tests drive the
 //! real binary through the keyless `features list` command and use the local
 //! dry-run sink as the end-to-end observable: an enabled positive control must
@@ -12,10 +12,10 @@
 use std::fs;
 use std::process::Command;
 
-use codewhale_config::{SetupState, TELEMETRY_NOTICE_VERSION};
+use stui_config::{SetupState, TELEMETRY_NOTICE_VERSION};
 use tempfile::TempDir;
 
-/// `CODEWHALE_TELEMETRY=0` beats `--telemetry true`, end to end.
+/// `STUI_TELEMETRY=0` beats `--telemetry true`, end to end.
 ///
 /// The positive control proves the runtime is enabled before the kill switch is
 /// applied, so the zero-state assertion cannot pass vacuously.
@@ -37,7 +37,7 @@ fn env_off_beats_cli_on_end_to_end() {
     let off = dispatch_and_read_telemetry(Some("0"));
     assert!(
         !off.telemetry_dir_exists && off.dry_run.is_none(),
-        "`CODEWHALE_TELEMETRY=0` must beat `--telemetry true` before the runtime arms"
+        "`STUI_TELEMETRY=0` must beat `--telemetry true` before the runtime arms"
     );
 }
 
@@ -77,15 +77,15 @@ fn an_unparseable_telemetry_env_value_keeps_the_in_process_runtime_off() {
 fn config_set_true_reenables_a_historical_decline_through_settings() {
     let fixture = TempDir::new().expect("fixture root");
     let home = fixture.path().join("home");
-    let codewhale_home = fixture.path().join("codewhale-home");
+    let stui_home = fixture.path().join("stui-home");
     let workspace = fixture.path().join("workspace");
-    for dir in [&home, &codewhale_home, &workspace] {
+    for dir in [&home, &stui_home, &workspace] {
         fs::create_dir_all(dir).expect("create fixture dir");
     }
 
     let mut state = SetupState::default();
     state.record_telemetry_notice("1", false);
-    let state_path = codewhale_home.join("setup_state.json");
+    let state_path = stui_home.join("setup_state.json");
     state
         .save_to(&state_path)
         .expect("write historical decline");
@@ -94,27 +94,27 @@ fn config_set_true_reenables_a_historical_decline_through_settings() {
     fs::write(&config_path, "telemetry_endpoint = \"\"\n").expect("write config");
 
     let command = || {
-        let mut command = Command::new(codewhale_binary());
+        let mut command = Command::new(stui_binary());
         command
             .current_dir(&workspace)
             .env_clear()
             .env("PATH", std::env::var_os("PATH").expect("PATH"))
             .env("HOME", &home)
             .env("USERPROFILE", &home)
-            .env("CODEWHALE_HOME", &codewhale_home)
-            .env("CODEWHALE_SECRET_BACKEND", "file")
+            .env("STUI_HOME", &stui_home)
+            .env("STUI_SECRET_BACKEND", "file")
             .arg("--config")
             .arg(&config_path);
         command
     };
     let before = fs::read(&state_path).unwrap();
     let declined = command()
-        .env("CODEWHALE_TELEMETRY", "true")
+        .env("STUI_TELEMETRY", "true")
         .args(["--telemetry", "true", "features", "list"])
         .output()
         .expect("run with a historical sidecar-only decline");
     assert!(declined.status.success());
-    assert!(!codewhale_home.join("telemetry").exists());
+    assert!(!stui_home.join("telemetry").exists());
     assert_eq!(
         fs::read(&state_path).unwrap(),
         before,
@@ -194,12 +194,12 @@ fn missing_preference_defaults_on_without_inventing_acceptance() {
         assert_eq!(state.telemetry_notice_decided_for.as_deref(), version);
         assert!(!state.telemetry_accepted(TELEMETRY_NOTICE_VERSION));
         assert!(evidence.stderr.contains("on by default"));
-        assert!(evidence.stderr.contains("Codewhale processes"));
+        assert!(evidence.stderr.contains("Selfactor TUI processes"));
         assert!(!evidence.stderr.contains("PostHog"));
         assert!(
             evidence
                 .stderr
-                .contains("codewhale config set telemetry false")
+                .contains("stui config set telemetry false")
         );
     }
 }
@@ -231,9 +231,9 @@ fn dispatch_and_read_telemetry_with_endpoint(
 ) -> DispatchEvidence {
     let fixture = TempDir::new().expect("fixture root");
     let home = fixture.path().join("home");
-    let codewhale_home = fixture.path().join("codewhale-home");
+    let stui_home = fixture.path().join("stui-home");
     let workspace = fixture.path().join("workspace");
-    for dir in [&home, &codewhale_home, &workspace] {
+    for dir in [&home, &stui_home, &workspace] {
         fs::create_dir_all(dir).expect("create fixture dir");
     }
 
@@ -241,7 +241,7 @@ fn dispatch_and_read_telemetry_with_endpoint(
         let mut state = SetupState::default();
         state.record_telemetry_notice(version, true);
         state
-            .save_to(&codewhale_home.join("setup_state.json"))
+            .save_to(&stui_home.join("setup_state.json"))
             .expect("write fixture consent");
     }
 
@@ -252,17 +252,17 @@ fn dispatch_and_read_telemetry_with_endpoint(
     }
     fs::write(&config_path, config).expect("write config");
 
-    let mut command = Command::new(codewhale_binary());
+    let mut command = Command::new(stui_binary());
     command
         .current_dir(&workspace)
         .env_clear()
         .env("PATH", std::env::var_os("PATH").expect("PATH"))
         .env("HOME", &home)
         .env("USERPROFILE", &home)
-        .env("CODEWHALE_HOME", &codewhale_home)
-        .env("CODEWHALE_SECRET_BACKEND", "file")
+        .env("STUI_HOME", &stui_home)
+        .env("STUI_SECRET_BACKEND", "file")
         .env(
-            "CODEWHALE_RELEASE_BASE_URL",
+            "STUI_RELEASE_BASE_URL",
             "https://example.invalid/releases",
         )
         .arg("--config")
@@ -272,9 +272,9 @@ fn dispatch_and_read_telemetry_with_endpoint(
     }
     command.args(["features", "list"]);
     if let Some(value) = telemetry_env {
-        command.env("CODEWHALE_TELEMETRY", value);
+        command.env("STUI_TELEMETRY", value);
     }
-    let output = command.output().expect("run codewhale dispatcher");
+    let output = command.output().expect("run stui dispatcher");
     assert!(
         output.status.success(),
         "the in-process feature command must succeed\nstdout:\n{}\nstderr:\n{}",
@@ -288,7 +288,7 @@ fn dispatch_and_read_telemetry_with_endpoint(
         String::from_utf8_lossy(&output.stderr)
     );
 
-    let telemetry_dir = codewhale_home.join("telemetry");
+    let telemetry_dir = stui_home.join("telemetry");
     let dry_run = match fs::read_to_string(telemetry_dir.join("dryrun.jsonl")) {
         Ok(contents) => Some(contents),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
@@ -309,14 +309,14 @@ fn dispatch_and_read_telemetry_with_endpoint(
         telemetry_dir_exists: telemetry_dir.exists(),
         dry_run,
         pending,
-        setup: SetupState::load_from(&codewhale_home.join("setup_state.json")),
+        setup: SetupState::load_from(&stui_home.join("setup_state.json")),
         stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
     }
 }
 
-fn codewhale_binary() -> std::path::PathBuf {
-    std::env::var_os("CARGO_BIN_EXE_codewhale")
+fn stui_binary() -> std::path::PathBuf {
+    std::env::var_os("CARGO_BIN_EXE_stui")
         .filter(|value| !value.is_empty())
         .map(std::path::PathBuf::from)
-        .unwrap_or_else(|| std::path::PathBuf::from(env!("CARGO_BIN_EXE_codewhale")))
+        .unwrap_or_else(|| std::path::PathBuf::from(env!("CARGO_BIN_EXE_stui")))
 }

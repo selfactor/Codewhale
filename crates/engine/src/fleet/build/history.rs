@@ -4,8 +4,8 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, ensure};
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-use codewhale_config::private_directory::PrivateDirectory;
-use codewhale_runtime::hashing::sha256_hex;
+use stui_config::private_directory::PrivateDirectory;
+use stui_runtime::hashing::sha256_hex;
 use serde::{Deserialize, Serialize};
 
 use super::{Build, Bundle, MAX_BYTES, MAX_ENTRIES, layer_root, media_type};
@@ -59,7 +59,7 @@ fn key(workspace: &Path) -> Result<String> {
 }
 
 fn directory(workspace: &Path) -> Result<PathBuf> {
-    Ok(codewhale_config::codewhale_home()?
+    Ok(stui_config::stui_home()?
         .join("fleet-builds")
         .join(key(workspace)?))
 }
@@ -247,13 +247,13 @@ pub fn compare(workspace: &Path, a: &str, b: &str) -> Result<BuildComparison> {
             .unified_diff()
             .header(&format!("a/{path}"), &format!("b/{path}"))
             .to_string();
-        let safe = codewhale_sanitize::redact::redact_secrets(&delta);
+        let safe = stui_sanitize::redact::redact_secrets(&delta);
         if safe.len() + diff.len() > MAX_DIFF {
             truncated = true;
             continue;
         }
         diff.extend(safe.chars().filter(|c| {
-            !codewhale_sanitize::sanitize::is_bidi_control(*c)
+            !stui_sanitize::sanitize::is_bidi_control(*c)
                 && (!c.is_control() || matches!(c, '\n' | '\t'))
         }));
     }

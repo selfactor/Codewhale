@@ -1,4 +1,4 @@
-use codewhale_runtime::config::{
+use stui_runtime::config::{
     PersistedSearchChoice, SEARCH_PROVIDER_ANY, SearchProvider, SearchThirdParty,
     SearchThirdPartyResolution, SearchThirdPartySource, read_persisted_search_choice,
     search_provider_options,
@@ -238,7 +238,7 @@ impl Engine {
             Some(path) => tokio::task::spawn_blocking(move || {
                 #[cfg(any(test, feature = "test-support"))]
                 let _membership = crate::test_support::join_env_scope(ticket);
-                let written = codewhale_runtime::config_persistence::persist_table_string_key(
+                let written = stui_runtime::config_persistence::persist_table_string_key(
                     Some(&path),
                     "search",
                     "third_party",

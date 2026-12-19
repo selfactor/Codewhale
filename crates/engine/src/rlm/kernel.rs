@@ -1,20 +1,20 @@
 use std::time::Duration;
 
-use codewhale_dependencies::ExternalTool as _;
-use codewhale_repl::PythonRuntime;
+use stui_dependencies::ExternalTool as _;
+use stui_repl::PythonRuntime;
 
 use crate::tools::spec::ToolContext;
 
 const NO_INTERPRETER: &str = "no Python interpreter found on PATH (tried python3, python, py -3). \
-                              Install Python 3 and restart codewhale.";
+                              Install Python 3 and restart stui.";
 
 pub(crate) async fn spawn_kernel(
     tool_context: &ToolContext,
     context: Option<&str>,
     round_timeout: Option<Duration>,
 ) -> Result<PythonRuntime, String> {
-    let interpreter = codewhale_dependencies::Python::resolve().ok_or(NO_INTERPRETER)?;
-    let (program, fixed_args) = codewhale_dependencies::split_interpreter_spec(&interpreter);
+    let interpreter = stui_dependencies::Python::resolve().ok_or(NO_INTERPRETER)?;
+    let (program, fixed_args) = stui_dependencies::split_interpreter_spec(&interpreter);
     PythonRuntime::spawn(context, round_timeout, |kernel_args| {
         let mut args = fixed_args;
         args.extend(kernel_args);
@@ -23,7 +23,7 @@ pub(crate) async fn spawn_kernel(
             &program,
             args,
             &tool_context.workspace,
-            codewhale_repl::INLINE_ROUND_TIMEOUT,
+            stui_repl::INLINE_ROUND_TIMEOUT,
         )
         .map_err(|error| error.to_string())
     })

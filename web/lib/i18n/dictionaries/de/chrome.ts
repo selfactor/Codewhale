@@ -30,7 +30,7 @@ export const chrome: ChromeDict = {
   skipToContent: "Zum Hauptinhalt springen",
 
   navPrimaryAria: "Hauptnavigation",
-  navHomeAria: "Codewhale-Startseite",
+  navHomeAria: "Selfactor TUI-Startseite",
 
   installCta: "Installieren →",
 
@@ -88,7 +88,7 @@ export const chrome: ChromeDict = {
   downloadSigned: "Signiert und notarisiert",
   downloadLinux: "Linux",
   downloadAptTitle: "Mit apt installieren",
-  downloadAptTrust: "Das apt-Repository ist mit dem Schlüssel von Codewhale signiert, und Updates werden über apt installiert.",
+  downloadAptTrust: "Das apt-Repository ist mit dem Schlüssel von Selfactor TUI signiert, und Updates werden über apt installiert.",
   downloadAppImage: "AppImage herunterladen",
   downloadAppImageTrust: "Prüfe das AppImage mit der angezeigten SHA-256-Prüfsumme. Es aktualisiert sich noch nicht selbst.",
   downloadAptFingerprint: "Der Signaturschlüssel sollte den Fingerabdruck {fingerprint} haben. Vergleichen Sie ihn mit dem heruntergeladenen Schlüssel.",

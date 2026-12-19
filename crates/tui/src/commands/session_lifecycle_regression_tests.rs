@@ -12,11 +12,11 @@ use crate::commands::CommandResult;
 use crate::test_support::SealedHome;
 use crate::tui::app::{App, AppAction, TuiOptions, TurnCacheRecord};
 use crate::tui::history::HistoryCell;
-use codewhale_config::AppMode;
-use codewhale_engine::reasoning_preference::ReasoningEffort;
-use codewhale_engine::session_manager::create_saved_session_with_id_and_mode;
-use codewhale_models::Role;
-use codewhale_runtime::config::Config;
+use stui_config::AppMode;
+use stui_engine::reasoning_preference::ReasoningEffort;
+use stui_engine::session_manager::create_saved_session_with_id_and_mode;
+use stui_models::Role;
+use stui_runtime::config::Config;
 
 fn dispatch_lifecycle(app: &mut App, name: &str, arg: Option<&str>) -> CommandResult {
     let command = match arg {
@@ -39,8 +39,8 @@ fn new_session(app: &mut App, arg: Option<&str>) -> CommandResult {
 }
 
 pub(crate) async fn acknowledge_new_session(app: &mut App, result: &CommandResult) {
-    use codewhale_engine::core::engine::{Engine, EngineConfig};
-    use codewhale_engine::core::ops::Op;
+    use stui_engine::core::engine::{Engine, EngineConfig};
+    use stui_engine::core::ops::Op;
     let Some(AppAction::NewSession { sync, force, draft }) = result.action.as_ref() else {
         panic!("expected new-session request");
     };
@@ -53,7 +53,7 @@ pub(crate) async fn acknowledge_new_session(app: &mut App, result: &CommandResul
             snapshots_enabled: false,
             subagents_enabled: false,
             plugin_registry: Some(std::sync::Arc::new(
-                codewhale_plugins::PluginRegistry::empty(&app.workspace),
+                stui_plugins::PluginRegistry::empty(&app.workspace),
             )),
             ..EngineConfig::default()
         },
@@ -148,9 +148,9 @@ fn save_preserves_artifact_registry() {
     let mut app = create_test_app_with_tmpdir(&tmpdir);
     let save_path = tmpdir.path().join("artifact_session.json");
     app.session_artifacts
-        .push(codewhale_runtime::artifacts::ArtifactRecord {
+        .push(stui_runtime::artifacts::ArtifactRecord {
             id: "art_call_big".to_string(),
-            kind: codewhale_runtime::artifacts::ArtifactKind::ToolOutput,
+            kind: stui_runtime::artifacts::ArtifactKind::ToolOutput,
             session_id: "artifact-session".to_string(),
             tool_call_id: "call-big".to_string(),
             tool_name: "exec_shell".to_string(),
@@ -163,7 +163,7 @@ fn save_preserves_artifact_registry() {
     let result = save(&mut app, Some(save_path.to_str().unwrap()));
 
     assert!(!result.is_error);
-    let saved: codewhale_engine::session_manager::SavedSession =
+    let saved: stui_engine::session_manager::SavedSession =
         serde_json::from_str(&std::fs::read_to_string(save_path).unwrap()).unwrap();
     assert_eq!(saved.artifacts, app.session_artifacts);
 }
@@ -174,47 +174,47 @@ fn save_preserves_latest_auto_route_receipt() {
     let _home = SealedHome::new();
     let mut app = create_test_app_with_tmpdir(&tmpdir);
     let save_path = tmpdir.path().join("auto_route_session.json");
-    let receipt = codewhale_engine::model_routing::AutoRouteReceipt {
-        tier: codewhale_engine::model_routing::AutoRouteTier::Fast,
-        pair: codewhale_engine::model_routing::AutoRoutePair {
-            strong: codewhale_config::catalog::reviewed::constants::ZAI_GLM_5_2_MODEL.to_string(),
+    let receipt = stui_engine::model_routing::AutoRouteReceipt {
+        tier: stui_engine::model_routing::AutoRouteTier::Fast,
+        pair: stui_engine::model_routing::AutoRoutePair {
+            strong: stui_config::catalog::reviewed::constants::ZAI_GLM_5_2_MODEL.to_string(),
             fast: Some(
-                codewhale_config::catalog::reviewed::constants::ZAI_GLM_5_TURBO_MODEL.to_string(),
+                stui_config::catalog::reviewed::constants::ZAI_GLM_5_TURBO_MODEL.to_string(),
             ),
         },
-        scope: codewhale_engine::model_routing::AutoRouteScope::ResolvedProvider,
-        data_path: codewhale_engine::model_routing::AutoRouteDataPath::LocalHeuristic,
-        reason: codewhale_engine::model_routing::AutoRouteReason::LocalFallback(
-            codewhale_engine::model_routing::AutoRouteHeuristicReason::DeclaredDefault,
+        scope: stui_engine::model_routing::AutoRouteScope::ResolvedProvider,
+        data_path: stui_engine::model_routing::AutoRouteDataPath::LocalHeuristic,
+        reason: stui_engine::model_routing::AutoRouteReason::LocalFallback(
+            stui_engine::model_routing::AutoRouteHeuristicReason::DeclaredDefault,
         ),
         decision: None,
         router_failure: None,
     };
     app.set_model_selection("auto".to_string());
-    app.last_effective_provider = Some(codewhale_config::ProviderKind::Zai);
+    app.last_effective_provider = Some(stui_config::ProviderKind::Zai);
     app.last_effective_provider_identity = Some("zai".to_string());
     app.last_effective_model =
-        Some(codewhale_config::catalog::reviewed::constants::ZAI_GLM_5_TURBO_MODEL.to_string());
+        Some(stui_config::catalog::reviewed::constants::ZAI_GLM_5_TURBO_MODEL.to_string());
     app.last_auto_route_receipt = Some(receipt.clone());
     app.last_effective_reasoning_effort =
-        Some(codewhale_engine::reasoning_preference::EffectiveReasoningEffort::ThinkingEnabledGranularityUnavailable);
+        Some(stui_engine::reasoning_preference::EffectiveReasoningEffort::ThinkingEnabledGranularityUnavailable);
 
     let result = save(&mut app, Some(save_path.to_str().unwrap()));
 
     assert!(!result.is_error);
-    let saved: codewhale_engine::session_manager::SavedSession =
+    let saved: stui_engine::session_manager::SavedSession =
         serde_json::from_str(&std::fs::read_to_string(save_path).unwrap()).unwrap();
     let route = saved.last_auto_route.expect("latest Auto route");
-    assert_eq!(route.provider, codewhale_config::ProviderKind::Zai);
+    assert_eq!(route.provider, stui_config::ProviderKind::Zai);
     assert_eq!(route.provider_identity, "zai");
     assert_eq!(
         route.model,
-        codewhale_config::catalog::reviewed::constants::ZAI_GLM_5_TURBO_MODEL
+        stui_config::catalog::reviewed::constants::ZAI_GLM_5_TURBO_MODEL
     );
     assert_eq!(route.receipt, receipt);
     assert_eq!(
         route.effective_reasoning_effort,
-        Some(codewhale_models::reasoning_effort_tier::ReasoningEffortTier::ThinkingEnabledGranularityUnavailable)
+        Some(stui_models::reasoning_effort_tier::ReasoningEffortTier::ThinkingEnabledGranularityUnavailable)
     );
 }
 
@@ -223,7 +223,7 @@ fn fork_saves_parent_and_switches_to_child_session() {
     let tmpdir = TempDir::new().unwrap();
     let _home = SealedHome::new();
     let mut app = create_test_app_with_tmpdir(&tmpdir);
-    app.set_provider_identity(codewhale_config::ProviderKind::Custom, "lm-studio");
+    app.set_provider_identity(stui_config::ProviderKind::Custom, "lm-studio");
     app.current_session_id = Some("parent-session".to_string());
     app.capture_session_fixture_source();
     let mut cached_parent = create_saved_session_with_id_and_mode(
@@ -242,9 +242,9 @@ fn fork_saves_parent_and_switches_to_child_session() {
         .expect("fixed parent timestamp");
     app.current_session_metadata = Some(cached_parent.clone());
     app.session_title = Some(cached_parent.title.clone());
-    app.api_messages_mut().push(codewhale_models::Message {
+    app.api_messages_mut().push(stui_models::Message {
         role: Role::User,
-        content: vec![codewhale_models::ContentBlock::Text {
+        content: vec![stui_models::ContentBlock::Text {
             text: "try another path".to_string(),
             cache_control: None,
         }],
@@ -253,14 +253,14 @@ fn fork_saves_parent_and_switches_to_child_session() {
         let mut todos = app.todos.try_lock().expect("todos lock");
         todos.add(
             "preserve fork Work".to_string(),
-            codewhale_engine::tools::todo::TodoStatus::InProgress,
+            stui_engine::tools::todo::TodoStatus::InProgress,
         );
     }
     {
         let mut plan = app.plan_state.try_lock().expect("plan lock");
-        plan.update(codewhale_engine::tools::plan::UpdatePlanArgs {
+        plan.update(stui_engine::tools::plan::UpdatePlanArgs {
             objective: Some("Fork without Work drift".to_string()),
-            ..codewhale_engine::tools::plan::UpdatePlanArgs::default()
+            ..stui_engine::tools::plan::UpdatePlanArgs::default()
         });
     }
     app.cycle_effort();
@@ -281,7 +281,7 @@ fn fork_saves_parent_and_switches_to_child_session() {
     assert!(result.message.as_deref().unwrap_or("").contains("Forked"));
     assert!(matches!(result.action, Some(AppAction::SyncSession { .. })));
 
-    let manager = codewhale_engine::session_manager::SessionManager::default_location().unwrap();
+    let manager = stui_engine::session_manager::SessionManager::default_location().unwrap();
     let parent = manager
         .load_session("parent-session")
         .expect("parent saved");
@@ -330,9 +330,9 @@ fn fork_rejects_active_runtime_without_switching_sessions() {
     let mut app = create_test_app_with_tmpdir(&tmpdir);
     app.current_session_id = Some("parent-session".to_string());
     app.capture_session_fixture_source();
-    app.api_messages_mut().push(codewhale_models::Message {
+    app.api_messages_mut().push(stui_models::Message {
         role: Role::User,
-        content: vec![codewhale_models::ContentBlock::Text {
+        content: vec![stui_models::ContentBlock::Text {
             text: "still running".to_string(),
             cache_control: None,
         }],
@@ -355,9 +355,9 @@ async fn new_session_from_resumed_state_creates_distinct_empty_session() {
     app.current_session_id = Some("old-session".to_string());
     app.capture_session_fixture_source();
     app.session_title = Some("Old Session".to_string());
-    app.api_messages_mut().push(codewhale_models::Message {
+    app.api_messages_mut().push(stui_models::Message {
         role: Role::User,
-        content: vec![codewhale_models::ContentBlock::Text {
+        content: vec![stui_models::ContentBlock::Text {
             text: "continue this thread".to_string(),
             cache_control: None,
         }],
@@ -365,7 +365,7 @@ async fn new_session_from_resumed_state_creates_distinct_empty_session() {
     app.add_message(HistoryCell::System {
         content: "old transcript".to_string(),
     });
-    app.system_prompt = Some(codewhale_models::SystemPrompt::Text(
+    app.system_prompt = Some(stui_models::SystemPrompt::Text(
         "old prompt".to_string(),
     ));
     app.session.total_tokens = 123;
@@ -399,7 +399,7 @@ async fn new_session_from_resumed_state_creates_distinct_empty_session() {
     match result.action {
         Some(AppAction::NewSession {
             sync:
-                codewhale_command_contract::facets::SessionSyncPayload {
+                stui_command_contract::facets::SessionSyncPayload {
                     session_id,
                     messages,
                     system_prompt,
@@ -428,7 +428,7 @@ async fn clear_session_forgets_denials_and_session_grants() {
 
 async fn conversation_reset_forgets_approvals(command: &str) {
     // UX-8: a Deny used to outlive `/new` for the whole process ("Restart
-    // Codewhale to reconsider it"); a fresh conversation starts clean.
+    // Selfactor TUI to reconsider it"); a fresh conversation starts clean.
     let tmpdir = TempDir::new().unwrap();
     let _home = SealedHome::new();
     let mut app = create_test_app_with_tmpdir(&tmpdir);
@@ -449,7 +449,7 @@ async fn conversation_reset_forgets_approvals(command: &str) {
         "k",
         "g",
         None,
-        codewhale_runtime::config::ApprovalDefaultSelection::Deny,
+        stui_runtime::config::ApprovalDefaultSelection::Deny,
         None,
     );
     crate::tui::pending_requests::record(
@@ -560,7 +560,7 @@ fn new_session_force_cannot_detach_an_in_flight_turn() {
     let mut app = create_test_app_with_tmpdir(&tmpdir);
     app.current_session_id = Some("old-session".to_string());
     app.capture_session_fixture_source();
-    app.api_messages_mut().push(codewhale_models::Message {
+    app.api_messages_mut().push(stui_models::Message {
         role: Role::User,
         content: vec![],
     });
@@ -591,7 +591,7 @@ fn load_rejects_an_active_runtime_before_reading_or_mutating() {
     let mut app = create_test_app_with_tmpdir(&tmpdir);
     app.current_session_id = Some("old-session".to_string());
     app.capture_session_fixture_source();
-    app.api_messages_mut().push(codewhale_models::Message {
+    app.api_messages_mut().push(stui_models::Message {
         role: Role::User,
         content: vec![],
     });
@@ -631,7 +631,7 @@ fn test_save_with_default_path_uses_managed_sessions_dir() {
     // The seal points the managed sessions directory inside its own temp dir
     // rather than the real user home.
     let home = SealedHome::new();
-    let sessions_dir = home.codewhale_home().join("sessions");
+    let sessions_dir = home.stui_home().join("sessions");
     std::fs::create_dir_all(&sessions_dir).unwrap();
     let mut app = create_test_app_with_tmpdir(&tmpdir);
     let result = save(&mut app, None);
@@ -710,9 +710,9 @@ fn test_load_valid_session_defers_state_restore_to_event_loop() {
     let _home = SealedHome::new();
     let mut app1 = create_test_app_with_tmpdir(&tmpdir);
     // Set up some state to save
-    app1.api_messages_mut().push(codewhale_models::Message {
+    app1.api_messages_mut().push(stui_models::Message {
         role: Role::User,
-        content: vec![codewhale_models::ContentBlock::Text {
+        content: vec![stui_models::ContentBlock::Text {
             text: "Hello".to_string(),
             cache_control: None,
         }],
@@ -724,15 +724,15 @@ fn test_load_valid_session_defers_state_restore_to_event_loop() {
 
     // Create new app and load
     let mut app2 = create_test_app_with_tmpdir(&tmpdir);
-    app2.system_prompt = Some(codewhale_models::SystemPrompt::Text(
+    app2.system_prompt = Some(stui_models::SystemPrompt::Text(
         "stale prompt from prior session".to_string(),
     ));
     app2.session_context_references.push(
-        codewhale_engine::session_manager::SessionContextReference {
+        stui_engine::session_manager::SessionContextReference {
             message_index: 0,
-            reference: codewhale_core::ContextReference {
-                kind: codewhale_core::ContextReferenceKind::File,
-                source: codewhale_core::ContextReferenceSource::AtMention,
+            reference: stui_core::ContextReference {
+                kind: stui_core::ContextReferenceKind::File,
+                source: stui_core::ContextReferenceSource::AtMention,
                 badge: "file".to_string(),
                 label: "stale.rs".to_string(),
                 target: tmpdir.path().join("stale.rs").display().to_string(),
@@ -764,14 +764,14 @@ fn explicit_save_persists_work_state_and_load_defers_application() {
         let mut todos = saved_app.todos.try_lock().expect("todos lock");
         todos.add(
             "persist me".to_string(),
-            codewhale_engine::tools::todo::TodoStatus::InProgress,
+            stui_engine::tools::todo::TodoStatus::InProgress,
         );
     }
     {
         let mut plan = saved_app.plan_state.try_lock().expect("plan lock");
-        plan.update(codewhale_engine::tools::plan::UpdatePlanArgs {
+        plan.update(stui_engine::tools::plan::UpdatePlanArgs {
             objective: Some("Resume exactly".to_string()),
-            ..codewhale_engine::tools::plan::UpdatePlanArgs::default()
+            ..stui_engine::tools::plan::UpdatePlanArgs::default()
         });
     }
     let expected = saved_app.work_state_snapshot().expect("snapshot");
@@ -787,7 +787,7 @@ fn explicit_save_persists_work_state_and_load_defers_application() {
         loaded.action,
         Some(AppAction::LoadSession(path)) if path == save_path
     ));
-    let saved_session: codewhale_engine::session_manager::SavedSession =
+    let saved_session: stui_engine::session_manager::SavedSession =
         serde_json::from_str(&std::fs::read_to_string(&save_path).expect("saved session file"))
             .expect("saved session JSON");
     assert_eq!(saved_session.work_state, expected);
@@ -798,7 +798,7 @@ fn new_session_is_all_or_nothing_when_work_state_is_busy() {
     let tmpdir = TempDir::new().unwrap();
     let _home = SealedHome::new();
     let mut app = create_test_app_with_tmpdir(&tmpdir);
-    app.api_messages_mut().push(codewhale_models::Message {
+    app.api_messages_mut().push(stui_models::Message {
         role: Role::User,
         content: vec![],
     });
@@ -823,7 +823,7 @@ fn load_auto_model_session_defers_model_restore_to_event_loop() {
     saved_app.set_model_selection("auto".to_string());
     saved_app.last_effective_model = Some("deepseek-v4-flash".to_string());
     saved_app.last_effective_reasoning_effort = Some(
-        codewhale_engine::reasoning_preference::EffectiveReasoningEffort::Tier(
+        stui_engine::reasoning_preference::EffectiveReasoningEffort::Tier(
             ReasoningEffort::Low,
         ),
     );
@@ -852,9 +852,9 @@ fn load_defers_artifact_registry_restore_to_event_loop() {
     let mut saved_app = create_test_app_with_tmpdir(&tmpdir);
     saved_app
         .session_artifacts
-        .push(codewhale_runtime::artifacts::ArtifactRecord {
+        .push(stui_runtime::artifacts::ArtifactRecord {
             id: "art_call_big".to_string(),
-            kind: codewhale_runtime::artifacts::ArtifactKind::ToolOutput,
+            kind: stui_runtime::artifacts::ArtifactKind::ToolOutput,
             session_id: "artifact-session".to_string(),
             tool_call_id: "call-big".to_string(),
             tool_name: "exec_shell".to_string(),
@@ -868,9 +868,9 @@ fn load_defers_artifact_registry_restore_to_event_loop() {
 
     let mut app = create_test_app_with_tmpdir(&tmpdir);
     app.session_artifacts
-        .push(codewhale_runtime::artifacts::ArtifactRecord {
+        .push(stui_runtime::artifacts::ArtifactRecord {
             id: "art_stale".to_string(),
-            kind: codewhale_runtime::artifacts::ArtifactKind::ToolOutput,
+            kind: stui_runtime::artifacts::ArtifactKind::ToolOutput,
             session_id: "stale-session".to_string(),
             tool_call_id: "stale".to_string(),
             tool_name: "exec_shell".to_string(),
@@ -898,9 +898,9 @@ fn load_defers_telemetry_reset_to_event_loop() {
     let mut saved_app = create_test_app_with_tmpdir(&tmpdir);
     saved_app
         .api_messages_mut()
-        .push(codewhale_models::Message {
+        .push(stui_models::Message {
             role: Role::User,
-            content: vec![codewhale_models::ContentBlock::Text {
+            content: vec![stui_models::ContentBlock::Text {
                 text: "checkpoint".to_string(),
                 cache_control: None,
             }],
@@ -915,7 +915,7 @@ fn load_defers_telemetry_reset_to_event_loop() {
     app.session.subagent_cost = 0.75;
     app.session.subagent_cost_cny = 5.48;
     app.session.subagent_usage_sources.insert(
-        codewhale_engine::cost_status::usage_source_fingerprint("response-test"),
+        stui_engine::cost_status::usage_source_fingerprint("response-test"),
     );
     app.session.displayed_cost_high_water = 2.0;
     app.session.displayed_cost_high_water_cny = 14.61;
@@ -1074,9 +1074,9 @@ fn branch_snapshot_roundtrip_preserves_siblings_ids_stamps_and_engine_projection
     let root = TempDir::new().unwrap();
     let _home = SealedHome::new();
     let mut app = create_test_app_with_tmpdir(&root);
-    let message = |text: &str| codewhale_models::Message {
+    let message = |text: &str| stui_models::Message {
         role: Role::User,
-        content: vec![codewhale_models::ContentBlock::Text {
+        content: vec![stui_models::ContentBlock::Text {
             text: text.into(),
             cache_control: None,
         }],
@@ -1086,7 +1086,7 @@ fn branch_snapshot_roundtrip_preserves_siblings_ids_stamps_and_engine_projection
     }
     assert!(!save(&mut app, None).is_error);
     let id = app.current_session_id.clone().unwrap();
-    let manager = codewhale_engine::session_manager::SessionManager::default_location().unwrap();
+    let manager = stui_engine::session_manager::SessionManager::default_location().unwrap();
     let initial = manager.load_session(&id).unwrap();
     let original = initial.journal.as_ref().unwrap().entries.clone();
     let chosen = original[1].id.clone();
@@ -1143,10 +1143,10 @@ fn branch_snapshot_roundtrip_preserves_siblings_ids_stamps_and_engine_projection
     assert_eq!(snapshot.journal.unwrap().entries, journal.entries);
 }
 
-fn mode_test_message(text: &str) -> codewhale_models::Message {
-    codewhale_models::Message {
+fn mode_test_message(text: &str) -> stui_models::Message {
+    stui_models::Message {
         role: Role::User,
-        content: vec![codewhale_models::ContentBlock::Text {
+        content: vec![stui_models::ContentBlock::Text {
             text: text.to_string(),
             cache_control: None,
         }],
@@ -1160,7 +1160,7 @@ fn saved_file_value(path: &std::path::Path) -> serde_json::Value {
 #[tokio::test]
 #[allow(clippy::await_holding_lock)]
 async fn new_creator_starts_a_creator_session_and_saves_agent_preset() {
-    let _available = codewhale_engine::conversation_modes::CreatorAvailabilityGuard::set(None);
+    let _available = stui_engine::conversation_modes::CreatorAvailabilityGuard::set(None);
     let tmpdir = TempDir::new().unwrap();
     let _home = SealedHome::new();
     let mut app = create_test_app_with_tmpdir(&tmpdir);
@@ -1202,7 +1202,7 @@ async fn new_creator_starts_a_creator_session_and_saves_agent_preset() {
 #[tokio::test]
 #[allow(clippy::await_holding_lock)]
 async fn new_without_argument_starts_standard_from_a_creator_session() {
-    let _available = codewhale_engine::conversation_modes::CreatorAvailabilityGuard::set(None);
+    let _available = stui_engine::conversation_modes::CreatorAvailabilityGuard::set(None);
     let tmpdir = TempDir::new().unwrap();
     let _home = SealedHome::new();
     let mut app = create_test_app_with_tmpdir(&tmpdir);
@@ -1235,7 +1235,7 @@ async fn new_without_argument_starts_standard_from_a_creator_session() {
 #[test]
 #[allow(clippy::await_holding_lock)]
 fn new_with_an_unknown_mode_is_refused_with_the_mode_list_and_changes_nothing() {
-    let _available = codewhale_engine::conversation_modes::CreatorAvailabilityGuard::set(None);
+    let _available = stui_engine::conversation_modes::CreatorAvailabilityGuard::set(None);
     let tmpdir = TempDir::new().unwrap();
     let _home = SealedHome::new();
     let mut app = create_test_app_with_tmpdir(&tmpdir);
@@ -1256,8 +1256,8 @@ fn new_with_an_unknown_mode_is_refused_with_the_mode_list_and_changes_nothing() 
     assert!(app.pending_fresh_session.is_none());
 
     drop(_available);
-    let _unavailable = codewhale_engine::conversation_modes::CreatorAvailabilityGuard::set(Some(
-        codewhale_engine::conversation_modes::CREATOR_KEY_OFF_REASON,
+    let _unavailable = stui_engine::conversation_modes::CreatorAvailabilityGuard::set(Some(
+        stui_engine::conversation_modes::CREATOR_KEY_OFF_REASON,
     ));
     let result = new_session(&mut app, Some("creator"));
     assert!(result.is_error);
@@ -1266,7 +1266,7 @@ fn new_with_an_unknown_mode_is_refused_with_the_mode_list_and_changes_nothing() 
             .message
             .as_deref()
             .unwrap_or_default()
-            .contains(codewhale_engine::conversation_modes::CREATOR_KEY_OFF_REASON),
+            .contains(stui_engine::conversation_modes::CREATOR_KEY_OFF_REASON),
         "{:?}",
         result.message
     );

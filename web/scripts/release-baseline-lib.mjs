@@ -8,7 +8,7 @@ import { parseProviderDescriptors } from "../lib/provider-descriptors.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const BASELINE_PATH = resolve(here, "..", "data", "release-baseline.json");
-export const BASELINE_FORMAT = "codewhale.release-baseline.v1";
+export const BASELINE_FORMAT = "stui.release-baseline.v1";
 const TOOL_DIRECTORIES = ["crates/engine/src/tools", "crates/tui/src/tools"];
 
 function git(args) {
@@ -77,7 +77,7 @@ export function checkReleaseBaseline(committedBaseline, release, derivedBaseline
   }
   if (!derivedBaseline) {
     if (!allowShallow) {
-      problems.push(`tag ${committedBaseline.tag} is not in this checkout, so data/release-baseline.json could not be verified against the tagged source; fetch tags or pass --allow-shallow / CODEWHALE_ALLOW_SHALLOW_CHECKOUT=1`);
+      problems.push(`tag ${committedBaseline.tag} is not in this checkout, so data/release-baseline.json could not be verified against the tagged source; fetch tags or pass --allow-shallow / STUI_ALLOW_SHALLOW_CHECKOUT=1`);
     }
     return problems;
   }

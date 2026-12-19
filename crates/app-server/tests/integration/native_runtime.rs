@@ -1,11 +1,11 @@
 #![cfg(unix)]
 
 use anyhow::Result;
-use codewhale_app_server::{
+use stui_app_server::{
     AppState, RuntimeOwnerEventFrame, RuntimeOwnerEventStream, RuntimeOwnerFrontend,
     RuntimeOwnerFrontendSelection, RuntimeOwnerRequest,
 };
-use codewhale_app_server_protocol::runtime::NativeRuntimeRequest;
+use stui_app_server_protocol::runtime::NativeRuntimeRequest;
 use serde_json::{Value, json};
 use std::path::PathBuf;
 use std::sync::{
@@ -42,7 +42,7 @@ impl RuntimeOwnerFrontend for Captured {
                 }
                 NativeRuntimeRequest::Subscribe(_) => Ok(Value::Null),
                 NativeRuntimeRequest::Capabilities(_) => Ok(
-                    json!({"native_runtime":codewhale_app_server::native_runtime::capabilities()}),
+                    json!({"native_runtime":stui_app_server::native_runtime::capabilities()}),
                 ),
                 _ => Ok(json!({"captured":true})),
             }
@@ -84,11 +84,11 @@ impl RuntimeOwnerFrontend for Captured {
 
 struct Harness {
     _root: tempfile::TempDir,
-    owner: codewhale_protocol::RuntimeOwnerReceipt,
+    owner: stui_protocol::RuntimeOwnerReceipt,
     captured: Arc<Captured>,
-    shutdown: codewhale_app_server::daemon_socket::DaemonShutdownHandle,
+    shutdown: stui_app_server::daemon_socket::DaemonShutdownHandle,
     server:
-        tokio::task::JoinHandle<Result<(), codewhale_app_server::daemon_socket::DaemonSocketError>>,
+        tokio::task::JoinHandle<Result<(), stui_app_server::daemon_socket::DaemonSocketError>>,
 }
 
 impl Harness {
@@ -102,18 +102,18 @@ impl Harness {
         std::fs::write(&config, "").unwrap();
         let workspace = canonical.join("workspace");
         std::fs::create_dir(&workspace).unwrap();
-        let owner = codewhale_protocol::RuntimeOwnerReceipt {
+        let owner = stui_protocol::RuntimeOwnerReceipt {
             version: 1,
             data_dir: canonical.join("runtime"),
             execution_scope: "native-fixture".into(),
             lease_generation: uuid::Uuid::new_v4().to_string(),
             pid: std::process::id(),
-            process_start: codewhale_app_server::daemon_socket::capture_process_start(
+            process_start: stui_app_server::daemon_socket::capture_process_start(
                 std::process::id(),
             )
             .await
             .unwrap(),
-            principal: codewhale_config::private_directory::PrivateDirectory::current_user_id()
+            principal: stui_config::private_directory::PrivateDirectory::current_user_id()
                 .to_string(),
             socket_path: canonical.join("run/daemon.sock"),
             config_path: Some(config),
@@ -125,11 +125,11 @@ impl Harness {
             completed: AtomicUsize::new(0),
             calls: AtomicUsize::new(0),
         });
-        let (daemon, _) = codewhale_app_server::bind_runtime_frontends(
+        let (daemon, _) = stui_app_server::bind_runtime_frontends(
             owner.config_path.clone(),
             None,
             owner.clone(),
-            codewhale_app_server::RuntimeOwnerRouting {
+            stui_app_server::RuntimeOwnerRouting {
                 endpoint: "127.0.0.1:1".parse().unwrap(),
                 workspace: Some(captured.workspace.clone()),
                 workers: None,
@@ -154,8 +154,8 @@ impl Harness {
             server,
         }
     }
-    async fn connect(&self) -> codewhale_app_server::daemon_client::OwnerClient {
-        codewhale_app_server::daemon_client::connect_native(
+    async fn connect(&self) -> stui_app_server::daemon_client::OwnerClient {
+        stui_app_server::daemon_client::connect_native(
             self.owner.clone(),
             self.captured.workspace.clone(),
         )
@@ -172,7 +172,7 @@ impl Harness {
     }
 }
 
-async fn receive(client: &mut codewhale_app_server::daemon_client::OwnerClient) -> Value {
+async fn receive(client: &mut stui_app_server::daemon_client::OwnerClient) -> Value {
     tokio::time::timeout(Duration::from_secs(5), client.recv())
         .await
         .unwrap()
@@ -186,7 +186,7 @@ async fn native_attach_requires_exact_generation_workspace_and_explicit_capabili
     let mut stale = harness.owner.clone();
     stale.lease_generation = "retired".into();
     assert!(
-        codewhale_app_server::daemon_client::connect_native(
+        stui_app_server::daemon_client::connect_native(
             stale,
             harness.captured.workspace.clone()
         )
@@ -194,7 +194,7 @@ async fn native_attach_requires_exact_generation_workspace_and_explicit_capabili
         .is_err()
     );
     assert!(
-        codewhale_app_server::daemon_client::connect_native(
+        stui_app_server::daemon_client::connect_native(
             harness.owner.clone(),
             harness.owner.data_dir.clone()
         )
@@ -232,7 +232,7 @@ async fn native_attach_requires_exact_generation_workspace_and_explicit_capabili
         );
     }
     assert_eq!(harness.captured.calls.load(Ordering::SeqCst), before);
-    let mut legacy = codewhale_app_server::daemon_client::connect(
+    let mut legacy = stui_app_server::daemon_client::connect(
         harness.owner.config_path.clone(),
         Some(harness.owner.socket_path.clone()),
     )
@@ -316,7 +316,7 @@ async fn native_absent_owner_prelude_never_creates_selected_store() {
     let request = json!({"jsonrpc":"2.0","id":"attach-1","method":"runtime/attach","params":{"contract_version":1,"target_id":"target-1","selection_revision":1,"workspace":workspace,"expect_owner":{"version":1,"data_dir":data_dir,"execution_scope":"absent","lease_generation":"absent","pid":1,"process_start":"absent","principal":"absent","socket_path":workspace.join("absent/daemon.sock"),"config_path":null}}});
     let input = format!("{request}\n");
     assert!(
-        codewhale_app_server::native_runtime::attach_io(
+        stui_app_server::native_runtime::attach_io(
             false,
             tokio::io::BufReader::new(input.as_bytes()),
             tokio::io::sink()
@@ -328,7 +328,7 @@ async fn native_absent_owner_prelude_never_creates_selected_store() {
     assert!(!workspace.join("absent").exists());
     let oversized = format!("{}\n", " ".repeat(16385));
     assert!(
-        codewhale_app_server::native_runtime::attach_io(
+        stui_app_server::native_runtime::attach_io(
             false,
             tokio::io::BufReader::new(oversized.as_bytes()),
             tokio::io::sink()

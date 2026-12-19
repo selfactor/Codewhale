@@ -7,13 +7,13 @@ import type { DocsTrustDict } from "../types";
  * docs/SANDBOX.md. The security contact is code-owned in the page.
  */
 export const docsTrust: DocsTrustDict = {
-  metaTitle: "See what leaves your machine · Codewhale Docs",
+  metaTitle: "See what leaves your machine · Selfactor TUI Docs",
   metaDescription:
     "What stays local, what a model provider receives, what usage counting sends and how to turn it off, where the audit log lives, and how to report a vulnerability.",
   bodyClassName: "text-ink-soft leading-relaxed",
   title: "See what leaves your machine",
   lede:
-    "Codewhale runs on your computer and talks to the model provider you choose. This page lists what goes where, what the anonymous usage count contains, and how to switch it off — as built today.",
+    "Selfactor TUI runs on your computer and talks to the model provider you choose. This page lists what goes where, what the anonymous usage count contains, and how to switch it off — as built today.",
   sections: [
     {
       "id": "preview-request",
@@ -24,13 +24,13 @@ export const docsTrust: DocsTrustDict = {
         },
         {
           "code": "/preview-request\n/preview-request json\n/preview-request json --prompt explain this project",
-          "lang": "Codewhale"
+          "lang": "Selfactor TUI"
         },
         {
           "note": "Without --prompt, route and body are unavailable. A configured classifier, hooks or pending runtime work can also prevent an exact preview; the manifest states why."
         },
         {
-          "p": "[Read the request preview contract](https://github.com/codewhale-hq/CodeWhale/blob/main/docs/PREVIEW_REQUEST.md)"
+          "p": "[Read the request preview contract](https://github.com/selfactor/stui/blob/main/docs/PREVIEW_REQUEST.md)"
         }
       ]
     },
@@ -41,9 +41,9 @@ export const docsTrust: DocsTrustDict = {
         {
           rows: [
             ["Stays on your machine", "The runtime, your workspace, session history, snapshots, and the audit log."],
-            ["Goes to your provider", "The context each turn needs — your messages, the files and tool results Codewhale reads for that turn — goes directly to the provider you selected. There is no Codewhale relay in between."],
+            ["Goes to your provider", "The context each turn needs — your messages, the files and tool results Selfactor TUI reads for that turn — goes directly to the provider you selected. There is no Selfactor TUI relay in between."],
             ["Stays local entirely", "With a model you run yourself, inference never leaves your machine."],
-            ["Needs no account", "Installing and running Codewhale locally needs no Codewhale account."],
+            ["Needs no account", "Installing and running Selfactor TUI locally needs no Selfactor TUI account."],
             ["Plan mode", "Cannot edit files or run shell commands. Research it is allowed to do may still contact outside services."],
           ],
         },
@@ -57,14 +57,14 @@ export const docsTrust: DocsTrustDict = {
       title: "Know what usage counting sends",
       blocks: [
         {
-          p: "Codewhale counts anonymous usage by default and says so the first time you launch it, naming Codewhale as the sole first-party collector. Here is exactly what it covers:",
+          p: "Selfactor TUI counts anonymous usage by default and says so the first time you launch it, naming Selfactor TUI as the sole first-party collector. Here is exactly what it covers:",
         },
         {
           rows: [
             ["Never sent", "Prompts, responses, code, diffs, file contents, file or repository or branch names, paths, model ids outside the bundled public catalog, MCP server names, API keys or tokens, error message text, keystrokes, or any per-turn or per-tool timeline."],
             ["Sent while on", "Version and platform classes, session length and outcome, built-in provider IDs, bundled public-catalog model IDs (custom/private/local models map to \"other\"), aggregate token totals, built-in tool call and error counts, feature and error counts as fixed categories, and a random install id that changes every 90 days."],
-            ["Where it goes", "`https://telemetry.codewhale.net/v1/telemetry`, a first-party service whose source is in the repository. It stores no IP address, country, or location, keeps no request logs, and holds raw data for three months; only aggregate daily totals with no install id are kept longer."],
-            ["First-party only", "Counts are stored only in Codewhale's Cloudflare Analytics Engine ingest; no third-party analytics processor is used."],
+            ["Where it goes", "`https://telemetry.stui.net/v1/telemetry`, a first-party service whose source is in the repository. It stores no IP address, country, or location, keeps no request logs, and holds raw data for three months; only aggregate daily totals with no install id are kept longer."],
+            ["First-party only", "Counts are stored only in Selfactor TUI's Cloudflare Analytics Engine ingest; no third-party analytics processor is used."],
           ],
         },
       ],
@@ -74,15 +74,15 @@ export const docsTrust: DocsTrustDict = {
       title: "Turn usage counting off",
       blocks: [
         {
-          code: `codewhale config set telemetry false   # stop, and erase the local id and buffer
-CODEWHALE_TELEMETRY=0 codewhale        # stop for this process, erase nothing`,
+          code: `stui config set telemetry false   # stop, and erase the local id and buffer
+STUI_TELEMETRY=0 stui        # stop for this process, erase nothing`,
           lang: "Terminal",
         },
         {
           p: "The config setting is the lasting choice: later versions keep it, and a command-line flag or environment variable cannot turn it back on. You can also switch it in `/settings`. Turning it off deletes what was kept on your machine; rows already sent are keyed only to the random id you just erased, and expire with the three-month window.",
         },
         {
-          p: "To see exactly what would be sent without sending anything, set `telemetry_endpoint = \"\"` in `~/.codewhale/config.toml`. Each batch is then written to `$CODEWHALE_HOME/telemetry/dryrun.jsonl` on your machine, byte for byte, and no network connection is made.",
+          p: "To see exactly what would be sent without sending anything, set `telemetry_endpoint = \"\"` in `~/.stui/config.toml`. Each batch is then written to `$STUI_HOME/telemetry/dryrun.jsonl` on your machine, byte for byte, and no network connection is made.",
         },
       ],
     },
@@ -91,7 +91,7 @@ CODEWHALE_TELEMETRY=0 codewhale        # stop for this process, erase nothing`,
       title: "Check the local audit log",
       blocks: [
         {
-          p: "Credential, approval, and elevation events are appended to `$CODEWHALE_HOME/audit.log` (by default `~/.codewhale/audit.log`). Writing is best-effort: if a write fails, the failure is logged rather than hidden. The log never leaves your machine.",
+          p: "Credential, approval, and elevation events are appended to `$STUI_HOME/audit.log` (by default `~/.stui/audit.log`). Writing is best-effort: if a write fails, the failure is logged rather than hidden. The log never leaves your machine.",
         },
       ],
     },
@@ -100,7 +100,7 @@ CODEWHALE_TELEMETRY=0 codewhale        # stop for this process, erase nothing`,
       title: "Report a vulnerability",
       blocks: [
         {
-          p: "Email security reports to the address below instead of opening a public issue. Include your Codewhale version (`codewhale --version`) and steps to reproduce if you have them.",
+          p: "Email security reports to the address below instead of opening a public issue. Include your Selfactor TUI version (`stui --version`) and steps to reproduce if you have them.",
         },
       ],
     },
@@ -114,7 +114,7 @@ CODEWHALE_TELEMETRY=0 codewhale        # stop for this process, erase nothing`,
     {
       href: "/docs/modes",
       label: "Set modes and approvals",
-      note: "Decide what Codewhale may do without asking.",
+      note: "Decide what Selfactor TUI may do without asking.",
     },
     {
       href: "/docs/auth",

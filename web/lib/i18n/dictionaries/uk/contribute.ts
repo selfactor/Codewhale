@@ -2,11 +2,11 @@ import type { ContributeDict } from "../types";
 
 /** Ukrainian dictionary for `app/[locale]/contribute/page.tsx`. */
 export const contribute: ContributeDict = {
-  metaTitle: "Долучитися · Codewhale",
+  metaTitle: "Долучитися · Selfactor TUI",
   metaDescription:
-    "Будь-який відгук допомагає Codewhale, із кодом чи без нього. Дізнайтеся, куди надсилати помилку, ідею, переклад, постачальника чи виправлення.",
-  kicker: "Створюймо Codewhale разом",
-  title: "Допоможіть створювати Codewhale",
+    "Будь-який відгук допомагає Selfactor TUI, із кодом чи без нього. Дізнайтеся, куди надсилати помилку, ідею, переклад, постачальника чи виправлення.",
+  kicker: "Створюймо Selfactor TUI разом",
+  title: "Допоможіть створювати Selfactor TUI",
   lede: "Допомагає будь-який відгук, із кодом чи без нього, а щоб почати, досить помилки, ідеї або екрана, що виглядав неправильно.",
   fileIssue: "Відкрити issue",
   browsePulls: "Переглянути pull request",

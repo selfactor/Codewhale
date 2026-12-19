@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { COMPUTER_USE_REPO, getComputerUseRelease, qualifiedComputerUseRelease } from "./computer-use-release";
 
-const archive = "Codewhale-Computer-Use-0.3.0-macos-universal.zip";
+const archive = "Selfactor TUI-Computer-Use-0.3.0-macos-universal.zip";
 const sha256 = "a".repeat(64);
 const asset = (name: string, size: number) => ({ name, size, state: "uploaded",
   browser_download_url: `${COMPUTER_USE_REPO}/releases/download/v0.3.0/${name}`, digest: `sha256:${sha256}` });
@@ -10,18 +10,18 @@ const fixture = () => ({ tag_name: "v0.3.0", draft: false, prerelease: false,
   assets: [asset(archive, 80000000), asset("release.json", 500)] });
 const receipt = () => ({ version: "0.3.0", platform: "macos", arch: "universal", archive,
   sha256, size: 80000000, notarized: true });
-const image = "Codewhale-Computer-Use-0.3.0-macos-universal.dmg";
+const image = "Selfactor TUI-Computer-Use-0.3.0-macos-universal.dmg";
 const imageSha = "c".repeat(64);
 const imageAsset = () => ({ ...asset(image, 81000000), digest: `sha256:${imageSha}` });
 const imageReceipt = () => ({ ...receipt(), dmg: { archive: image, size: 81000000, sha256: imageSha, notarized: true } });
-const windowsZip = "Codewhale-Computer-Use-0.3.0-windows-x64-preview.zip";
+const windowsZip = "Selfactor TUI-Computer-Use-0.3.0-windows-x64-preview.zip";
 const windowsSha = "e".repeat(64);
 const windowsAsset = () => ({ ...asset(windowsZip, 35000000), digest: `sha256:${windowsSha}` });
 const windowsReceiptAsset = () => ({ ...asset("windows-preview.json", 160), digest: `sha256:${"f".repeat(64)}` });
 const windowsSumsAsset = () => ({ ...asset("SHA256SUMS-windows.txt", 120), digest: `sha256:${"1".repeat(64)}` });
 const windowsReceipt = () => ({ version: "0.3.0", platform: "windows-x64", source: "0".repeat(40), node: "v22.23.5", signed: false });
 
-const API_LATEST = "https://api.github.com/repos/codewhale-hq/codewhale-cu-plugin/releases/latest";
+const API_LATEST = "https://api.github.com/repos/selfactor/stui-cu-plugin/releases/latest";
 const WEB_RECEIPT = `${COMPUTER_USE_REPO}/releases/latest/download/release.json`;
 const OBJECT_URL = "https://objects.githubusercontent.com/github-production-release-asset/1/release.json?X-Amz-Signature=x";
 const status = (code: number) => new Response(null, { status: code });
@@ -40,18 +40,18 @@ afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks(
 describe("Computer Use download qualification", () => {
   it("qualifies the canonical URLs returned after the repository transfer", () => {
     const release = fixture();
-    release.html_url = "https://github.com/codewhale-hq/codewhale-cu-plugin/releases/tag/v0.3.0";
-    release.assets[0].browser_download_url = "https://github.com/codewhale-hq/codewhale-cu-plugin/releases/download/v0.3.0/Codewhale-Computer-Use-0.3.0-macos-universal.zip";
-    release.assets[1].browser_download_url = "https://github.com/codewhale-hq/codewhale-cu-plugin/releases/download/v0.3.0/release.json";
+    release.html_url = "https://github.com/selfactor/stui-cu-plugin/releases/tag/v0.3.0";
+    release.assets[0].browser_download_url = "https://github.com/selfactor/stui-cu-plugin/releases/download/v0.3.0/Selfactor TUI-Computer-Use-0.3.0-macos-universal.zip";
+    release.assets[1].browser_download_url = "https://github.com/selfactor/stui-cu-plugin/releases/download/v0.3.0/release.json";
     expect(qualifiedComputerUseRelease(release, receipt())).toMatchObject({
       status: "ready", verification: "github-digest",
-      url: "https://github.com/codewhale-hq/codewhale-cu-plugin/releases/tag/v0.3.0",
+      url: "https://github.com/selfactor/stui-cu-plugin/releases/tag/v0.3.0",
       downloadUrl: release.assets[0].browser_download_url,
     });
   });
-  it.each(["Hmbown", "codewhale-hq-lookalike"])("refuses release metadata naming noncanonical owner %s", owner => {
+  it.each(["Hmbown", "selfactor-lookalike"])("refuses release metadata naming noncanonical owner %s", owner => {
     const release = fixture();
-    const repo = `https://github.com/${owner}/codewhale-cu-plugin`;
+    const repo = `https://github.com/${owner}/stui-cu-plugin`;
     release.html_url = `${repo}/releases/tag/v0.3.0`;
     release.assets = release.assets.map(a => ({
       ...a, browser_download_url: `${repo}/releases/download/v0.3.0/${a.name}`,

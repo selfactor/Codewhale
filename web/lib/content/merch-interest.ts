@@ -22,7 +22,7 @@ const text = {
   price: { en: "Comfortable item price (optional)", zh: "可接受的单件价格（选填）" },
   unsure: { en: "Not sure yet", zh: "还不确定" },
   none: { en: "None of these prices", zh: "这些价格都不合适" },
-  consent: { en: "Email me about Codewhale merch samples and launch news.", zh: "我愿意接收 Codewhale 周边样品与开售消息。" },
+  consent: { en: "Email me about Selfactor TUI merch samples and launch news.", zh: "我愿意接收 Selfactor TUI 周边样品与开售消息。" },
   privacy: { en: "Your contact and choices stay private and are kept for up to 180 days. No payment is taken. You can opt out of any future update.", zh: "联系方式与选择会保密，最多保存 180 天。不收取任何费用，之后的消息可随时退订。" },
   privacyLink: { en: "Privacy policy", zh: "隐私政策" },
   checking: { en: "Checking signup availability…", zh: "正在确认是否可以提交……" },

@@ -1,18 +1,18 @@
 [package]
-name = "codewhale-workflow"
+name = "stui-workflow"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Typed Workflow IR and validation for Codewhale"
+description = "Typed Workflow IR and validation for Selfactor TUI"
 
 [lints]
 workspace = true
 
 [dependencies]
-codewhale-protocol = { path = "../protocol", version = "0.10.6" }
-codewhale-sanitize = { path = "../sanitize", version = "0.10.6" }
+stui-protocol = { path = "../protocol", version = "0.10.6" }
+stui-sanitize = { path = "../sanitize", version = "0.10.6" }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

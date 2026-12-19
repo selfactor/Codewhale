@@ -57,9 +57,9 @@
         "metered"
       ],
       [
-        "codewhale",
+        "stui",
         "deepseek/deepseek-v4-pro",
-        "https://api.codewhale.net/v1",
+        "https://api.stui.net/v1",
         "chat_completions",
         "metered"
       ],

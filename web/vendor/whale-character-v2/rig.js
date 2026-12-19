@@ -233,7 +233,7 @@
     const paths=parts.shapes.map(s=>{let opacity=s.opacity,d=pathString(s.path);d+=' '+holesFor(s.id,parts.shapes,look.mono).map(pathString).join(' ');if(s.role==='cutout'||(look.mono&&s.role==='hole'))opacity=0;
       const fill=look.mono?'currentColor':s.role==='hole'||s.role==='paper'?look.hole:s.role==='pointer'?(theme==='charcoal'?'#66d6de':'#147888'):s.role==='accent'?'#D2A34E':s.role==='water'?look.body[0]:s.role==='tool'?look.ink:'url(#whale-blue)';
       return `<path id="${s.id}" d="${d}" fill="${fill}" fill-rule="evenodd" opacity="${+opacity.toFixed(4)}"/>`;}).join('\n');
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-62 -62 124 124" width="${size}" height="${size}" role="img" aria-label="Codewhale character"><defs><linearGradient id="whale-blue" gradientUnits="userSpaceOnUse" x1="-50" y1="-50" x2="50" y2="50"><stop stop-color="${look.body[0]}"/><stop offset="1" stop-color="${look.body[1]}"/></linearGradient></defs>\n${paths}\n</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-62 -62 124 124" width="${size}" height="${size}" role="img" aria-label="Selfactor TUI character"><defs><linearGradient id="whale-blue" gradientUnits="userSpaceOnUse" x1="-50" y1="-50" x2="50" y2="50"><stop stop-color="${look.body[0]}"/><stop offset="1" stop-color="${look.body[1]}"/></linearGradient></defs>\n${paths}\n</svg>`;
   }
   root.WhaleRig={TAU,D2R,lerp,clamp,smooth,POSE,DIRECTIONS,build,resolveLook,draw,svg,pathString,parse,ellipse,trace,signedArea,holesFor,sourceParts:SRC};
 })(typeof window!=='undefined'?window:globalThis);

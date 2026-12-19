@@ -3,51 +3,51 @@
  * Code-owned shell, never translated.
  */
 export const INSTALL_COMMANDS = {
-  shell: "curl -fsSL https://codewhale.net/install.sh | sh",
-  npm: "npm install -g codewhale",
-  windows: "winget install --id HunterBown.CodeWhale --exact --source winget",
-  cargo: "cargo install codewhale-cli --locked",
+  shell: "curl -fsSL https://stui.net/install.sh | sh",
+  npm: "npm install -g stui",
+  windows: "winget install --id HunterBown.Stui --exact --source winget",
+  cargo: "cargo install stui-cli --locked",
 } as const;
 
 export const INSTALL_PAGE_COMMANDS = {
-  noModifyPath: "curl -fsSL https://codewhale.net/install.sh | sh -s -- --no-modify-path",
-  pathBlock: '# >>> codewhale PATH >>>\nexport PATH="$HOME/.local/bin:$PATH"\n# <<< codewhale PATH <<<',
+  noModifyPath: "curl -fsSL https://stui.net/install.sh | sh -s -- --no-modify-path",
+  pathBlock: '# >>> stui PATH >>>\nexport PATH="$HOME/.local/bin:$PATH"\n# <<< stui PATH <<<',
   pathNow: 'export PATH="$HOME/.local/bin:$PATH"; hash -r',
   pathManualBash: "echo 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ~/.bashrc",
   pathManualZsh: "echo 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ~/.zshrc",
-  version: "codewhale --version",
-  telemetryOff: "codewhale config set telemetry false",
-  update: "codewhale update",
-  uninstall: "codewhale uninstall --yes",
-  removeFiles: "rm -f ~/.local/bin/codewhale ~/.local/bin/codew ~/.local/bin/.codewhale-install.sha256",
-  removeData: "rm -rf ~/.codewhale",
-  windowsUpgrade: "winget upgrade HunterBown.CodeWhale",
-  npmUpdate: "npm install -g codewhale@latest",
-  npmRemove: "npm uninstall -g codewhale",
+  version: "stui --version",
+  telemetryOff: "stui config set telemetry false",
+  update: "stui update",
+  uninstall: "stui uninstall --yes",
+  removeFiles: "rm -f ~/.local/bin/stui ~/.local/bin/codew ~/.local/bin/.stui-install.sha256",
+  removeData: "rm -rf ~/.stui",
+  windowsUpgrade: "winget upgrade HunterBown.Stui",
+  npmUpdate: "npm install -g stui@latest",
+  npmRemove: "npm uninstall -g stui",
   npmPrefix: 'npm config set prefix "$HOME/.npm-global"\necho \'export PATH="$HOME/.npm-global/bin:$PATH"\' >> ~/.bashrc\nexport PATH="$HOME/.npm-global/bin:$PATH"',
-  cargoUpdate: "cargo install codewhale-cli --locked --force",
-  cargoRemove: "cargo uninstall codewhale-cli",
-  brewInstall: "brew install Hmbown/deepseek-tui/codewhale",
-  brewUpdate: "brew upgrade codewhale",
-  brewRemove: "brew uninstall codewhale && brew untap Hmbown/deepseek-tui",
-  cnbVerify: "sha256sum -c codewhale-artifacts-sha256.txt --ignore-missing",
+  cargoUpdate: "cargo install stui-cli --locked --force",
+  cargoRemove: "cargo uninstall stui-cli",
+  brewInstall: "brew install Hmbown/deepseek-tui/stui",
+  brewUpdate: "brew upgrade stui",
+  brewRemove: "brew uninstall stui && brew untap Hmbown/deepseek-tui",
+  cnbVerify: "sha256sum -c stui-artifacts-sha256.txt --ignore-missing",
 } as const;
 
-export const PATH_MARKER_START = "# >>> codewhale PATH >>>";
-export const PATH_MARKER_END = "# <<< codewhale PATH <<<";
+export const PATH_MARKER_START = "# >>> stui PATH >>>";
+export const PATH_MARKER_END = "# <<< stui PATH <<<";
 
 export const INSTALL_COPY = {
   windowsNote: { en: "Windows x64. Winget updates can lag behind GitHub releases; npm is another option.", zh: "适用于 Windows x64。Winget 更新可能晚于 GitHub 发布；也可以通过 npm 安装。" },
   cargoNote: { en: "Builds from source. Requires current stable Rust and build tools. The Cargo package can lag behind GitHub releases.", zh: "从源码构建，需要当前稳定版 Rust 和构建工具。Cargo 包可能晚于 GitHub 发布。" },
-  metaTitle: { en: "Download or install Codewhale", zh: "下载或安装 Codewhale" },
+  metaTitle: { en: "Download or install Selfactor TUI", zh: "下载或安装 Selfactor TUI" },
   metaDescription: {
-    en: "Download the Codewhale desktop app for macOS or Linux, or install the terminal app on macOS, Linux or Windows. You need no account.",
-    zh: "下载适用于 macOS 或 Linux 的 Codewhale 桌面应用，或在 macOS、Linux 或 Windows 上安装终端应用。你无需账号。",
+    en: "Download the Selfactor TUI desktop app for macOS or Linux, or install the terminal app on macOS, Linux or Windows. You need no account.",
+    zh: "下载适用于 macOS 或 Linux 的 Selfactor TUI 桌面应用，或在 macOS、Linux 或 Windows 上安装终端应用。你无需账号。",
   },
-  metaTitleTerminal: { en: "Install Codewhale", zh: "安装 Codewhale" },
+  metaTitleTerminal: { en: "Install Selfactor TUI", zh: "安装 Selfactor TUI" },
   metaDescriptionTerminal: {
-    en: "Install Codewhale on macOS, Linux or Windows. You need no account.",
-    zh: "在 macOS、Linux 或 Windows 上安装 Codewhale。你无需账号。",
+    en: "Install Selfactor TUI on macOS, Linux or Windows. You need no account.",
+    zh: "在 macOS、Linux 或 Windows 上安装 Selfactor TUI。你无需账号。",
   },
 
   desktopTitle: { en: "Download the desktop app", zh: "下载桌面应用" },
@@ -61,14 +61,14 @@ export const INSTALL_COPY = {
     zh: "开始之前，你需要一台装有 macOS 13 或更高版本的 Mac，一个项目文件夹，以及模型提供商的 API 密钥或在你电脑上运行的 Ollama。",
   },
   desktopWindows: {
-    en: "Codewhale Desktop has no Windows download. On Windows, install the terminal app.",
-    zh: "Codewhale Desktop 没有 Windows 版下载。在 Windows 上，请安装终端应用。",
+    en: "Selfactor TUI Desktop has no Windows download. On Windows, install the terminal app.",
+    zh: "Selfactor TUI Desktop 没有 Windows 版下载。在 Windows 上，请安装终端应用。",
   },
   desktopFirstTitle: { en: "Your first task in the app", zh: "在应用中完成第一个任务" },
-  desktopStep1: { en: "Open Codewhale and choose the folder you want to work in.", zh: "打开 Codewhale，选择你要工作的文件夹。" },
+  desktopStep1: { en: "Open Selfactor TUI and choose the folder you want to work in.", zh: "打开 Selfactor TUI，选择你要工作的文件夹。" },
   desktopStep2: {
-    en: "When Codewhale asks whether it can work with the files in that folder, choose Trust folder for a folder you know.",
-    zh: "Codewhale 询问能否使用这个文件夹中的文件时，如果这是你了解的文件夹，请选择 Trust folder。",
+    en: "When Selfactor TUI asks whether it can work with the files in that folder, choose Trust folder for a folder you know.",
+    zh: "Selfactor TUI 询问能否使用这个文件夹中的文件时，如果这是你了解的文件夹，请选择 Trust folder。",
   },
   desktopStep3: {
     en: "Choose a model provider and connect it with its API key, or choose Ollama while it is running on your computer.",
@@ -78,7 +78,7 @@ export const INSTALL_COPY = {
     en: "Type a task in the message box. Permissions, next to the model name, sets what the agent may do without asking: Ask, Accept Edits, Plan, Auto-Review or Full Access.",
     zh: "在消息框中输入任务。模型名称旁边的 Permissions 决定智能体无需询问就能做什么：Ask、Accept Edits、Plan、Auto-Review 或 Full Access。",
   },
-  desktopStep5: { en: "When Codewhale asks to run a command, choose Allow or Deny.", zh: "Codewhale 请求运行命令时，选择 Allow 或 Deny。" },
+  desktopStep5: { en: "When Selfactor TUI asks to run a command, choose Allow or Deny.", zh: "Selfactor TUI 请求运行命令时，选择 Allow 或 Deny。" },
   terminalTitle: { en: "Install the terminal app", zh: "安装终端应用" },
 
   scriptLink: { en: "View install script", zh: "查看安装脚本" },
@@ -86,15 +86,15 @@ export const INSTALL_COPY = {
 
   newTitle: { en: "New to the terminal?", zh: "第一次使用终端？" },
   newLead: {
-    en: "You install Codewhale by pasting one command into a terminal. These steps show how to open one and how to check that it worked.",
-    zh: "你在终端中粘贴一条命令来安装 Codewhale。下面的步骤说明如何打开终端，以及如何确认安装成功。",
+    en: "You install Selfactor TUI by pasting one command into a terminal. These steps show how to open one and how to check that it worked.",
+    zh: "你在终端中粘贴一条命令来安装 Selfactor TUI。下面的步骤说明如何打开终端，以及如何确认安装成功。",
   },
   newMacTitle: { en: "macOS", zh: "macOS" },
   newMac1: { en: "Press Cmd+Space, type Terminal and press Return.", zh: "按 Cmd+空格键，输入 Terminal，然后按回车键。" },
   newMac2: { en: "Paste this command with Cmd+V and press Return:", zh: "用 Cmd+V 粘贴下面这条命令，然后按回车键：" },
   newMac3: {
-    en: "When it finishes, open a new window with Cmd+N, type `codewhale --version` and press Return. A version number means it worked.",
-    zh: "安装完成后，按 Cmd+N 打开一个新窗口，输入 `codewhale --version` 并按回车键。显示版本号就说明安装成功了。",
+    en: "When it finishes, open a new window with Cmd+N, type `stui --version` and press Return. A version number means it worked.",
+    zh: "安装完成后，按 Cmd+N 打开一个新窗口，输入 `stui --version` 并按回车键。显示版本号就说明安装成功了。",
   },
   newLinuxTitle: { en: "Linux", zh: "Linux" },
   newLinux1: {
@@ -106,15 +106,15 @@ export const INSTALL_COPY = {
     zh: "用 Ctrl+Shift+V 粘贴下面这条命令，然后按回车键：",
   },
   newLinux3: {
-    en: "When it finishes, open a new terminal, type `codewhale --version` and press Enter. A version number means it worked.",
-    zh: "安装完成后，打开一个新终端，输入 `codewhale --version` 并按回车键。显示版本号就说明安装成功了。",
+    en: "When it finishes, open a new terminal, type `stui --version` and press Enter. A version number means it worked.",
+    zh: "安装完成后，打开一个新终端，输入 `stui --version` 并按回车键。显示版本号就说明安装成功了。",
   },
   newWinTitle: { en: "Windows", zh: "Windows" },
   newWin1: { en: "Open the Start menu, type PowerShell and press Enter.", zh: "打开“开始”菜单，输入 PowerShell，然后按回车键。" },
   newWin2: { en: "Paste this command with Ctrl+V and press Enter:", zh: "用 Ctrl+V 粘贴下面这条命令，然后按回车键：" },
   newWin3: {
-    en: "When it finishes, close the window, open PowerShell again, type `codewhale --version` and press Enter. A version number means it worked.",
-    zh: "安装完成后，关闭窗口，重新打开 PowerShell，输入 `codewhale --version` 并按回车键。显示版本号就说明安装成功了。",
+    en: "When it finishes, close the window, open PowerShell again, type `stui --version` and press Enter. A version number means it worked.",
+    zh: "安装完成后，关闭窗口，重新打开 PowerShell，输入 `stui --version` 并按回车键。显示版本号就说明安装成功了。",
   },
   newNext: {
     en: "Read the first-time guide: which folder to work in, your first task, and how to undo",
@@ -123,8 +123,8 @@ export const INSTALL_COPY = {
 
   pathTitle: { en: "What the installer does to your PATH", zh: "安装程序对 PATH 做了什么" },
   pathPlaces: {
-    en: "The installer puts `codewhale` and `codew` in `~/.local/bin`. When that folder is not on your PATH, it adds three marked lines to the startup file for your shell:",
-    zh: "安装程序会把 `codewhale` 和 `codew` 放进 `~/.local/bin`。当该文件夹不在你的 PATH 中时，它会向你所用 shell 的启动文件添加三行带标记的内容：",
+    en: "The installer puts `stui` and `codew` in `~/.local/bin`. When that folder is not on your PATH, it adds three marked lines to the startup file for your shell:",
+    zh: "安装程序会把 `stui` 和 `codew` 放进 `~/.local/bin`。当该文件夹不在你的 PATH 中时，它会向你所用 shell 的启动文件添加三行带标记的内容：",
   },
   pathZsh: { en: "zsh: `~/.zshrc`, or `.zshrc` in `$ZDOTDIR` when you set it.", zh: "zsh：`~/.zshrc`；如果设置了 `$ZDOTDIR`，则是其中的 `.zshrc`。" },
   pathBashLinux: { en: "bash on Linux: `~/.bashrc`.", zh: "Linux 上的 bash：`~/.bashrc`。" },
@@ -140,8 +140,8 @@ export const INSTALL_COPY = {
     zh: "安装程序会打印这三行，以及一条用于删除它们的命令，并且不会改动文件中的其他内容。如果该文件夹已经在你的 PATH 中，它不会修改你的启动文件。已经打开的 shell 不会重新读取启动文件，因此请在你运行安装命令的 shell 中执行下面这一行，或打开一个新终端：",
   },
   pathOptOut: {
-    en: "To leave your startup file alone, run the installer with `--no-modify-path`, or set `CODEWHALE_NO_MODIFY_PATH=1`:",
-    zh: "如果不想让安装程序修改启动文件，请加上 `--no-modify-path` 运行，或设置 `CODEWHALE_NO_MODIFY_PATH=1`：",
+    en: "To leave your startup file alone, run the installer with `--no-modify-path`, or set `STUI_NO_MODIFY_PATH=1`:",
+    zh: "如果不想让安装程序修改启动文件，请加上 `--no-modify-path` 运行，或设置 `STUI_NO_MODIFY_PATH=1`：",
   },
   pathManualIntro: {
     en: "Then add the line for your shell to its startup file yourself. For fish, run `fish_add_path ~/.local/bin`.",
@@ -152,18 +152,18 @@ export const INSTALL_COPY = {
 
   verifyTitle: { en: "Check that it worked", zh: "确认安装成功" },
   verifyBody: {
-    en: "Run this in a shell that has the PATH line. It prints `codewhale {version}` followed by a short commit id in parentheses.",
-    zh: "请在已带有 PATH 设置的 shell 中运行。它会打印 `codewhale {version}`，后面括号里是一个简短的提交编号。",
+    en: "Run this in a shell that has the PATH line. It prints `stui {version}` followed by a short commit id in parentheses.",
+    zh: "请在已带有 PATH 设置的 shell 中运行。它会打印 `stui {version}`，后面括号里是一个简短的提交编号。",
   },
   verifyBodyUnknown: {
-    en: "Run this in a shell that has the PATH line. It prints `codewhale` and its version.",
-    zh: "请在已带有 PATH 设置的 shell 中运行。它会打印 `codewhale` 及其版本号。",
+    en: "Run this in a shell that has the PATH line. It prints `stui` and its version.",
+    zh: "请在已带有 PATH 设置的 shell 中运行。它会打印 `stui` 及其版本号。",
   },
 
   firstTitle: { en: "Your first task", zh: "你的第一个任务" },
   firstStep1: {
-    en: "Run `codewhale` in the folder you want to work in. A git repository is not required. In a git repository, edits inside it run without asking. In a folder without git, Codewhale asks before every edit.",
-    zh: "在你想工作的文件夹中运行 `codewhale`。不要求是 git 仓库。在 git 仓库中，仓库内的编辑无需询问；在没有 git 的文件夹中，Codewhale 会在每次编辑前询问你。",
+    en: "Run `stui` in the folder you want to work in. A git repository is not required. In a git repository, edits inside it run without asking. In a folder without git, Selfactor TUI asks before every edit.",
+    zh: "在你想工作的文件夹中运行 `stui`。不要求是 git 仓库。在 git 仓库中，仓库内的编辑无需询问；在没有 git 的文件夹中，Selfactor TUI 会在每次编辑前询问你。",
   },
   firstStep2: {
     en: "Type `/provider` before your first message and choose a provider, or paste a Custom endpoint.",
@@ -177,50 +177,50 @@ export const INSTALL_COPY = {
 
   usageTitle: { en: "Usage counting", zh: "使用统计" },
   usageBody: {
-    en: "Usage counting is on by default. Run `codewhale config set telemetry false` to turn it off.",
-    zh: "使用统计默认开启。运行 `codewhale config set telemetry false` 可将其关闭。",
+    en: "Usage counting is on by default. Run `stui config set telemetry false` to turn it off.",
+    zh: "使用统计默认开启。运行 `stui config set telemetry false` 可将其关闭。",
   },
   usageInstaller: {
-    en: "When it finishes, the installer runs a short health check, `codewhale doctor --installs --brief`, with usage counting off. It does not start Codewhale.",
-    zh: "安装程序结束时会运行一次简短的健康检查 `codewhale doctor --installs --brief`，该次运行不做使用统计，也不会启动 Codewhale。",
+    en: "When it finishes, the installer runs a short health check, `stui doctor --installs --brief`, with usage counting off. It does not start Selfactor TUI.",
+    zh: "安装程序结束时会运行一次简短的健康检查 `stui doctor --installs --brief`，该次运行不做使用统计，也不会启动 Selfactor TUI。",
   },
   usageLink: { en: "What is counted", zh: "统计的内容" },
 
   updateTitle: { en: "Update", zh: "更新" },
   updateBody: {
-    en: "Run `codewhale update`. If you installed with npm, Cargo or Homebrew, update with that tool instead, as shown below.",
-    zh: "运行 `codewhale update`。如果你是通过 npm、Cargo 或 Homebrew 安装的，请改用对应的工具更新，见下文。",
+    en: "Run `stui update`. If you installed with npm, Cargo or Homebrew, update with that tool instead, as shown below.",
+    zh: "运行 `stui update`。如果你是通过 npm、Cargo 或 Homebrew 安装的，请改用对应的工具更新，见下文。",
   },
 
   removeTitle: { en: "Remove it", zh: "卸载" },
   removeNow: {
-    en: "Run `codewhale uninstall --yes`. Your data in `~/.codewhale` is kept.",
-    zh: "运行 `codewhale uninstall --yes`。`~/.codewhale` 中的数据会保留。",
+    en: "Run `stui uninstall --yes`. Your data in `~/.stui` is kept.",
+    zh: "运行 `stui uninstall --yes`。`~/.stui` 中的数据会保留。",
   },
   removeFilesNow: { en: "To remove an older release by hand, delete its files:", zh: "要手动卸载较早的版本，请删除它的文件：" },
   removeFilesOnly: { en: "Removal for v{version}: delete the program files.", zh: "v{version} 的卸载方法：删除程序文件。" },
   removeFilesOnlyUnknown: { en: "Removal for the released version: delete the program files.", zh: "已发布版本的卸载方法：删除程序文件。" },
   removePath: {
-    en: "Then delete the three lines from `# >>> codewhale PATH >>>` to `# <<< codewhale PATH <<<`, inclusive, from the startup file the installer named.",
-    zh: "然后从安装程序指出的启动文件中，删除从 `# >>> codewhale PATH >>>` 到 `# <<< codewhale PATH <<<` 的三行（含这两行标记）。",
+    en: "Then delete the three lines from `# >>> stui PATH >>>` to `# <<< stui PATH <<<`, inclusive, from the startup file the installer named.",
+    zh: "然后从安装程序指出的启动文件中，删除从 `# >>> stui PATH >>>` 到 `# <<< stui PATH <<<` 的三行（含这两行标记）。",
   },
   removeData: {
-    en: "`~/.codewhale` holds your settings, sessions and any keys you saved. Delete it only if you want them gone:",
-    zh: "`~/.codewhale` 保存着你的设置、会话和你保存过的密钥。只有在你想一并删除它们时才删除：",
+    en: "`~/.stui` holds your settings, sessions and any keys you saved. Delete it only if you want them gone:",
+    zh: "`~/.stui` 保存着你的设置、会话和你保存过的密钥。只有在你想一并删除它们时才删除：",
   },
   removeGuide: {
-    en: "The v{version} guide also lists each repository's `.codewhale` folder as a place Codewhale writes.",
-    zh: "v{version} 的指南还列出了每个仓库中的 `.codewhale` 文件夹，它也是 Codewhale 写入数据的位置。",
+    en: "The v{version} guide also lists each repository's `.stui` folder as a place Selfactor TUI writes.",
+    zh: "v{version} 的指南还列出了每个仓库中的 `.stui` 文件夹，它也是 Selfactor TUI 写入数据的位置。",
   },
 
   troubleTitle: { en: "If something goes wrong", zh: "遇到问题时" },
   troubleNotFound: {
-    en: "If your shell says `codewhale: command not found`, it has not picked up the PATH line yet. Run the line shown above in that shell, or open a new terminal.",
-    zh: "如果 shell 提示 `codewhale: command not found`，说明它还没有读取到 PATH 设置。请在该 shell 中运行上面的那一行，或打开一个新终端。",
+    en: "If your shell says `stui: command not found`, it has not picked up the PATH line yet. Run the line shown above in that shell, or open a new terminal.",
+    zh: "如果 shell 提示 `stui: command not found`，说明它还没有读取到 PATH 设置。请在该 shell 中运行上面的那一行，或打开一个新终端。",
   },
   troubleQueued: {
-    en: "If messages say they were saved for later after you connect, quit with Ctrl+D and run `codewhale` again.",
-    zh: "如果在你连接提供商之后，消息仍显示为稍后保存，请按 Ctrl+D 退出，然后重新运行 `codewhale`。",
+    en: "If messages say they were saved for later after you connect, quit with Ctrl+D and run `stui` again.",
+    zh: "如果在你连接提供商之后，消息仍显示为稍后保存，请按 Ctrl+D 退出，然后重新运行 `stui`。",
   },
   troubleLegacy: {
     en: "A Custom (OpenAI-compatible) row in `/provider` may show \"legacy ! provider admission failed\" although the endpoint works.",
@@ -239,18 +239,18 @@ export const INSTALL_COPY = {
   },
 
   windowsTitle: { en: "Windows", zh: "Windows" },
-  windowsVerify: { en: "Open a new terminal and run `codewhale --version`.", zh: "打开一个新终端并运行 `codewhale --version`。" },
+  windowsVerify: { en: "Open a new terminal and run `stui --version`.", zh: "打开一个新终端并运行 `stui --version`。" },
   windowsSandbox: {
-    en: "Windows has no operating-system sandbox yet. In Ask, Codewhale asks before shell commands that are not read-only.",
-    zh: "Windows 目前没有操作系统级沙箱。在 Ask 下，Codewhale 会在运行非只读的 shell 命令之前询问你。",
+    en: "Windows has no operating-system sandbox yet. In Ask, Selfactor TUI asks before shell commands that are not read-only.",
+    zh: "Windows 目前没有操作系统级沙箱。在 Ask 下，Selfactor TUI 会在运行非只读的 shell 命令之前询问你。",
   },
   windowsPackage: {
     en: "The winget package is for Windows x64 and can lag behind GitHub releases. On Windows ARM64, use npm under native ARM64 Node.js.",
     zh: "winget 包适用于 Windows x64，可能晚于 GitHub 发布。在 Windows ARM64 上，请在原生 ARM64 的 Node.js 下使用 npm。",
   },
   windowsUpdate: {
-    en: "Update with `winget upgrade HunterBown.CodeWhale`, or with npm if you installed with npm. Remove it with winget or with npm, whichever installed it.",
-    zh: "使用 `winget upgrade HunterBown.CodeWhale` 更新；如果是通过 npm 安装的，则用 npm 更新。卸载时使用当初安装它的 winget 或 npm。",
+    en: "Update with `winget upgrade HunterBown.Stui`, or with npm if you installed with npm. Remove it with winget or with npm, whichever installed it.",
+    zh: "使用 `winget upgrade HunterBown.Stui` 更新；如果是通过 npm 安装的，则用 npm 更新。卸载时使用当初安装它的 winget 或 npm。",
   },
 
   npmTitle: { en: "npm", zh: "npm" },
@@ -263,27 +263,27 @@ export const INSTALL_COPY = {
     zh: "如果 npm 因 `EACCES` 而停止，不要使用 sudo。请让 npm 使用你自己拥有的文件夹：",
   },
   npmScripts: {
-    en: "npm 11 may then print a notice that one package has install scripts not yet covered by `allowScripts`. The notice names `codewhale`. `codewhale --version` still works, because the first run fetches the program if the install script did not.",
-    zh: "npm 11 随后可能打印一条提示，说有一个包的安装脚本尚未被 `allowScripts` 覆盖，提示中会点名 `codewhale`。`codewhale --version` 仍然可以运行，因为即使安装脚本没有运行，首次运行时也会获取程序。",
+    en: "npm 11 may then print a notice that one package has install scripts not yet covered by `allowScripts`. The notice names `stui`. `stui --version` still works, because the first run fetches the program if the install script did not.",
+    zh: "npm 11 随后可能打印一条提示，说有一个包的安装脚本尚未被 `allowScripts` 覆盖，提示中会点名 `stui`。`stui --version` 仍然可以运行，因为即使安装脚本没有运行，首次运行时也会获取程序。",
   },
   npmUpdate: {
-    en: "Update with `npm install -g codewhale@latest`. Remove the program with `npm uninstall -g codewhale`; it leaves `~/.codewhale`.",
-    zh: "使用 `npm install -g codewhale@latest` 更新。使用 `npm uninstall -g codewhale` 卸载程序；它会保留 `~/.codewhale`。",
+    en: "Update with `npm install -g stui@latest`. Remove the program with `npm uninstall -g stui`; it leaves `~/.stui`.",
+    zh: "使用 `npm install -g stui@latest` 更新。使用 `npm uninstall -g stui` 卸载程序；它会保留 `~/.stui`。",
   },
 
   cargoTitle: { en: "Cargo", zh: "Cargo" },
   cargoBody: {
-    en: "Cargo builds from source. It needs current stable Rust, and on Linux `libdbus-1-dev` and `pkg-config`. It installs `codewhale` only, with no `codew`. Install `codewhale-cli`: the Cargo package named `codewhale` is an older package.",
-    zh: "Cargo 从源码构建，需要当前稳定版 Rust；在 Linux 上还需要 `libdbus-1-dev` 和 `pkg-config`。它只安装 `codewhale`，不含 `codew`。请安装 `codewhale-cli`：名为 `codewhale` 的 Cargo 包是一个较早的旧包。",
+    en: "Cargo builds from source. It needs current stable Rust, and on Linux `libdbus-1-dev` and `pkg-config`. It installs `stui` only, with no `codew`. Install `stui-cli`: the Cargo package named `stui` is an older package.",
+    zh: "Cargo 从源码构建，需要当前稳定版 Rust；在 Linux 上还需要 `libdbus-1-dev` 和 `pkg-config`。它只安装 `stui`，不含 `codew`。请安装 `stui-cli`：名为 `stui` 的 Cargo 包是一个较早的旧包。",
   },
-  cargoUpdate: { en: "Update with the command below. Remove it with `cargo uninstall codewhale-cli`.", zh: "使用下面的命令更新。使用 `cargo uninstall codewhale-cli` 卸载。" },
+  cargoUpdate: { en: "Update with the command below. Remove it with `cargo uninstall stui-cli`.", zh: "使用下面的命令更新。使用 `cargo uninstall stui-cli` 卸载。" },
 
   brewTitle: { en: "Homebrew on Linux", zh: "Linux 上的 Homebrew" },
   brewBody: {
     en: "The full name taps and trusts in one step. The two-step form fails on Homebrew 7.",
     zh: "使用完整名称可以一步完成 tap 和信任。两步写法在 Homebrew 7 上会失败。",
   },
-  brewUpdate: { en: "Update with `brew upgrade codewhale`. Remove it with:", zh: "使用 `brew upgrade codewhale` 更新。使用下面的命令卸载：" },
+  brewUpdate: { en: "Update with `brew upgrade stui`. Remove it with:", zh: "使用 `brew upgrade stui` 更新。使用下面的命令卸载：" },
 
   mirrorsTitle: { en: "Mirrors for mainland China", zh: "中国大陆镜像" },
   mirrorsNpm: {

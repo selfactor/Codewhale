@@ -360,7 +360,7 @@ fn compact_prompt_appends_operator_instructions_before_focus() {
 /// than failing the compaction pass that keeps the session alive.
 #[test]
 fn operator_instructions_are_truncated_at_the_cap() {
-    let max = codewhale_runtime::config::COMPACTION_SUMMARY_INSTRUCTIONS_MAX_CHARS;
+    let max = stui_runtime::config::COMPACTION_SUMMARY_INSTRUCTIONS_MAX_CHARS;
     let long = "é".repeat(max + 500);
     let section = operator_instructions_section(Some(&long)).expect("section is present");
 
@@ -633,7 +633,7 @@ fn pruning_metadata_belongs_to_the_exact_execution() {
 #[test]
 fn estimate_tokens_is_available_for_future_budgeting() {
     let messages = vec![Message {
-        role: codewhale_models::Role::from("user"),
+        role: stui_models::Role::from("user"),
         content: vec![ContentBlock::Text {
             text: "src/main.rs".to_string(),
             cache_control: None,

@@ -20,11 +20,11 @@ SPEC.loader.exec_module(mod)
 
 def valid_graph() -> dict[str, set[str]]:
     return {
-        "codewhale-command-contract": {"codewhale-core"},
-        "codewhale-core": set(),
-        "codewhale-secrets": {"codewhale-paths"},
-        "codewhale-paths": set(),
-        "codewhale-tui": set(),
+        "stui-command-contract": {"stui-core"},
+        "stui-core": set(),
+        "stui-secrets": {"stui-paths"},
+        "stui-paths": set(),
+        "stui-tui": set(),
     }
 
 
@@ -34,55 +34,55 @@ class DependencyTests(unittest.TestCase):
 
     def test_direct_tui_edge_fails(self) -> None:
         graph = valid_graph()
-        graph["codewhale-command-contract"].add("codewhale-tui")
+        graph["stui-command-contract"].add("stui-tui")
         self.assertEqual(len(mod.check_dependency_graph(graph)), 1)
 
     def test_transitive_tui_edge_fails(self) -> None:
         graph = valid_graph()
-        graph["codewhale-core"].add("codewhale-tui")
+        graph["stui-core"].add("stui-tui")
         self.assertEqual(len(mod.check_dependency_graph(graph)), 1)
 
     def test_missing_contract_fails(self) -> None:
         graph = valid_graph()
-        del graph["codewhale-command-contract"]
+        del graph["stui-command-contract"]
         violations = mod.check_dependency_graph(graph)
         self.assertEqual(len(violations), 1)
         self.assertIn("missing", str(violations[0]))
 
     def test_missing_sanitizer_fails(self) -> None:
         graph = valid_graph()
-        del graph["codewhale-secrets"]
+        del graph["stui-secrets"]
         violations = mod.check_dependency_graph(graph)
         self.assertEqual(len(violations), 1)
-        self.assertIn("codewhale-secrets", str(violations[0]))
+        self.assertIn("stui-secrets", str(violations[0]))
 
     def test_sanitizer_reaching_tui_fails(self) -> None:
         # The shared sanitizer is consumed by portable command helpers, so a TUI
         # edge would pull the whole TUI into the extracted command crate.
         graph = valid_graph()
-        graph["codewhale-paths"].add("codewhale-tui")
+        graph["stui-paths"].add("stui-tui")
         violations = mod.check_dependency_graph(graph)
         self.assertEqual(len(violations), 1)
-        self.assertIn("codewhale-secrets", str(violations[0]))
+        self.assertIn("stui-secrets", str(violations[0]))
 
     def test_both_packages_reaching_tui_fails_twice(self) -> None:
         graph = valid_graph()
-        graph["codewhale-core"].add("codewhale-tui")
-        graph["codewhale-paths"].add("codewhale-tui")
+        graph["stui-core"].add("stui-tui")
+        graph["stui-paths"].add("stui-tui")
         self.assertEqual(len(mod.check_dependency_graph(graph)), 2)
 
     def test_dev_dependency_is_not_a_normal_edge(self) -> None:
         metadata = {"packages": [
-            {"name": "codewhale-command-contract", "dependencies": [
-                {"name": "codewhale-tui", "kind": "dev"},
-                {"name": "codewhale-core", "kind": None},
+            {"name": "stui-command-contract", "dependencies": [
+                {"name": "stui-tui", "kind": "dev"},
+                {"name": "stui-core", "kind": None},
             ]},
-            {"name": "codewhale-core", "dependencies": []},
-            {"name": "codewhale-secrets", "dependencies": []},
-            {"name": "codewhale-tui", "dependencies": []},
+            {"name": "stui-core", "dependencies": []},
+            {"name": "stui-secrets", "dependencies": []},
+            {"name": "stui-tui", "dependencies": []},
         ]}
         graph = mod.dependency_graph(metadata)
-        self.assertEqual(graph["codewhale-command-contract"], {"codewhale-core"})
+        self.assertEqual(graph["stui-command-contract"], {"stui-core"})
         self.assertEqual(mod.check_dependency_graph(graph), [])
 
 
@@ -93,7 +93,7 @@ class SourceTests(unittest.TestCase):
 
     def test_forbidden_edges_fail(self) -> None:
         cases = [
-            "use codewhale_tui::tui::app::App;",
+            "use stui_tui::tui::app::App;",
             "use ratatui::widgets::Paragraph;",
             "use crate::tui::App;",
             "pub struct CommandContext {}",
@@ -105,7 +105,7 @@ class SourceTests(unittest.TestCase):
 
     def test_comments_and_plural_envelope_pass(self) -> None:
         source = (
-            "// Never import codewhale_tui or define CommandContext here.\n"
+            "// Never import stui_tui or define CommandContext here.\n"
             "pub struct CommandContexts<'a> { marker: &'a str }\n"
         )
         self.assertEqual(mod.check_contract_source_text(source, "safe.rs"), [])
@@ -113,21 +113,21 @@ class SourceTests(unittest.TestCase):
 
 class TreeModeTests(unittest.TestCase):
     RULE = mod.BoundaryRule(
-        "codewhale-runtime",
+        "stui-runtime",
         "tree",
-        ("codewhale-tui", "ratatui", "crossterm"),
+        ("stui-tui", "ratatui", "crossterm"),
         "the runtime must stay UI-free",
     )
 
     def test_parse_cargo_tree_keeps_names(self) -> None:
-        text = "codewhale-runtime v0.10.0 (/x)\nanyhow v1.0.100\nratatui v0.30.2 (*)\n"
-        self.assertEqual(mod.parse_cargo_tree(text), {"codewhale-runtime", "anyhow", "ratatui"})
+        text = "stui-runtime v0.10.0 (/x)\nanyhow v1.0.100\nratatui v0.30.2 (*)\n"
+        self.assertEqual(mod.parse_cargo_tree(text), {"stui-runtime", "anyhow", "ratatui"})
 
     def test_clean_tree_passes(self) -> None:
         self.assertEqual(mod.check_tree_packages(self.RULE, {"anyhow", "serde"}), [])
 
     def test_runtime_rule_is_tree_mode(self) -> None:
-        rule = next(r for r in mod.BOUNDARY_RULES if r.package == "codewhale-runtime")
+        rule = next(r for r in mod.BOUNDARY_RULES if r.package == "stui-runtime")
         self.assertEqual(rule.mode, "tree")
         self.assertIn("ratatui", rule.forbidden_packages)
         self.assertIn("crossterm", rule.forbidden_packages)
@@ -195,11 +195,11 @@ class RatchetTests(unittest.TestCase):
 
     def test_runtime_crate_modules_join_the_closure(self) -> None:
         report = self.report(
-            {"lib.rs": "mod core;\nuse codewhale_runtime::{elapsed};\n", "core.rs": ""},
+            {"lib.rs": "mod core;\nuse stui_runtime::{elapsed};\n", "core.rs": ""},
             {"lib.rs": "pub mod elapsed;\n", "elapsed.rs": "fn f() { ratatui::x(); }\n"},
         )
-        self.assertIn("codewhale_runtime::elapsed", report.closure)
-        self.assertEqual(report.counts["uilib"], {"codewhale_runtime::elapsed|ratatui": 1})
+        self.assertIn("stui_runtime::elapsed", report.closure)
+        self.assertEqual(report.counts["uilib"], {"stui_runtime::elapsed|ratatui": 1})
 
     def test_rise_and_unrecorded_drop_both_fail(self) -> None:
         report = self.report({

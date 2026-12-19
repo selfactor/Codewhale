@@ -14,7 +14,7 @@ const {
   BUNDLE_CHECKSUM_MANIFEST,
   CHECKSUM_MANIFEST,
   checksummedReleaseAssetNames,
-} = require("../../npm/codewhale/scripts/artifacts");
+} = require("../../npm/stui/scripts/artifacts");
 const {
   assemble,
   parseChecksumManifest,
@@ -35,7 +35,7 @@ function sha256(filePath) {
 function createBundleInputs(input) {
   fs.mkdirSync(input, { recursive: true });
   for (const name of allReleaseAssetNames().filter((asset) =>
-    /^(codewhale|codew)-(linux|android|ohos|macos|windows)-/.test(asset) &&
+    /^(stui|codew)-(linux|android|ohos|macos|windows)-/.test(asset) &&
     !asset.endsWith(".tar.gz") &&
     !asset.endsWith(".zip"),
   )) {
@@ -62,20 +62,20 @@ function runBundle(input, output, sourceDateEpoch) {
 }
 
 function makeIntermediateArtifacts(root) {
-  const generated = new Set(["codewhale.bat", CHECKSUM_MANIFEST]);
+  const generated = new Set(["stui.bat", CHECKSUM_MANIFEST]);
   const copied = allReleaseAssetNames().filter((name) => !generated.has(name));
   for (const name of copied) {
     if (name === BUNDLE_CHECKSUM_MANIFEST) {
       continue;
     }
     const artifactDirectory = BUNDLE_ASSET_NAMES.includes(name)
-      ? path.join(root, "codewhale-bundles")
+      ? path.join(root, "stui-bundles")
       : path.join(root, name);
     fs.mkdirSync(artifactDirectory, { recursive: true });
     fs.writeFileSync(path.join(artifactDirectory, name), `fixture:${name}\n`);
   }
 
-  const bundleManifestDirectory = path.join(root, "codewhale-bundles");
+  const bundleManifestDirectory = path.join(root, "stui-bundles");
   fs.mkdirSync(bundleManifestDirectory, { recursive: true });
   const rows = BUNDLE_ASSET_NAMES.map((name) => {
     const matches = fs
@@ -96,35 +96,35 @@ test("authoritative release inventory contains eight targets and 38 bridge asset
   assert.equal(assets.length, 38);
   assert.equal(checksummedReleaseAssetNames().length, 37);
   for (const required of [
-    "codewhale-android-arm64",
+    "stui-android-arm64",
     "codew-android-arm64",
-    "codewhale-ohos-arm64",
+    "stui-ohos-arm64",
     "codew-ohos-arm64",
-    "codewhale-ohos-arm64.tar.gz",
-    "codewhale-tui-ohos-arm64",
-    "codewhale-windows-arm64.exe",
+    "stui-ohos-arm64.tar.gz",
+    "stui-tui-ohos-arm64",
+    "stui-windows-arm64.exe",
     "codew-windows-arm64.exe",
-    "codewhale-windows-arm64.zip",
-    "codewhale-tui-android-arm64",
-    "codewhale-tui-windows-arm64.exe",
-    "CodeWhaleSetup.exe",
+    "stui-windows-arm64.zip",
+    "stui-tui-android-arm64",
+    "stui-tui-windows-arm64.exe",
+    "StuiSetup.exe",
   ]) {
     assert.ok(assets.includes(required), `missing ${required}`);
   }
 });
 
 test("NSIS installer ships the Windows Terminal launcher and Start Menu shortcut", () => {
-  const nsi = fs.readFileSync(path.join(repoRoot, "scripts/installer/codewhale.nsi"), "utf8");
-  const bat = fs.readFileSync(path.join(repoRoot, "scripts/installer/codewhale.bat"), "utf8");
+  const nsi = fs.readFileSync(path.join(repoRoot, "scripts/installer/stui.nsi"), "utf8");
+  const bat = fs.readFileSync(path.join(repoRoot, "scripts/installer/stui.bat"), "utf8");
 
-  assert.match(nsi, /^\s*File "codewhale\.bat"\s*$/m);
+  assert.match(nsi, /^\s*File "stui\.bat"\s*$/m);
   assert.match(
     nsi,
-    /CreateShortCut "\$SMPROGRAMS\\\$\{PRODUCT_NAME\}\\\$\{PRODUCT_NAME\}\.lnk" "\$INSTDIR\\bin\\codewhale\.bat"/,
+    /CreateShortCut "\$SMPROGRAMS\\\$\{PRODUCT_NAME\}\\\$\{PRODUCT_NAME\}\.lnk" "\$INSTDIR\\bin\\stui\.bat"/,
   );
   assert.match(
     nsi,
-    /^\s*!insertmacro RemoveOwnedFile "\$INSTDIR\\bin\\codewhale\.bat"\s*$/m,
+    /^\s*!insertmacro RemoveOwnedFile "\$INSTDIR\\bin\\stui\.bat"\s*$/m,
   );
   assert.match(
     nsi,
@@ -137,9 +137,9 @@ test("NSIS installer ships the Windows Terminal launcher and Start Menu shortcut
 
   const batNormalized = bat.replace(/\r\n/g, "\n");
   assert.match(batNormalized, /where wt >nul 2>nul/);
-  assert.match(batNormalized, /wt --title Codewhale cmd \/k "%~dp0codewhale\.exe"/);
-  assert.match(batNormalized, /"%~dp0codewhale\.exe"/);
-  assert.doesNotMatch(batNormalized, /codewhale-windows-x64\.exe/);
+  assert.match(batNormalized, /wt --title Selfactor TUI cmd \/k "%~dp0stui\.exe"/);
+  assert.match(batNormalized, /"%~dp0stui\.exe"/);
+  assert.doesNotMatch(batNormalized, /stui-windows-x64\.exe/);
   assert.ok(
     batNormalized.startsWith("@echo off\n"),
     "installer launcher must start with @echo off",
@@ -147,12 +147,12 @@ test("NSIS installer ships the Windows Terminal launcher and Start Menu shortcut
   assert.match(
     windowsLauncherContents(),
     /\r\n/,
-    "the GitHub/npm codewhale.bat asset must be generated with CRLF",
+    "the GitHub/npm stui.bat asset must be generated with CRLF",
   );
 });
 
 test("assembly creates and verifies the exact release asset directory", async () => {
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "codewhale-asset-assembly-"));
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "stui-asset-assembly-"));
   const input = path.join(tempRoot, "input");
   const output = path.join(tempRoot, "output");
   try {
@@ -166,7 +166,7 @@ test("assembly creates and verifies the exact release asset directory", async ()
       [...allReleaseAssetNames()].sort(),
     );
     assert.equal(
-      fs.readFileSync(path.join(output, "codewhale.bat"), "utf8"),
+      fs.readFileSync(path.join(output, "stui.bat"), "utf8"),
       windowsLauncherContents(),
     );
 
@@ -181,7 +181,7 @@ test("assembly creates and verifies the exact release asset directory", async ()
 });
 
 test("bundle helper emits reproducible timestamped tar and zip archives from paths with spaces", () => {
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "codewhale-bundle-assembly-"));
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "stui-bundle-assembly-"));
   const input = path.join(tempRoot, "input artifacts with spaces");
   const output = path.join(tempRoot, "output bundles with spaces");
   const repeatedOutput = path.join(tempRoot, "output bundles repeated with spaces");
@@ -213,40 +213,40 @@ test("bundle helper emits reproducible timestamped tar and zip archives from pat
     );
 
     const noticeFiles = ["LICENSE", "THIRD_PARTY_NOTICES.md", "docs/THIRD_PARTY_NOTICES.md"];
-    const noticeEntries = (stem) => ["", "docs/", ...noticeFiles].map((entry) => stem + "/codewhale-notices/" + entry);
+    const noticeEntries = (stem) => ["", "docs/", ...noticeFiles].map((entry) => stem + "/stui-notices/" + entry);
     const linuxEntries = execFileSync(
       "tar",
-      ["-tzf", path.join(output, "codewhale-linux-x64.tar.gz")],
+      ["-tzf", path.join(output, "stui-linux-x64.tar.gz")],
       { encoding: "utf8" },
     ).trim().split("\n").sort();
     assert.deepEqual(linuxEntries, [
-      "codewhale-linux-x64/",
-      ...noticeEntries("codewhale-linux-x64"),
-      "codewhale-linux-x64/codew",
-      "codewhale-linux-x64/codewhale",
-      "codewhale-linux-x64/install.sh",
+      "stui-linux-x64/",
+      ...noticeEntries("stui-linux-x64"),
+      "stui-linux-x64/codew",
+      "stui-linux-x64/stui",
+      "stui-linux-x64/install.sh",
     ].sort());
     const extracted = path.join(tempRoot, "tar extracted");
     fs.mkdirSync(extracted);
     execFileSync(
       "tar",
-      ["-xzf", path.join(output, "codewhale-linux-x64.tar.gz"), "-C", extracted],
+      ["-xzf", path.join(output, "stui-linux-x64.tar.gz"), "-C", extracted],
       { stdio: "pipe" },
     );
-    for (const entry of ["codewhale", "codew", "install.sh"]) {
-      const mode = fs.statSync(path.join(extracted, "codewhale-linux-x64", entry)).mode & 0o777;
+    for (const entry of ["stui", "codew", "install.sh"]) {
+      const mode = fs.statSync(path.join(extracted, "stui-linux-x64", entry)).mode & 0o777;
       assert.equal(mode, 0o755, `${entry} should remain executable after artifact transport`);
       assert.equal(
-        Math.trunc(fs.statSync(path.join(extracted, "codewhale-linux-x64", entry)).mtimeMs / 1000),
+        Math.trunc(fs.statSync(path.join(extracted, "stui-linux-x64", entry)).mtimeMs / 1000),
         Number(sourceDateEpoch),
         `${entry} should retain the source commit timestamp`,
       );
     }
     for (const file of noticeFiles) {
-      assert.deepEqual(fs.readFileSync(path.join(extracted, "codewhale-linux-x64/codewhale-notices", file)), fs.readFileSync(path.join(repoRoot, file)));
+      assert.deepEqual(fs.readFileSync(path.join(extracted, "stui-linux-x64/stui-notices", file)), fs.readFileSync(path.join(repoRoot, file)));
     }
     const expectedLauncher = toCrlf(
-      fs.readFileSync(path.join(repoRoot, "scripts/installer/codewhale.bat"), "utf8"),
+      fs.readFileSync(path.join(repoRoot, "scripts/installer/stui.bat"), "utf8"),
     );
     const expectedInstallBat = toCrlf(
       fs.readFileSync(path.join(repoRoot, "scripts/release/install.bat"), "utf8"),
@@ -259,58 +259,58 @@ test("bundle helper emits reproducible timestamped tar and zip archives from pat
     const zipFile = (archive, inner) =>
       execFileSync("unzip", ["-p", path.join(output, archive), inner]);
 
-    assert.deepEqual(zipListing("codewhale-windows-x64.zip"), [
-      "codewhale-windows-x64/",
-      ...noticeEntries("codewhale-windows-x64"),
-      "codewhale-windows-x64/codew.exe",
-      "codewhale-windows-x64/codewhale.bat",
-      "codewhale-windows-x64/codewhale.exe",
-      "codewhale-windows-x64/install.bat",
-      "codewhale-windows-x64/install.ps1",
+    assert.deepEqual(zipListing("stui-windows-x64.zip"), [
+      "stui-windows-x64/",
+      ...noticeEntries("stui-windows-x64"),
+      "stui-windows-x64/codew.exe",
+      "stui-windows-x64/stui.bat",
+      "stui-windows-x64/stui.exe",
+      "stui-windows-x64/install.bat",
+      "stui-windows-x64/install.ps1",
     ].sort());
-    assert.deepEqual(zipListing("codewhale-windows-arm64.zip"), [
-      "codewhale-windows-arm64/",
-      ...noticeEntries("codewhale-windows-arm64"),
-      "codewhale-windows-arm64/codew.exe",
-      "codewhale-windows-arm64/codewhale.bat",
-      "codewhale-windows-arm64/codewhale.exe",
-      "codewhale-windows-arm64/install.bat",
-      "codewhale-windows-arm64/install.ps1",
+    assert.deepEqual(zipListing("stui-windows-arm64.zip"), [
+      "stui-windows-arm64/",
+      ...noticeEntries("stui-windows-arm64"),
+      "stui-windows-arm64/codew.exe",
+      "stui-windows-arm64/stui.bat",
+      "stui-windows-arm64/stui.exe",
+      "stui-windows-arm64/install.bat",
+      "stui-windows-arm64/install.ps1",
     ].sort());
-    const portableEntries = zipListing("codewhale-windows-arm64-portable.zip");
+    const portableEntries = zipListing("stui-windows-arm64-portable.zip");
     assert.deepEqual(portableEntries, [
-      "codewhale-windows-arm64-portable/",
-      ...noticeEntries("codewhale-windows-arm64-portable"),
-      "codewhale-windows-arm64-portable/codew.exe",
-      "codewhale-windows-arm64-portable/codewhale.bat",
-      "codewhale-windows-arm64-portable/codewhale.exe",
+      "stui-windows-arm64-portable/",
+      ...noticeEntries("stui-windows-arm64-portable"),
+      "stui-windows-arm64-portable/codew.exe",
+      "stui-windows-arm64-portable/stui.bat",
+      "stui-windows-arm64-portable/stui.exe",
     ].sort());
-    assert.deepEqual(zipListing("codewhale-windows-x64-portable.zip"), [
-      "codewhale-windows-x64-portable/",
-      ...noticeEntries("codewhale-windows-x64-portable"),
-      "codewhale-windows-x64-portable/codew.exe",
-      "codewhale-windows-x64-portable/codewhale.bat",
-      "codewhale-windows-x64-portable/codewhale.exe",
+    assert.deepEqual(zipListing("stui-windows-x64-portable.zip"), [
+      "stui-windows-x64-portable/",
+      ...noticeEntries("stui-windows-x64-portable"),
+      "stui-windows-x64-portable/codew.exe",
+      "stui-windows-x64-portable/stui.bat",
+      "stui-windows-x64-portable/stui.exe",
     ].sort());
 
     for (const [archive, prefix, includeInstall] of [
-      ["codewhale-windows-x64.zip", "codewhale-windows-x64", true],
-      ["codewhale-windows-arm64.zip", "codewhale-windows-arm64", true],
-      ["codewhale-windows-x64-portable.zip", "codewhale-windows-x64-portable", false],
-      ["codewhale-windows-arm64-portable.zip", "codewhale-windows-arm64-portable", false],
+      ["stui-windows-x64.zip", "stui-windows-x64", true],
+      ["stui-windows-arm64.zip", "stui-windows-arm64", true],
+      ["stui-windows-x64-portable.zip", "stui-windows-x64-portable", false],
+      ["stui-windows-arm64-portable.zip", "stui-windows-arm64-portable", false],
     ]) {
       for (const file of noticeFiles) {
-        assert.deepEqual(zipFile(archive, prefix + "/codewhale-notices/" + file), fs.readFileSync(path.join(repoRoot, file)));
+        assert.deepEqual(zipFile(archive, prefix + "/stui-notices/" + file), fs.readFileSync(path.join(repoRoot, file)));
       }
-      const launcher = zipFile(archive, `${prefix}/codewhale.bat`);
+      const launcher = zipFile(archive, `${prefix}/stui.bat`);
       assert.deepEqual(
         launcher,
         Buffer.from(expectedLauncher, "utf8"),
         `${archive} must ship the NSIS launcher with CRLF`,
       );
       assert.match(launcher.toString("utf8"), /where wt >nul 2>nul/);
-      assert.match(launcher.toString("utf8"), /codewhale\.exe/);
-      assert.doesNotMatch(launcher.toString("utf8"), /codewhale-windows-x64\.exe/);
+      assert.match(launcher.toString("utf8"), /stui\.exe/);
+      assert.doesNotMatch(launcher.toString("utf8"), /stui-windows-x64\.exe/);
       if (includeInstall) {
         const installBat = zipFile(archive, `${prefix}/install.bat`);
         assert.deepEqual(
@@ -321,7 +321,7 @@ test("bundle helper emits reproducible timestamped tar and zip archives from pat
         assert.match(installBat.toString("utf8"), /powershell\.exe -NoProfile.*install\.ps1/);
         const installPs = zipFile(archive, `${prefix}/install.ps1`);
         assert.deepEqual(installPs, Buffer.from(toCrlf(fs.readFileSync(path.join(repoRoot, "scripts/release/install.ps1"), "utf8"))));
-        assert.match(installPs.toString("utf8"), /codewhale\.bat/);
+        assert.match(installPs.toString("utf8"), /stui\.bat/);
         assert.match(installPs.toString("utf8"), /Rollback incomplete; recovery files retained/);
       }
     }
@@ -330,13 +330,13 @@ test("bundle helper emits reproducible timestamped tar and zip archives from pat
     fs.mkdirSync(zipExtracted);
     execFileSync(
       "unzip",
-      ["-qq", path.join(output, "codewhale-windows-arm64-portable.zip"), "-d", zipExtracted],
+      ["-qq", path.join(output, "stui-windows-arm64-portable.zip"), "-d", zipExtracted],
       { env: { ...process.env, TZ: "UTC" }, stdio: "pipe" },
     );
-    for (const entry of ["codewhale.exe", "codew.exe", "codewhale.bat"]) {
+    for (const entry of ["stui.exe", "codew.exe", "stui.bat"]) {
       assert.equal(
         Math.trunc(
-          fs.statSync(path.join(zipExtracted, "codewhale-windows-arm64-portable", entry)).mtimeMs / 1000,
+          fs.statSync(path.join(zipExtracted, "stui-windows-arm64-portable", entry)).mtimeMs / 1000,
         ),
         Number(sourceDateEpoch),
         `${entry} should retain the source commit timestamp`,
@@ -348,7 +348,7 @@ test("bundle helper emits reproducible timestamped tar and zip archives from pat
 });
 
 test("bundle helper rejects missing, malformed, and ZIP-unrepresentable release epochs", () => {
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "codewhale-bundle-input-validation-"));
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "stui-bundle-input-validation-"));
   const input = path.join(tempRoot, "input");
   try {
     createBundleInputs(input);
@@ -370,7 +370,7 @@ test("bundle helper rejects missing, malformed, and ZIP-unrepresentable release 
 });
 
 test("bundle helper names a missing required release artifact", () => {
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "codewhale-bundle-missing-artifact-"));
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "stui-bundle-missing-artifact-"));
   const input = path.join(tempRoot, "input");
   try {
     createBundleInputs(input);
@@ -384,17 +384,17 @@ test("bundle helper names a missing required release artifact", () => {
 });
 
 test("verification rejects modified and unexpected assets", async () => {
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "codewhale-asset-tamper-"));
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "stui-asset-tamper-"));
   const input = path.join(tempRoot, "input");
   const output = path.join(tempRoot, "output");
   try {
     fs.mkdirSync(input, { recursive: true });
     makeIntermediateArtifacts(input);
     await assemble(input, output);
-    fs.appendFileSync(path.join(output, "codewhale-linux-x64"), "tampered\n");
+    fs.appendFileSync(path.join(output, "stui-linux-x64"), "tampered\n");
     await assert.rejects(
       () => verifyAssetDirectory(output),
-      /checksum mismatch for codewhale-linux-x64/,
+      /checksum mismatch for stui-linux-x64/,
     );
 
     fs.writeFileSync(path.join(output, "unexpected.txt"), "unexpected\n");
@@ -408,15 +408,15 @@ test("verification rejects modified and unexpected assets", async () => {
 });
 
 test("both npm packages ship the canonical release notices", () => {
-  const destination = fs.mkdtempSync(path.join(os.tmpdir(), "codewhale-npm-notices-"));
+  const destination = fs.mkdtempSync(path.join(os.tmpdir(), "stui-npm-notices-"));
   try {
-    for (const packageName of ["codewhale", "runtime-sdk"]) {
+    for (const packageName of ["stui", "runtime-sdk"]) {
       const result = execFileSync("npm", ["pack", "--offline", "--ignore-scripts", "--json", "--pack-destination", destination], {
         cwd: path.join(repoRoot, "npm", packageName), encoding: "utf8",
       });
       const archive = path.join(destination, JSON.parse(result)[0].filename);
       for (const document of ["LICENSE", "THIRD_PARTY_NOTICES.md", "docs/THIRD_PARTY_NOTICES.md"]) {
-        const actual = execFileSync("tar", ["-xOzf", archive, "package/codewhale-notices/" + document]);
+        const actual = execFileSync("tar", ["-xOzf", archive, "package/stui-notices/" + document]);
         assert.deepEqual(actual, fs.readFileSync(path.join(repoRoot, document)));
       }
     }

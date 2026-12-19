@@ -136,7 +136,7 @@ fn validate_work_uuid(value: &str) -> Result<&str> {
             .all(|byte| byte == b'-' || byte.is_ascii_hexdigit())
     {
         bail!(
-            "Work ID must be the UUID printed when the Work was created (see `codewhale account agents work-status`)"
+            "Work ID must be the UUID printed when the Work was created (see `stui account agents work-status`)"
         );
     }
     Ok(id)
@@ -202,7 +202,7 @@ fn write_work_item<W: Write>(out: &mut W, item: &AccountAgentWork) -> Result<()>
     Ok(())
 }
 
-/// `codewhale account agents work`: say what the Agent actually did with the
+/// `stui account agents work`: say what the Agent actually did with the
 /// message. Only an actionable or queued reading creates Work; a control verb
 /// or correction acts on Work that already exists, and a question changes
 /// nothing, so those must never read as "Work is recorded".
@@ -220,7 +220,7 @@ pub(super) fn assign<T: CloudTransport, W: Write>(
         .map_err(|err| {
             if outcome_unknown(&err) {
                 err.context(format!(
-                    "The request may or may not have reached Codewhale. Re-run this exact command with --message-id {message_id}; replaying the same --message-id never creates a second Work for the same instruction. If the message was a stop or a correction, check `work-status` first"
+                    "The request may or may not have reached Selfactor TUI. Re-run this exact command with --message-id {message_id}; replaying the same --message-id never creates a second Work for the same instruction. If the message was a stop or a correction, check `work-status` first"
                 ))
             } else {
                 err
@@ -230,10 +230,10 @@ pub(super) fn assign<T: CloudTransport, W: Write>(
     for item in receipt.work.iter().chain(receipt.queued_work.iter()) {
         validate_resource_id(&item.id, "Work")?;
         if item.agent_id != agent.id {
-            bail!("The Codewhale service returned Work for a different Agent");
+            bail!("The Selfactor TUI service returned Work for a different Agent");
         }
         if let Some(context) = task_context {
-            let digest = codewhale_runtime::hashing::sha256_hex(&serde_json::to_vec(context)?);
+            let digest = stui_runtime::hashing::sha256_hex(&serde_json::to_vec(context)?);
             if item.task_context_digest != digest {
                 return Err(CloudTransportError::new("The Work reply does not confirm the requested source context; replay the same message and context", std::io::Error::other("task context mismatch")).into());
             }
@@ -244,11 +244,11 @@ pub(super) fn assign<T: CloudTransport, W: Write>(
     if items.is_empty() {
         match intent {
             "actionable" | "queued" => bail!(
-                "The Codewhale service read this message as {} but returned no Work record, so nothing is confirmed. Re-run this exact command with --message-id {message_id} to replay it",
+                "The Selfactor TUI service read this message as {} but returned no Work record, so nothing is confirmed. Re-run this exact command with --message-id {message_id} to replay it",
                 printable(intent)
             ),
             "control" | "correction" => bail!(
-                "The Codewhale service reported a {} but returned no Work record, so nothing is confirmed. Run `codewhale account agents work-status` on the Work you meant",
+                "The Selfactor TUI service reported a {} but returned no Work record, so nothing is confirmed. Run `stui account agents work-status` on the Work you meant",
                 printable(intent)
             ),
             _ => {}
@@ -294,7 +294,7 @@ pub(super) fn assign<T: CloudTransport, W: Write>(
         }
         _ => writeln!(
             out,
-            "The Agent reported an intent this CLI does not recognize; verify with `codewhale account agents work-status`."
+            "The Agent reported an intent this CLI does not recognize; verify with `stui account agents work-status`."
         )?,
     }
     for item in &items {
@@ -308,7 +308,7 @@ pub(super) fn assign<T: CloudTransport, W: Write>(
             )?;
             writeln!(
                 out,
-                "  codewhale account agents work-quote {} --operation-key <new-key>",
+                "  stui account agents work-quote {} --operation-key <new-key>",
                 first.id
             )?;
         }
@@ -322,7 +322,7 @@ pub(super) fn assign<T: CloudTransport, W: Write>(
     Ok(items.iter().map(|item| item.id.clone()).collect())
 }
 
-/// `codewhale account agents work-cancel`.
+/// `stui account agents work-cancel`.
 pub(super) fn cancel<T: CloudTransport, W: Write>(
     client: &CloudClient<'_, T>,
     out: &mut W,
@@ -347,7 +347,7 @@ pub(super) fn cancel<T: CloudTransport, W: Write>(
     }
     let unknown = |err: anyhow::Error| {
         err.context(format!(
-            "The cancel outcome is unknown: the request may or may not have been applied. Run `codewhale account agents work-status {id}` before retrying; cancelling is safe to repeat"
+            "The cancel outcome is unknown: the request may or may not have been applied. Run `stui account agents work-status {id}` before retrying; cancelling is safe to repeat"
         ))
     };
     let response = client
@@ -371,7 +371,7 @@ pub(super) fn cancel<T: CloudTransport, W: Write>(
                 writeln!(out, "Work is already final; there is nothing to cancel.")?;
                 writeln!(
                     out,
-                    "Read its outcome: codewhale account agents work-result {id}"
+                    "Read its outcome: stui account agents work-result {id}"
                 )?;
                 Ok(())
             }
@@ -385,13 +385,13 @@ pub(super) fn cancel<T: CloudTransport, W: Write>(
     }
     let reply = parse_reply(
         &response.body,
-        "The Codewhale service returned an unreadable cancel reply",
+        "The Selfactor TUI service returned an unreadable cancel reply",
     )
     .map_err(unknown)?;
     if let Some(run_id) = str_at(&reply, &["run", "id"])
         && run_id != id
     {
-        bail!("The Codewhale service returned a different Work record");
+        bail!("The Selfactor TUI service returned a different Work record");
     }
     writeln!(out, "Work ID: {id}")?;
     let state = text_at(&reply, &["run", "state"]);
@@ -405,7 +405,7 @@ pub(super) fn cancel<T: CloudTransport, W: Write>(
         }
         writeln!(
             out,
-            "Check `codewhale account agents work-status {id}` until its status is canceled."
+            "Check `stui account agents work-status {id}` until its status is canceled."
         )?;
     } else if let Some(state) = state {
         writeln!(out, "Status: {state}")?;
@@ -414,13 +414,13 @@ pub(super) fn cancel<T: CloudTransport, W: Write>(
         } else {
             writeln!(
                 out,
-                "Cancel accepted; run `codewhale account agents work-status {id}` to confirm the final state."
+                "Cancel accepted; run `stui account agents work-status {id}` to confirm the final state."
             )?;
         }
     } else {
         writeln!(
             out,
-            "Cancel accepted; run `codewhale account agents work-status {id}` to confirm the final state."
+            "Cancel accepted; run `stui account agents work-status {id}` to confirm the final state."
         )?;
     }
     if reply.get("promptQueue").is_some_and(Value::is_object)
@@ -437,7 +437,7 @@ pub(super) fn cancel<T: CloudTransport, W: Write>(
     }
     writeln!(
         out,
-        "Compute stop and provider usage are final only in `codewhale account agents work-result {id}`."
+        "Compute stop and provider usage are final only in `stui account agents work-result {id}`."
     )?;
     Ok(())
 }
@@ -499,7 +499,7 @@ fn write_compute_usage<W: Write>(out: &mut W, envelope: &Value, result: &Value) 
         writeln!(out, "  Provider list price: {}", usd(dollars))?;
     }
     if let Some(charged) = number(&["customerCreditsChargedUsd", "customerChargeDollars"]) {
-        writeln!(out, "  Codewhale credits charged: {}", usd(charged))?;
+        writeln!(out, "  Selfactor TUI credits charged: {}", usd(charged))?;
     }
     if let Some(funding) = text_at(block, &["funding"]) {
         writeln!(out, "  Funding: {funding}")?;
@@ -530,9 +530,9 @@ fn write_work_result<W: Write>(
     let result = envelope
         .get("result")
         .filter(|result| result.is_object())
-        .ok_or_else(|| anyhow!("The Codewhale service returned no Work result"))?;
+        .ok_or_else(|| anyhow!("The Selfactor TUI service returned no Work result"))?;
     if str_at(result, &["run", "id"]) != Some(id) {
-        bail!("The Codewhale service returned a different Work result");
+        bail!("The Selfactor TUI service returned a different Work result");
     }
     writeln!(out, "Work ID: {id}")?;
     writeln!(
@@ -708,7 +708,7 @@ fn write_work_result<W: Write>(
     Ok(())
 }
 
-/// `codewhale account agents work-result`.
+/// `stui account agents work-result`.
 pub(super) fn result<T: CloudTransport, W: Write>(
     client: &CloudClient<'_, T>,
     out: &mut W,
@@ -816,9 +816,9 @@ fn load_launch_target<T: CloudTransport>(
     let run = envelope
         .get("run")
         .filter(|run| run.is_object())
-        .ok_or_else(|| anyhow!("The Codewhale service returned no Work record"))?;
+        .ok_or_else(|| anyhow!("The Selfactor TUI service returned no Work record"))?;
     if str_at(run, &["id"]) != Some(id) {
-        bail!("The Codewhale service returned a different Work record");
+        bail!("The Selfactor TUI service returned a different Work record");
     }
     let field = |name: &str| str_at(run, &[name]).unwrap_or_default().trim().to_string();
     let provider = field("repoProvider").to_ascii_lowercase();
@@ -832,7 +832,7 @@ fn load_launch_target<T: CloudTransport>(
     let project_id = field("projectId");
     if agent_id.is_empty() || project_id.is_empty() {
         bail!(
-            "This Work is not attached to an Agent and Project, so it cannot be launched; create it with `codewhale account agents work`"
+            "This Work is not attached to an Agent and Project, so it cannot be launched; create it with `stui account agents work`"
         );
     }
     validate_resource_id(&agent_id, "Agent")?;
@@ -858,7 +858,7 @@ fn verify_launch_authority<T: CloudTransport>(
     target: &mut LaunchTarget,
 ) -> Result<()> {
     let agents: AgentListResponse = serde_json::from_value(client.agents()?)
-        .context("The Codewhale service returned an invalid Agent list")?;
+        .context("The Selfactor TUI service returned an invalid Agent list")?;
     let agent = resolve_account_agent(&agents.agents, &target.agent_id)?;
     if agent.project_id != target.project_id {
         bail!(
@@ -867,7 +867,7 @@ fn verify_launch_authority<T: CloudTransport>(
         );
     }
     let projects: ProjectListResponse = serde_json::from_value(client.projects()?)
-        .context("The Codewhale service returned an invalid Project list")?;
+        .context("The Selfactor TUI service returned an invalid Project list")?;
     let project = projects
         .projects
         .into_iter()
@@ -885,7 +885,7 @@ fn verify_launch_authority<T: CloudTransport>(
                 &[200],
             )?;
             if reply.project.id != target.project_id {
-                bail!("The Codewhale service returned a different Work Project");
+                bail!("The Selfactor TUI service returned a different Work Project");
             }
             reply.project
         }
@@ -959,7 +959,7 @@ fn launch_hint(code: &str) -> Option<&'static str> {
     Some(match code {
         "work_vm_trial_unavailable" => "Cloud Work is not available for this account",
         "work_vm_provider_unavailable" => {
-            "Cloud computers are not configured on this Codewhale API"
+            "Cloud computers are not configured on this Selfactor TUI API"
         }
         "hosted_launch_quote_required"
         | "hosted_launch_quote_invalid"
@@ -974,16 +974,16 @@ fn launch_hint(code: &str) -> Option<&'static str> {
             "Only queued Work can be launched. Run `work-status` to see what happened to it"
         }
         "repo_access_required" => {
-            "Connect the repository first with `codewhale account github bind OWNER/REPO`"
+            "Connect the repository first with `stui account github bind OWNER/REPO`"
         }
         "hosted_byok_required" => {
-            "Save your DeepSeek key first with `codewhale account keys set deepseek`"
+            "Save your DeepSeek key first with `stui account keys set deepseek`"
         }
         _ => return None,
     })
 }
 
-/// `codewhale account agents work-quote`.
+/// `stui account agents work-quote`.
 pub(super) fn quote<T: CloudTransport, W: Write>(
     client: &CloudClient<'_, T>,
     out: &mut W,
@@ -1007,7 +1007,7 @@ pub(super) fn quote<T: CloudTransport, W: Write>(
         }
     } else if target.state != "queued" {
         bail!(
-            "Work is {}, and only queued Work can be quoted for launch. Run `codewhale account agents work-status {id}`",
+            "Work is {}, and only queued Work can be quoted for launch. Run `stui account agents work-status {id}`",
             printable(&target.state)
         );
     }
@@ -1078,7 +1078,7 @@ pub(super) fn quote<T: CloudTransport, W: Write>(
         });
     if !expected {
         bail!(
-            "The Codewhale service quoted different terms from the reviewed Work offer. Refusing to print a confirmation for it; nothing started"
+            "The Selfactor TUI service quoted different terms from the reviewed Work offer. Refusing to print a confirmation for it; nothing started"
         );
     }
     let token = str_at(&quote, &["confirmation", "token"]).unwrap_or_default();
@@ -1091,7 +1091,7 @@ pub(super) fn quote<T: CloudTransport, W: Write>(
                     != Some(previous)
         })
     {
-        bail!("The Codewhale service returned an unusable launch confirmation");
+        bail!("The Selfactor TUI service returned an unusable launch confirmation");
     }
     writeln!(
         out,
@@ -1121,13 +1121,13 @@ pub(super) fn quote<T: CloudTransport, W: Write>(
     if offer.funding == "compute_cu" {
         writeln!(
             out,
-            "Funding: account computer balance; up to {seconds} seconds; Codewhale credits charged: $0"
+            "Funding: account computer balance; up to {seconds} seconds; Selfactor TUI credits charged: $0"
         )?;
         if let Some(remaining) = offer.remaining_seconds {
             writeln!(out, "Computer balance at review: {remaining} seconds")?;
         }
     } else {
-        writeln!(out, "Funding: trial credit; Codewhale credits charged: $0")?;
+        writeln!(out, "Funding: trial credit; Selfactor TUI credits charged: $0")?;
     }
     if let Some(estimate) =
         at(&quote, &["disclosure", "providerCostEstimateUsd"]).and_then(Value::as_f64)
@@ -1136,7 +1136,7 @@ pub(super) fn quote<T: CloudTransport, W: Write>(
     }
     writeln!(
         out,
-        "EU placement: Codewhale admission attestation. Repository code and Work files are admitted to EU compute."
+        "EU placement: Selfactor TUI admission attestation. Repository code and Work files are admitted to EU compute."
     )?;
     if let Some(title) = text_at(&quote, &["confirmCopy", "title"]) {
         writeln!(out, "{title}")?;
@@ -1158,7 +1158,7 @@ pub(super) fn quote<T: CloudTransport, W: Write>(
             .unwrap_or_default();
         writeln!(
             out,
-            "To start: codewhale account agents work-launch {id} --operation-key {operation_key} --confirmation {token} --confirm-eu-compute --seconds {seconds}{recovery_args}"
+            "To start: stui account agents work-launch {id} --operation-key {operation_key} --confirmation {token} --confirm-eu-compute --seconds {seconds}{recovery_args}"
         )?;
     }
     Ok(QuotedLaunch {
@@ -1181,7 +1181,7 @@ pub(super) struct DispatchOptions<'a> {
     pub interactive: bool,
 }
 
-/// `codewhale dispatch`: record Work, review its quote, then launch it once
+/// `stui dispatch`: record Work, review its quote, then launch it once
 /// the member has consented to EU compute for this launch.
 pub(super) fn dispatch<T: CloudTransport, W: Write>(
     client: &CloudClient<'_, T>,
@@ -1258,12 +1258,12 @@ pub(super) fn dispatch<T: CloudTransport, W: Write>(
     )?;
     writeln!(
         out,
-        "Status: codewhale dispatch --show {id}    Stop: codewhale dispatch --cancel {id}"
+        "Status: stui dispatch --show {id}    Stop: stui dispatch --cancel {id}"
     )?;
     Ok(())
 }
 
-/// `codewhale account agents work-launch`.
+/// `stui account agents work-launch`.
 pub(super) fn launch<T: CloudTransport, W: Write>(
     client: &CloudClient<'_, T>,
     out: &mut W,
@@ -1283,7 +1283,7 @@ pub(super) fn launch<T: CloudTransport, W: Write>(
     let operation_key = validate_operation_key(operation_key)?;
     let confirmation = confirmation.trim();
     if !valid_confirmation(confirmation) {
-        bail!("Confirmation must be the value printed by `codewhale account agents work-quote`");
+        bail!("Confirmation must be the value printed by `stui account agents work-quote`");
     }
     let mut target = load_launch_target(client, id)?;
     // A queued Work is checked against the Agent and Project as they are now.
@@ -1304,12 +1304,12 @@ pub(super) fn launch<T: CloudTransport, W: Write>(
     let refused = |err: anyhow::Error| -> anyhow::Error {
         if http_code(&err) == Some("boat_task_replay_expired") {
             return err.context(format!(
-                "The launch outcome is unknown and the provider's safe replay window expired. Run `codewhale account agents work-status {id}` and `work-result {id}`; operator reconciliation is required. Do not submit a new operation key or retry the provider allocation"
+                "The launch outcome is unknown and the provider's safe replay window expired. Run `stui account agents work-status {id}` and `work-result {id}`; operator reconciliation is required. Do not submit a new operation key or retry the provider allocation"
             ));
         }
         if outcome_unknown(&err) {
             return err.context(format!(
-                "The launch outcome is unknown, and a computer may already be running. Run `codewhale account agents work-status {id}` (and `work-cancel {id}` to stop it). To retry, re-run this exact command with the same --operation-key and --confirmation; it replays the launch and cannot start a second computer"
+                "The launch outcome is unknown, and a computer may already be running. Run `stui account agents work-status {id}` (and `work-cancel {id}` to stop it). To retry, re-run this exact command with the same --operation-key and --confirmation; it replays the launch and cannot start a second computer"
             ));
         }
         match http_code(&err) {
@@ -1335,7 +1335,7 @@ pub(super) fn launch<T: CloudTransport, W: Write>(
     }
     let reply = parse_reply(
         &response.body,
-        "The Codewhale service returned an unreadable launch reply",
+        "The Selfactor TUI service returned an unreadable launch reply",
     )
     .map_err(refused)?;
     // The service acted, so a reply without its `session` document is an
@@ -1343,7 +1343,7 @@ pub(super) fn launch<T: CloudTransport, W: Write>(
     let Some(session) = reply.get("session").filter(|value| value.is_object()) else {
         return Err(refused(
             CloudTransportError::new(
-                "The Codewhale service returned a launch reply without a session",
+                "The Selfactor TUI service returned a launch reply without a session",
                 std::io::Error::other("missing session"),
             )
             .into(),
@@ -1352,7 +1352,7 @@ pub(super) fn launch<T: CloudTransport, W: Write>(
     let Some(returned_run_id) = str_at(session, &["run", "id"]) else {
         return Err(refused(
             CloudTransportError::new(
-                "The Codewhale service returned a launch reply without a Work ID",
+                "The Selfactor TUI service returned a launch reply without a Work ID",
                 std::io::Error::other("missing Work ID"),
             )
             .into(),
@@ -1360,7 +1360,7 @@ pub(super) fn launch<T: CloudTransport, W: Write>(
     };
     if returned_run_id != id {
         bail!(
-            "The Codewhale service launched a different Work than requested. Run `codewhale account agents work-status {id}` before doing anything else"
+            "The Selfactor TUI service launched a different Work than requested. Run `stui account agents work-status {id}` before doing anything else"
         );
     }
     if let Some(previous) = recovery_from {
@@ -1410,7 +1410,7 @@ pub(super) fn launch<T: CloudTransport, W: Write>(
     if let Some(charged) =
         at(session, &["quote", "customerCreditsChargedUsd"]).and_then(Value::as_f64)
     {
-        writeln!(out, "Codewhale credits charged: {}", usd(charged))?;
+        writeln!(out, "Selfactor TUI credits charged: {}", usd(charged))?;
     }
     if let Some(attempt) = text_at(session, &["attempt", "status"]) {
         writeln!(out, "Attempt: {attempt}")?;
@@ -1421,12 +1421,12 @@ pub(super) fn launch<T: CloudTransport, W: Write>(
     writeln!(out, "Operation key: {operation_key}")?;
     writeln!(
         out,
-        "Follow it: codewhale account agents work-status {id}, then work-result {id}. Stop it: work-cancel {id}"
+        "Follow it: stui account agents work-status {id}, then work-result {id}. Stop it: work-cancel {id}"
     )?;
     Ok(())
 }
 
-/// `codewhale account github bind`.
+/// `stui account github bind`.
 pub(super) fn bind_github_repo<T: CloudTransport, W: Write>(
     client: &CloudClient<'_, T>,
     out: &mut W,
@@ -1447,7 +1447,7 @@ pub(super) fn bind_github_repo<T: CloudTransport, W: Write>(
         })
         .transpose()?;
     let listing: GitHubBindingListResponse = serde_json::from_value(client.github_bindings()?)
-        .context("The Codewhale service returned an invalid GitHub repository list")?;
+        .context("The Selfactor TUI service returned an invalid GitHub repository list")?;
     let usable = |status: &str| {
         !["error", "revoked", "suspended", "disabled"]
             .contains(&status.to_ascii_lowercase().as_str())
@@ -1470,7 +1470,7 @@ pub(super) fn bind_github_repo<T: CloudTransport, W: Write>(
         )?;
         writeln!(
             out,
-            "Create a Project: codewhale account projects create NAME --repo-binding-id {} --operation-key <new-key>",
+            "Create a Project: stui account projects create NAME --repo-binding-id {} --operation-key <new-key>",
             printable(&existing.id)
         )?;
         return Ok(());
@@ -1490,7 +1490,7 @@ pub(super) fn bind_github_repo<T: CloudTransport, W: Write>(
             match known.as_slice() {
                 [only] => (*only).to_string(),
                 [] => bail!(
-                    "No GitHub App installation is known for this account yet. Install the Codewhale GitHub App, then pass its numeric ID with --installation-id"
+                    "No GitHub App installation is known for this account yet. Install the Selfactor TUI GitHub App, then pass its numeric ID with --installation-id"
                 ),
                 many => bail!(
                     "This account has several GitHub App installations ({}); choose one with --installation-id",
@@ -1514,7 +1514,7 @@ pub(super) fn bind_github_repo<T: CloudTransport, W: Write>(
         .map_err(|err| {
             if outcome_unknown(&err) {
                 err.context(
-                    "The bind outcome is unknown. Run `codewhale account github bindings` to see whether it was saved; binding is safe to repeat",
+                    "The bind outcome is unknown. Run `stui account github bindings` to see whether it was saved; binding is safe to repeat",
                 )
             } else {
                 err
@@ -1522,33 +1522,33 @@ pub(super) fn bind_github_repo<T: CloudTransport, W: Write>(
         })?;
     if response.status == 404 {
         return Err(response_error(&response)).context(
-            "GitHub repository bindings are unavailable on this Codewhale API, or this repository is not reachable through that installation",
+            "GitHub repository bindings are unavailable on this Selfactor TUI API, or this repository is not reachable through that installation",
         );
     }
     if !matches!(response.status, 200 | 201) {
         let err = response_error(&response);
         return Err(if outcome_unknown(&err) {
             err.context(
-                "The bind outcome is unknown. Run `codewhale account github bindings` to see whether it was saved; binding is safe to repeat",
+                "The bind outcome is unknown. Run `stui account github bindings` to see whether it was saved; binding is safe to repeat",
             )
         } else {
             err
         });
     }
-    let reply = parse_reply(&response.body, "The Codewhale service returned an unreadable bind reply")
+    let reply = parse_reply(&response.body, "The Selfactor TUI service returned an unreadable bind reply")
         .map_err(|err| {
             err.context(
-                "The bind outcome is unknown. Run `codewhale account github bindings` to see whether it was saved",
+                "The bind outcome is unknown. Run `stui account github bindings` to see whether it was saved",
             )
         })?;
     let binding: AccountGitHubBinding =
         serde_json::from_value(reply.get("binding").cloned().unwrap_or(Value::Null))
-            .context("The Codewhale service returned an invalid GitHub repository binding")?;
+            .context("The Selfactor TUI service returned an invalid GitHub repository binding")?;
     if binding.provider != "github"
         || binding.id.is_empty()
         || !binding.repo.eq_ignore_ascii_case(&repo)
     {
-        bail!("The Codewhale service returned a binding for a different repository");
+        bail!("The Selfactor TUI service returned a binding for a different repository");
     }
     writeln!(
         out,
@@ -1559,7 +1559,7 @@ pub(super) fn bind_github_repo<T: CloudTransport, W: Write>(
     )?;
     writeln!(
         out,
-        "Create a Project: codewhale account projects create NAME --repo-binding-id {} --operation-key <new-key>",
+        "Create a Project: stui account projects create NAME --repo-binding-id {} --operation-key <new-key>",
         printable(&binding.id)
     )?;
     Ok(())

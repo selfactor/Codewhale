@@ -4,8 +4,8 @@
 //! tools can resolve and normalize reasoning effort without depending on
 //! presentation types.
 
-use codewhale_config::ProviderKind;
-use codewhale_models::reasoning_effort_tier::ReasoningEffortTier;
+use stui_config::ProviderKind;
+use stui_models::reasoning_effort_tier::ReasoningEffortTier;
 
 /// Reasoning-effort tier, mirrored across DeepSeek and Codex effort pickers.
 ///
@@ -119,7 +119,7 @@ impl ReasoningEffort {
     /// for its compatibility fallback, but a new CLI, settings, or tool input
     /// must reject an unknown value instead of quietly turning it into `max`.
     pub fn parse_strict(value: &str) -> Result<Self, String> {
-        let canonical = codewhale_config::settings_schema::canonical_reasoning_effort(value)?;
+        let canonical = stui_config::settings_schema::canonical_reasoning_effort(value)?;
         Ok([
             Self::Off,
             Self::Minimal,
@@ -257,17 +257,17 @@ impl ReasoningEffort {
         // the same vendor routes, so they ride the same two arms: without
         // them the generic Moonshot tail below silently inflates the
         // auto-selected Low onto High at dispatch time, not just in display.
-        if codewhale_runtime::config::is_exact_kimi_code_k3_route(provider, base_url, wire_model)
-            || codewhale_runtime::config::is_kimi_code_k31_route(provider, base_url, wire_model)
+        if stui_runtime::config::is_exact_kimi_code_k3_route(provider, base_url, wire_model)
+            || stui_runtime::config::is_kimi_code_k31_route(provider, base_url, wire_model)
         {
             return match normalized {
                 Self::Off => Self::Low,
                 other => other,
             };
         }
-        if codewhale_runtime::config::is_exact_direct_moonshot_k3_route(
+        if stui_runtime::config::is_exact_direct_moonshot_k3_route(
             provider, base_url, wire_model,
-        ) || codewhale_runtime::config::is_kimi_k31_on_direct_platform_route(
+        ) || stui_runtime::config::is_kimi_k31_on_direct_platform_route(
             provider, base_url, wire_model,
         ) {
             return match normalized {
@@ -292,7 +292,7 @@ impl ReasoningEffort {
                 Self::Ultra => Self::Max,
                 other => other,
             };
-            if codewhale_config::provider_base_url_is_official(provider, base_url)
+            if stui_config::provider_base_url_is_official(provider, base_url)
                 && let Some(offering) = crate::provider_lake::catalog_offering_for_route(
                     provider, identity, base_url, wire_model,
                 )
@@ -314,7 +314,7 @@ impl ReasoningEffort {
         }
         // Ollama's current OpenAI-compatible Chat Completions contract
         // documents the complete none/low/medium/high/max ladder. Keep every
-        // real tier distinct for normal turns; only Codewhale-only synonyms
+        // real tier distinct for normal turns; only Selfactor TUI-only synonyms
         // are folded onto the nearest documented spelling.
         if provider == ProviderKind::OllamaCloud {
             return match normalized {
@@ -324,7 +324,7 @@ impl ReasoningEffort {
             };
         }
         if provider == ProviderKind::Vllm
-            && let Some(tier) = codewhale_config::local_reasoning::local_reasoning_spec(wire_model)
+            && let Some(tier) = stui_config::local_reasoning::local_reasoning_spec(wire_model)
                 .and_then(|spec| spec.normalize(normalized.as_setting()))
         {
             return Self::from_setting(tier);
@@ -343,7 +343,7 @@ impl ReasoningEffort {
         {
             if normalized == Self::Off
                 && provider != ProviderKind::Custom
-                && !codewhale_config::provider_base_url_is_official(provider, base_url)
+                && !stui_config::provider_base_url_is_official(provider, base_url)
             {
                 return Self::Off;
             }
@@ -363,7 +363,7 @@ impl ReasoningEffort {
         provider: ProviderKind,
         base_url: &str,
         wire_model: &str,
-    ) -> Option<codewhale_config::catalog::CatalogOffering> {
+    ) -> Option<stui_config::catalog::CatalogOffering> {
         crate::provider_lake::catalog_offering_for_route(
             provider,
             provider.as_str(),
@@ -382,7 +382,7 @@ impl ReasoningEffort {
     }
 
     fn catalog_default_for_offering(
-        offering: &codewhale_config::catalog::CatalogOffering,
+        offering: &stui_config::catalog::CatalogOffering,
     ) -> Option<Self> {
         offering.reasoning_options.iter().find_map(|option| {
             option
@@ -406,7 +406,7 @@ impl ReasoningEffort {
     }
 
     pub fn catalog_effort_values_for_offering(
-        offering: &codewhale_config::catalog::CatalogOffering,
+        offering: &stui_config::catalog::CatalogOffering,
     ) -> Option<Vec<Self>> {
         let mut efforts = Vec::new();
         let mut has_toggle = false;

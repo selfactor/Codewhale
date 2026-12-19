@@ -35,7 +35,7 @@ export function buildSoftwareApplicationJsonLd(
     ...(publishedRelease?.version && publishedRelease.url ? { releaseNotes: publishedRelease.url } : {}),
     ...(publishedRelease?.version && publishedRelease.publishedAt ? { dateModified: publishedRelease.publishedAt } : {}),
     installUrl,
-    sameAs: [REPO_URL, "https://www.npmjs.com/package/codewhale", "https://crates.io/crates/codewhale-cli"],
+    sameAs: [REPO_URL, "https://www.npmjs.com/package/stui", "https://crates.io/crates/stui-cli"],
     license: `${REPO_URL}/blob/main/LICENSE`,
     codeRepository: REPO_URL,
     downloadUrl: desktop?.url ?? installUrl,

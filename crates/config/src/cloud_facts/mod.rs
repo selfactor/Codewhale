@@ -1,11 +1,11 @@
 //! Cloud facts (`facts/v1`): a signed, versioned, off-by-default overlay of
-//! facts CodeWhale wants to move faster than binary releases — model catalog
+//! facts Stui wants to move faster than binary releases — model catalog
 //! deltas, provider defaults, release truth, and one-line announcements.
 //!
 //! This module is **network-free and tokio-free**. It owns the payload types,
 //! the pinned trust anchors, envelope verification, version scoping, the
 //! process-wide overlay, and the catalog patch semantics. Fetching and the
-//! disk cache live in the `codewhale-cloud-facts` crate; the TUI wires both.
+//! disk cache live in the `stui-cloud-facts` crate; the TUI wires both.
 //!
 //! Invariants:
 //! - Bundled facts are the floor. Off / unreachable / rejected / inapplicable

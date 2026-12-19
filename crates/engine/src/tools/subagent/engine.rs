@@ -62,7 +62,7 @@ impl ChildAccountingProjection {
         let record = record.clone();
         #[cfg(any(test, feature = "test-support"))]
         let origin = crate::cost_status::test_cost_scope_id();
-        codewhale_runtime::runtime_control::owner_work(move || {
+        stui_runtime::runtime_control::owner_work(move || {
             #[cfg(any(test, feature = "test-support"))]
             let _origin = crate::cost_status::bind_test_cost_scope(origin);
             accounting.publish(&record).map_err(anyhow::Error::from)
@@ -78,7 +78,7 @@ impl ChildAccountingProjection {
         let manager = self.manager.clone();
         let owner = self.owner.clone();
         let record = record.clone();
-        codewhale_runtime::runtime_control::owner_work(move || {
+        stui_runtime::runtime_control::owner_work(move || {
             let mut manager = manager.blocking_write();
             manager.record_worker_source(&owner, &record)?;
             Ok(())
@@ -112,7 +112,7 @@ impl ChildAccountingProjection {
 
 #[derive(Clone)]
 pub struct ChildAuthority {
-    pub grant: codewhale_agent_contract::worker_profile::ChildGrant,
+    pub grant: stui_agent_contract::worker_profile::ChildGrant,
     pub(super) disallowed_tools: Vec<String>,
     pub(super) accept_edits: bool,
     pub agent_type: FleetRole,
@@ -146,7 +146,7 @@ impl ChildAuthority {
         let parent_shell = if !runtime
             .context
             .features
-            .enabled(codewhale_runtime::features::Feature::ShellTool)
+            .enabled(stui_runtime::features::Feature::ShellTool)
             || tool_denied(Some(&runtime.context.disallowed_tools), "bash")
         {
             ShellPolicy::None
@@ -156,7 +156,7 @@ impl ChildAuthority {
         let mut effective = runtime.worker_profile.clone();
         effective.shell = effective.shell.min_with(parent_shell);
         let scope = intersect_explicit_tool_scope(&effective.tools, explicit_allowed_tools);
-        let grant = codewhale_agent_contract::worker_profile::ChildGrant::resolve(
+        let grant = stui_agent_contract::worker_profile::ChildGrant::resolve(
             &agent_type,
             &effective,
             scope,
@@ -324,7 +324,7 @@ impl ChildAuthority {
             )));
         }
         let action = input.get("action").and_then(Value::as_str);
-        if self.grant.surface == codewhale_agent_contract::worker_profile::ToolSurface::Evidence
+        if self.grant.surface == stui_agent_contract::worker_profile::ToolSurface::Evidence
             && name == "Web"
             && !matches!(action, Some("search" | "fetch"))
         {
@@ -430,7 +430,7 @@ impl ChildAuthority {
                             "[shell.readonly.command] Tool {name} input did not match the bounded read-only shell grammar for Fleet role `{role}`. {guidance}",
                             role = self.agent_type.as_str(),
                             guidance =
-                                codewhale_execpolicy::command_safety::readonly_command_help()
+                                stui_execpolicy::command_safety::readonly_command_help()
                         ),
                     },
                 ));
@@ -476,7 +476,7 @@ impl ChildAuthority {
         input: &Value,
     ) -> Result<Vec<String>> {
         self.validate(registry, name, input)?;
-        let canonical = codewhale_execpolicy::canonical_action::canonical_action_alias(name, input);
+        let canonical = stui_execpolicy::canonical_action::canonical_action_alias(name, input);
         let scope_aware_write = matches!(
             canonical,
             "write" | "edit" | "write_file" | "edit_file" | "apply_patch" | "fim_edit"
@@ -491,7 +491,7 @@ impl ChildAuthority {
             }
             let held = self.coordination_manager.clone().read_owned().await;
             let owner = self.owner_agent_id.clone();
-            codewhale_runtime::runtime_control::owner_work(move || {
+            stui_runtime::runtime_control::owner_work(move || {
                 held.validate_write_scope(&owner, &paths)
                     .map_err(anyhow::Error::msg)
             })
@@ -529,7 +529,7 @@ impl ChildAuthority {
             let held = self.coordination_manager.clone().read_owned().await;
             let owner = self.owner_agent_id.clone();
             let (blocking_peers, same_worktree) =
-                codewhale_runtime::runtime_control::owner_work(move || {
+                stui_runtime::runtime_control::owner_work(move || {
                     // A peer-free checkout still requires the exact held origin.
                     // The file/root checks stay on the bounded owner worker.
                     if let Some(claim) = held.shared_write_claim(&owner) {
@@ -578,7 +578,7 @@ impl ChildAuthority {
         {
             let held = self.coordination_manager.clone().read_owned().await;
             let owner = self.owner_agent_id.clone();
-            let blocking_peers = codewhale_runtime::runtime_control::owner_work(move || {
+            let blocking_peers = stui_runtime::runtime_control::owner_work(move || {
                 Ok(held.live_peer_same_worktree_claim_owners(&owner))
             })
             .await
@@ -629,7 +629,7 @@ impl ChildAuthority {
             .is_some_and(|spec| match spec.approval_requirement_for(input) {
                 ApprovalRequirement::Auto => true,
                 ApprovalRequirement::Suggest => {
-                    self.grant.files == codewhale_agent_contract::worker_profile::FileGrant::Write
+                    self.grant.files == stui_agent_contract::worker_profile::FileGrant::Write
                         && (self.accept_edits
                             || Self::role_can_delegate_writes(&self.agent_type)
                             || self.workspace_write_carve_out_permits(registry, name, input))
@@ -652,7 +652,7 @@ impl ChildAuthority {
         // This is a bounded convenience for write-capable children, not an
         // authority escalation: every target must resolve inside the workspace
         // and still pass sensitive-path, repository-law, and claim checks.
-        if self.grant.files != codewhale_agent_contract::worker_profile::FileGrant::Write {
+        if self.grant.files != stui_agent_contract::worker_profile::FileGrant::Write {
             return false;
         }
         crate::core::authority::paths_within_workspace_write_carve_out(
@@ -694,7 +694,7 @@ impl ChildAuthority {
             ) {
                 ApprovalRequirement::Auto => true,
                 ApprovalRequirement::Suggest => {
-                    self.grant.files == codewhale_agent_contract::worker_profile::FileGrant::Write
+                    self.grant.files == stui_agent_contract::worker_profile::FileGrant::Write
                 }
                 ApprovalRequirement::Required => {
                     // An outbound read needs approval because its payload can
@@ -731,7 +731,7 @@ impl ChildAuthority {
                     // `Verify` holds process-start authority for the bounded
                     // verification surface; the envelope below still refuses
                     // its ExecutesCode/WritesFiles calls by capability.
-                    self.grant.shell >= codewhale_agent_contract::worker_profile::ShellGrant::Verify
+                    self.grant.shell >= stui_agent_contract::worker_profile::ShellGrant::Verify
                 }
             },
             None => true,
@@ -747,7 +747,7 @@ impl ChildAuthority {
 
     pub fn allows_bounded_readonly_bash(&self, name: &str) -> bool {
         name == "bash"
-            && self.grant.shell == codewhale_agent_contract::worker_profile::ShellGrant::Inspect
+            && self.grant.shell == stui_agent_contract::worker_profile::ShellGrant::Inspect
     }
 
     pub fn legacy_action_alias(family: &str, action: &str) -> Option<&'static str> {
@@ -803,7 +803,7 @@ impl ChildAuthority {
     }
 
     pub(crate) fn can_collect_background_tests(&self) -> bool {
-        use codewhale_agent_contract::worker_profile::{ShellGrant, ToolSurface};
+        use stui_agent_contract::worker_profile::{ShellGrant, ToolSurface};
         self.grant.shell == ShellGrant::Full
             && self.grant.surface != ToolSurface::Evidence
             && self.is_tool_allowed("task_shell_wait")
@@ -817,14 +817,14 @@ impl ChildAuthority {
         }
         // Core's virtual search returns this child's filtered catalog; it is
         // not a registered process tool. Scope and deny checks still follow.
-        let evidence_tool = codewhale_tools::names::is_tool_search_tool(name)
+        let evidence_tool = stui_tools::names::is_tool_search_tool(name)
             || crate::tools::registry::readonly_evidence_tool_name(name)
             || registry
                 .get(name)
                 .is_some_and(|tool| crate::tools::registry::readonly_evidence_tool(tool.as_ref()));
         // The Evidence surface admits only the hardened evidence tools and
         // `agent` (delegation).
-        if self.grant.surface == codewhale_agent_contract::worker_profile::ToolSurface::Evidence
+        if self.grant.surface == stui_agent_contract::worker_profile::ToolSurface::Evidence
             && lower != "agent"
             && !evidence_tool
             && !registry
@@ -845,7 +845,7 @@ impl ChildAuthority {
             || lower.starts_with("terminal/")
             || lower.starts_with("terminal_");
         raw_shell
-            && self.grant.shell < codewhale_agent_contract::worker_profile::ShellGrant::Full
+            && self.grant.shell < stui_agent_contract::worker_profile::ShellGrant::Full
             && !self.allows_bounded_readonly_bash(name)
     }
 
@@ -854,11 +854,11 @@ impl ChildAuthority {
     }
 
     pub fn write_is_denied(&self) -> bool {
-        self.grant.files != codewhale_agent_contract::worker_profile::FileGrant::Write
+        self.grant.files != stui_agent_contract::worker_profile::FileGrant::Write
     }
 
     pub fn shell_is_denied(&self) -> bool {
-        self.grant.shell < codewhale_agent_contract::worker_profile::ShellGrant::Verify
+        self.grant.shell < stui_agent_contract::worker_profile::ShellGrant::Verify
     }
 
     pub fn execution_envelope(&self) -> crate::tools::execution_envelope::ExecutionEnvelope {
@@ -866,7 +866,7 @@ impl ChildAuthority {
         // dispatch derive it from the same fields, never from a deny-list
         // sentinel or a role re-mapping that could disagree with them.
         crate::tools::execution_envelope::ExecutionEnvelope {
-            write: self.grant.files == codewhale_agent_contract::worker_profile::FileGrant::Write,
+            write: self.grant.files == stui_agent_contract::worker_profile::FileGrant::Write,
             network: self.grant.network,
             shell: !self.shell_is_denied(),
         }
@@ -901,7 +901,7 @@ impl ChildAuthority {
             "read_board" | "post_board" | "wait_board" => self.runtime.fleet_coordination,
             "status" | "roster" => self.grant.spawn || self.runtime.fleet_coordination,
             "claim" | "release" => {
-                self.grant.files == codewhale_agent_contract::worker_profile::FileGrant::Write
+                self.grant.files == stui_agent_contract::worker_profile::FileGrant::Write
                     && !self.is_tool_denied("agents/coordinate")
             }
             _ => self.grant.spawn,
@@ -912,7 +912,7 @@ impl ChildAuthority {
         // Visibility and dispatch consult the same capability guard. These
         // representative calls let a read-only bash schema survive catalog
         // shaping without treating an empty input as arbitrary shell authority.
-        if self.grant.shell != codewhale_agent_contract::worker_profile::ShellGrant::Inspect {
+        if self.grant.shell != stui_agent_contract::worker_profile::ShellGrant::Inspect {
             return None;
         }
         match name {
@@ -922,7 +922,7 @@ impl ChildAuthority {
     }
 
     pub fn can_admit_any_mcp_tool(&self) -> bool {
-        (self.grant.surface != codewhale_agent_contract::worker_profile::ToolSurface::Evidence
+        (self.grant.surface != stui_agent_contract::worker_profile::ToolSurface::Evidence
             || self.grant.scope.as_ref().is_some_and(|scope| {
                 scope
                     .iter()
@@ -1026,7 +1026,7 @@ impl ChildAuthority {
 
         for tool in &mut tools {
             if tool.name == "bash"
-                && self.grant.shell == codewhale_agent_contract::worker_profile::ShellGrant::Inspect
+                && self.grant.shell == stui_agent_contract::worker_profile::ShellGrant::Inspect
             {
                 crate::tools::shell::strip_readonly_bash_schema_properties(&mut tool.input_schema);
             }
@@ -1050,7 +1050,7 @@ impl ChildAuthority {
                     return false;
                 };
                 let evidence_action = self.grant.surface
-                    != codewhale_agent_contract::worker_profile::ToolSurface::Evidence
+                    != stui_agent_contract::worker_profile::ToolSurface::Evidence
                     || tool.name != "Web"
                     || matches!(action, "search" | "fetch");
                 let mut representative = self
@@ -1113,7 +1113,7 @@ pub struct ChildJob {
     activation_provider_stop: std::sync::Mutex<Option<String>>,
     activation_admission_index: std::sync::Mutex<Option<usize>>,
     activation_terminal_stop:
-        std::sync::Mutex<codewhale_agent_contract::worker_profile::ChildActivationStopReason>,
+        std::sync::Mutex<stui_agent_contract::worker_profile::ChildActivationStopReason>,
 }
 impl ChildJob {
     pub async fn admitted(
@@ -1151,7 +1151,7 @@ impl ChildJob {
             activation_provider_stop: std::sync::Mutex::new(None),
             activation_admission_index: std::sync::Mutex::new(None),
             activation_terminal_stop: std::sync::Mutex::new(
-                codewhale_agent_contract::worker_profile::ChildActivationStopReason::Error,
+                stui_agent_contract::worker_profile::ChildActivationStopReason::Error,
             ),
         }))
     }
@@ -1184,7 +1184,7 @@ impl ChildJob {
             .checked_sub(1)
             .ok_or_else(|| anyhow!("child initial input was not appended"))?;
         anyhow::ensure!(
-            messages[message_index].role == codewhale_models::Role::User,
+            messages[message_index].role == stui_models::Role::User,
             "child initial input is not a user message"
         );
         self.project(messages, self.steps()).await?;
@@ -1203,7 +1203,7 @@ impl ChildJob {
         super::record_child_admission(
             &self.authority.runtime.manager,
             &activation.identity,
-            codewhale_agent_contract::worker_profile::ChildInitialAdmission {
+            stui_agent_contract::worker_profile::ChildInitialAdmission {
                 submission_id: submission_id.to_owned(),
                 turn_id: turn_id.to_owned(),
                 message_index,
@@ -1409,7 +1409,7 @@ impl ChildJob {
         status: crate::core::events::TurnOutcomeStatus,
         cancelled: bool,
     ) {
-        use codewhale_agent_contract::worker_profile::ChildActivationStopReason as Stop;
+        use stui_agent_contract::worker_profile::ChildActivationStopReason as Stop;
         let provider = self
             .activation_provider_stop
             .lock()
@@ -1422,7 +1422,7 @@ impl ChildJob {
             Stop::Refusal
         } else if status == crate::core::events::TurnOutcomeStatus::Completed {
             Stop::Completed
-        } else if codewhale_models::is_output_limit_stop_reason(provider.as_deref()) {
+        } else if stui_models::is_output_limit_stop_reason(provider.as_deref()) {
             Stop::MaxTokens
         } else {
             Stop::Error
@@ -1437,7 +1437,7 @@ impl ChildJob {
         &self,
         admission: usize,
         streamed_text: String,
-    ) -> Result<Option<codewhale_agent_contract::worker_profile::ChildActivationOutput>> {
+    ) -> Result<Option<stui_agent_contract::worker_profile::ChildActivationOutput>> {
         let artifact = self.artifact.clone();
         let owner_agent_id = self.authority.owner_agent_id.clone();
         tokio::task::spawn_blocking(move || {
@@ -1457,15 +1457,15 @@ impl ChildJob {
                     .find(|(_, message)| {
                         matches!(
                             message.role,
-                            codewhale_models::Role::Assistant
-                                | codewhale_models::Role::InterruptedAssistant
+                            stui_models::Role::Assistant
+                                | stui_models::Role::InterruptedAssistant
                         ) && !message.content.is_empty()
                     });
             let selected = if let Some((index, message)) = selected {
                 Some((index, message.content.clone()))
             } else if !streamed_text.is_empty() {
                 let message = Message {
-                    role: codewhale_models::Role::InterruptedAssistant,
+                    role: stui_models::Role::InterruptedAssistant,
                     content: vec![ContentBlock::Text {
                         text: streamed_text,
                         cache_control: None,
@@ -1478,10 +1478,10 @@ impl ChildJob {
                 None
             };
             selected
-                .map(|(index, content)| -> Result<codewhale_agent_contract::worker_profile::ChildActivationOutput> {
+                .map(|(index, content)| -> Result<stui_agent_contract::worker_profile::ChildActivationOutput> {
                     use sha2::Digest as _;
                     Ok(
-                        codewhale_agent_contract::worker_profile::ChildActivationOutput {
+                        stui_agent_contract::worker_profile::ChildActivationOutput {
                             transcript_message_index: index,
                             content_sha256: sha2::Sha256::digest(serde_json::to_vec(&content)?)
                                 .iter()
@@ -2060,7 +2060,7 @@ pub(super) async fn run_child_agent(
     let config = crate::core::engine::EngineConfig {
         workspace: runtime.context.workspace.clone(),
         model: runtime.model.clone(),
-        max_steps: codewhale_runtime::turn_budget::resolve_max_model_steps(Some(max_steps)),
+        max_steps: stui_runtime::turn_budget::resolve_max_model_steps(Some(max_steps)),
         compaction: runtime.compaction.clone(),
         subagent_api_timeout: runtime.step_api_timeout,
         stream_retry_limits: api.stream_retry_limits(),
@@ -2494,18 +2494,18 @@ async fn prepare_child_membership(
     Option<crate::extension_host::HostAttachment>,
 )> {
     let mut scoped_runtime = runtime.clone();
-    let extension_host = if codewhale_plugins::activation::extension_host_policy_enabled() {
+    let extension_host = if stui_plugins::activation::extension_host_policy_enabled() {
         if let Some(plugins) = runtime.context.plugin_registry.as_ref() {
             let selected = if let Some(preset) = assignment.native_preset.as_ref() {
                 let plugins = Arc::clone(plugins);
                 let preset = preset.clone();
-                let policy = codewhale_plugins::activation::extension_host_policy_enabled();
+                let policy = stui_plugins::activation::extension_host_policy_enabled();
                 #[cfg(any(test, feature = "test-support"))]
                 let env_scope = crate::test_support::env_scope_ticket();
                 tokio::task::spawn_blocking(move || {
                     #[cfg(any(test, feature = "test-support"))]
                     let _env_scope = crate::test_support::join_env_scope(env_scope);
-                    let _policy = codewhale_plugins::activation::PolicyScope::propagate(policy);
+                    let _policy = stui_plugins::activation::PolicyScope::propagate(policy);
                     plugins.with_native_preset(preset)
                 })
                 .await
@@ -2588,7 +2588,7 @@ impl ChildRequestRetries {
             error.downcast_ref::<LlmError>()
             && (matches!(error, LlmError::QuotaWindow { .. })
                 || error.suggested_retry_delay().is_some_and(|delay| {
-                    delay > codewhale_runtime::retry_status::MAX_PROVIDER_PAUSE
+                    delay > stui_runtime::retry_status::MAX_PROVIDER_PAUSE
                 }))
         {
             return Some(ChildRequestRecovery::Interrupted {
@@ -2784,13 +2784,13 @@ mod owner_origin_tests {
         let selected = root.join("selected");
         fs::create_dir_all(original.join("src")).unwrap();
         fs::create_dir_all(selected.join("src")).unwrap();
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", root.join("home"));
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", root.join("home"));
         let manager = new_shared_subagent_manager(original.clone(), 2);
         {
             let mut held = manager.write().await;
             for lexical in [&original, &selected] {
                 let (canonical, file) =
-                    codewhale_util::workspace_dir::open_workspace_directory(lexical).unwrap();
+                    stui_util::workspace_dir::open_workspace_directory(lexical).unwrap();
                 held.admit_coordination_workspace(lexical.clone(), canonical, Arc::new(file))
                     .unwrap();
             }
@@ -2857,7 +2857,7 @@ mod owner_origin_tests {
         let _environment = crate::test_support::lock_test_env();
         let tmp = tempfile::tempdir().unwrap();
         let _home =
-            crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", tmp.path().join("home"));
+            crate::test_support::EnvVarGuard::set("STUI_HOME", tmp.path().join("home"));
         let mut runtime = super::super::tests::stub_runtime();
         runtime.manager = new_shared_subagent_manager(tmp.path().to_path_buf(), 2);
         runtime.context = ToolContext::new(tmp.path().to_path_buf());
@@ -2938,7 +2938,7 @@ mod owner_origin_tests {
                 .unwrap()
                 .append_messages(
                     &[Message {
-                        role: codewhale_models::Role::User,
+                        role: stui_models::Role::User,
                         content: vec![ContentBlock::Text {
                             text: "hello".into(),
                             cache_control: None,
@@ -3012,7 +3012,7 @@ mod owner_origin_tests {
         .await
         .unwrap();
         let messages = vec![Message {
-            role: codewhale_models::Role::User,
+            role: stui_models::Role::User,
             content: vec![ContentBlock::Text {
                 text: "work".into(),
                 cache_control: None,

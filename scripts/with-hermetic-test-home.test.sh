@@ -8,17 +8,17 @@ fixture=$(mktemp -d "${TMPDIR:-/tmp}/hermetic-home-proof.XXXXXX")
 trap 'rm -rf -- "$fixture"' EXIT
 
 mkdir -p "$fixture/bin" "$fixture/toolchain" "$fixture/tmp with spaces"
-mkdir -p "$fixture/outer/home/.codewhale/fleets" "$fixture/cargo" "$fixture/rustup"
-printf '%s\n' 'My fleet' > "$fixture/outer/home/.codewhale/fleets/selected"
-printf '%s\n' '[invalid fixture' > "$fixture/outer/home/.codewhale/fleets/my-fleet.toml"
+mkdir -p "$fixture/outer/home/.stui/fleets" "$fixture/cargo" "$fixture/rustup"
+printf '%s\n' 'My fleet' > "$fixture/outer/home/.stui/fleets/selected"
+printf '%s\n' '[invalid fixture' > "$fixture/outer/home/.stui/fleets/my-fleet.toml"
 printf '%s\n' '#!/bin/sh' 'printf "%s\n" "$TEST_TOOLCHAIN/rustc"' > "$fixture/bin/rustup"
 chmod +x "$fixture/bin/rustup"
 fixture_stack=20971520
 
 run_fixture() {
   env -i HOME="$fixture/outer/home" \
-    CODEWHALE_HOME="$fixture/outer/home/.codewhale" \
-    CODEWHALE_CONFIG_PATH="$fixture/outer/poison.toml" \
+    STUI_HOME="$fixture/outer/home/.stui" \
+    STUI_CONFIG_PATH="$fixture/outer/poison.toml" \
     DEEPSEEK_CONFIG_PATH="$fixture/outer/legacy-poison.toml" \
     DEEPSEEK_HOME="$fixture/outer/legacy-home" \
     CODEX_HOME="$fixture/outer/codex" \
@@ -27,7 +27,7 @@ run_fixture() {
     CARGO_HOME="$fixture/cargo" RUSTUP_HOME="$fixture/rustup" \
     TEST_FIXTURE="$fixture" TEST_TOOLCHAIN="$fixture/toolchain" \
     TMPDIR="$fixture/tmp with spaces//" \
-    CODEWHALE_DEV_CACHE_QUIET=1 CODEWHALE_SCCACHE=0 \
+    STUI_DEV_CACHE_QUIET=1 STUI_SCCACHE=0 \
     PATH="$fixture/bin:/usr/bin:/bin" "$@"
 }
 
@@ -38,16 +38,16 @@ run_isolated() {
 run_isolated sh -c '
   set -eu
   test "$HOME" != "$1/outer/home"
-  case "$HOME" in "$1/tmp with spaces"/codewhale-test-home.*/home) ;; *) exit 1 ;; esac
+  case "$HOME" in "$1/tmp with spaces"/stui-test-home.*/home) ;; *) exit 1 ;; esac
   test "$USERPROFILE" = "$HOME"
-  test -d "$HOME/.codewhale"
+  test -d "$HOME/.stui"
   test -d "$HOME/AppData/Roaming"
   test -d "$HOME/AppData/Local"
   test "$APPDATA" = "$HOME/AppData/Roaming"
   test "$LOCALAPPDATA" = "$HOME/AppData/Local"
-  test ! -e "$HOME/.codewhale/fleets/selected"
-  test -z "${CODEWHALE_HOME+x}"
-  test -z "${CODEWHALE_CONFIG_PATH+x}"
+  test ! -e "$HOME/.stui/fleets/selected"
+  test -z "${STUI_HOME+x}"
+  test -z "${STUI_CONFIG_PATH+x}"
   test -z "${DEEPSEEK_CONFIG_PATH+x}"
   test -z "${DEEPSEEK_HOME+x}"
   test "$CODEX_HOME" != "$1/outer/codex"
@@ -63,8 +63,8 @@ run_isolated sh -c '
 ' sh "$fixture" 'one argument $(not run)'
 child_home=$(cat "$fixture/child-home")
 test ! -d "${child_home%/*}"
-test "$(cat "$fixture/outer/home/.codewhale/fleets/selected")" = 'My fleet'
-test "$(cat "$fixture/outer/home/.codewhale/fleets/my-fleet.toml")" = '[invalid fixture'
+test "$(cat "$fixture/outer/home/.stui/fleets/selected")" = 'My fleet'
+test "$(cat "$fixture/outer/home/.stui/fleets/my-fleet.toml")" = '[invalid fixture'
 printf '%s\n' 'ok 1 - isolated homes, credentials, argv, toolchain and outer state'
 
 status=0
@@ -73,7 +73,7 @@ run_isolated sh -c 'set -e; test "$RUST_MIN_STACK" = 16777216; printf "%s\n" "$H
 test "$status" -eq 37
 child_home=$(cat "$fixture/failing-home")
 test ! -d "${child_home%/*}"
-test -f "$fixture/outer/home/.codewhale/fleets/selected"
+test -f "$fixture/outer/home/.stui/fleets/selected"
 printf '%s\n' 'ok 2 - child failure status and owned-home cleanup'
 
 status=0
@@ -100,17 +100,17 @@ test "$APPDATA" = "$HOME/AppData/Roaming"
 test "$LOCALAPPDATA" = "$HOME/AppData/Local"
 test -d "$APPDATA"
 test -d "$LOCALAPPDATA"
-test ! -e "$HOME/.codewhale/fleets/selected"
-test -z "${CODEWHALE_HOME+x}"
-test -z "${CODEWHALE_CONFIG_PATH+x}"
+test ! -e "$HOME/.stui/fleets/selected"
+test -z "${STUI_HOME+x}"
+test -z "${STUI_CONFIG_PATH+x}"
 test -z "${DEEPSEEK_CONFIG_PATH+x}"
 test -z "${DEEPSEEK_HOME+x}"
 test -z "$OPENAI_API_KEY"
 test "$CARGO_HOME" = "$TEST_FIXTURE/cargo"
 test "$RUSTUP_HOME" = "$TEST_FIXTURE/rustup"
 test "$RUST_MIN_STACK" = 16777216
-test "$CARGO_BUILD_BUILD_DIR" = "$TEST_FIXTURE/outer/home/.cache/codewhale/build/{workspace-path-hash}"
-test "$CARGO_BUILD_BUILD_DIR" = "$CODEWHALE_CACHE_ROOT/build/{workspace-path-hash}"
+test "$CARGO_BUILD_BUILD_DIR" = "$TEST_FIXTURE/outer/home/.cache/stui/build/{workspace-path-hash}"
+test "$CARGO_BUILD_BUILD_DIR" = "$STUI_CACHE_ROOT/build/{workspace-path-hash}"
 printf '%s\n' "$HOME" > "$TEST_FIXTURE/dev-home"
 printf '%s\n' "$@" > "$TEST_FIXTURE/dev-argv"
 printf '%s\n' "$@" >> "$TEST_FIXTURE/dev-argv-log"
@@ -131,37 +131,37 @@ count=3
 for runner in 0 1; do
   for area in config tui-integration; do
     : > "$fixture/dev-argv-log"
-    run_fixture env CODEWHALE_DEV_NEXTEST="$runner" \
+    run_fixture env STUI_DEV_NEXTEST="$runner" \
       "$repo_root/scripts/dev-test.sh" "$area" 'one argument $(not run)' > "$fixture/dev-output"
     if [ "$runner" -eq 1 ] && command -v python3 >/dev/null 2>&1; then
       {
         printf '%s\n' nextest run \
           --cargo-metadata '<tmp>/cw-nextest/cargo-metadata.json' \
           --binaries-metadata '<tmp>/cw-nextest/binaries-metadata.json' \
-          --config "build.build-dir = \"$fixture/outer/home/.cache/codewhale/build/{workspace-path-hash}\"" \
+          --config "build.build-dir = \"$fixture/outer/home/.cache/stui/build/{workspace-path-hash}\"" \
           'one argument $(not run)'
       } > "$fixture/expected-argv"
       sed 's|^.*/cw-nextest-[^/]*/|<tmp>/cw-nextest/|' "$fixture/dev-argv" > "$fixture/dev-argv-norm"
       cmp "$fixture/expected-argv" "$fixture/dev-argv-norm"
       grep -Fx -- '--locked' "$fixture/dev-argv-log" >/dev/null
       if [ "$area" = config ]; then
-        grep -Fx -- 'codewhale-config' "$fixture/dev-argv-log" >/dev/null
+        grep -Fx -- 'stui-config' "$fixture/dev-argv-log" >/dev/null
         grep -Fx -- '--lib' "$fixture/dev-argv-log" >/dev/null
       else
-        grep -Fx -- 'codewhale-tui' "$fixture/dev-argv-log" >/dev/null
+        grep -Fx -- 'stui-tui' "$fixture/dev-argv-log" >/dev/null
         grep -Fx -- 'integration' "$fixture/dev-argv-log" >/dev/null
       fi
     else
       {
         if [ "$runner" -eq 1 ]; then
-          printf '%s\n' nextest run --config "build.build-dir = \"$fixture/outer/home/.cache/codewhale/build/{workspace-path-hash}\""
+          printf '%s\n' nextest run --config "build.build-dir = \"$fixture/outer/home/.cache/stui/build/{workspace-path-hash}\""
         else
-          printf '%s\n' --config "build.build-dir = \"$fixture/outer/home/.cache/codewhale/build/{workspace-path-hash}\"" test
+          printf '%s\n' --config "build.build-dir = \"$fixture/outer/home/.cache/stui/build/{workspace-path-hash}\"" test
         fi
         if [ "$area" = config ]; then
-          printf '%s\n' -p codewhale-config --lib
+          printf '%s\n' -p stui-config --lib
         else
-          printf '%s\n' -p codewhale-tui --test integration
+          printf '%s\n' -p stui-tui --test integration
         fi
         printf '%s\n' --locked 'one argument $(not run)'
       } > "$fixture/expected-argv"
@@ -169,19 +169,19 @@ for runner in 0 1; do
     fi
     child_home=$(cat "$fixture/dev-home")
     test ! -d "${child_home%/*}"
-    test -d "$fixture/outer/home/.cache/codewhale/build"
+    test -d "$fixture/outer/home/.cache/stui/build"
     count=$((count + 1))
     printf 'ok %s - dev-test runner=%s area=%s isolates config and preserves persistent cache and argv\n' "$count" "$runner" "$area"
   done
 done
 
 status=0
-run_fixture env CODEWHALE_DEV_NEXTEST=0 TEST_CARGO_STATUS=37 \
+run_fixture env STUI_DEV_NEXTEST=0 TEST_CARGO_STATUS=37 \
   "$repo_root/scripts/dev-test.sh" config > "$fixture/dev-output" || status=$?
 test "$status" -eq 37
 child_home=$(cat "$fixture/dev-home")
 test ! -d "${child_home%/*}"
-test "$(cat "$fixture/outer/home/.codewhale/fleets/selected")" = 'My fleet'
+test "$(cat "$fixture/outer/home/.stui/fleets/selected")" = 'My fleet'
 printf '%s\n' 'ok 8 - dev-test preserves failure status and cleans only its temporary home'
 
 # Exercise Windows cygpath path normalization, backslash toolchain resolution,
@@ -222,7 +222,7 @@ run_win_fixture "$repo_root/scripts/with-hermetic-test-home.sh" sh -c '
   test "$LOCALAPPDATA" = "$HOME/AppData/Local"
   test -d "$HOME/AppData/Roaming"
   test -d "$HOME/AppData/Local"
-  test -d "$HOME/.codewhale"
+  test -d "$HOME/.stui"
   test "$APPDATA" != "$1/outer/home/AppData/Roaming"
   test "$LOCALAPPDATA" != "$1/outer/home/AppData/Local"
   # Verify toolchain_bin stripped the backslash executable properly
@@ -243,13 +243,13 @@ printf '%s\n' 'ok 9 - cygpath path normalization, backslash toolchain resolution
 # nothing, which has been mistaken for a pass here before. With an explicit
 # filter and no `test result:` line, dev-test.sh must refuse that green.
 status=0
-run_fixture env CODEWHALE_DEV_NEXTEST=0 TEST_CARGO_SILENT=1 \
+run_fixture env STUI_DEV_NEXTEST=0 TEST_CARGO_SILENT=1 \
   "$repo_root/scripts/dev-test.sh" config 'filter $(matching nothing)' \
   > "$fixture/dev-output" 2>&1 || status=$?
 test "$status" -ne 0
 grep -q 'refusing green' "$fixture/dev-output"
 # nextest fails loud on an empty selection, so the guard must not wrap it.
-run_fixture env CODEWHALE_DEV_NEXTEST=1 TEST_CARGO_SILENT=1 \
+run_fixture env STUI_DEV_NEXTEST=1 TEST_CARGO_SILENT=1 \
   "$repo_root/scripts/dev-test.sh" config 'filter $(matching nothing)' \
   > "$fixture/dev-output" 2>&1
 printf '%s\n' 'ok 10 - a filtered libtest run with no test result refuses green'
@@ -263,10 +263,10 @@ do
     */cucumber|*/cucumber/) harness=cucumber ;;
     *) harness=integration ;;
   esac
-  run_fixture env CODEWHALE_DEV_NEXTEST=0 \
+  run_fixture env STUI_DEV_NEXTEST=0 \
     "$repo_root/scripts/dev-test.sh" "$test_dir" > "$fixture/dev-output"
-  printf '%s\n' --config "build.build-dir = \"$fixture/outer/home/.cache/codewhale/build/{workspace-path-hash}\"" \
-    test -p codewhale-tui --test "$harness" --locked > "$fixture/expected-argv"
+  printf '%s\n' --config "build.build-dir = \"$fixture/outer/home/.cache/stui/build/{workspace-path-hash}\"" \
+    test -p stui-tui --test "$harness" --locked > "$fixture/expected-argv"
   cmp "$fixture/expected-argv" "$fixture/dev-argv"
 done
 printf '%s\n' 'ok 11 - dev-test runs the full harness for TUI test directories'
@@ -274,10 +274,10 @@ printf '%s\n' 'ok 11 - dev-test runs the full harness for TUI test directories'
 (
   cd "$fixture"
   for test_path in crates/command-contract/src/elapsed.rs crates/tui/tests/cucumber/; do
-    run_fixture env CODEWHALE_DEV_NEXTEST=0 \
+    run_fixture env STUI_DEV_NEXTEST=0 \
       "$repo_root/scripts/dev-test.sh" "$test_path" > "$fixture/dev-output"
     cp "$fixture/dev-argv" "$fixture/relative-argv"
-    run_fixture env CODEWHALE_DEV_NEXTEST=0 \
+    run_fixture env STUI_DEV_NEXTEST=0 \
       "$repo_root/scripts/dev-test.sh" "$repo_root/$test_path" > "$fixture/dev-output"
     cmp "$fixture/relative-argv" "$fixture/dev-argv"
   done

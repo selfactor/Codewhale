@@ -2,11 +2,11 @@ import type { ContributeDict } from "../types";
 
 /** Hindi dictionary for `app/[locale]/contribute/page.tsx`. */
 export const contribute: ContributeDict = {
-  metaTitle: "योगदान · Codewhale",
+  metaTitle: "योगदान · Selfactor TUI",
   metaDescription:
-    "हर फ़ीडबैक Codewhale की मदद करता है, कोड के साथ या बिना। देखें कि बग, विचार, अनुवाद, प्रदाता या सुधार कहाँ भेजना चाहिए।",
-  kicker: "Codewhale को मिलकर बनाएँ",
-  title: "Codewhale बनाने में मदद करें",
+    "हर फ़ीडबैक Selfactor TUI की मदद करता है, कोड के साथ या बिना। देखें कि बग, विचार, अनुवाद, प्रदाता या सुधार कहाँ भेजना चाहिए।",
+  kicker: "Selfactor TUI को मिलकर बनाएँ",
+  title: "Selfactor TUI बनाने में मदद करें",
   lede: "हर फ़ीडबैक मदद करता है, कोड के साथ या बिना। कोई बग, कोई विचार या ऐसी स्क्रीन जो गड़बड़ दिखी, शुरू करने के लिए काफ़ी है।",
   fileIssue: "Issue खोलें",
   browsePulls: "Pull requests देखें",

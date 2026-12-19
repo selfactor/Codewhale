@@ -11,8 +11,8 @@ import type { LegalTermsDict } from "../types";
  * either as a typo.
  */
 export const legalTerms: LegalTermsDict = {
-  metaTitle: "服务条款 · Codewhale",
-  metaDescription: "Shannon Labs 产品 Codewhale 的服务条款。",
+  metaTitle: "服务条款 · Selfactor TUI",
+  metaDescription: "Shannon Labs 产品 Selfactor TUI 的服务条款。",
   kicker: "法律",
   title: "服务条款",
   updated: "生效并最近更新于 {date}。以下为具有约束力的英文文本。",

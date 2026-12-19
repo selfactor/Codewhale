@@ -38,48 +38,48 @@ const fixture: DesktopReleaseFact = {
   version: "1.2.3",
   publishedAt: "2026-12-01T10:00:00Z",
   readAt: "2026-12-01T11:00:00Z",
-  url: "https://github.com/codewhale-hq/codewhale-app/releases/tag/v1.2.3",
+  url: "https://github.com/selfactor/stui-app/releases/tag/v1.2.3",
   assets: [
     {
-      name: "Codewhale-1.2.3-arm64.dmg",
+      name: "Selfactor TUI-1.2.3-arm64.dmg",
       platform: "macos",
       size: 123_456_789,
       sha256: SHA,
       signed: true,
       notarized: true,
-      url: "https://github.com/codewhale-hq/codewhale-app/releases/download/v1.2.3/Codewhale-1.2.3-arm64.dmg",
+      url: "https://github.com/selfactor/stui-app/releases/download/v1.2.3/Selfactor TUI-1.2.3-arm64.dmg",
     },
   ],
 };
 
 const APT = {
-  repository: "https://downloads.codewhale.net/desktop/apt",
-  keyUrl: "https://downloads.codewhale.net/desktop/apt/codewhale-archive-keyring.asc",
+  repository: "https://downloads.stui.net/desktop/apt",
+  keyUrl: "https://downloads.stui.net/desktop/apt/stui-archive-keyring.asc",
   suite: "stable",
   component: "main",
   architecture: "amd64" as const,
-  package: "codewhale-desktop",
+  package: "stui-desktop",
   keyFingerprint: "FE6EED0815F6796F0617D07A8D1B59648C382CE9",
 };
 const APPIMAGE_SHA = "c".repeat(64);
 const deb = {
-  name: "codewhale-desktop_1.2.3_amd64.deb",
+  name: "stui-desktop_1.2.3_amd64.deb",
   platform: "linux",
   kind: "deb",
   arch: "x64",
   size: 98_000_000,
   sha256: "d".repeat(64),
-  url: "https://downloads.codewhale.net/apt/pool/main/c/codewhale-desktop/codewhale-desktop_1.2.3_amd64.deb",
+  url: "https://downloads.stui.net/apt/pool/main/c/stui-desktop/stui-desktop_1.2.3_amd64.deb",
   apt: APT,
 } as const;
 const appImage = {
-  name: "Codewhale-1.2.3-x64.AppImage",
+  name: "Selfactor TUI-1.2.3-x64.AppImage",
   platform: "linux",
   kind: "appimage",
   arch: "x64",
   size: 105_300_000,
   sha256: APPIMAGE_SHA,
-  url: "https://downloads.codewhale.net/desktop/Codewhale-1.2.3-x64.AppImage",
+  url: "https://downloads.stui.net/desktop/Selfactor TUI-1.2.3-x64.AppImage",
 } as const;
 const withLinux = { ...fixture, assets: [...fixture.assets, deb, appImage] } as DesktopReleaseFact;
 
@@ -211,7 +211,7 @@ describe("the desktop download", () => {
       { ...fixture, assets: [{ ...asset, sha256: "abc" }] },
       { ...fixture, assets: [{ ...asset, platform: "windows" }] },
       { ...fixture, assets: [{ ...asset, size: 0 }] },
-      { ...fixture, assets: [{ ...asset, url: "http://github.com/codewhale-hq/x.dmg" }] },
+      { ...fixture, assets: [{ ...asset, url: "http://github.com/selfactor/x.dmg" }] },
       { ...fixture, assets: [{ ...asset, url: "https://example.com/x.dmg" }] },
       { ...fixture, tag: "1.2.3" },
       { ...fixture, version: "9.9.9" },
@@ -239,7 +239,7 @@ describe("the desktop download", () => {
   it("offers the Apple silicon and Intel installers separately, each with its own size and checksum", () => {
     const arm = fixture.assets[0];
     const intelSha = "b".repeat(64);
-    const intel = { ...arm, name: "Codewhale-1.2.3-x64.dmg", size: 234_567_890, sha256: intelSha, url: arm.url.replace("arm64", "x64") };
+    const intel = { ...arm, name: "Selfactor TUI-1.2.3-x64.dmg", size: 234_567_890, sha256: intelSha, url: arm.url.replace("arm64", "x64") };
     const both = { ...fixture, assets: [intel, arm] };
     expect(desktopDownloads(both).map((download) => download.arch)).toEqual(["arm64", "x64"]);
     expect(desktopDownload(both)?.url).toBe(arm.url);
@@ -286,10 +286,10 @@ describe("the Linux desktop download", () => {
       { ...deb, sha256: "abc" },
       { ...deb, apt: undefined },
       { ...deb, apt: { ...APT, repository: "https://example.com/apt" } },
-      { ...deb, apt: { ...APT, repository: "http://downloads.codewhale.net/apt" } },
-      { ...deb, apt: { ...APT, keyUrl: "http://downloads.codewhale.net/k.asc" } },
-      { ...deb, apt: { ...APT, keyUrl: "https://downloads.codewhale.net/k.asc; rm -rf ~" } },
-      { ...deb, apt: { ...APT, package: "codewhale desktop" } },
+      { ...deb, apt: { ...APT, repository: "http://downloads.stui.net/apt" } },
+      { ...deb, apt: { ...APT, keyUrl: "http://downloads.stui.net/k.asc" } },
+      { ...deb, apt: { ...APT, keyUrl: "https://downloads.stui.net/k.asc; rm -rf ~" } },
+      { ...deb, apt: { ...APT, package: "stui desktop" } },
       { ...deb, apt: { ...APT, suite: "$(id)" } },
       { ...deb, apt: { ...APT, extra: "x" } },
       { ...deb, apt: { ...APT, architecture: undefined } },
@@ -300,8 +300,8 @@ describe("the Linux desktop download", () => {
       { ...deb, apt: { ...APT, keyFingerprint: APT.keyFingerprint.slice(1) } },
       { ...deb, apt: { ...APT, keyFingerprint: `${APT.keyFingerprint}0` } },
       { ...deb, apt: { ...APT, keyFingerprint: `${APT.keyFingerprint.slice(0, 39)}G` } },
-      { ...deb, apt: { ...APT, keyUrl: "https://downloads.codewhale.net/desktop/apt/" } },
-      { ...deb, apt: { ...APT, keyUrl: "https://downloads.codewhale.net/desktop/apt/.asc" } },
+      { ...deb, apt: { ...APT, keyUrl: "https://downloads.stui.net/desktop/apt/" } },
+      { ...deb, apt: { ...APT, keyUrl: "https://downloads.stui.net/desktop/apt/.asc" } },
       { ...deb, arch: "arm64" },
       { ...appImage, arch: undefined },
       { ...appImage, kind: "rpm" },
@@ -333,9 +333,9 @@ describe("the Linux desktop download", () => {
     const lines = aptInstallLines(linux.apt!).split("\n");
     expect(lines).toEqual([
       "sudo install -d -m 0755 /etc/apt/keyrings",
-      "curl -fsSL https://downloads.codewhale.net/desktop/apt/codewhale-archive-keyring.asc | sudo tee /etc/apt/keyrings/codewhale-archive-keyring.asc >/dev/null",
-      'echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/codewhale-archive-keyring.asc] https://downloads.codewhale.net/desktop/apt stable main" | sudo tee /etc/apt/sources.list.d/codewhale.list >/dev/null',
-      "sudo apt update && sudo apt install codewhale-desktop",
+      "curl -fsSL https://downloads.stui.net/desktop/apt/stui-archive-keyring.asc | sudo tee /etc/apt/keyrings/stui-archive-keyring.asc >/dev/null",
+      'echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/stui-archive-keyring.asc] https://downloads.stui.net/desktop/apt stable main" | sudo tee /etc/apt/sources.list.d/stui.list >/dev/null',
+      "sudo apt update && sudo apt install stui-desktop",
     ]);
     expect(lines.join("\n")).not.toContain("gpg");
     const html = renderToStaticMarkup(LinuxDownloadBlock({ linux, locale: "en" }));
@@ -440,7 +440,7 @@ const PAGES: [string, () => Promise<{ default: unknown }>][] = [
 
 describe("with both founder switches off, no page offers a download or a request path", () => {
   const pages = PAGES;
-  const INSTALLER = /\.(?:dmg|pkg|msi|exe)(?:["?#]|$)|downloads\.codewhale\.net/i;
+  const INSTALLER = /\.(?:dmg|pkg|msi|exe)(?:["?#]|$)|downloads\.stui\.net/i;
   const REQUEST_PATH = /request access|request an invite|request an invitation|join the waitlist|waitlist|apply for access/i;
 
   it.each(["en", "zh"])("holds in %s", async (locale) => {
@@ -497,12 +497,12 @@ describe("no page links to a missing or gone route", () => {
 
   it.each(["", "/en", "/zh", "/ar"])("redirects every merged route permanently to a page that exists, under %s", (prefix) => {
     for (const [segment, target] of Object.entries(PERMANENT_ROUTE_REDIRECTS)) {
-      const res = middleware(new NextRequest(new URL(`https://codewhale.net${prefix}/${segment}`), {
-        headers: new Headers({ host: "codewhale.net", "accept-language": "ar" }),
+      const res = middleware(new NextRequest(new URL(`https://stui.net${prefix}/${segment}`), {
+        headers: new Headers({ host: "stui.net", "accept-language": "ar" }),
       }));
       const locale = prefix.slice(1) || "ar";
       expect(res.status, `${prefix}/${segment}`).toBe(308);
-      expect(res.headers.get("location"), `${prefix}/${segment}`).toBe(`https://codewhale.net/${locale}${target}`);
+      expect(res.headers.get("location"), `${prefix}/${segment}`).toBe(`https://stui.net/${locale}${target}`);
       expect(routeExists(target.replace(/#.*$/, "")), `${target} exists`).toBe(true);
     }
   });
@@ -514,7 +514,7 @@ describe("no page links to a missing or gone route", () => {
       for (const locale of ["en", "zh"]) {
         const html = await render(page.default as Page, locale);
         const hrefs = [...html.matchAll(/href="([^"]*)"/g)].map((match) => match[1]);
-        const root = hrefs.find((href) => /^https:\/\/app\.codewhale\.net\/?(?:[?#].*)?$/.test(href));
+        const root = hrefs.find((href) => /^https:\/\/app\.stui\.net\/?(?:[?#].*)?$/.test(href));
         expect(root, `${locale}/${path} links the hosted app root`).toBeUndefined();
       }
     }

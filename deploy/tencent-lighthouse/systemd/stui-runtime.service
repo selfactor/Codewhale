@@ -1,0 +1,23 @@
+[Unit]
+Description=Stui Runtime API
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=stui
+Group=stui
+WorkingDirectory=/opt/whalebro
+# Legacy /etc/deepseek is loaded first for old installs; /etc/stui wins.
+EnvironmentFile=-/etc/deepseek/runtime.env
+EnvironmentFile=-/etc/stui/runtime.env
+ExecStart=/bin/sh -lc 'exec /home/stui/.cargo/bin/stui serve --http --host 127.0.0.1 --port "${STUI_RUNTIME_PORT:-${DEEPSEEK_RUNTIME_PORT:-7878}}" --workers "${STUI_RUNTIME_WORKERS:-${DEEPSEEK_RUNTIME_WORKERS:-2}}"'
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/home/stui/.stui /home/stui/.deepseek /opt/whalebro
+
+[Install]
+WantedBy=multi-user.target

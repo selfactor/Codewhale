@@ -2,19 +2,19 @@ import type { DocsHooksDict } from "../types";
 
 /** 「在事件发生时运行命令」页的简体中文词典；与 `en/docs-hooks.ts` 逐段对应。 */
 export const docsHooks: DocsHooksDict = {
-  metaTitle: "在事件发生时运行命令 · Codewhale 文档",
+  metaTitle: "在事件发生时运行命令 · Selfactor TUI 文档",
   metaDescription:
-    "在会话开始、工具调用之前、回合结束或 Codewhale 等你回应时运行你自己的脚本——用来补充上下文、执行规则或接收通知。",
+    "在会话开始、工具调用之前、回合结束或 Selfactor TUI 等你回应时运行你自己的脚本——用来补充上下文、执行规则或接收通知。",
   bodyClassName: "text-ink-soft leading-[1.9] tracking-wide",
   title: "在事件发生时运行命令",
   lede:
-    "钩子会在 Codewhale 会话的特定时刻运行你指定的命令。可以用它拦下危险的命令、给消息补充上下文、记录发生了什么，或者在 Codewhale 等你回应时提醒你。",
+    "钩子会在 Selfactor TUI 会话的特定时刻运行你指定的命令。可以用它拦下危险的命令、给消息补充上下文、记录发生了什么，或者在 Selfactor TUI 等你回应时提醒你。",
   sections: [
     {
       id: "first-hook",
       title: "添加第一个钩子",
       blocks: [
-        { p: "钩子写在 `~/.codewhale/config.toml` 中。下面这个钩子会在每次会话开始时打印一行文字：" },
+        { p: "钩子写在 `~/.stui/config.toml` 中。下面这个钩子会在每次会话开始时打印一行文字：" },
         {
           code: `[hooks]
 enabled = true
@@ -22,7 +22,7 @@ enabled = true
 [[hooks.hooks]]
 name = "announce"
 event = "session_start"
-command = "echo 'Codewhale session started'"`,
+command = "echo 'Selfactor TUI session started'"`,
           lang: "config.toml",
         },
         {
@@ -42,13 +42,13 @@ command = "echo 'Codewhale session started'"`,
 printf '%s\\n' '{"decision":"deny","reason":"Shell calls are blocked by this hook."}'`,
           lang: "deny-shell.sh",
         },
-        { p: "创建 `~/.codewhale/hooks/`，把脚本保存为其中的 `deny-shell.sh`，然后在 macOS 或 Linux 上赋予可执行权限：" },
-        { code: "chmod +x ~/.codewhale/hooks/deny-shell.sh", lang: "终端" },
+        { p: "创建 `~/.stui/hooks/`，把脚本保存为其中的 `deny-shell.sh`，然后在 macOS 或 Linux 上赋予可执行权限：" },
+        { code: "chmod +x ~/.stui/hooks/deny-shell.sh", lang: "终端" },
         {
           code: `[[hooks.hooks]]
 name = "deny-shell"
 event = "tool_call_before"
-command = "~/.codewhale/hooks/deny-shell.sh"
+command = "~/.stui/hooks/deny-shell.sh"
 condition = { type = "tool_name", name = "bash" }
 continue_on_error = false`,
           lang: "config.toml",
@@ -77,7 +77,7 @@ continue_on_error = false`,
             ["session_start / session_end", "会话打开时，或正常关闭时。"],
             ["turn_end", "回合结束后，附带状态、耗时和 token 用量。"],
             ["tool_call_after", "每个工具结果返回之后，有退出码时会附带退出码。"],
-            ["waiting_for_user", "Codewhale 开始等待你的审批、回答或暂停中的目标时。"],
+            ["waiting_for_user", "Selfactor TUI 开始等待你的审批、回答或暂停中的目标时。"],
             ["session_idle / session_busy", "会话闲下来，或重新开始工作时。"],
             ["session_error / on_error", "回合最终失败时，或发生任何错误、工具失败时。"],
             ["mode_change", "切换模式时。"],
@@ -113,9 +113,9 @@ continue_on_error = false`,
       title: "使用仓库自带的钩子",
       blocks: [
         {
-          p: "仓库可以在 `.codewhale/hooks.toml` 中附带钩子。由于它们会在你的机器上运行命令，只有在你信任该工作区，并且批准了这份文件的确切内容之后，才会加载：",
+          p: "仓库可以在 `.stui/hooks.toml` 中附带钩子。由于它们会在你的机器上运行命令，只有在你信任该工作区，并且批准了这份文件的确切内容之后，才会加载：",
         },
-        { code: "/hooks review\n/hooks approve <digest>\n/hooks revoke", lang: "Codewhale" },
+        { code: "/hooks review\n/hooks approve <digest>\n/hooks revoke", lang: "Selfactor TUI" },
         {
           p: "`/hooks review` 会显示其中的命令以及文件摘要；批准该摘要后，从下一次会话起启用这份确切的内容。文件有任何改动都需要重新批准。命令调用的脚本也请一并审阅。",
         },
@@ -126,9 +126,9 @@ continue_on_error = false`,
       title: "在脚本和 CI 中使用钩子",
       blocks: [
         {
-          p: "钩子在交互式会话中运行。`codewhale exec` 默认不触发任何钩子；加上 `--hooks` 后会触发 `tool_call_before` 和 `shell_env`。由于没有人可以回应，`ask` 会被当作拒绝。",
+          p: "钩子在交互式会话中运行。`stui exec` 默认不触发任何钩子；加上 `--hooks` 后会触发 `tool_call_before` 和 `shell_env`。由于没有人可以回应，`ask` 会被当作拒绝。",
         },
-        { code: 'codewhale exec --auto --sandbox workspace-write --hooks "run the test suite and fix the first failure"', lang: "终端" },
+        { code: 'stui exec --auto --sandbox workspace-write --hooks "run the test suite and fix the first failure"', lang: "终端" },
       ],
     },
   ],

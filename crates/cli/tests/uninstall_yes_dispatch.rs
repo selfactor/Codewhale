@@ -7,11 +7,11 @@ use std::process::Command;
 
 use sha2::{Digest, Sha256};
 
-fn codewhale_binary() -> PathBuf {
-    if let Some(path) = std::env::var_os("CARGO_BIN_EXE_codewhale").filter(|v| !v.is_empty()) {
+fn stui_binary() -> PathBuf {
+    if let Some(path) = std::env::var_os("CARGO_BIN_EXE_stui").filter(|v| !v.is_empty()) {
         return PathBuf::from(path);
     }
-    if let Some(path) = option_env!("CARGO_BIN_EXE_codewhale") {
+    if let Some(path) = option_env!("CARGO_BIN_EXE_stui") {
         return PathBuf::from(path);
     }
     let mut path = std::env::current_exe().expect("current test executable path");
@@ -19,7 +19,7 @@ fn codewhale_binary() -> PathBuf {
     if path.ends_with("deps") {
         path.pop();
     }
-    path.push("codewhale");
+    path.push("stui");
     path
 }
 
@@ -33,18 +33,18 @@ fn uninstall_yes_removes_a_receipted_install_and_keeps_user_data() {
     fs::create_dir(&home).unwrap();
     fs::set_permissions(&bin, fs::Permissions::from_mode(0o755)).unwrap();
 
-    let installed = bin.join("codewhale");
-    fs::copy(codewhale_binary(), &installed).unwrap();
+    let installed = bin.join("stui");
+    fs::copy(stui_binary(), &installed).unwrap();
     fs::set_permissions(&installed, fs::Permissions::from_mode(0o755)).unwrap();
     let digest: String = Sha256::digest(fs::read(&installed).unwrap())
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect();
-    let receipt = bin.join(".codewhale-install.sha256");
-    fs::write(&receipt, format!("{digest}  codewhale\n")).unwrap();
+    let receipt = bin.join(".stui-install.sha256");
+    fs::write(&receipt, format!("{digest}  stui\n")).unwrap();
     fs::set_permissions(&receipt, fs::Permissions::from_mode(0o644)).unwrap();
 
-    let data = home.join(".codewhale");
+    let data = home.join(".stui");
     fs::create_dir(&data).unwrap();
     fs::write(data.join("config.toml"), "keep = true\n").unwrap();
 
@@ -57,7 +57,7 @@ fn uninstall_yes_removes_a_receipted_install_and_keeps_user_data() {
         .env_clear()
         .args(["uninstall", "--yes"])
         .env("HOME", &home)
-        .env("CODEWHALE_HOME", &data)
+        .env("STUI_HOME", &data)
         .env("XDG_DATA_HOME", &xdg_data)
         .env("XDG_CONFIG_HOME", &xdg_config)
         .env("PATH", &bin)

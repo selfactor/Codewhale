@@ -2,11 +2,11 @@ pub(super) struct PolicyAdapter<'a> {
     pub(super) host: super::SharedCommandHost<'a>,
 }
 use crate::tui::app::AppAction;
-use codewhale_command_contract::core_policy::*;
-use codewhale_engine::reasoning_preference::ReasoningEffort;
-use codewhale_engine::session_manager::{SessionWriteOwner, SessionWriteReceipt};
-use codewhale_engine::tools::github::report;
-use codewhale_localization::MessageId;
+use stui_command_contract::core_policy::*;
+use stui_engine::reasoning_preference::ReasoningEffort;
+use stui_engine::session_manager::{SessionWriteOwner, SessionWriteReceipt};
+use stui_engine::tools::github::report;
+use stui_localization::MessageId;
 
 pub(super) fn resolve_message(key: &str) -> Option<MessageId> {
     Some(match key {
@@ -195,7 +195,7 @@ impl FeedbackContext for PolicyAdapter<'_> {
 
 impl From<FeedbackAction> for AppAction {
     fn from(action: FeedbackAction) -> Self {
-        use codewhale_commands::core_policy::{FEATURE_URL, SECURITY_POLICY_URL};
+        use stui_commands::core_policy::{FEATURE_URL, SECURITY_POLICY_URL};
         match action {
             FeedbackAction::OpenPicker => Self::OpenFeedbackPicker,
             FeedbackAction::Feature => Self::OpenExternalUrl {
@@ -218,7 +218,7 @@ impl From<FeedbackAction> for AppAction {
 mod tests {
     use super::*;
     use crate::tui::{app::App, history::HistoryCell};
-    use codewhale_engine::session_manager::SessionManager;
+    use stui_engine::session_manager::SessionManager;
     use std::sync::Arc;
 
     #[test]

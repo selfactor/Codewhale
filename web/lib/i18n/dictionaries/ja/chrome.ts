@@ -25,7 +25,7 @@ export const chrome: ChromeDict = {
   skipToContent: "メインコンテンツへスキップ",
 
   navPrimaryAria: "メインナビゲーション",
-  navHomeAria: "Codewhale ホーム",
+  navHomeAria: "Selfactor TUI ホーム",
 
   installCta: "インストール →",
 
@@ -83,7 +83,7 @@ export const chrome: ChromeDict = {
   downloadSigned: "署名・公証済み",
   downloadLinux: "Linux",
   downloadAptTitle: "apt でインストール",
-  downloadAptTrust: "apt リポジトリは Codewhale の鍵で署名されており、更新は apt で適用されます。",
+  downloadAptTrust: "apt リポジトリは Selfactor TUI の鍵で署名されており、更新は apt で適用されます。",
   downloadAppImage: "AppImage をダウンロード",
   downloadAppImageTrust: "表示されている SHA-256 チェックサムで AppImage を確認してください。まだ自動更新されません。",
   downloadAptFingerprint: "署名鍵のフィンガープリントは {fingerprint} であるはずです。ダウンロードした鍵と照合してください。",

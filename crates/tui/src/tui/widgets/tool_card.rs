@@ -23,7 +23,7 @@
 //! module is the vocabulary, not the layout engine. Keeping it small means
 //! a future visual refresh only has to touch the constants here.
 
-use codewhale_localization::Locale;
+use stui_localization::Locale;
 
 /// Tool family — the verb the agent is performing. Used to pick a glyph
 /// and label for the card header.
@@ -112,7 +112,7 @@ pub fn tool_family_for_name(name: &str) -> ToolFamily {
 #[must_use]
 pub fn tool_family_for_call(name: &str, input: &serde_json::Value) -> ToolFamily {
     tool_family_for_name(
-        codewhale_execpolicy::canonical_action::canonical_action_alias(name, input),
+        stui_execpolicy::canonical_action::canonical_action_alias(name, input),
     )
 }
 
@@ -129,18 +129,18 @@ fn tool_display_label_for_name(name: &str) -> String {
     }
 }
 
-fn family_message_id(family: ToolFamily) -> codewhale_localization::MessageId {
+fn family_message_id(family: ToolFamily) -> stui_localization::MessageId {
     match family {
-        ToolFamily::Read => codewhale_localization::MessageId::ToolFamilyRead,
-        ToolFamily::Patch => codewhale_localization::MessageId::ToolFamilyPatch,
-        ToolFamily::Run => codewhale_localization::MessageId::ToolFamilyRun,
-        ToolFamily::Find => codewhale_localization::MessageId::ToolFamilyFind,
-        ToolFamily::Delegate => codewhale_localization::MessageId::ToolFamilyDelegate,
-        ToolFamily::Fanout => codewhale_localization::MessageId::ToolFamilyFanout,
-        ToolFamily::Rlm => codewhale_localization::MessageId::ToolFamilyRlm,
-        ToolFamily::Verify => codewhale_localization::MessageId::ToolFamilyVerify,
-        ToolFamily::Think => codewhale_localization::MessageId::ToolFamilyThink,
-        ToolFamily::Generic => codewhale_localization::MessageId::ToolFamilyGeneric,
+        ToolFamily::Read => stui_localization::MessageId::ToolFamilyRead,
+        ToolFamily::Patch => stui_localization::MessageId::ToolFamilyPatch,
+        ToolFamily::Run => stui_localization::MessageId::ToolFamilyRun,
+        ToolFamily::Find => stui_localization::MessageId::ToolFamilyFind,
+        ToolFamily::Delegate => stui_localization::MessageId::ToolFamilyDelegate,
+        ToolFamily::Fanout => stui_localization::MessageId::ToolFamilyFanout,
+        ToolFamily::Rlm => stui_localization::MessageId::ToolFamilyRlm,
+        ToolFamily::Verify => stui_localization::MessageId::ToolFamilyVerify,
+        ToolFamily::Think => stui_localization::MessageId::ToolFamilyThink,
+        ToolFamily::Generic => stui_localization::MessageId::ToolFamilyGeneric,
     }
 }
 
@@ -296,7 +296,7 @@ pub fn family_glyph(family: ToolFamily) -> &'static str {
 /// The catalog-owned verb label for a family, shown beside its header glyph.
 #[must_use]
 pub fn family_label(family: ToolFamily, locale: Locale) -> std::borrow::Cow<'static, str> {
-    codewhale_localization::tr(locale, family_message_id(family))
+    stui_localization::tr(locale, family_message_id(family))
 }
 
 /// Position of a line within a multi-line card — drives the left-rail
@@ -334,7 +334,7 @@ mod tests {
         tool_display_label_for_name, tool_family_for_call, tool_family_for_name,
         tool_family_for_title, tool_header_summary_for_name,
     };
-    use codewhale_localization::{Locale, MessageId, tr};
+    use stui_localization::{Locale, MessageId, tr};
     use serde_json::json;
 
     #[test]

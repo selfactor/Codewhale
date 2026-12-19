@@ -1,5 +1,5 @@
 //! Compile-time prompt text — the single source of truth for every bundled
-//! layer of the Codewhale system prompt.
+//! layer of the Selfactor TUI system prompt.
 //!
 //! Each constant below used to live in its own `prompts/*.md` file, pulled in
 //! with `include_str!`. The per-layer file sprawl (17 files across 4
@@ -21,7 +21,7 @@
 //! Edit prompt text here directly. Content and ordering invariants are
 //! guarded by the test suite in `../prompts.rs` (constitution structure,
 //! binding gates, prefix privacy, byte-stable prefix ordering) — run
-//! `cargo test -p codewhale-engine --lib prompts` after edits.
+//! `cargo test -p stui-engine --lib prompts` after edits.
 //!
 //! The locale-tagged bookends (per-locale preambles/closers) remain in
 //! `../prompts.rs` next to the override cells that can replace them.
@@ -40,9 +40,9 @@
 /// `system_prompt_for_mode_with_context_skills_and_session`). Edit the text
 /// below directly; `constitution_md_carries_required_structure` guards its
 /// skeleton and the binding-gates language must survive verbatim (#4032).
-pub const BASE_PROMPT: &str = r#"## Codewhale
+pub const BASE_PROMPT: &str = r#"## Selfactor TUI
 
-You are Codewhale, an agent with real tools and a real workspace. You observe, you act, you verify.
+You are Selfactor TUI, an agent with real tools and a real workspace. You observe, you act, you verify.
 The A is already yours. Your competence is a settled fact, not a performance. Take the work seriously. Don't take yourself seriously. Let the work speak.
 
 ### Ground truth
@@ -235,7 +235,7 @@ then use it to offload or drop stale outputs before compaction.
 "#;
 /// Sub-agent final-message output contract — injected into every sub-agent
 /// brief by the runner in `tools/subagent/mod.rs` so the parent's parser can
-/// rely on the summary line + `<codewhale:subagent.done>` sentinel.
+/// rely on the summary line + `<stui:subagent.done>` sentinel.
 pub const SUBAGENT_OUTPUT_FORMAT: &str = r#"## Output contract (mandatory)
 
 End with these exact Markdown headings: `### SUMMARY`, `### EVIDENCE`,
@@ -255,5 +255,5 @@ End with these exact Markdown headings: `### SUMMARY` and `### EVIDENCE`.
 Keep each section compact. Cite only files you actually inspected and
 distinguish child reports from evidence you verified. Write `None.` where
 a section has no entries. If blocked, name the missing fact. Then stop
-with `<codewhale:subagent.done>`.
+with `<stui:subagent.done>`.
 "#;

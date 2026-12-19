@@ -2916,7 +2916,7 @@ var init_src = __esm({
       config;
       envData = process.env.CORDIS_SHARED ? JSON.parse(process.env.CORDIS_SHARED) : { startTime: Date.now() };
       name = "loader";
-      // Codewhale host delta: native internals/addon probing is unavailable.
+      // Selfactor TUI host delta: native internals/addon probing is unavailable.
       // EntryTree retains upstream's documented native ESM fallback.
       internal = void 0;
       builtins = /* @__PURE__ */ Object.create(null);
@@ -6774,7 +6774,7 @@ var init_mcp = __esm({
 // src/dsh/mcp.ts
 function reviewedMcpModule() {
   return {
-    name: "codewhale-reviewed-mcp",
+    name: "stui-reviewed-mcp",
     inject: ["mcp"],
     apply(ctx, config) {
       if (!config || Array.isArray(config) || Object.keys(config).some((k) => !["transport", "serverName", "command", "args", "env", "cwd", "url", "headers", "toolCallTimeoutMs", "failOnStartupError"].includes(k))) throw new Error("MCP row uses unsupported configuration; Core owns reconnect and instruction bounds");
@@ -6794,7 +6794,7 @@ function reviewedMcpModule() {
         server = { type: "stdio", command: config.command, args: config.args ?? [], env: config.env ?? {}, cwd: cwd === "" || cwd === "." ? "source" : `source/${cwd}` };
       } else if (config.transport === "streamable-http" || config.transport === "sse") server = { type: config.transport, url: config.url, headers: config.headers ?? {} };
       else throw new Error("MCP transport must be stdio, streamable-http or sse");
-      if (Object.keys(options).length) server.extensions = { "net.codewhale": options };
+      if (Object.keys(options).length) server.extensions = { "net.stui": options };
       ctx.mcp.registerServer(normalizeMcp({ serverName: config.serverName, server }));
     }
   };
@@ -6824,7 +6824,7 @@ var init_skills = __esm({
 
 // src/dsh/skill-filesystem.ts
 function reviewedSkillModule() {
-  return { name: "codewhale-reviewed-skills", inject: ["skills"], apply(ctx, config) {
+  return { name: "stui-reviewed-skills", inject: ["skills"], apply(ctx, config) {
     if (!config || Array.isArray(config) || Object.keys(config).some((k) => !["providerName", "includeDefaultRoots", "customSkillDirs", "watch"].includes(k))) throw new Error("filesystem row requires reviewed roots; ambient roots and watcher controls are unsupported");
     if (config.includeDefaultRoots !== false || config.watch !== false) throw new Error("filesystem row must explicitly disable default roots and watchers");
     if (config.providerName !== void 0 && (typeof config.providerName !== "string" || !config.providerName || config.providerName.length > 64)) throw new Error("skill providerName must be bounded");
@@ -13918,7 +13918,7 @@ async function reviewAgentPresets(input) {
   const { composition } = input;
   const files = composition.files;
   if (!files || Object.keys(files).length > 16384 || !Array.isArray(input.directories) || input.directories.length > 16384) fail("invalid source inventory");
-  const base = resolve3("codewhale-reviewed-agent-presets");
+  const base = resolve3("stui-reviewed-agent-presets");
   const baseUrl = pathToFileURL4(`${base}${sep2}`).href;
   function key(path2) {
     const inside = relative2(base, path2).split(sep2).join("/");
@@ -14097,9 +14097,9 @@ function defineReviewedAgentPresets(mount) {
     constructor(ctx, config) {
       super(ctx, "agentPresets");
       this.selfCtx = ctx;
-      if (config?.codewhale_reviewed !== void 0 || config?.codewhale_receipt !== void 0) {
-        const snapshot2 = config.codewhale_reviewed;
-        const receipt = typeof config.codewhale_receipt === "string" ? config.codewhale_receipt : "";
+      if (config?.stui_reviewed !== void 0 || config?.stui_receipt !== void 0) {
+        const snapshot2 = config.stui_reviewed;
+        const receipt = typeof config.stui_receipt === "string" ? config.stui_receipt : "";
         const expected = receipt ? activePresetReceipts.get(receipt) : void 0;
         activePresetReceipts.delete(receipt);
         if (!snapshot2 || !expected || expected !== JSON.stringify(snapshot2) || snapshot2.catalog?.version !== 1 || !snapshot2.catalog.presets.some((p) => p.id === snapshot2.selected?.metadata.id && !p.broken)) fail("raw roster needs an installer-minted preset receipt");
@@ -14185,7 +14185,7 @@ var init_agent_presets = __esm({
     hash = (bytes) => createHash2("sha256").update(bytes).digest("hex");
     SHA = /^[a-f0-9]{64}$/;
     activePresetReceipts = /* @__PURE__ */ new Map();
-    REVIEWED_AGENT_PRESETS_BRAND = /* @__PURE__ */ Symbol("codewhale.reviewedAgentPresets");
+    REVIEWED_AGENT_PRESETS_BRAND = /* @__PURE__ */ Symbol("stui.reviewedAgentPresets");
   }
 });
 
@@ -14601,7 +14601,7 @@ var init_webserver = __esm({
       service: "profileContext",
       define(host) {
         class ProfileContextService extends Service {
-          name = "codewhale";
+          name = "stui";
           packageManager = "npm";
           constructor(ctx) {
             super(ctx, "profileContext");
@@ -15143,7 +15143,7 @@ var init_llm = __esm({
     SESSION_PROVIDER = "session";
     invalid2 = (message) => new RpcError(ErrorCode.InvalidParams, message);
     notBrokered = (method) => {
-      throw new RpcError(ErrorCode.NotAvailable, `llm.${method} is not available: Codewhale brokers model calls on the session's approved route and registers no plugin adapters, providers or keys`);
+      throw new RpcError(ErrorCode.NotAvailable, `llm.${method} is not available: Selfactor TUI brokers model calls on the session's approved route and registers no plugin adapters, providers or keys`);
     };
     llmAdapter = {
       service: "llm",
@@ -15333,7 +15333,7 @@ var init_network = __esm({
     init_lib2();
     init_protocol();
     init_rpc();
-    CREDENTIAL_HANDLE_PREFIX = "codewhale-credential:";
+    CREDENTIAL_HANDLE_PREFIX = "stui-credential:";
     credentialsAdapter = {
       service: "credentials",
       define(host) {
@@ -15536,15 +15536,15 @@ function declined(error) {
   const refusal = error.data?.dsh_refusal;
   return refusal === "refused" || refusal === "invalid_input" ? error.message : void 0;
 }
-var EXACT_VERSION_ONLY, REMOVE_IN_CODEWHALE, WITHHELD_ACCOUNT_METHODS, pluginManagerAdapter, deepseekAccountAdapter;
+var EXACT_VERSION_ONLY, REMOVE_IN_STUI, WITHHELD_ACCOUNT_METHODS, pluginManagerAdapter, deepseekAccountAdapter;
 var init_catalog = __esm({
   "src/dsh/catalog.ts"() {
     "use strict";
     init_lib2();
     init_protocol();
     init_rpc();
-    EXACT_VERSION_ONLY = "Codewhale plans a plugin install only for one exact npm version, written name@1.2.3";
-    REMOVE_IN_CODEWHALE = "Codewhale removes a plugin only from its own plugin manager, after you disable it: /plugin uninstall";
+    EXACT_VERSION_ONLY = "Selfactor TUI plans a plugin install only for one exact npm version, written name@1.2.3";
+    REMOVE_IN_STUI = "Selfactor TUI removes a plugin only from its own plugin manager, after you disable it: /plugin uninstall";
     WITHHELD_ACCOUNT_METHODS = [
       "getState",
       "getProfile",
@@ -15583,7 +15583,7 @@ var init_catalog = __esm({
             }
           }
           async removeBundle(target) {
-            return notChanged("remove", target, "management-required", REMOVE_IN_CODEWHALE);
+            return notChanged("remove", target, "management-required", REMOVE_IN_STUI);
           }
           async cancelInstall() {
             return { status: "not-running" };
@@ -15612,7 +15612,7 @@ var init_catalog = __esm({
         for (const method of WITHHELD_ACCOUNT_METHODS) {
           Object.defineProperty(DeepSeekAccountService.prototype, method, {
             value() {
-              throw new RpcError(ErrorCode.NotAvailable, `deepseekAccount.${method} is not provided: Codewhale answers a read-only balance and never gives a plugin an account credential or a sign-in`);
+              throw new RpcError(ErrorCode.NotAvailable, `deepseekAccount.${method} is not provided: Selfactor TUI answers a read-only balance and never gives a plugin an account credential or a sign-in`);
             }
           });
         }
@@ -15859,7 +15859,7 @@ async function callBroker(host, ctx, method, input, signal) {
 function notAvailable(method) {
   throw new RpcError(
     ErrorCode.NotAvailable,
-    `attachments.${method} is not available: Codewhale brokers conversation images only and exposes no generic file store`
+    `attachments.${method} is not available: Selfactor TUI brokers conversation images only and exposes no generic file store`
   );
 }
 var ATTACHMENT_ID, IMAGE_INPUT_KEYS, REF_KEYS, REQUEST_TARGET_KEYS, MAX_NAME_LEN, FROZEN_MEDIA_TYPES, ALLOWED_MEDIA_TYPES, ATTACHMENT_IMAGE_LIMITS, AttachmentError, attachmentsAdapter;
@@ -16151,13 +16151,13 @@ var init_host_services = __esm({
             return ws.path === path2 ? ws : void 0;
           }
           create() {
-            throw new RpcError(ErrorCode.Refused, "workspaceRegistry is read-only in Codewhale");
+            throw new RpcError(ErrorCode.Refused, "workspaceRegistry is read-only in Selfactor TUI");
           }
           delete() {
-            throw new RpcError(ErrorCode.Refused, "workspaceRegistry is read-only in Codewhale");
+            throw new RpcError(ErrorCode.Refused, "workspaceRegistry is read-only in Selfactor TUI");
           }
           enqueueOperation() {
-            throw new RpcError(ErrorCode.Refused, "workspaceRegistry mutations are refused in Codewhale");
+            throw new RpcError(ErrorCode.Refused, "workspaceRegistry mutations are refused in Selfactor TUI");
           }
         }
         Object.freeze(WorkspaceRegistryService.prototype);
@@ -16286,13 +16286,13 @@ var init_host_services = __esm({
             return void 0;
           }
           async deleteLog() {
-            throw new RpcError(ErrorCode.Refused, "sessionPersistence mutations are refused in Codewhale");
+            throw new RpcError(ErrorCode.Refused, "sessionPersistence mutations are refused in Selfactor TUI");
           }
           async removeLog() {
-            throw new RpcError(ErrorCode.Refused, "sessionPersistence mutations are refused in Codewhale");
+            throw new RpcError(ErrorCode.Refused, "sessionPersistence mutations are refused in Selfactor TUI");
           }
           async writeLog() {
-            throw new RpcError(ErrorCode.Refused, "sessionPersistence mutations are refused in Codewhale");
+            throw new RpcError(ErrorCode.Refused, "sessionPersistence mutations are refused in Selfactor TUI");
           }
         }
         Object.freeze(SessionPersistenceService.prototype);
@@ -16529,13 +16529,13 @@ var init_host_services = __esm({
             return READONLY_PERMISSION_PRESETS.find((preset) => preset.name === name);
           }
           apply() {
-            throw new RpcError(ErrorCode.Refused, "permissionPresets is read-only in Codewhale; Core owns approval posture");
+            throw new RpcError(ErrorCode.Refused, "permissionPresets is read-only in Selfactor TUI; Core owns approval posture");
           }
           set() {
-            throw new RpcError(ErrorCode.Refused, "permissionPresets is read-only in Codewhale; Core owns approval posture");
+            throw new RpcError(ErrorCode.Refused, "permissionPresets is read-only in Selfactor TUI; Core owns approval posture");
           }
           register() {
-            throw new RpcError(ErrorCode.Refused, "permissionPresets is read-only in Codewhale; Core owns approval posture");
+            throw new RpcError(ErrorCode.Refused, "permissionPresets is read-only in Selfactor TUI; Core owns approval posture");
           }
         }
         Object.freeze(PermissionPresetsService.prototype);
@@ -16649,7 +16649,7 @@ var init_compatibility = __esm({
           "reflect",
           "registry"
         ],
-        codewhale: [
+        stui: [
           "prompt",
           "avatars",
           "mcp",
@@ -16720,7 +16720,7 @@ var init_compatibility = __esm({
         "@deepseek-ai/dsh-host-webserver": "host-spine"
       },
       module_singletons: {
-        "@codewhale/dsh-composition": "dsh-composition",
+        "@stui/dsh-composition": "dsh-composition",
         "@deepseek-ai/cordis-plugin-loader": "dsh-loader",
         "@deepseek-ai/cordis-plugin-include": "dsh-include",
         "@deepseek-ai/cordis-plugin-group": "dsh-group",
@@ -17060,7 +17060,7 @@ function describeMissingServices(names, { scoped: classifyScoped = true } = {}) 
   if (absent.length > 0) {
     const owned = absent.filter((name) => REFUSED_SERVICES.has(name));
     const reasons = [...new Set(absent.flatMap((name) => UNPROVIDED_REASONS.filter(([matches]) => matches(name)).map(([, reason]) => reason)))];
-    parts.push(`${quoted(absent)}, not provided by the Codewhale plugin host in this phase` + (reasons.length > 0 ? ` (${reasons.join("; ")})` : "") + (owned.length > 0 ? `; ${quoted(owned)} belong${owned.length === 1 ? "s" : ""} to the Codewhale core and no reviewed bridge exposes ${owned.length === 1 ? "it" : "them"} yet` : ""));
+    parts.push(`${quoted(absent)}, not provided by the Selfactor TUI plugin host in this phase` + (reasons.length > 0 ? ` (${reasons.join("; ")})` : "") + (owned.length > 0 ? `; ${quoted(owned)} belong${owned.length === 1 ? "s" : ""} to the Selfactor TUI core and no reviewed bridge exposes ${owned.length === 1 ? "it" : "them"} yet` : ""));
   }
   if (scoped.length > 0) parts.push(`${quoted(scoped)}, provided by the host but unavailable in this scope`);
   return parts.join("; ");
@@ -17425,13 +17425,13 @@ function getDshRuntimeVersion() {
   return compatibility_default.target_dsh_version;
 }
 function loadProfileDirectory() {
-  throw new RpcError(ErrorCode.NotAvailable, "dsh-app-boot profile directory loading is not available in Codewhale");
+  throw new RpcError(ErrorCode.NotAvailable, "dsh-app-boot profile directory loading is not available in Selfactor TUI");
 }
 function resolveBundleDir() {
-  throw new RpcError(ErrorCode.NotAvailable, "dsh-app-boot bundle resolution is not available in Codewhale");
+  throw new RpcError(ErrorCode.NotAvailable, "dsh-app-boot bundle resolution is not available in Selfactor TUI");
 }
 async function createRuntimeResolution() {
-  throw new RpcError(ErrorCode.NotAvailable, "dsh-app-boot runtime resolution is not available in Codewhale");
+  throw new RpcError(ErrorCode.NotAvailable, "dsh-app-boot runtime resolution is not available in Selfactor TUI");
 }
 var MAX_CREDENTIAL_REF_LEN, MAX_ATOMIC_WRITE_BYTES, dshCredentialsModule, dshSettingsModule, dshHomePathsModule, fileLocks, dshAtomicWriteModule, BUNDLED_SKILL_RANK, dshSkillModule, Remote, TypertRemoteService, dshTypertProtocolModule, dshWorkspaceModule, dshSessionSurfaceModule, SubagentError, dshSubagentModule, dshAgentModule, dshAppBootModule;
 var init_dsh_shims = __esm({
@@ -17640,7 +17640,7 @@ var init_resolve_hooks = __esm({
     SINGLETONS = compatibility_default.module_singletons;
     UnsupportedPeerError = class extends Error {
       constructor(specifier) {
-        super(`requires \`${specifier}\`, which the Codewhale plugin host does not provide`);
+        super(`requires \`${specifier}\`, which the Selfactor TUI plugin host does not provide`);
         this.specifier = specifier;
         this.name = "UnsupportedPeerError";
       }
@@ -19001,7 +19001,7 @@ async function mountReviewedPreset(ctx, baseUrl, spec, catalog, selected) {
       } else if (row.name === AGENT_PRESETS) {
         found++;
         row.isolate = { ...row.isolate, agentPresets: true };
-        row.config = { codewhale_reviewed: snapshot2, codewhale_receipt: receipt };
+        row.config = { stui_reviewed: snapshot2, stui_receipt: receipt };
       }
     }
   }

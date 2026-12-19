@@ -1,7 +1,7 @@
 {
-  "name": "@codewhale/runtime-sdk",
+  "name": "@stui/runtime-sdk",
   "version": "0.10.6",
-  "description": "JavaScript helpers for Codewhale Runtime Fleet operations, thread events and dynamic-tool results.",
+  "description": "JavaScript helpers for Selfactor TUI Runtime Fleet operations, thread events and dynamic-tool results.",
   "license": "MIT",
   "type": "module",
   "main": "index.js",
@@ -13,7 +13,7 @@
     }
   },
   "files": [
-    "codewhale-notices",
+    "stui-notices",
     "index.js",
     "index.d.ts",
     "README.md",

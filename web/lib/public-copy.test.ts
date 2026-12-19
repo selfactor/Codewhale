@@ -16,9 +16,9 @@ describe("public website copy contracts", () => {
     expect(layout).not.toContain("portal-mark");
     // The hero copy is dictionary-driven now (#5337), so assert it where the
     // string actually lives rather than in the TSX.
-    expect(EN_DOCS_SHELL.heroTitle).toBe("Install and use Codewhale");
+    expect(EN_DOCS_SHELL.heroTitle).toBe("Install and use Selfactor TUI");
     expect(layout).not.toContain("Section 02");
-    expect(layout).not.toContain("How Codewhale works: ego");
+    expect(layout).not.toContain("How Selfactor TUI works: ego");
     expect(layout).not.toContain("<Seal");
     expect(layout.indexOf('<article className="docs-content')).toBeLessThan(
       layout.indexOf("<DocsSidebar"),
@@ -31,7 +31,7 @@ describe("public website copy contracts", () => {
     const footer = readFileSync(new URL("../components/footer.tsx", import.meta.url), "utf8");
 
     expect(footer).not.toContain("App preview");
-    expect(footer).not.toContain("app.codewhale.net");
+    expect(footer).not.toContain("app.stui.net");
 
     // Account entry is a real, working flow (sign-in and registration), so
     // the chrome may name it. It must never call the app a "preview" or bake
@@ -41,7 +41,7 @@ describe("public website copy contracts", () => {
       "fr", "de", "ca", "hi", "tr", "it", "pl", "ar",
     ]) {
       const values = Object.values(getChrome(locale)).join("\n");
-      expect(values, `${locale} chrome`).not.toContain("app.codewhale.net");
+      expect(values, `${locale} chrome`).not.toContain("app.stui.net");
       expect(values, `${locale} chrome`).not.toMatch(/App preview/);
     }
     expect(EN_CHROME.footerLicense).toBe("MIT license");
@@ -60,7 +60,7 @@ describe("public website copy contracts", () => {
     expect(runtime).toContain("Early companion for the local runtime");
     expect(runtime).not.toContain("Agent Communication Protocol");
     expect(runtime).not.toContain("IETF-standard");
-    expect(runtime).not.toContain("embeds Codewhale as a side-panel agent");
+    expect(runtime).not.toContain("embeds Selfactor TUI as a side-panel agent");
     expect(runtime).not.toMatch(/\/(?:en|zh)\/docs#(?:runtime-api|acp|mcp)/);
     expect(runtime).toContain("docs/RUNTIME_API.md");
     expect(runtime).toContain("docs/MCP.md");
@@ -84,7 +84,7 @@ describe("public website copy contracts", () => {
     // A development-source route count is not a released-provider total.
     expect(homepage).not.toContain("<span>{providerRoutes}</span>");
     expect(homepage).not.toContain("releases/tag/v${version}");
-    expect(homepage).not.toMatch(/Codewhale v0\.9\.1|\"v0\.9\.1 \u00b7/);
+    expect(homepage).not.toMatch(/Selfactor TUI v0\.9\.1|\"v0\.9\.1 \u00b7/);
     expect(install).toContain("facts.latestPublishedRelease");
     expect(install).not.toContain("facts.version");
     expect(install).not.toContain('"v0.8.x"');

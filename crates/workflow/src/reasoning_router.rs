@@ -43,7 +43,7 @@ use thiserror::Error;
 
 use crate::fleet_exact::{FrozenRoute, ReasoningTier, RouterMember};
 use crate::named_fleet::FleetSearchRoot;
-use codewhale_protocol::fleet::PermissionCeiling;
+use stui_protocol::fleet::PermissionCeiling;
 
 /// Directory (under each search root) that holds saved Router profiles.
 pub const REASONING_ROUTER_DIR: &str = "routers";
@@ -193,9 +193,9 @@ impl ReasoningRouterProfile {
     /// Load one profile from a labelled search root set.
     ///
     /// A bare name present under more than one origin is **ambiguous**: a
-    /// personal `~/.codewhale` Router silently shadowing a project Router would
+    /// personal `~/.stui` Router silently shadowing a project Router would
     /// change which provider sees every task's routing summary. Naming the
-    /// origin (`codewhale_home/fast`) resolves it.
+    /// origin (`stui_home/fast`) resolves it.
     pub fn load_by_name(
         name: &str,
         search_roots: &[FleetSearchRoot],
@@ -620,7 +620,7 @@ call_reasoning = "low"
         .expect("workspace");
 
         let roots = vec![
-            FleetSearchRoot::new("codewhale_home", &home),
+            FleetSearchRoot::new("stui_home", &home),
             FleetSearchRoot::new("workspace", &workspace),
         ];
 
@@ -631,7 +631,7 @@ call_reasoning = "low"
             "{err:?}"
         );
         let message = err.to_string();
-        assert!(message.contains("codewhale_home"), "{message}");
+        assert!(message.contains("stui_home"), "{message}");
         assert!(message.contains("workspace"), "{message}");
 
         let (workspace_profile, id) =
@@ -640,9 +640,9 @@ call_reasoning = "low"
         assert_eq!(workspace_profile.model, "gpt-5.6-luna");
 
         let (home_profile, home_id) =
-            ReasoningRouterProfile::load_by_name("codewhale_home/luna-low", &roots)
+            ReasoningRouterProfile::load_by_name("stui_home/luna-low", &roots)
                 .expect("qualified");
-        assert_eq!(home_id.qualified(), "codewhale_home/luna-low");
+        assert_eq!(home_id.qualified(), "stui_home/luna-low");
         assert_eq!(home_profile.model, "gpt-5.6-luna-mini");
     }
 

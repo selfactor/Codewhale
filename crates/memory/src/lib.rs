@@ -1,4 +1,4 @@
-//! CodeWhale memory: a local library, not a second agent loop.
+//! Stui memory: a local library, not a second agent loop.
 //!
 //! Hosts construct [`Access`] from their trusted runtime, never model arguments.
 //! Captures are candidates. Only a trusted reviewer can promote them. Search

@@ -63,7 +63,7 @@ impl App {
         };
         if !auto_model
             && !reasoning_effort_explicit
-            && let Some(effort) = codewhale_runtime::config::legacy_deepseek_alias_effort_for_route(
+            && let Some(effort) = stui_runtime::config::legacy_deepseek_alias_effort_for_route(
                 provider,
                 legacy_base_url,
                 model,
@@ -72,11 +72,11 @@ impl App {
             reasoning_effort = ReasoningEffort::from_setting_for_provider(effort, provider);
         }
         if !auto_model
-            && (codewhale_runtime::config::is_exact_direct_moonshot_k3_route(
+            && (stui_runtime::config::is_exact_direct_moonshot_k3_route(
                 provider,
                 active_route_base_url,
                 model,
-            ) || codewhale_runtime::config::is_kimi_k31_on_direct_platform_route(
+            ) || stui_runtime::config::is_kimi_k31_on_direct_platform_route(
                 provider,
                 active_route_base_url,
                 model,
@@ -116,7 +116,7 @@ impl App {
         Self::new_with_plugin_registry(
             options,
             config,
-            std::sync::Arc::new(codewhale_plugins::PluginRegistry::empty(&workspace)),
+            std::sync::Arc::new(stui_plugins::PluginRegistry::empty(&workspace)),
         )
     }
 
@@ -124,7 +124,7 @@ impl App {
     pub fn new_with_plugin_registry(
         options: TuiOptions,
         config: &Config,
-        plugin_registry: std::sync::Arc<codewhale_plugins::PluginRegistry>,
+        plugin_registry: std::sync::Arc<stui_plugins::PluginRegistry>,
     ) -> Self {
         let TuiOptions {
             model,
@@ -161,7 +161,7 @@ impl App {
                 &workspace,
             );
             match control {
-                codewhale_runtime::config::ApprovalPolicyControl::Unset => {
+                stui_runtime::config::ApprovalPolicyControl::Unset => {
                     if let Err(error) = normalize_legacy_yolo_settings() {
                         tracing::warn!(
                             "failed to normalize legacy YOLO settings; retrying next launch: {error:#}"
@@ -169,9 +169,9 @@ impl App {
                     }
                     true
                 }
-                codewhale_runtime::config::ApprovalPolicyControl::RootConfig => {
+                stui_runtime::config::ApprovalPolicyControl::RootConfig => {
                     let active_config_path =
-                        match codewhale_runtime::config::resolve_load_config_path(
+                        match stui_runtime::config::resolve_load_config_path(
                             config_path.clone(),
                         ) {
                             Ok(path) => path,
@@ -183,7 +183,7 @@ impl App {
                                 None
                             }
                         };
-                    match codewhale_runtime::config_persistence::persist_unset_root_key(
+                    match stui_runtime::config_persistence::persist_unset_root_key(
                         active_config_path.as_deref(),
                         "approval_policy",
                     ) {
@@ -220,15 +220,15 @@ impl App {
         let mut startup_config = config.clone();
         if config_profile.is_some()
             || (startup_config.remembered_selection_scope.is_none()
-                && (codewhale_runtime::config::explicit_launch_provider_override().is_some()
-                    || codewhale_runtime::config::explicit_launch_model_override().is_some()))
+                && (stui_runtime::config::explicit_launch_provider_override().is_some()
+                    || stui_runtime::config::explicit_launch_model_override().is_some()))
         {
             startup_config.remembered_selection_scope = Some(false);
         }
         let selected = startup_config.apply_saved_selection(&settings);
         let config = &startup_config;
         let startup_route_configured =
-            codewhale_engine::local_ollama::startup_route_configured(config);
+            stui_engine::local_ollama::startup_route_configured(config);
         // Provider and model come from the same resolved config, even on the
         // first run. An options default must not replace a configured model.
         let model = if selected || startup_route_configured {
@@ -248,7 +248,7 @@ impl App {
         // to defaults), surface a warning in the TUI so the user knows their
         // file is broken instead of silently losing all settings.
         let settings_parse_warning =
-            codewhale_runtime::settings::Settings::path()
+            stui_runtime::settings::Settings::path()
                 .ok()
                 .and_then(|p| {
                     if p.exists() {
@@ -291,18 +291,18 @@ impl App {
                 .as_ref()
                 .and_then(|identity| effective_auth_config.provider_config_for(identity))
                 .and_then(|entry| entry.auth_mode.as_deref())
-                .is_some_and(codewhale_runtime::oauth::auth_mode_uses_xai_oauth)
-            && !codewhale_runtime::oauth::credentials_present(
-                codewhale_runtime::oauth::OAuthProvider::Xai,
+                .is_some_and(stui_runtime::oauth::auth_mode_uses_xai_oauth)
+            && !stui_runtime::oauth::credentials_present(
+                stui_runtime::oauth::OAuthProvider::Xai,
                 &effective_auth_config,
             );
         let xai_dangling_repair_message = if xai_oauth_needs_reauth {
-            if codewhale_runtime::oauth::owned_generation_is_dangling(
-                codewhale_runtime::oauth::OAuthProvider::Xai,
+            if stui_runtime::oauth::owned_generation_is_dangling(
+                stui_runtime::oauth::OAuthProvider::Xai,
                 &effective_auth_config,
             ) {
-                match codewhale_runtime::oauth::clear_dangling_generation(
-                    codewhale_runtime::oauth::OAuthProvider::Xai,
+                match stui_runtime::oauth::clear_dangling_generation(
+                    stui_runtime::oauth::OAuthProvider::Xai,
                     config_path.as_deref(),
                 ) {
                     Ok(()) => {
@@ -318,7 +318,7 @@ impl App {
                     }
                     Err(error) => {
                         tracing::warn!(
-                            target: "codewhale::xai_oauth",
+                            target: "stui::xai_oauth",
                             error = %error,
                             "could not clear the dangling xAI OAuth generation pointer; continuing launch"
                         );
@@ -327,7 +327,7 @@ impl App {
             }
             Some(
                 "⚠ xAI OAuth credentials are missing. Re-authenticate with \
-                 `codewhale auth xai-device` or the in-app login, or switch providers."
+                 `stui auth xai-device` or the in-app login, or switch providers."
                     .to_string(),
             )
         } else {
@@ -361,7 +361,7 @@ impl App {
         // after settings.default_provider is applied; otherwise a saved
         // third-party provider can be pushed back into DeepSeek onboarding.
         let needs_api_key = !has_api_key(&effective_auth_config);
-        let api_key_env_only = codewhale_runtime::config::active_provider_uses_env_only_api_key(
+        let api_key_env_only = stui_runtime::config::active_provider_uses_env_only_api_key(
             &effective_auth_config,
         );
         let was_onboarded = crate::tui::onboarding::is_onboarded();
@@ -468,8 +468,8 @@ impl App {
             && model.trim().eq_ignore_ascii_case("auto");
         // `settings.toml [enabled_models]` is no longer read (#6533): the
         // picker ranks by use, which this index derives from saved sessions.
-        let route_usage = codewhale_engine::model_relevance::SharedRouteUsage::default();
-        codewhale_engine::model_relevance::spawn_build(route_usage.clone());
+        let route_usage = stui_engine::model_relevance::SharedRouteUsage::default();
+        stui_engine::model_relevance::spawn_build(route_usage.clone());
         let active_context_window_override = provider_identity
             .as_ref()
             .and_then(|identity| config.context_window_for_provider_config(identity));
@@ -490,9 +490,9 @@ impl App {
                 }),
                 configured_route_base_url,
                 if active_context_window_override.is_some() {
-                    codewhale_engine::route_runtime::ContextWindowSource::Configured
+                    stui_engine::route_runtime::ContextWindowSource::Configured
                 } else {
-                    codewhale_engine::route_runtime::ContextWindowSource::Fallback
+                    stui_engine::route_runtime::ContextWindowSource::Fallback
                 },
                 None,
             )
@@ -501,7 +501,7 @@ impl App {
                 .as_ref()
                 .ok_or_else(|| "provider identity unavailable".to_string())
                 .and_then(|identity| {
-                    codewhale_engine::route_runtime::resolve_runtime_route_for_identity(
+                    stui_engine::route_runtime::resolve_runtime_route_for_identity(
                         &effective_auth_config,
                         identity,
                         Some(&model),
@@ -509,7 +509,7 @@ impl App {
                 })
                 .map(|resolution| {
                     (
-                        codewhale_engine::route_budget::known_route_limits(
+                        stui_engine::route_budget::known_route_limits(
                             resolution.candidate.limits(),
                         ),
                         resolution.candidate.endpoint().base_url.clone(),
@@ -520,7 +520,7 @@ impl App {
                 .unwrap_or((
                     None,
                     configured_route_base_url,
-                    codewhale_engine::route_runtime::ContextWindowSource::Fallback,
+                    stui_engine::route_runtime::ContextWindowSource::Fallback,
                     None,
                 ))
         };
@@ -530,7 +530,7 @@ impl App {
             model.as_str()
         };
         let compact_threshold =
-            codewhale_engine::route_budget::compaction_threshold_for_route_at_percent_with_window(
+            stui_engine::route_budget::compaction_threshold_for_route_at_percent_with_window(
                 provider,
                 threshold_model,
                 active_route_limits,
@@ -540,7 +540,7 @@ impl App {
         let auto_compact = if auto_compact_user_configured {
             settings_auto_compact
         } else {
-            codewhale_engine::route_budget::auto_compact_default_for_route(
+            stui_engine::route_budget::auto_compact_default_for_route(
                 provider,
                 threshold_model,
                 active_route_limits,
@@ -609,7 +609,7 @@ impl App {
         // by --yolo, default_mode=yolo, /zidong, or Alt+Y.
         let yolo_compat = yolo_requested && !approval_policy_locked;
         let needs_workspace_trust =
-            !yolo_compat && codewhale_runtime::config::needs_trust(&workspace);
+            !yolo_compat && stui_runtime::config::needs_trust(&workspace);
         // The language screen is required only when the locale cannot be
         // confidently inferred from settings or the environment; returning
         // users never see it.
@@ -677,8 +677,8 @@ impl App {
         }
 
         // Initialize hooks executor from config, reviewed plugin snapshots,
-        // then project-local `.codewhale/hooks.toml` (#3026).
-        let hooks_config = codewhale_engine::hooks::config::load_with_project_and_plugins(
+        // then project-local `.stui/hooks.toml` (#3026).
+        let hooks_config = stui_engine::hooks::config::load_with_project_and_plugins(
             config.hooks_config(),
             &workspace,
             Some(plugin_registry.as_ref()),
@@ -691,18 +691,18 @@ impl App {
             .lifecycle_outbox
             .as_ref()
             .map(|outbox| {
-                codewhale_hooks::LifecycleOutbox::new(
+                stui_hooks::LifecycleOutbox::new(
                     outbox.path.clone(),
                     outbox.webhook_url.clone(),
                     outbox.webhook_token.clone(),
                 )
             })
-            .unwrap_or_else(codewhale_hooks::LifecycleOutbox::disabled);
+            .unwrap_or_else(stui_hooks::LifecycleOutbox::disabled);
 
         // Initialize plan state
         let plan_state = new_shared_plan_state();
         let todos = new_shared_todo_list();
-        let work_runtime = codewhale_engine::work_graph::new_shared_work_runtime(
+        let work_runtime = stui_engine::work_graph::new_shared_work_runtime(
             todos.clone(),
             plan_state.clone(),
         );
@@ -732,7 +732,7 @@ impl App {
                 _ => (String::new(), 0, false),
             };
         let (mcp_configured_count, mcp_connecting) =
-            codewhale_engine::mcp::load_config_with_workspace_and_plugins(
+            stui_engine::mcp::load_config_with_workspace_and_plugins(
                 &mcp_config_path,
                 &workspace,
                 plugin_registry.as_ref(),
@@ -761,7 +761,7 @@ impl App {
                     .filter(|(_, server)| server.is_enabled())
                     .filter(|(name, server)| {
                         server.required
-                            || codewhale_engine::mcp::tool_selection_covers_server(&requested, name)
+                            || stui_engine::mcp::tool_selection_covers_server(&requested, name)
                     })
                     .map(|(name, _)| name.clone())
                     .collect::<Vec<_>>();
@@ -783,7 +783,7 @@ impl App {
         let mcp_boot_initializing = !mcp_connecting.is_empty()
             && config
                 .features()
-                .enabled(codewhale_runtime::features::Feature::Mcp);
+                .enabled(stui_runtime::features::Feature::Mcp);
         let startup_notice = admission_error
             .map(|message| (message, StatusToastLevel::Error))
             .or_else(|| {
@@ -862,11 +862,11 @@ impl App {
             api_messages: Arc::new(Vec::new()),
             api_message_stamps: Vec::new(),
             window_reroot_cause: None,
-            session_journal: codewhale_runtime::session_tree::SessionJournal::new(),
+            session_journal: stui_runtime::session_tree::SessionJournal::new(),
             completed_assistant_outputs: Vec::new(),
             pending_plan_handoff: None,
             context_token_cache: std::cell::RefCell::new(Default::default()),
-            remote_control: codewhale_app_server::remote_control::RemoteControlController::default(
+            remote_control: stui_app_server::remote_control::RemoteControlController::default(
             ),
             start_remote_control_on_launch: start_remote_control,
             is_loading: false,
@@ -915,7 +915,7 @@ impl App {
             provider_chain,
             provider_readiness,
             provider_health:
-                codewhale_engine::provider_readiness::ProviderReadinessSnapshot::default(),
+                stui_engine::provider_readiness::ProviderReadinessSnapshot::default(),
             last_fallback_reason: None,
             model_ids_passthrough,
             active_route_limits,
@@ -937,12 +937,12 @@ impl App {
             goal_continuation_waiting: false,
             configured_sandbox_mode: config.sandbox_mode.clone(),
             configured_sandbox_network: config.sandbox_network_access,
-            sandbox_backend: codewhale_sandbox::get_platform_sandbox_with_bwrap_preference(
+            sandbox_backend: stui_sandbox::get_platform_sandbox_with_bwrap_preference(
                 config.prefers_bwrap(),
             ),
             // #4022: the worker thread is spawned lazily on first submit, so
             // constructing an App never costs a thread.
-            lane_control: codewhale_runtime::lane_control::LaneControlQueue::new(),
+            lane_control: stui_runtime::lane_control::LaneControlQueue::new(),
             plugin_registry,
             config_path,
             config_profile,
@@ -1001,8 +1001,8 @@ impl App {
             constitution_reviewed_digest: None,
             cost_currency,
             billing_presentation: provider_identity.as_ref().map_or(
-                codewhale_engine::route_billing::BillingPresentation::Unknown,
-                |identity| codewhale_engine::route_billing::for_route(config, identity),
+                stui_engine::route_billing::BillingPresentation::Unknown,
+                |identity| stui_engine::route_billing::for_route(config, identity),
             ),
             chrome_density: settings.chrome_density,
             composer_density,
@@ -1098,7 +1098,7 @@ impl App {
             auto_review_reviewer_model: config.auto_review_reviewer_model().map(str::to_string),
             exec_policy_engine: config.exec_policy_engine.clone(),
             auto_review_broad_allow_warnings:
-                codewhale_engine::core::authority::auto_review::AutoReviewPolicy::from_config(
+                stui_engine::core::authority::auto_review::AutoReviewPolicy::from_config(
                     config,
                 )
                 .suspended_allow_warnings,
@@ -1136,7 +1136,7 @@ impl App {
                 .tui
                 .as_ref()
                 .and_then(|tui| tui.status_items.clone())
-                .unwrap_or_else(codewhale_runtime::config::StatusItem::default_footer),
+                .unwrap_or_else(stui_runtime::config::StatusItem::default_footer),
             posture_bar: config
                 .tui
                 .as_ref()
@@ -1146,7 +1146,7 @@ impl App {
                 .tui
                 .as_ref()
                 .and_then(|tui| tui.metrics_line)
-                .unwrap_or(codewhale_runtime::config::ChromeRowPreset::Compact),
+                .unwrap_or(stui_runtime::config::ChromeRowPreset::Compact),
             // Prose wrap cap (`[transcript] prose_measure`, #5436). Resolved
             // once here so every render pass — main cache and full-screen
             // overlay — shares one effective width; `None` = full width.
@@ -1156,7 +1156,7 @@ impl App {
             runtime_services: RuntimeToolServices {
                 shell_manager: Some(shell_manager),
                 work: Some(work_runtime),
-                media_originals_dir: codewhale_runtime::media_originals::default_store_dir(),
+                media_originals_dir: stui_runtime::media_originals::default_store_dir(),
                 ..RuntimeToolServices::default()
             },
             coordination_detail: None,
@@ -1289,7 +1289,7 @@ impl App {
                 .lsp
                 .as_ref()
                 .is_some_and(|l| l.enabled.unwrap_or(true)),
-            lsp_config: config.lsp.clone().map(codewhale_lsp::LspConfig::from),
+            lsp_config: config.lsp.clone().map(stui_lsp::LspConfig::from),
             lsp_repair: LspRepairState::default(),
             composer_arrows_scroll: config
                 .tui
@@ -1308,7 +1308,7 @@ impl App {
             title_default: config
                 .title
                 .as_deref()
-                .map(codewhale_engine::session_manager::sanitize_session_title)
+                .map(stui_engine::session_manager::sanitize_session_title)
                 .map(|title| title.trim().to_string())
                 .filter(|title| !title.is_empty()),
             receipt_text: None,
@@ -1350,11 +1350,11 @@ impl App {
 ///
 /// The normalization happens during parsing, so an empty transaction *is* the
 /// migration: load (which normalizes), then save. Doing it as its own
-/// [`codewhale_runtime::settings::Settings::transact`] rather than saving the snapshot
+/// [`stui_runtime::settings::Settings::transact`] rather than saving the snapshot
 /// `App::new` already loaded matters twice over. It cannot write back a stale
 /// pre-image, and — because `App::new` runs on the same hot path as several
 /// hundred tests — it keeps the transaction lock out of the common construction
 /// path entirely, taking it only when a legacy file actually needs migrating.
 fn normalize_legacy_yolo_settings() -> anyhow::Result<()> {
-    codewhale_runtime::settings::Settings::transact(|_normalized_on_load| Ok(()))
+    stui_runtime::settings::Settings::transact(|_normalized_on_load| Ok(()))
 }

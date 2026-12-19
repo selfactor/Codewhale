@@ -3,7 +3,7 @@ use serde_json::{Value, json};
 use unicode_width::UnicodeWidthChar;
 
 use super::wire::{ERROR_BODY_MAX_BYTES, bounded_error_text, read_bounded_response_bytes};
-use super::{CodewhaleClient, SpeechSynthesisRequest, SpeechSynthesisResponse};
+use super::{StuiClient, SpeechSynthesisRequest, SpeechSynthesisResponse};
 use crate::llm_client::sanitize_http_error_body;
 
 pub(crate) const MODELS: &[&str] = &[
@@ -72,10 +72,10 @@ fn fits_response_limit(text: &str, format: &str) -> bool {
         <= RESPONSE_MAX_BYTES as f64
 }
 
-impl CodewhaleClient {
+impl StuiClient {
     pub(crate) fn uses_minimax_speech(&self) -> bool {
-        self.api_provider == codewhale_config::ProviderKind::Minimax
-            && self.wire_format == codewhale_config::provider::WireFormat::ChatCompletions
+        self.api_provider == stui_config::ProviderKind::Minimax
+            && self.wire_format == stui_config::provider::WireFormat::ChatCompletions
     }
 
     pub(super) async fn synthesize_minimax_speech(
@@ -185,12 +185,12 @@ mod tests {
     use wiremock::matchers::{body_partial_json, method, path};
     use wiremock::{Mock, MockServer, ResponseTemplate};
 
-    fn minimax_client(base_url: &str) -> CodewhaleClient {
-        let config: codewhale_runtime::config::Config = toml::from_str(&format!(
+    fn minimax_client(base_url: &str) -> StuiClient {
+        let config: stui_runtime::config::Config = toml::from_str(&format!(
             "provider = 'minimax'\n[providers.minimax]\napi_key = 'test-key'\nbase_url = '{base_url}/v1'"
         ))
         .unwrap();
-        CodewhaleClient::new(&config).unwrap()
+        StuiClient::new(&config).unwrap()
     }
 
     fn request(text: &str, format: &str) -> SpeechSynthesisRequest {

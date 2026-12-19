@@ -1,8 +1,8 @@
 import { withPublicFallback } from "./github-auth";
 
-/** The helper has its own release lifecycle, independent of the Codewhale CLI. */
-export const COMPUTER_USE_REPO = "https://github.com/codewhale-hq/codewhale-cu-plugin";
-const API = "https://api.github.com/repos/codewhale-hq/codewhale-cu-plugin";
+/** The helper has its own release lifecycle, independent of the Selfactor TUI CLI. */
+export const COMPUTER_USE_REPO = "https://github.com/selfactor/stui-cu-plugin";
+const API = "https://api.github.com/repos/selfactor/stui-cu-plugin";
 /** Hosts GitHub redirects release downloads through; anything else is refused. */
 const RELEASE_HOSTS = new Set(["github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"]);
 
@@ -28,8 +28,8 @@ export type ComputerUseRelease = {
 } | { status: "pending" | "unavailable" };
 
 const IMAGE_LIMIT = 256 * 1024 * 1024;
-const imageName = (version: string) => `Codewhale-Computer-Use-${version}-macos-universal.dmg`;
-const windowsName = (version: string) => `Codewhale-Computer-Use-${version}-windows-x64-preview.zip`;
+const imageName = (version: string) => `Selfactor TUI-Computer-Use-${version}-macos-universal.dmg`;
+const windowsName = (version: string) => `Selfactor TUI-Computer-Use-${version}-windows-x64-preview.zip`;
 /** The receipt's disk-image entry, or null when absent or malformed. Absence is allowed; a malformed entry withholds the image only. */
 function receiptImage(receipt: RecordValue, version: string) {
   if (!("dmg" in receipt)) return null;
@@ -55,7 +55,7 @@ function releaseAssets(value: unknown) {
     || release.html_url !== `${COMPUTER_USE_REPO}/releases/tag/v${version}`
     || !Array.isArray(release.assets)) return null;
   const assets = release.assets.map(record);
-  const archive = `Codewhale-Computer-Use-${version}-macos-universal.zip`;
+  const archive = `Selfactor TUI-Computer-Use-${version}-macos-universal.zip`;
   const asset = (name: string) => {
     const matches = assets.filter(a => a.name === name);
     const a = matches[0];
@@ -150,7 +150,7 @@ function parseChecksumsLine(text: string, expectedFile: string): string | null {
   return matches.length === 1 ? matches[0] : null;
 }
 
-const WEB_HEADERS = { "User-Agent": "codewhale-web" };
+const WEB_HEADERS = { "User-Agent": "stui-web" };
 
 /** Request a release web endpoint, following at most three 302s and only onto GitHub's release hosts over https. */
 async function fetchReleaseWeb(url: string, method: "GET" | "HEAD" = "GET"): Promise<Response> {
@@ -208,7 +208,7 @@ async function receiptQualifiedRelease(): Promise<ComputerUseRelease> {
     if (!response.ok) return { status: "unavailable" };
     const receipt = record(await boundedJson(response, 16 * 1024));
     const version = typeof receipt.version === "string" && /^\d+\.\d+\.\d+$/.test(receipt.version) ? receipt.version : null;
-    const archive = `Codewhale-Computer-Use-${version}-macos-universal.zip`;
+    const archive = `Selfactor TUI-Computer-Use-${version}-macos-universal.zip`;
     if (!version || receipt.platform !== "macos" || receipt.arch !== "universal" || receipt.notarized !== true
       || receipt.archive !== archive || typeof receipt.sha256 !== "string" || !/^[0-9a-f]{64}$/.test(receipt.sha256)
       || !Number.isSafeInteger(receipt.size) || (receipt.size as number) <= 0
@@ -245,7 +245,7 @@ export async function getComputerUseRelease(token?: string): Promise<ComputerUse
     const options = { next: { revalidate: 300 }, signal: AbortSignal.timeout(5000) };
     const response = await withPublicFallback(token, (auth) => fetch(`${API}/releases/latest`, {
       ...options,
-      headers: { Accept: "application/vnd.github+json", "User-Agent": "codewhale-web", "X-GitHub-Api-Version": "2022-11-28", ...auth },
+      headers: { Accept: "application/vnd.github+json", "User-Agent": "stui-web", "X-GitHub-Api-Version": "2022-11-28", ...auth },
     }));
     if (response.status === 404) return { status: "pending" };
     if (!response.ok) {

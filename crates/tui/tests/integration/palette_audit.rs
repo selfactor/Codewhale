@@ -2,7 +2,7 @@
 //!
 //! These tests ensure that deprecated colors are not used directly in
 //! user-visible code. Backward-compatible DeepSeek aliases should point
-//! at the current Codewhale semantic tokens instead of stale brand RGBs.
+//! at the current Selfactor TUI semantic tokens instead of stale brand RGBs.
 
 use ratatui::style::Color;
 
@@ -67,56 +67,56 @@ fn assert_min_contrast(label: &str, foreground: Color, background: Color, min_ra
 #[test]
 fn verify_status_success_uses_success_token() {
     assert_eq!(
-        codewhale_palette::STATUS_SUCCESS,
+        stui_palette::STATUS_SUCCESS,
         Color::Rgb(
-            codewhale_palette::WHALE_SUCCESS_RGB.0,
-            codewhale_palette::WHALE_SUCCESS_RGB.1,
-            codewhale_palette::WHALE_SUCCESS_RGB.2
+            stui_palette::WHALE_SUCCESS_RGB.0,
+            stui_palette::WHALE_SUCCESS_RGB.1,
+            stui_palette::WHALE_SUCCESS_RGB.2
         ),
         "STATUS_SUCCESS should use the current success token"
     );
     assert_ne!(
-        codewhale_palette::STATUS_SUCCESS,
-        codewhale_palette::WHALE_ACTION,
+        stui_palette::STATUS_SUCCESS,
+        stui_palette::WHALE_ACTION,
         "STATUS_SUCCESS should not regress to the primary accent"
     );
 }
 
 #[test]
 fn whale_roles_are_pinned_and_non_colliding() {
-    assert_eq!(codewhale_palette::WHALE_BG_RGB, (7, 12, 29));
-    assert_eq!(codewhale_palette::WHALE_PANEL_RGB, (16, 28, 64));
-    assert_eq!(codewhale_palette::WHALE_ELEVATED_RGB, (26, 44, 99));
-    assert_eq!(codewhale_palette::WHALE_ACTION_RGB, (148, 190, 255));
+    assert_eq!(stui_palette::WHALE_BG_RGB, (7, 12, 29));
+    assert_eq!(stui_palette::WHALE_PANEL_RGB, (16, 28, 64));
+    assert_eq!(stui_palette::WHALE_ELEVATED_RGB, (26, 44, 99));
+    assert_eq!(stui_palette::WHALE_ACTION_RGB, (148, 190, 255));
     assert_eq!(
-        codewhale_palette::WHALE_ACCENT_SECONDARY_RGB,
+        stui_palette::WHALE_ACCENT_SECONDARY_RGB,
         (79, 209, 197)
     );
-    assert_eq!(codewhale_palette::WHALE_HUMAN_RGB, (240, 190, 130));
-    assert_eq!(codewhale_palette::WHALE_WARNING_RGB, (255, 122, 89));
-    assert_eq!(codewhale_palette::WHALE_ERROR_RGB, (244, 168, 160));
-    assert_eq!(codewhale_palette::WHALE_MODE_AGENT_RGB, (126, 180, 232));
-    assert_eq!(codewhale_palette::WHALE_MODE_YOLO_RGB, (255, 112, 160));
-    assert_eq!(codewhale_palette::WHALE_MODE_PLAN_RGB, (185, 220, 236));
-    assert_eq!(codewhale_palette::WHALE_MODE_OPERATE_RGB, (173, 136, 255));
-    assert_eq!(codewhale_palette::LIGHT_SUCCESS_FG_RGB, (20, 118, 61));
-    assert_eq!(codewhale_palette::LIGHT_MODE_AGENT_RGB, (22, 54, 178));
-    assert_eq!(codewhale_palette::LIGHT_MODE_PLAN_RGB, (52, 92, 128));
-    assert_eq!(codewhale_palette::LIGHT_OPERATE_RGB, (112, 71, 184));
-    assert_eq!(codewhale_palette::LIGHT_MODE_YOLO_RGB, (181, 35, 90));
+    assert_eq!(stui_palette::WHALE_HUMAN_RGB, (240, 190, 130));
+    assert_eq!(stui_palette::WHALE_WARNING_RGB, (255, 122, 89));
+    assert_eq!(stui_palette::WHALE_ERROR_RGB, (244, 168, 160));
+    assert_eq!(stui_palette::WHALE_MODE_AGENT_RGB, (126, 180, 232));
+    assert_eq!(stui_palette::WHALE_MODE_YOLO_RGB, (255, 112, 160));
+    assert_eq!(stui_palette::WHALE_MODE_PLAN_RGB, (185, 220, 236));
+    assert_eq!(stui_palette::WHALE_MODE_OPERATE_RGB, (173, 136, 255));
+    assert_eq!(stui_palette::LIGHT_SUCCESS_FG_RGB, (20, 118, 61));
+    assert_eq!(stui_palette::LIGHT_MODE_AGENT_RGB, (22, 54, 178));
+    assert_eq!(stui_palette::LIGHT_MODE_PLAN_RGB, (52, 92, 128));
+    assert_eq!(stui_palette::LIGHT_OPERATE_RGB, (112, 71, 184));
+    assert_eq!(stui_palette::LIGHT_MODE_YOLO_RGB, (181, 35, 90));
     assert_eq!(
-        codewhale_palette::LIGHT_USER_BODY,
-        codewhale_palette::LIGHT_SUCCESS_FG
+        stui_palette::LIGHT_USER_BODY,
+        stui_palette::LIGHT_SUCCESS_FG
     );
 
-    let ui = codewhale_palette::UI_THEME;
-    assert_eq!(ui.accent_primary, codewhale_palette::WHALE_ACTION);
-    assert_eq!(ui.info, codewhale_palette::WHALE_ACTION);
-    assert_eq!(ui.status_working, codewhale_palette::WHALE_LIVE);
-    assert_eq!(ui.accent_action, codewhale_palette::WHALE_HUMAN);
-    assert_eq!(ui.warning, codewhale_palette::STATUS_WARNING);
-    assert_eq!(ui.error_fg, codewhale_palette::WHALE_ERROR);
-    assert_eq!(ui.mode_operate, codewhale_palette::MODE_OPERATE);
+    let ui = stui_palette::UI_THEME;
+    assert_eq!(ui.accent_primary, stui_palette::WHALE_ACTION);
+    assert_eq!(ui.info, stui_palette::WHALE_ACTION);
+    assert_eq!(ui.status_working, stui_palette::WHALE_LIVE);
+    assert_eq!(ui.accent_action, stui_palette::WHALE_HUMAN);
+    assert_eq!(ui.warning, stui_palette::STATUS_WARNING);
+    assert_eq!(ui.error_fg, stui_palette::WHALE_ERROR);
+    assert_eq!(ui.mode_operate, stui_palette::MODE_OPERATE);
     assert_ne!(
         ui.mode_plan, ui.accent_action,
         "Plan is structural; Signal Gold is reserved for human attention"
@@ -132,18 +132,18 @@ fn whale_roles_are_pinned_and_non_colliding() {
     );
 
     let foreground_domains = [
-        ("action", codewhale_palette::WHALE_ACTION),
-        ("live", codewhale_palette::WHALE_LIVE),
-        ("human", codewhale_palette::WHALE_HUMAN),
-        ("success", codewhale_palette::STATUS_SUCCESS),
-        ("warning", codewhale_palette::STATUS_WARNING),
-        ("danger", codewhale_palette::WHALE_ERROR),
-        ("agent mode", codewhale_palette::MODE_AGENT),
-        ("full-access mode", codewhale_palette::MODE_YOLO),
-        ("plan mode", codewhale_palette::MODE_PLAN),
-        ("operate mode", codewhale_palette::MODE_OPERATE),
-        ("reasoning", codewhale_palette::TEXT_REASONING),
-        ("diff added", codewhale_palette::DIFF_ADDED),
+        ("action", stui_palette::WHALE_ACTION),
+        ("live", stui_palette::WHALE_LIVE),
+        ("human", stui_palette::WHALE_HUMAN),
+        ("success", stui_palette::STATUS_SUCCESS),
+        ("warning", stui_palette::STATUS_WARNING),
+        ("danger", stui_palette::WHALE_ERROR),
+        ("agent mode", stui_palette::MODE_AGENT),
+        ("full-access mode", stui_palette::MODE_YOLO),
+        ("plan mode", stui_palette::MODE_PLAN),
+        ("operate mode", stui_palette::MODE_OPERATE),
+        ("reasoning", stui_palette::TEXT_REASONING),
+        ("diff added", stui_palette::DIFF_ADDED),
     ];
     for (index, (left_name, left)) in foreground_domains.iter().enumerate() {
         for (right_name, right) in foreground_domains.iter().skip(index + 1) {
@@ -155,23 +155,23 @@ fn whale_roles_are_pinned_and_non_colliding() {
     }
 
     let background_domains = [
-        ("base", codewhale_palette::WHALE_BG),
-        ("panel", codewhale_palette::WHALE_PANEL),
-        ("composer", codewhale_palette::WHALE_COMPOSER),
-        ("elevated", codewhale_palette::SURFACE_ELEVATED),
-        ("tool", codewhale_palette::SURFACE_TOOL),
-        ("tool active", codewhale_palette::SURFACE_TOOL_ACTIVE),
-        ("reasoning", codewhale_palette::SURFACE_REASONING),
-        ("reasoning tint", codewhale_palette::SURFACE_REASONING_TINT),
+        ("base", stui_palette::WHALE_BG),
+        ("panel", stui_palette::WHALE_PANEL),
+        ("composer", stui_palette::WHALE_COMPOSER),
+        ("elevated", stui_palette::SURFACE_ELEVATED),
+        ("tool", stui_palette::SURFACE_TOOL),
+        ("tool active", stui_palette::SURFACE_TOOL_ACTIVE),
+        ("reasoning", stui_palette::SURFACE_REASONING),
+        ("reasoning tint", stui_palette::SURFACE_REASONING_TINT),
         (
             "reasoning active",
-            codewhale_palette::SURFACE_REASONING_ACTIVE,
+            stui_palette::SURFACE_REASONING_ACTIVE,
         ),
-        ("success", codewhale_palette::SURFACE_SUCCESS),
-        ("error", codewhale_palette::SURFACE_ERROR),
-        ("selection", codewhale_palette::SELECTION_BG),
-        ("diff added", codewhale_palette::DIFF_ADDED_BG),
-        ("diff deleted", codewhale_palette::DIFF_DELETED_BG),
+        ("success", stui_palette::SURFACE_SUCCESS),
+        ("error", stui_palette::SURFACE_ERROR),
+        ("selection", stui_palette::SELECTION_BG),
+        ("diff added", stui_palette::DIFF_ADDED_BG),
+        ("diff deleted", stui_palette::DIFF_DELETED_BG),
     ];
     for (index, (left_name, left)) in background_domains.iter().enumerate() {
         for (right_name, right) in background_domains.iter().skip(index + 1) {
@@ -189,93 +189,93 @@ fn contrast_guardrails_for_key_ui_pairs() {
 
     assert_min_contrast(
         "TEXT_BODY on WHALE_BG",
-        codewhale_palette::TEXT_BODY,
-        codewhale_palette::WHALE_BG,
+        stui_palette::TEXT_BODY,
+        stui_palette::WHALE_BG,
         min_readable,
     );
     assert_min_contrast(
         "TEXT_SECONDARY on WHALE_BG",
-        codewhale_palette::TEXT_SECONDARY,
-        codewhale_palette::WHALE_BG,
+        stui_palette::TEXT_SECONDARY,
+        stui_palette::WHALE_BG,
         min_readable,
     );
     assert_min_contrast(
         "TEXT_HINT on WHALE_BG",
-        codewhale_palette::TEXT_HINT,
-        codewhale_palette::WHALE_BG,
+        stui_palette::TEXT_HINT,
+        stui_palette::WHALE_BG,
         min_readable,
     );
     assert_min_contrast(
         "STATUS_WARNING on WHALE_BG",
-        codewhale_palette::STATUS_WARNING,
-        codewhale_palette::WHALE_BG,
+        stui_palette::STATUS_WARNING,
+        stui_palette::WHALE_BG,
         min_readable,
     );
     assert_min_contrast(
         "STATUS_ERROR on WHALE_BG",
-        codewhale_palette::STATUS_ERROR,
-        codewhale_palette::WHALE_BG,
+        stui_palette::STATUS_ERROR,
+        stui_palette::WHALE_BG,
         min_readable,
     );
     assert_min_contrast(
         "SELECTION_TEXT on SELECTION_BG",
-        codewhale_palette::SELECTION_TEXT,
-        codewhale_palette::SELECTION_BG,
+        stui_palette::SELECTION_TEXT,
+        stui_palette::SELECTION_BG,
         min_readable,
     );
     assert_min_contrast(
         "TEXT_PRIMARY on SURFACE_ELEVATED",
-        codewhale_palette::TEXT_PRIMARY,
-        codewhale_palette::SURFACE_ELEVATED,
+        stui_palette::TEXT_PRIMARY,
+        stui_palette::SURFACE_ELEVATED,
         min_readable,
     );
     for (label, foreground) in [
-        ("action", codewhale_palette::UI_THEME.accent_primary),
-        ("live", codewhale_palette::UI_THEME.status_working),
-        ("human", codewhale_palette::UI_THEME.accent_action),
-        ("warning", codewhale_palette::UI_THEME.warning),
-        ("danger", codewhale_palette::UI_THEME.error_fg),
-        ("act mode", codewhale_palette::UI_THEME.mode_agent),
-        ("plan mode", codewhale_palette::UI_THEME.mode_plan),
-        ("operate", codewhale_palette::UI_THEME.mode_operate),
-        ("full-access mode", codewhale_palette::UI_THEME.mode_yolo),
-        ("success", codewhale_palette::UI_THEME.success),
+        ("action", stui_palette::UI_THEME.accent_primary),
+        ("live", stui_palette::UI_THEME.status_working),
+        ("human", stui_palette::UI_THEME.accent_action),
+        ("warning", stui_palette::UI_THEME.warning),
+        ("danger", stui_palette::UI_THEME.error_fg),
+        ("act mode", stui_palette::UI_THEME.mode_agent),
+        ("plan mode", stui_palette::UI_THEME.mode_plan),
+        ("operate", stui_palette::UI_THEME.mode_operate),
+        ("full-access mode", stui_palette::UI_THEME.mode_yolo),
+        ("success", stui_palette::UI_THEME.success),
     ] {
         assert_min_contrast(
             label,
             foreground,
-            codewhale_palette::SURFACE_ELEVATED,
+            stui_palette::SURFACE_ELEVATED,
             min_readable,
         );
     }
     let light_foregrounds = [
-        ("body", codewhale_palette::LIGHT_UI_THEME.text_body),
-        ("soft", codewhale_palette::LIGHT_UI_THEME.text_soft),
-        ("muted", codewhale_palette::LIGHT_UI_THEME.text_muted),
-        ("hint", codewhale_palette::LIGHT_UI_THEME.text_hint),
-        ("action", codewhale_palette::LIGHT_UI_THEME.accent_primary),
-        ("live", codewhale_palette::LIGHT_UI_THEME.status_working),
-        ("human", codewhale_palette::LIGHT_UI_THEME.accent_action),
-        ("warning", codewhale_palette::LIGHT_UI_THEME.warning),
-        ("danger", codewhale_palette::LIGHT_UI_THEME.error_fg),
-        ("act mode", codewhale_palette::LIGHT_UI_THEME.mode_agent),
-        ("plan mode", codewhale_palette::LIGHT_UI_THEME.mode_plan),
-        ("operate", codewhale_palette::LIGHT_UI_THEME.mode_operate),
+        ("body", stui_palette::LIGHT_UI_THEME.text_body),
+        ("soft", stui_palette::LIGHT_UI_THEME.text_soft),
+        ("muted", stui_palette::LIGHT_UI_THEME.text_muted),
+        ("hint", stui_palette::LIGHT_UI_THEME.text_hint),
+        ("action", stui_palette::LIGHT_UI_THEME.accent_primary),
+        ("live", stui_palette::LIGHT_UI_THEME.status_working),
+        ("human", stui_palette::LIGHT_UI_THEME.accent_action),
+        ("warning", stui_palette::LIGHT_UI_THEME.warning),
+        ("danger", stui_palette::LIGHT_UI_THEME.error_fg),
+        ("act mode", stui_palette::LIGHT_UI_THEME.mode_agent),
+        ("plan mode", stui_palette::LIGHT_UI_THEME.mode_plan),
+        ("operate", stui_palette::LIGHT_UI_THEME.mode_operate),
         (
             "full-access mode",
-            codewhale_palette::LIGHT_UI_THEME.mode_yolo,
+            stui_palette::LIGHT_UI_THEME.mode_yolo,
         ),
-        ("success", codewhale_palette::LIGHT_UI_THEME.success),
-        ("user", codewhale_palette::LIGHT_USER_BODY),
+        ("success", stui_palette::LIGHT_UI_THEME.success),
+        ("user", stui_palette::LIGHT_USER_BODY),
     ];
     for (background_name, background) in [
-        ("surface", codewhale_palette::LIGHT_SURFACE),
-        ("panel", codewhale_palette::LIGHT_PANEL),
-        ("raised", codewhale_palette::LIGHT_ELEVATED),
-        ("selection", codewhale_palette::LIGHT_SELECTION_BG),
-        ("reasoning", codewhale_palette::LIGHT_REASONING),
-        ("success tint", codewhale_palette::LIGHT_SUCCESS),
-        ("error tint", codewhale_palette::LIGHT_ERROR),
+        ("surface", stui_palette::LIGHT_SURFACE),
+        ("panel", stui_palette::LIGHT_PANEL),
+        ("raised", stui_palette::LIGHT_ELEVATED),
+        ("selection", stui_palette::LIGHT_SELECTION_BG),
+        ("reasoning", stui_palette::LIGHT_REASONING),
+        ("success tint", stui_palette::LIGHT_SUCCESS),
+        ("error tint", stui_palette::LIGHT_ERROR),
     ] {
         for (foreground_name, foreground) in light_foregrounds {
             assert_min_contrast(
@@ -288,14 +288,14 @@ fn contrast_guardrails_for_key_ui_pairs() {
     }
     assert_min_contrast(
         "light user row on raised",
-        codewhale_palette::LIGHT_USER_BODY,
-        codewhale_palette::LIGHT_ELEVATED,
+        stui_palette::LIGHT_USER_BODY,
+        stui_palette::LIGHT_ELEVATED,
         min_readable,
     );
     assert_min_contrast(
         "light work-surface success hover on raised",
-        codewhale_palette::LIGHT_UI_THEME.success,
-        codewhale_palette::LIGHT_UI_THEME.elevated_bg,
+        stui_palette::LIGHT_UI_THEME.success,
+        stui_palette::LIGHT_UI_THEME.elevated_bg,
         min_readable,
     );
 }

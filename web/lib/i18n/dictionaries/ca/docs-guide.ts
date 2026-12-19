@@ -5,13 +5,13 @@ import type { DocsGuideDict } from "../types";
  * the reference body typography is kept.
  */
 export const docsGuide: DocsGuideDict = {
-  metaTitle: "Primers passos · Documentació de Codewhale",
+  metaTitle: "Primers passos · Documentació de Selfactor TUI",
   metaDescription:
     "Necessites l’aplicació d’escriptori o l’aplicació de terminal. Instal·la’n una, connecta un model i comença la teva primera tasca. Afegeix un Fleet quan vulguis tenir una llista de models i rols.",
   bodyClassName: "text-ink-soft leading-relaxed",
   overviewTitle: "Primers passos",
   overviewLead:
-    "Necessites l’aplicació d’escriptori o l’aplicació de terminal. Instal·la’n una, connecta el teu model i dona una tasca a Codewhale. Configurar Fleet és opcional.",
+    "Necessites l’aplicació d’escriptori o l’aplicació de terminal. Instal·la’n una, connecta el teu model i dona una tasca a Selfactor TUI. Configurar Fleet és opcional.",
   sessionTitle: "Mira una sessió real",
   sessionLead:
     "Segueix una tasca des de la primera petició fins al resultat final.",
@@ -22,7 +22,7 @@ export const docsGuide: DocsGuideDict = {
 
 export const docsGuideTerminal: Pick<DocsGuideDict, "metaDescription" | "overviewLead"> = {
   metaDescription:
-    "Instal·la Codewhale, connecta un model i comença la teva primera tasca. Afegeix un Fleet quan vulguis tenir una llista de models i rols.",
+    "Instal·la Selfactor TUI, connecta un model i comença la teva primera tasca. Afegeix un Fleet quan vulguis tenir una llista de models i rols.",
   overviewLead:
-    "Instal·la Codewhale, connecta el teu model i dona-li una tasca. Configurar Fleet és opcional.",
+    "Instal·la Selfactor TUI, connecta el teu model i dona-li una tasca. Configurar Fleet és opcional.",
 };

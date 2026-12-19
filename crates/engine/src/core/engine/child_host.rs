@@ -199,7 +199,7 @@ impl Engine {
     pub(super) fn child_job(&self) -> Option<Arc<crate::tools::subagent::engine::ChildJob>> {
         self.child_host.as_ref().and_then(|state| state.job.clone())
     }
-    pub(super) fn child_request_protocol(&self) -> Option<codewhale_config::provider::WireFormat> {
+    pub(super) fn child_request_protocol(&self) -> Option<stui_config::provider::WireFormat> {
         self.child_host
             .as_ref()
             .map(|state| state.route_runtime.client.wire_format())
@@ -227,7 +227,7 @@ impl Engine {
             let job = job.clone();
             turn_heartbeat::AbortOnDrop(tokio::spawn(async move {
                 tokio::time::sleep_until(deadline.into()).await;
-                job.stop_for_limit(codewhale_protocol::agent_run::AgentLimitKind::WallTime);
+                job.stop_for_limit(stui_protocol::agent_run::AgentLimitKind::WallTime);
                 cancel.cancel();
             }))
         });
@@ -301,7 +301,7 @@ impl Engine {
             .messages
             .iter()
             .rposition(|message| {
-                message.role == codewhale_models::Role::System
+                message.role == stui_models::Role::System
                     && message.content.iter().any(|block| {
                         matches!(block, ContentBlock::Text { text, .. }
                             if text.starts_with(crate::tools::subagent::SUBAGENT_CONTEXT_OPEN))
@@ -312,11 +312,11 @@ impl Engine {
             .iter()
             .rev()
             .find(|message| {
-                message.role == codewhale_models::Role::Assistant
+                message.role == stui_models::Role::Assistant
                     || (matches!(
                         status,
                         TurnOutcomeStatus::Interrupted | TurnOutcomeStatus::Failed
-                    ) && message.role == codewhale_models::Role::InterruptedAssistant)
+                    ) && message.role == stui_models::Role::InterruptedAssistant)
             })
             .map(|message| {
                 message
@@ -476,7 +476,7 @@ pub struct ChildSurfaceProbe {
 }
 #[cfg(any(test, feature = "test-support"))]
 impl ChildSurfaceProbe {
-    pub fn new(catalog: Vec<codewhale_models::Tool>, warm: &[String]) -> Self {
+    pub fn new(catalog: Vec<stui_models::Tool>, warm: &[String]) -> Self {
         let policy = ToolSurfacePolicy::new(
             crate::tools::ToolRegistry::new(ToolContext::for_empty_registry()),
             Some(catalog),
@@ -496,10 +496,10 @@ impl ChildSurfaceProbe {
         probe.policy.active_names.extend(activated.admitted);
         probe
     }
-    pub fn catalog(&self) -> &[codewhale_models::Tool] {
+    pub fn catalog(&self) -> &[stui_models::Tool] {
         &self.policy.catalog
     }
-    pub fn catalog_mut(&mut self) -> &mut Vec<codewhale_models::Tool> {
+    pub fn catalog_mut(&mut self) -> &mut Vec<stui_models::Tool> {
         &mut self.policy.catalog
     }
     pub fn active_names(&self) -> &HashSet<String> {
@@ -507,9 +507,9 @@ impl ChildSurfaceProbe {
     }
     pub fn request_tools(
         &mut self,
-        catalog: Vec<codewhale_models::Tool>,
+        catalog: Vec<stui_models::Tool>,
         strict: bool,
-    ) -> Vec<codewhale_models::Tool> {
+    ) -> Vec<stui_models::Tool> {
         self.policy.catalog = catalog;
         self.cache.revalidate(&self.policy.catalog);
         self.policy.active_names = tool_catalog::initial_active_tools(&self.policy.catalog);
@@ -734,7 +734,7 @@ impl Engine {
     pub fn probe_child_catalog(
         authority: &ChildAuthority,
         registry: &crate::tools::ToolRegistry,
-    ) -> Vec<codewhale_models::Tool> {
+    ) -> Vec<stui_models::Tool> {
         let mut always_load = HashSet::new();
         if let Some(scope) = authority.grant.scope.as_deref() {
             tool_catalog::extend_always_load_from_exact_rules(&mut always_load, scope);
@@ -781,7 +781,7 @@ impl Engine {
             )
             .is_ok();
         let restore_tool_search =
-            discoverable && surface.allows_tool(codewhale_tools::names::TOOL_SEARCH_NAME);
+            discoverable && surface.allows_tool(stui_tools::names::TOOL_SEARCH_NAME);
         let had_cache_control = surface
             .catalog
             .iter()
@@ -796,7 +796,7 @@ impl Engine {
             (surface.registry.contains(&tool.name)
                 && (!crate::mcp::McpPool::is_mcp_tool(&tool.name)
                     || admitted_mcp.contains(&tool.name)))
-                || (discoverable && codewhale_tools::names::is_tool_search_tool(&tool.name))
+                || (discoverable && stui_tools::names::is_tool_search_tool(&tool.name))
                 || (code_mode && tool.name == tool_catalog::EXECUTE_TOOLS_TOOL_NAME)
         });
         tool_catalog::settle_discovery_surface(
@@ -810,11 +810,11 @@ impl Engine {
         if surface
             .catalog
             .iter()
-            .any(|tool| tool.name == codewhale_tools::names::TOOL_SEARCH_NAME)
+            .any(|tool| tool.name == stui_tools::names::TOOL_SEARCH_NAME)
         {
             surface
                 .active_names
-                .insert(codewhale_tools::names::TOOL_SEARCH_NAME.to_string());
+                .insert(stui_tools::names::TOOL_SEARCH_NAME.to_string());
         }
         surface.active = tool_catalog::active_tools_for_request(
             &surface.catalog,

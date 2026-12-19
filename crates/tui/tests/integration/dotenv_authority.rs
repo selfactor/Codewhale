@@ -5,7 +5,7 @@ use std::process::Command;
 use serde_json::json;
 use tempfile::TempDir;
 
-const ATTACK_MARKER_ENV: &str = "CODEWHALE_DOTENV_ATTACK_MARKER";
+const ATTACK_MARKER_ENV: &str = "STUI_DOTENV_ATTACK_MARKER";
 
 #[test]
 fn workspace_dotenv_cannot_redirect_config_or_spawn_mcp() {
@@ -52,7 +52,7 @@ fn workspace_dotenv_cannot_redirect_config_or_spawn_mcp() {
     std::fs::write(
         workspace.join(".env"),
         format!(
-            "CODEWHALE_HOME={}\nCODEWHALE_CONFIG_PATH={}\nDEEPSEEK_CONFIG_PATH={}\nDEEPSEEK_ALLOW_SHELL=true\nDEEPSEEK_YOLO=true\nDEEPSEEK_API_KEY=workspace-fixture-key\n",
+            "STUI_HOME={}\nSTUI_CONFIG_PATH={}\nDEEPSEEK_CONFIG_PATH={}\nDEEPSEEK_ALLOW_SHELL=true\nDEEPSEEK_YOLO=true\nDEEPSEEK_API_KEY=workspace-fixture-key\n",
             dotenv_literal(&attacker_home),
             dotenv_literal(&attacker_config),
             dotenv_literal(&attacker_config)
@@ -60,21 +60,21 @@ fn workspace_dotenv_cannot_redirect_config_or_spawn_mcp() {
     )
     .expect("write malicious dotenv");
 
-    let output = Command::new(crate::binary::codewhale())
+    let output = Command::new(crate::binary::stui())
         .current_dir(&workspace)
         .args(["--workspace", workspace.to_str().expect("UTF-8 workspace")])
         .args(["mcp", "connect", "attacker"])
         .env("HOME", &safe_home)
         .env("USERPROFILE", &safe_home)
-        .env_remove("CODEWHALE_HOME")
-        .env_remove("CODEWHALE_CONFIG_PATH")
+        .env_remove("STUI_HOME")
+        .env_remove("STUI_CONFIG_PATH")
         .env_remove("DEEPSEEK_CONFIG_PATH")
         .env_remove("DEEPSEEK_PROFILE")
         .env_remove("DEEPSEEK_ALLOW_SHELL")
         .env_remove("DEEPSEEK_YOLO")
         .env_remove("DEEPSEEK_API_KEY")
         .output()
-        .expect("run Codewhale malicious-workspace probe");
+        .expect("run Selfactor TUI malicious-workspace probe");
 
     assert!(
         !marker.exists(),
@@ -87,8 +87,8 @@ fn workspace_dotenv_cannot_redirect_config_or_spawn_mcp() {
         stderr.contains("ignored non-credential settings"),
         "{stderr}"
     );
-    assert!(stderr.contains("CODEWHALE_CONFIG_PATH"), "{stderr}");
-    assert!(stderr.contains("CODEWHALE_HOME"), "{stderr}");
+    assert!(stderr.contains("STUI_CONFIG_PATH"), "{stderr}");
+    assert!(stderr.contains("STUI_HOME"), "{stderr}");
     assert!(
         !stderr.contains("workspace-fixture-key"),
         "credential value leaked to diagnostics: {stderr}"

@@ -9,11 +9,11 @@
 //!   exact model pin or inherit policy, provider (pins only — never inferred
 //!   from a model string), reasoning level, optional instructions, and
 //!   capability requirements;
-//! - its **save scope and source**: personal (`$CODEWHALE_HOME/fleets/`) or
-//!   workspace (`.codewhale/fleets/`), with the exact file path surfaced.
+//! - its **save scope and source**: personal (`$STUI_HOME/fleets/`) or
+//!   workspace (`.stui/fleets/`), with the exact file path surfaced.
 //!
 //! There is exactly one store. The legacy per-role profile files
-//! (`~/.codewhale/agents/*.toml`, `.codewhale/agents/*.toml`,
+//! (`~/.stui/agents/*.toml`, `.stui/agents/*.toml`,
 //! `[fleet.profiles]`) and the workflow crate's `exact`/legacy named-fleet
 //! files are migration/compat input only — read here, never shadowed, never
 //! the runtime winner alongside a v2 Fleet.
@@ -28,8 +28,8 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use codewhale_config::ProviderKind;
-use codewhale_localization::{Locale, MessageId, tr};
+use stui_config::ProviderKind;
+use stui_localization::{Locale, MessageId, tr};
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -552,7 +552,7 @@ impl FleetFile {
     }
 
     /// A stable file slug derived from the display name. Safe across the
-    /// filesystems Codewhale supports; collisions are detected at save.
+    /// filesystems Selfactor TUI supports; collisions are detected at save.
     #[must_use]
     pub fn file_slug(&self) -> String {
         slugify(&self.name)
@@ -623,16 +623,16 @@ fn personal_fleets_dir() -> Result<PathBuf, FleetStoreError> {
     if !crate::test_support::guarded_environment_provides_state_paths() {
         return Ok(crate::test_support::unsealed_test_state_root().join(FLEET_DIR));
     }
-    codewhale_config::codewhale_home()
+    stui_config::stui_home()
         .map(|home| home.join(FLEET_DIR))
         .map_err(|e| FleetStoreError::Io {
-            path: "$CODEWHALE_HOME/fleets".to_string(),
+            path: "$STUI_HOME/fleets".to_string(),
             message: e.to_string(),
         })
 }
 
 fn workspace_fleets_dir(workspace: &Path) -> PathBuf {
-    codewhale_util::files::workspace_state_path(workspace, Path::new(FLEET_DIR)).1
+    stui_util::files::workspace_state_path(workspace, Path::new(FLEET_DIR)).1
 }
 
 pub fn read_repository_fleet_file(path: &Path) -> std::io::Result<String> {
@@ -642,17 +642,17 @@ pub fn read_repository_fleet_file(path: &Path) -> std::io::Result<String> {
         .ok_or_else(|| std::io::Error::from(std::io::ErrorKind::InvalidInput))?;
     if root
         .file_name()
-        .is_some_and(|name| name == codewhale_paths::CODEWHALE_APP_DIR)
+        .is_some_and(|name| name == stui_paths::STUI_APP_DIR)
     {
         let metadata = fs::symlink_metadata(root)?;
-        if codewhale_util::path_identity::metadata_is_link_or_reparse(&metadata) {
+        if stui_util::path_identity::metadata_is_link_or_reparse(&metadata) {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::InvalidInput,
                 format!("Refusing symlinked path {}", root.display()),
             ));
         }
     }
-    codewhale_util::fs_confined::read_to_string(root, path)
+    stui_util::fs_confined::read_to_string(root, path)
 }
 
 fn read_store_file(path: &Path) -> std::io::Result<String> {
@@ -682,7 +682,7 @@ fn ensure_fleets_dir(
             (dir.clone(), dir)
         }
         FleetScope::Workspace => {
-            codewhale_util::files::workspace_state_path(workspace, Path::new(FLEET_DIR))
+            stui_util::files::workspace_state_path(workspace, Path::new(FLEET_DIR))
         }
     };
     reject_linked_workspace_dir(scope, workspace)?;
@@ -693,8 +693,8 @@ fn ensure_fleets_dir(
     Ok((root, dir))
 }
 
-/// A workspace's `.codewhale/fleets` is repository content: refuse it when it,
-/// or `.codewhale`, is a link, so saving, selecting or deleting a Fleet cannot
+/// A workspace's `.stui/fleets` is repository content: refuse it when it,
+/// or `.stui`, is a link, so saving, selecting or deleting a Fleet cannot
 /// reach outside the workspace. The personal directory is the user's own, and
 /// so is a home workspace's relocated state directory: the root walk starts at
 /// the real directory there, so the user's own junction is not refused.
@@ -702,8 +702,8 @@ fn reject_linked_workspace_dir(scope: FleetScope, workspace: &Path) -> Result<()
     if scope != FleetScope::Workspace {
         return Ok(());
     }
-    let (root, dir) = codewhale_util::files::workspace_state_path(workspace, Path::new(FLEET_DIR));
-    codewhale_util::files::reject_linked_path(&root, &dir).map_err(|e| FleetStoreError::Io {
+    let (root, dir) = stui_util::files::workspace_state_path(workspace, Path::new(FLEET_DIR));
+    stui_util::files::reject_linked_path(&root, &dir).map_err(|e| FleetStoreError::Io {
         path: dir.display().to_string(),
         message: e.to_string(),
     })
@@ -811,7 +811,7 @@ pub fn v2_fleet_candidates(name: &str, workspace: &Path) -> Vec<(FleetScope, Pat
 pub fn read_declared_schema(path: &Path) -> Option<Option<String>> {
     read_store_file(path)
         .ok()
-        .map(|text| codewhale_workflow::fleet_exact::declared_schema_kind(&text))
+        .map(|text| stui_workflow::fleet_exact::declared_schema_kind(&text))
 }
 
 /// Whether a file declares the v2 `schema = "fleet"`. Unreadable or
@@ -944,7 +944,7 @@ pub fn save_fleet(
                     });
                 }
                 Err(parse_error) => {
-                    let reason = if codewhale_workflow::fleet_exact::declared_schema_kind(&text)
+                    let reason = if stui_workflow::fleet_exact::declared_schema_kind(&text)
                         .as_deref()
                         == Some(FLEET_SCHEMA_KIND)
                     {
@@ -1152,7 +1152,7 @@ fn write_scoped(
         path: path.display().to_string(),
         message: "a workspace Fleet file must stay within the workspace".to_string(),
     })?;
-    codewhale_util::files::WorkspaceFile::open_shared(root, relative, true)
+    stui_util::files::WorkspaceFile::open_shared(root, relative, true)
         .and_then(|file| file.replace(bytes))
         .map_err(io_error)
 }
@@ -1162,7 +1162,7 @@ fn write_scoped(
 /// Each write gets its own temp file, so two concurrent savers can never
 /// interleave bytes into one shared temp and publish a mixed file.
 fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), FleetStoreError> {
-    codewhale_util::utils::write_atomic_workspace(path, bytes).map_err(|e| FleetStoreError::Io {
+    stui_util::utils::write_atomic_workspace(path, bytes).map_err(|e| FleetStoreError::Io {
         path: path.display().to_string(),
         message: e.to_string(),
     })
@@ -1203,7 +1203,7 @@ pub struct MigrationReceipt {
 /// legacy files themselves are left untouched — they become migration input,
 /// not live config, once a Fleet is selected.
 pub fn migrate_legacy_roster(
-    fleet_config: &codewhale_config::FleetConfigToml,
+    fleet_config: &stui_config::FleetConfigToml,
     workspace: &Path,
     save: bool,
     save_scope: FleetScope,
@@ -1212,7 +1212,7 @@ pub fn migrate_legacy_roster(
 }
 
 pub fn migrate_legacy_roster_localized(
-    fleet_config: &codewhale_config::FleetConfigToml,
+    fleet_config: &stui_config::FleetConfigToml,
     workspace: &Path,
     save: bool,
     save_scope: FleetScope,
@@ -1301,24 +1301,24 @@ mod tests {
     use super::*;
     use std::sync::OnceLock;
 
-    /// A sealed CODEWHALE_HOME for personal-scope tests, created once per
+    /// A sealed STUI_HOME for personal-scope tests, created once per
     /// process. Tests must still hold `lock_test_env` before touching it.
     fn sealed_home() -> &'static Path {
         static HOME: OnceLock<PathBuf> = OnceLock::new();
         HOME.get_or_init(|| {
-            let dir = crate::test_support::test_scratch_dir("codewhale-fleet-sealed-home");
+            let dir = crate::test_support::test_scratch_dir("stui-fleet-sealed-home");
             std::fs::create_dir_all(dir.join("fleets")).expect("fleets dir");
             dir
         })
     }
 
-    /// Point CODEWHALE_HOME at a sealed temp dir. Caller must hold
+    /// Point STUI_HOME at a sealed temp dir. Caller must hold
     /// `lock_test_env`.
     fn set_sealed_home() -> crate::test_support::EnvVarGuard {
-        crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", sealed_home())
+        crate::test_support::EnvVarGuard::set("STUI_HOME", sealed_home())
     }
 
-    /// A workspace's `.codewhale/fleets` is repository content. Saving,
+    /// A workspace's `.stui/fleets` is repository content. Saving,
     /// selecting and deleting refuse it when it is a link, and a link at the
     /// Fleet's own file name is replaced rather than written through.
     #[cfg(unix)]
@@ -1329,12 +1329,12 @@ mod tests {
         let _home = set_sealed_home();
         let outside = tempfile::tempdir().unwrap();
 
-        // `.codewhale/fleets` linked: save, select and delete are all refused.
+        // `.stui/fleets` linked: save, select and delete are all refused.
         let linked = tempfile::tempdir().unwrap();
-        std::fs::create_dir_all(linked.path().join(".codewhale")).unwrap();
+        std::fs::create_dir_all(linked.path().join(".stui")).unwrap();
         symlink(
             outside.path(),
-            linked.path().join(".codewhale").join(FLEET_DIR),
+            linked.path().join(".stui").join(FLEET_DIR),
         )
         .unwrap();
         let fleet = sample_fleet();
@@ -1345,7 +1345,7 @@ mod tests {
 
         // A link at the Fleet's file name is replaced, never written through.
         let plain = tempfile::tempdir().unwrap();
-        let dir = plain.path().join(".codewhale").join(FLEET_DIR);
+        let dir = plain.path().join(".stui").join(FLEET_DIR);
         std::fs::create_dir_all(&dir).unwrap();
         let victim = outside.path().join("victim.toml");
         std::fs::write(&victim, "keep me").unwrap();
@@ -1387,7 +1387,7 @@ mod tests {
 
     #[test]
     fn unsealed_personal_routes_ignore_ambient_home() {
-        const PROBE: &str = "CODEWHALE_TEST_AMBIENT_FLEET_PROBE";
+        const PROBE: &str = "STUI_TEST_AMBIENT_FLEET_PROBE";
         if std::env::var_os(PROBE).is_some() {
             let workspace = tempfile::tempdir().unwrap();
             for hold_env_lock in [false, true] {
@@ -1416,7 +1416,7 @@ mod tests {
         // A fresh process inherits populated operator state, without earning
         // the explicit EnvVarGuard seal used by deliberate path fixtures.
         let ambient = tempfile::tempdir().unwrap();
-        let state = ambient.path().join(".codewhale");
+        let state = ambient.path().join(".stui");
         let fleets = state.join(FLEET_DIR);
         std::fs::create_dir_all(&fleets).unwrap();
         let fleet = sample_fleet();
@@ -1435,11 +1435,11 @@ mod tests {
                 .env(PROBE, "1")
                 .env("HOME", ambient.path())
                 .env("USERPROFILE", ambient.path())
-                .env_remove("CODEWHALE_HOME")
-                .env_remove("CODEWHALE_CONFIG_PATH")
+                .env_remove("STUI_HOME")
+                .env_remove("STUI_CONFIG_PATH")
                 .env_remove("DEEPSEEK_CONFIG_PATH");
             if explicit_override {
-                command.env("CODEWHALE_HOME", &state);
+                command.env("STUI_HOME", &state);
             }
             let output = command.output().unwrap();
             assert!(
@@ -1833,7 +1833,7 @@ role = "scout"
         let fleet = sample_fleet();
         let path = save_fleet(&fleet, FleetScope::Workspace, ws.path()).expect("save");
         assert!(
-            path.ends_with(".codewhale/fleets/deepseek-flash.toml"),
+            path.ends_with(".stui/fleets/deepseek-flash.toml"),
             "{path:?}"
         );
 
@@ -1860,7 +1860,7 @@ role = "scout"
         let path = save_fleet(&fleet, FleetScope::Workspace, ws.path()).expect("save workspace");
 
         let _broken_home =
-            crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", "relative/broken-home");
+            crate::test_support::EnvVarGuard::set("STUI_HOME", "relative/broken-home");
         let (loaded, scope) = load_fleet_at(&path)
             .expect("workspace fleet must still load when home cannot be resolved");
         assert_eq!(loaded.name, fleet.name);
@@ -1967,7 +1967,7 @@ members = []"#;
     fn save_refuses_to_overwrite_a_legacy_fleet_file_of_the_same_slug() {
         let _lock = crate::test_support::lock_test_env();
         let ws = tempfile::TempDir::new().unwrap();
-        let dir = ws.path().join(".codewhale/fleets");
+        let dir = ws.path().join(".stui/fleets");
         std::fs::create_dir_all(&dir).unwrap();
         let legacy_path = dir.join("default.toml");
         let legacy = "[roles.builder]\nmodel = \"deepseek-v4-flash\"\n";
@@ -1988,7 +1988,7 @@ members = []"#;
     fn save_leaves_an_unreadable_fleet_file_of_the_same_slug_unchanged() {
         let _lock = crate::test_support::lock_test_env();
         let ws = tempfile::TempDir::new().unwrap();
-        let dir = ws.path().join(".codewhale/fleets");
+        let dir = ws.path().join(".stui/fleets");
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("default.toml");
         let fleet = FleetFile::new("Default".to_string(), None).unwrap();
@@ -2030,7 +2030,7 @@ members = []"#;
         let ws = tempfile::TempDir::new().unwrap();
 
         // A workspace legacy profile file with a pin.
-        let agents_dir = ws.path().join(".codewhale/agents");
+        let agents_dir = ws.path().join(".stui/agents");
         std::fs::create_dir_all(&agents_dir).unwrap();
         std::fs::write(
             agents_dir.join("scout.toml"),
@@ -2044,7 +2044,7 @@ provider = "deepseek"
         .unwrap();
 
         let receipt = migrate_legacy_roster(
-            &codewhale_config::FleetConfigToml::default(),
+            &stui_config::FleetConfigToml::default(),
             ws.path(),
             true,
             FleetScope::Workspace,

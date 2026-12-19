@@ -8,20 +8,20 @@ import type { DocsSubagentsDict } from "../types";
  * and docs/CONFIGURATION.md (`max_subagents`, `[subagents]`).
  */
 export const docsSubagents: DocsSubagentsDict = {
-  metaTitle: "Run agents in parallel · Codewhale Docs",
+  metaTitle: "Run agents in parallel · Selfactor TUI Docs",
   metaDescription:
-    "Let Codewhale hand independent parts of a task to sub-agents, choose their roles, keep their edits in separate worktrees, and watch them work.",
+    "Let Selfactor TUI hand independent parts of a task to sub-agents, choose their roles, keep their edits in separate worktrees, and watch them work.",
   bodyClassName: "text-ink-soft leading-relaxed",
   title: "Run agents in parallel",
   lede:
-    "Codewhale can hand a focused piece of work to a sub-agent and keep going while it runs. Use this when a task splits into independent parts — mapping a codebase, reviewing a change, running tests — so they happen at the same time.",
+    "Selfactor TUI can hand a focused piece of work to a sub-agent and keep going while it runs. Use this when a task splits into independent parts — mapping a codebase, reviewing a change, running tests — so they happen at the same time.",
   sections: [
     {
       id: "ask",
       title: "Ask for it",
       blocks: [
         {
-          p: "In Work, ask Codewhale in plain words to delegate independent parts of a task. Say what you want split up:",
+          p: "In Work, ask Selfactor TUI in plain words to delegate independent parts of a task. Say what you want split up:",
         },
         {
           code: `Use three explore agents in parallel: one maps the auth code,
@@ -39,7 +39,7 @@ Then summarize what would break if we changed the session format.`,
       title: "Pick a role",
       blocks: [
         {
-          p: "A role is the stance a sub-agent takes. Name one in your request, or let Codewhale choose. A sub-agent never gets more permission than your session has.",
+          p: "A role is the stance a sub-agent takes. Name one in your request, or let Selfactor TUI choose. A sub-agent never gets more permission than your session has.",
         },
         {
           rows: [
@@ -64,7 +64,7 @@ Then summarize what would break if we changed the session format.`,
       title: "Keep parallel edits apart",
       blocks: [
         {
-          p: "When two sub-agents would edit the same repository, ask for each to work in its own worktree. Codewhale creates a fresh git worktree and branch for that agent beside your repository, under `.codewhale-worktrees/`, so your checkout stays clean until you merge.",
+          p: "When two sub-agents would edit the same repository, ask for each to work in its own worktree. Selfactor TUI creates a fresh git worktree and branch for that agent beside your repository, under `.stui-worktrees/`, so your checkout stays clean until you merge.",
         },
         {
           p: "A worktree is isolation, not permission: a writer still needs a writing role and the paths it may change. When a new write claim overlaps an active claim in the same checkout, the host refuses the new claimant; it does not rewind or pause the existing writer.",
@@ -75,7 +75,7 @@ Then summarize what would break if we changed the session format.`,
       id: "watch",
       title: "Watch and answer them",
       blocks: [
-        { code: "/subagents", lang: "Codewhale" },
+        { code: "/subagents", lang: "Selfactor TUI" },
         {
           p: "`/subagents` (the same view as `/fleet workers`) lists the agents attached to this session and what each one is doing. Select one to read its transcript.",
         },
@@ -90,7 +90,7 @@ Then summarize what would break if we changed the session format.`,
       blocks: [
         {
           rows: [
-            ["Running at once", "64 by default. Set `max_subagents` (up to 128) in `~/.codewhale/config.toml`."],
+            ["Running at once", "64 by default. Set `max_subagents` (up to 128) in `~/.stui/config.toml`."],
             ["Queued plus running", "Up to 1,024 admitted by default, configurable with `[subagents] max_admitted`. Admitted agents wait for an execution slot; launches beyond the admission limit are refused."],
             ["Nesting", "No default product depth cap. Set `[subagents] max_depth` to an owner-selected limit; child requests cannot widen an inherited restriction."],
           ],

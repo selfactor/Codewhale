@@ -7,24 +7,24 @@ import type { DocsConfigurationDict } from "../types";
  * (config path, `/config audit`, per-project overlay, legacy paths).
  */
 export const docsConfiguration: DocsConfigurationDict = {
-  metaTitle: "Change settings · Codewhale Docs",
+  metaTitle: "Change settings · Selfactor TUI Docs",
   metaDescription:
-    "Find Codewhale's config file, change a setting from the session or the shell, try one for a single run, and see what a repository is allowed to override.",
+    "Find Selfactor TUI's config file, change a setting from the session or the shell, try one for a single run, and see what a repository is allowed to override.",
   bodyClassName: "text-ink-soft leading-relaxed",
   title: "Change settings",
   lede:
-    "Most settings can be changed without opening a file: from the session with `/config`, or from the shell with `codewhale config`. This page shows where settings live, how to change them, and what a repository can and cannot change for you.",
+    "Most settings can be changed without opening a file: from the session with `/config`, or from the shell with `stui config`. This page shows where settings live, how to change them, and what a repository can and cannot change for you.",
   sections: [
     {
       id: "file",
       title: "Find the config file",
       blocks: [
         {
-          p: "Your settings live in `~/.codewhale/config.toml`. Print the exact path, or open the file in your editor:",
+          p: "Your settings live in `~/.stui/config.toml`. Print the exact path, or open the file in your editor:",
         },
-        { code: "codewhale config path\ncodewhale config edit", lang: "Terminal" },
+        { code: "stui config path\nstui config edit", lang: "Terminal" },
         {
-          p: "To use a different file, pass `--config <path>` or set `CODEWHALE_CONFIG_PATH`; the flag wins when both are set. Codewhale was once called DeepSeek-TUI: if only an old `~/.deepseek/` folder exists, it is still read, and new settings are always written to `~/.codewhale/`.",
+          p: "To use a different file, pass `--config <path>` or set `STUI_CONFIG_PATH`; the flag wins when both are set. Selfactor TUI was once called DeepSeek-TUI: if only an old `~/.deepseek/` folder exists, it is still read, and new settings are always written to `~/.stui/`.",
         },
       ],
     },
@@ -37,11 +37,11 @@ export const docsConfiguration: DocsConfigurationDict = {
         },
         { p: "From the shell:" },
         {
-          code: `codewhale config get tools
-codewhale config set telemetry false
-codewhale config unset telemetry
-codewhale config dump       # the settings in effect, secrets redacted
-codewhale config doctor     # unknown keys, empty secrets, malformed URLs`,
+          code: `stui config get tools
+stui config set telemetry false
+stui config unset telemetry
+stui config dump       # the settings in effect, secrets redacted
+stui config doctor     # unknown keys, empty secrets, malformed URLs`,
           lang: "Terminal",
         },
         {
@@ -57,7 +57,7 @@ codewhale config doctor     # unknown keys, empty secrets, malformed URLs`,
           p: "`--set KEY=VALUE` changes a setting for one launch and saves nothing. It accepts `provider`, `model`, `verbosity`, `approval_policy`, `sandbox_mode`, and `telemetry`, and can be repeated.",
         },
         {
-          code: 'codewhale --set model=deepseek-flash --set sandbox_mode=read-only',
+          code: 'stui --set model=deepseek-flash --set sandbox_mode=read-only',
           lang: "Terminal",
         },
       ],
@@ -67,7 +67,7 @@ codewhale config doctor     # unknown keys, empty secrets, malformed URLs`,
       title: "Share settings with a repository",
       blocks: [
         {
-          p: "A repository can include `.codewhale/config.toml` to suggest settings to everyone who works in it. Only a few keys are honored, and safety settings can only get stricter:",
+          p: "A repository can include `.stui/config.toml` to suggest settings to everyone who works in it. Only a few keys are honored, and safety settings can only get stricter:",
         },
         {
           rows: [
@@ -80,7 +80,7 @@ codewhale config doctor     # unknown keys, empty secrets, malformed URLs`,
           codeTerms: true,
         },
         {
-          p: "Provider keys, endpoints and provider choice come from your own config. MCP servers can also come from `.codewhale/mcp.json` after you trust the workspace in user-owned settings; project entries override same-named global entries. Review that executable authority before trusting a repository. See [MCP configuration](/docs/mcp#config).",
+          p: "Provider keys, endpoints and provider choice come from your own config. MCP servers can also come from `.stui/mcp.json` after you trust the workspace in user-owned settings; project entries override same-named global entries. Review that executable authority before trusting a repository. See [MCP configuration](/docs/mcp#config).",
         },
         {
           p: "Project instructions — how an agent should work in this repository — belong in `AGENTS.md` instead. Run `/init` to create one.",
@@ -92,7 +92,7 @@ codewhale config doctor     # unknown keys, empty secrets, malformed URLs`,
     {
       href: "/docs/auth",
       label: "Connect a provider",
-      note: "Save a key and see which one Codewhale is using.",
+      note: "Save a key and see which one Selfactor TUI is using.",
     },
     {
       href: "/docs/modes",

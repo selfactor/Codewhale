@@ -28,7 +28,7 @@ export const chrome: ChromeDict = {
   skipToContent: "मुख्य सामग्री पर जाएँ",
 
   navPrimaryAria: "मुख्य नेविगेशन",
-  navHomeAria: "Codewhale होम",
+  navHomeAria: "Selfactor TUI होम",
 
   installCta: "इंस्टॉल करें →",
 
@@ -86,7 +86,7 @@ export const chrome: ChromeDict = {
   downloadSigned: "हस्ताक्षरित और नोटराइज़्ड",
   downloadLinux: "Linux",
   downloadAptTitle: "apt से इंस्टॉल करें",
-  downloadAptTrust: "apt रिपॉज़िटरी पर Codewhale की कुंजी से हस्ताक्षर हैं, और अपडेट apt से इंस्टॉल होते हैं।",
+  downloadAptTrust: "apt रिपॉज़िटरी पर Selfactor TUI की कुंजी से हस्ताक्षर हैं, और अपडेट apt से इंस्टॉल होते हैं।",
   downloadAppImage: "AppImage डाउनलोड करें",
   downloadAppImageTrust: "दिखाए गए SHA-256 चेकसम से AppImage की जाँच करें। यह अभी अपने आप अपडेट नहीं होता।",
   downloadAptFingerprint: "हस्ताक्षर कुंजी का फ़िंगरप्रिंट {fingerprint} होना चाहिए। इसे डाउनलोड की गई कुंजी से मिलाएँ।",

@@ -8,7 +8,7 @@ alter table public.facts_release
     and payload_b64 ~ '^[A-Za-z0-9+/]+={0,2}$'
     and (
       case
-        when payload ->> 'schema' = 'codewhale.registry.v1' then octet_length(decode(payload_b64, 'base64')) <= 8388608
+        when payload ->> 'schema' = 'stui.registry.v1' then octet_length(decode(payload_b64, 'base64')) <= 8388608
         else octet_length(payload_b64) <= 699052 and octet_length(decode(payload_b64, 'base64')) <= 524288
       end
     )
@@ -20,7 +20,7 @@ alter table public.facts_release
 alter table public.facts_release
   add constraint facts_release_payload_meta_check check (
     case
-      when payload ->> 'schema' = 'codewhale.registry.v1' then (
+      when payload ->> 'schema' = 'stui.registry.v1' then (
         schema_version = 1
         and payload -> 'revision' = to_jsonb(facts_version)
         and (payload -> 'applies_to' is null or jsonb_typeof(payload -> 'applies_to') = 'string')
@@ -93,8 +93,8 @@ begin
   end if;
 
   if channel_row.slug = 'registry' then
-    if new.payload ->> 'schema' is distinct from 'codewhale.registry.v1' then
-      raise exception 'registry channel requires schema codewhale.registry.v1, got %',
+    if new.payload ->> 'schema' is distinct from 'stui.registry.v1' then
+      raise exception 'registry channel requires schema stui.registry.v1, got %',
         coalesce(new.payload ->> 'schema', '<missing>')
         using errcode = 'check_violation';
     end if;

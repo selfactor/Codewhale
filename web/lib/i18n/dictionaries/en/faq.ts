@@ -7,9 +7,9 @@ import type { FaqDict } from "../types";
  * the page as `faqEn` / `faqZh`.
  */
 export const faq: FaqDict = {
-  metaTitle: "FAQ · Codewhale",
+  metaTitle: "FAQ · Selfactor TUI",
   metaDescription:
-    "Answers about installing and configuring Codewhale, providers, models, modes, security, and privacy, each sourced from code, docs, or GitHub issues.",
+    "Answers about installing and configuring Selfactor TUI, providers, models, modes, security, and privacy, each sourced from code, docs, or GitHub issues.",
   eyebrow: "FAQ",
   title: "Frequently asked questions",
   titleAside: "常见问题",

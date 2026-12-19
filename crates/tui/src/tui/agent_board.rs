@@ -4,17 +4,17 @@ use std::collections::HashSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use codewhale_engine::fleet::ledger::{
+use stui_engine::fleet::ledger::{
     FleetLedger, FleetLedgerState, FleetTaskLedgerStatus, fleet_ledger_path,
 };
-use codewhale_engine::session_manager::{SessionManager, SessionMetadata};
-use codewhale_engine::tools::subagent::{SubAgentResult, SubAgentStatus};
-use codewhale_palette as palette;
-use codewhale_protocol::fleet::FleetRunStatus;
-use codewhale_ratatui::{
+use stui_engine::session_manager::{SessionManager, SessionMetadata};
+use stui_engine::tools::subagent::{SubAgentResult, SubAgentStatus};
+use stui_palette as palette;
+use stui_protocol::fleet::FleetRunStatus;
+use stui_ratatui::{
     Caps, MeterSegment, Paint, Role, SegmentedMeter, State, StatusMark, Theme,
 };
-use codewhale_tui_kit::ui_text::{semantic_truncate, truncate_line_to_width};
+use stui_tui_kit::ui_text::{semantic_truncate, truncate_line_to_width};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 use ratatui::{
     buffer::Buffer,
@@ -1391,7 +1391,7 @@ fn item_from_workflow(workflow: &WorkflowPanel) -> BoardItem {
 }
 
 fn default_pin_store_path() -> Option<PathBuf> {
-    codewhale_paths::codewhale_home()
+    stui_paths::stui_home()
         .ok()
         .flatten()
         .map(|home| home.join("agent_board_pins.json"))

@@ -1,29 +1,29 @@
 {
   "project": {
     "oneEngineBehindEverySurface": "One engine behind every surface",
-    "theTerminalCodewhaleExecTheLocalBrowser": "The terminal, codewhale exec, the local browser view and editors share one Rust engine. A fix there reaches all of them.",
+    "theTerminalStuiExecTheLocalBrowser": "The terminal, stui exec, the local browser view and editors share one Rust engine. A fix there reaches all of them.",
     "theLargestCratesStillNeedToBe": "The largest crates still need to be split.",
     "everyModelIsAPeer": "Every model is a peer",
     "useABuiltInProviderAnyOpenAI": "Use a built-in provider, any OpenAI-compatible endpoint or a local model. No provider is ranked above another.",
     "providerBehaviorStillNeedsToMoveInto": "Provider behavior still needs to move into profiles, and many providers and models that people use have not been tested by anyone yet.",
     "providerList": "Provider list",
     "youStayInControl": "You stay in control",
-    "codewhaleAsksBeforeItActsOutsideWhat": "Codewhale asks before it acts outside what you allowed, and records each file, command and call. An unknown cost shows as unknown.",
+    "stuiAsksBeforeItActsOutsideWhat": "Selfactor TUI asks before it acts outside what you allowed, and records each file, command and call. An unknown cost shows as unknown.",
     "windowsStillHasNoSandboxApprovalPrompts": "Windows still has no sandbox, approval prompts could be clearer, and every report of a wrong refusal or a missed question helps.",
     "sandboxGuide": "Sandbox guide",
     "manyAgentsWorkInOnePlace": "Many agents work in one place",
     "splitAJobAcrossSubAgentsA": "Split a job across sub-agents, a Fleet or a Workflow, and follow their progress together.",
-    "otherCodingAgentsCannotRunInsideCodewhale": "Other coding agents cannot run inside Codewhale yet, long work does not always survive a restart, and context needs to hold up better in long sessions.",
+    "otherCodingAgentsCannotRunInsideSelfactor TUI": "Other coding agents cannot run inside Selfactor TUI yet, long work does not always survive a restart, and context needs to hold up better in long sessions.",
     "bringWhatYouAlreadyHave": "Bring what you already have",
-    "codewhaleReadsAGENTSMdImportsClaudeCode": "Codewhale reads AGENTS.md, imports Claude Code settings and plugins, and connects MCP servers.",
+    "stuiReadsAGENTSMdImportsClaudeCode": "Selfactor TUI reads AGENTS.md, imports Claude Code settings and plugins, and connects MCP servers.",
     "deepseekHarnessPluginsAreNotYetFully": "DeepSeek Harness plugins are not yet fully compatible on macOS, Linux and Windows.",
     "compatibilityChecklist": "Compatibility checklist",
     "itWorksInYourLanguageOnYour": "It works in your language on your machine",
-    "theTerminalTheREADMEAndThisSite": "The terminal, the README and this site are translated, and Codewhale runs on macOS, Linux and Windows.",
+    "theTerminalTheREADMEAndThisSite": "The terminal, the README and this site are translated, and Selfactor TUI runs on macOS, Linux and Windows.",
     "moreTranslationsAreNeededAndInputMethods": "More translations are needed, and input methods, screen readers and new platforms all need people who use them.",
     "localizationMatrix": "Localization matrix",
     "aProjectThatHelpsBuildItself": "A project that helps build itself",
-    "codewhaleIsUsedToWorkOnCodewhale": "Codewhale is used to work on Codewhale. A clear issue is something an agent can finish and a person can review.",
+    "stuiIsUsedToWorkOnSelfactor TUI": "Selfactor TUI is used to work on Selfactor TUI. A clear issue is something an agent can finish and a person can review.",
     "memoryAcrossSessionsAndSkillsLearnedWith": "Memory across sessions and skills learned with your approval are both still at the design stage.",
     "inProgress": "In progress",
     "planned": "Planned",
@@ -32,8 +32,8 @@
     "thisReleaseReworksTheArchitectureWithSmaller": "This release reworks the architecture with smaller crates, provider profiles and one command contract.",
     "thisReleaseBringsTheDesktopAppTo": "This release brings the desktop app to every platform and adds pluggable memory and approved skill learning.",
     "roadmap": "Roadmap",
-    "whereCodewhaleIsGoing": "Where Codewhale is going",
-    "codewhaleHasSevenLongTermGoalsAnd": "Codewhale has seven long-term goals, and each one names what is still open because that is where your report or idea changes the outcome.",
+    "whereStuiIsGoing": "Where Selfactor TUI is going",
+    "stuiHasSevenLongTermGoalsAnd": "Selfactor TUI has seven long-term goals, and each one names what is still open because that is where your report or idea changes the outcome.",
     "sevenLongTermGoals": "Seven long-term goals",
     "eachOneNamesWhatIsStillOpen": "Each one names what is still open, because that is where your report or idea changes the outcome.",
     "readTheRoadmap": "Read the roadmap",
@@ -41,8 +41,8 @@
     "whatEachReleaseIsFor": "What each release is for",
     "aMilestoneIsAPlanNotA": "A milestone is a plan, not a date. A release exists when its tag and downloads do.",
     "liveFromGitHub": "Live from GitHub",
-    "meetThePeopleBuildingCodewhale": "Meet the people building Codewhale",
-    "codewhaleImprovesThroughThePeopleWhoUse": "Codewhale improves through the people who use it and say what happened. These are their latest changes.",
+    "meetThePeopleBuildingSelfactor TUI": "Meet the people building Selfactor TUI",
+    "stuiImprovesThroughThePeopleWhoUse": "Selfactor TUI improves through the people who use it and say what happened. These are their latest changes.",
     "allActivity": "All activity",
     "justMerged": "Just merged",
     "mergedAge": "merged {age}",
@@ -101,8 +101,8 @@
     "pickAnIssueLabelledHelpWantedOr": "Pick an issue labelled help wanted or one in a milestone, and comment on it to claim it."
   },
   "features": {
-    "title": "Check what Codewhale ships",
-    "description": "Browse Codewhale commands, tools and Runtime capabilities with availability and documentation.",
+    "title": "Check what Selfactor TUI ships",
+    "description": "Browse Selfactor TUI commands, tools and Runtime capabilities with availability and documentation.",
     "notice": "This catalogue covers {count} entries in source v{version}. Names and descriptions are in English; check your installed version.",
     "stable": "Stable",
     "flagged": "Requires a flag",
@@ -115,7 +115,7 @@
     "exportJson": "Download feature JSON"
   },
   "docs-skills": {
-    "metaTitle": "Manage skills · Codewhale Docs",
+    "metaTitle": "Manage skills · Selfactor TUI Docs",
     "metaDescription": "Find, install and trust SKILL.md instruction packages. Control user and model invocation and import compatible skill folders from other coding agents.",
     "bodyClassName": "text-ink-soft leading-relaxed",
     "title": "Manage reusable skills",
@@ -127,10 +127,10 @@
         "blocks": [
           {
             "code": "/skills\n/skills manage\n/skills inspect\n/skill <name>",
-            "lang": "Codewhale"
+            "lang": "Selfactor TUI"
           },
           {
-            "p": "The manager opens without network access and shows owned roots. Turn on compatible-root scanning to inspect external folders; importing targets a Codewhale-owned root."
+            "p": "The manager opens without network access and shows owned roots. Turn on compatible-root scanning to inspect external folders; importing targets a Selfactor TUI-owned root."
           },
           {
             "note": "`/skill <name>` activates instructions for the next turn; activation alone is not a model reply or proof that the model followed them. The plugin tutorial includes a greeting marker you can check after explicitly sending a message."
@@ -146,10 +146,10 @@
           },
           {
             "code": "/skill install --project <spec>\n/skill install --global <spec>\n/skill trust --project <name>",
-            "lang": "Codewhale"
+            "lang": "Selfactor TUI"
           },
           {
-            "p": "Owned roots are .codewhale/skills in your project and ~/.codewhale/skills globally. Compatible .agents/skills and .claude/skills directories are read-only import sources."
+            "p": "Owned roots are .stui/skills in your project and ~/.stui/skills globally. Compatible .agents/skills and .claude/skills directories are read-only import sources."
           },
           {
             "note": "Project skills load only after you trust that workspace. A configured external skills_dir stays read-only; choosing a folder does not grant authority to mutate it."
@@ -184,7 +184,7 @@
     "sourceNote": "Source: docs/SKILLS.md and docs/CLAUDE_PLUGIN_COMPAT.md."
   },
   "docs-claude-code": {
-    "metaTitle": "Bring your settings from another coding agent · Codewhale Docs",
+    "metaTitle": "Bring your settings from another coding agent · Selfactor TUI Docs",
     "metaDescription": "Keep the project instructions and skill folders you already have, and review a settings and MCP import plan before applying it.",
     "bodyClassName": "text-ink-soft leading-relaxed",
     "title": "Bring your settings from another coding agent",
@@ -195,7 +195,7 @@
         "title": "Keep your project instructions",
         "blocks": [
           {
-            "p": "AGENTS.md is the canonical project instruction file. If a project has only `CLAUDE.md` or `.claude/instructions.md`, Codewhale reads it as a compatibility fallback; neither overrides Codewhale security controls."
+            "p": "AGENTS.md is the canonical project instruction file. If a project has only `CLAUDE.md` or `.claude/instructions.md`, Selfactor TUI reads it as a compatibility fallback; neither overrides Selfactor TUI security controls."
           },
           {
             "p": "Plain `.claude/skills/<name>/SKILL.md` folders are discovered through the normal [skills registry](/docs/skills), with workspace trust and invocation controls."
@@ -208,7 +208,7 @@
         "blocks": [
           {
             "code": "/import-claude",
-            "lang": "Codewhale"
+            "lang": "Selfactor TUI"
           },
           {
             "p": "The command reads settings from an existing `.claude` folder and writes a reviewable report and unapplied config bundle. MCP servers use the existing import consent flow; permissions and hooks need separate review."
@@ -224,16 +224,16 @@
         "blocks": [
           {
             "code": "/plugin install <spec>",
-            "lang": "Codewhale"
+            "lang": "Selfactor TUI"
           },
           {
-            "p": "The declarative `.claude-plugin/plugin.json` subset supports skills, commands, agent profiles and MCP declarations. Codewhale review hashes and explicit trust and enablement still apply."
+            "p": "The declarative `.claude-plugin/plugin.json` subset supports skills, commands, agent profiles and MCP declarations. Selfactor TUI review hashes and explicit trust and enablement still apply."
           },
           {
-            "note": "Codewhale does not run plugin runtimes from other agents. Hooks, plugin LSP declarations, build steps and TypeScript agents are outside this importer."
+            "note": "Selfactor TUI does not run plugin runtimes from other agents. Hooks, plugin LSP declarations, build steps and TypeScript agents are outside this importer."
           },
           {
-            "p": "[Read the compatibility limits](https://github.com/codewhale-hq/CodeWhale/blob/main/docs/CLAUDE_PLUGIN_COMPAT.md). Choose credentials and endpoints in [model setup](/models)."
+            "p": "[Read the compatibility limits](https://github.com/selfactor/stui/blob/main/docs/CLAUDE_PLUGIN_COMPAT.md). Choose credentials and endpoints in [model setup](/models)."
           }
         ]
       }
@@ -262,7 +262,7 @@
     "navPlugins": "Plugins",
     "skipToContent": "Skip to main content",
     "navPrimaryAria": "Primary",
-    "navHomeAria": "Codewhale home",
+    "navHomeAria": "Selfactor TUI home",
     "installCta": "Install →",
     "dateLocale": "en-US",
     "menuOpen": "Open menu",
@@ -313,69 +313,69 @@
     "downloadSigned": "Signed and notarized",
     "downloadLinux": "Linux",
     "downloadAptTitle": "Install with apt",
-    "downloadAptTrust": "The apt repository is signed with Codewhale's key, and apt installs updates.",
+    "downloadAptTrust": "The apt repository is signed with Selfactor TUI's key, and apt installs updates.",
     "downloadAppImage": "Download the AppImage",
     "downloadAppImageTrust": "Check the AppImage against the SHA-256 checksum shown. It does not update itself yet.",
     "downloadAptFingerprint": "The signing key should have the fingerprint {fingerprint}. Compare it with the key you downloaded."
   },
   "home": {
-    "metaTitle": "Codewhale · The model can be anyone's. The agent should be yours.",
-    "metaDescription": "Codewhale is an open-source coding agent, written in Rust, for your desktop and your terminal. It works with any model, can split one task across several agents, and every line of the agent is yours to read.",
+    "metaTitle": "Selfactor TUI · The model can be anyone's. The agent should be yours.",
+    "metaDescription": "Selfactor TUI is an open-source coding agent, written in Rust, for your desktop and your terminal. It works with any model, can split one task across several agents, and every line of the agent is yours to read.",
     "heroTitle": "The model can be anyone's. The agent should be yours.",
     "heroTitleLead": "The model can be anyone's.",
     "heroIntro": "{brand} is an open-source coding agent, written in Rust, for your desktop and your terminal. It works with any model, can split one task across several agents, and every line of the agent is yours to read.",
     "heroIntroTerminal": "{brand} is an open-source coding agent for your terminal, written in Rust. It works with any model, can split one task across several agents, and every line of it is yours to read.",
-    "metaDescriptionTerminal": "Codewhale is an open-source coding agent for your terminal, written in Rust. It works with any model, can split one task across several agents, and every line of it is yours to read.",
+    "metaDescriptionTerminal": "Selfactor TUI is an open-source coding agent for your terminal, written in Rust. It works with any model, can split one task across several agents, and every line of it is yours to read.",
     "readTheCode": "Read the code",
     "installNote": "Version {version} is released, and it needs no account.",
     "desktopNoteMac": "Desktop {version} is signed and notarized, and it needs no account.",
     "desktopNoteLinux": "Desktop {version} for Linux needs no account, and the apt package updates with your other packages.",
-    "heroWindowsNote": "Codewhale Desktop has no Windows download. On Windows, install the terminal app.",
+    "heroWindowsNote": "Selfactor TUI Desktop has no Windows download. On Windows, install the terminal app.",
     "heroDesktopLink": "Download the desktop app",
     "installTerminalTitle": "Install the terminal app",
     "heroPreferTerminal": "Prefer the terminal? Install the terminal app with one command.",
-    "heroSurfacesAria": "Codewhale in the desktop app and in the terminal",
+    "heroSurfacesAria": "Selfactor TUI in the desktop app and in the terminal",
     "captionReleased": "A real session with a live model, step-5 through StepFun’s API: the model wrote the edit, and the edit and the test run happened as shown. Recorded on the published 0.10.5 release.",
     "captureFrameNoPosture": "The Prompt and Result frames show the model name and the approval mode.",
     "frameLabelPrompt": "Prompt",
     "frameLabelEdit": "Edit",
     "frameLabelApproval": "Approval",
     "frameLabelResult": "Result",
-    "frameSummaryPrompt": "Codewhale in a terminal. The request “Add a --json flag to ls.py so the tests pass, then run python3 -m unittest -v test_ls.py.” has been sent, and the status line shows Accept Edits and the model step-5.",
-    "frameSummaryEdit": "Codewhale in a terminal while the model is still working. It read ls.py and test_ls.py, then updated ls.py: the diff adds a --json flag to the script.",
-    "frameSummaryApproval": "Codewhale in a terminal. The change to ls.py is shown, and the command python3 -m unittest -v test_ls.py waits for approval. The card says it is waiting for approval and offers Allow and Deny.",
-    "frameSummaryResult": "Codewhale in a terminal. After approval the command ran 2 tests and printed OK. The model, step-5, says it added --json to ls.py and that both tests passed.",
-    "frameSummaryProvider": "Codewhale in a terminal. The model picker, searched for “step-5”, lists step-5 from StepFun as the current model, and below it step-5 from other providers.",
-    "frameSummaryReceipt": "Codewhale in a terminal. The receipt of the session: the file it changed and the command it ran, approved by you; the token totals and a note that the route bills by subscription; then the edit and the approved command.",
-    "getCodewhale": "Install Codewhale",
+    "frameSummaryPrompt": "Selfactor TUI in a terminal. The request “Add a --json flag to ls.py so the tests pass, then run python3 -m unittest -v test_ls.py.” has been sent, and the status line shows Accept Edits and the model step-5.",
+    "frameSummaryEdit": "Selfactor TUI in a terminal while the model is still working. It read ls.py and test_ls.py, then updated ls.py: the diff adds a --json flag to the script.",
+    "frameSummaryApproval": "Selfactor TUI in a terminal. The change to ls.py is shown, and the command python3 -m unittest -v test_ls.py waits for approval. The card says it is waiting for approval and offers Allow and Deny.",
+    "frameSummaryResult": "Selfactor TUI in a terminal. After approval the command ran 2 tests and printed OK. The model, step-5, says it added --json to ls.py and that both tests passed.",
+    "frameSummaryProvider": "Selfactor TUI in a terminal. The model picker, searched for “step-5”, lists step-5 from StepFun as the current model, and below it step-5 from other providers.",
+    "frameSummaryReceipt": "Selfactor TUI in a terminal. The receipt of the session: the file it changed and the command it ran, approved by you; the token totals and a note that the route bills by subscription; then the edit and the approved command.",
+    "getSelfactor TUI": "Install Selfactor TUI",
     "heroInstallAria": "Install command",
     "shotPreview": "Terminal session recording",
     "sectionModelHeading": "Any model can work through your agent.",
-    "sectionModelBody": "Use a built-in provider, any OpenAI-compatible endpoint or a model on your own machine, and change models between turns. Codewhale runs in your repository with no account, and `codewhale web` lets you work with it in your browser on your own machine.",
+    "sectionModelBody": "Use a built-in provider, any OpenAI-compatible endpoint or a model on your own machine, and change models between turns. Selfactor TUI runs in your repository with no account, and `stui web` lets you work with it in your browser on your own machine.",
     "sectionControlHeading": "Your agent answers to you.",
-    "sectionControlBody": "You decide what Codewhale may do without asking, and its commands can run in a sandbox on macOS and Linux. Every session leaves a receipt of the files it changed, the commands it ran and who approved each step.",
+    "sectionControlBody": "You decide what Selfactor TUI may do without asking, and its commands can run in a sandbox on macOS and Linux. Every session leaves a receipt of the files it changed, the commands it ran and who approved each step.",
     "sectionAgentsHeading": "Several agents can share one task with you.",
-    "sectionAgentsBody": "Codewhale splits a job across agents with roles such as explorer, implementer and reviewer, and you can watch, inspect and stop each one. A Fleet keeps a ledger, so a run can pick up again after a restart.",
+    "sectionAgentsBody": "Selfactor TUI splits a job across agents with roles such as explorer, implementer and reviewer, and you can watch, inspect and stop each one. A Fleet keeps a ledger, so a run can pick up again after a restart.",
     "agentsRolesLabel": "Three of the roles a sub-agent can take",
     "agentRoleExplore": "Reads the code and maps what matters, without changing files.",
     "agentRoleImplement": "Makes one specific change with the smallest edit.",
     "agentRoleReviewer": "Reads a change and grades what it finds by severity, without changing files.",
     "agentsLink": "Read how sub-agents work",
-    "directionShotAlt": "The Codewhale desktop app waiting for permission to run python3 -m unittest, with the note that it needs you to approve a command.",
+    "directionShotAlt": "The Selfactor TUI desktop app waiting for permission to run python3 -m unittest, with the note that it needs you to approve a command.",
     "directionShotCaption": "The desktop app runs on the same engine. Here, running step-5 in Accept Edits, it asks before running the test command.",
     "directionShotLink": "See the desktop app",
     "sectionDirectionHeading": "Here is where your agent is going.",
-    "sectionDirectionBody": "Codewhale is becoming one environment across your terminal, a desktop app, the browser and cloud computers, all run by one engine, so your work can move between them and stay yours. Each part below says where it stands today.",
-    "sectionOpenHeading": "Codewhale is built in the open by the people who use it.",
+    "sectionDirectionBody": "Selfactor TUI is becoming one environment across your terminal, a desktop app, the browser and cloud computers, all run by one engine, so your work can move between them and stay yours. Each part below says where it stands today.",
+    "sectionOpenHeading": "Selfactor TUI is built in the open by the people who use it.",
     "sectionOpenBody": "It began as an open-source terminal tool for one model and became a project that hundreds of people in many languages build together. You can read its code, change it, or ask it to explain itself.",
     "sectionStartHeading": "Make your agent yours today.",
     "sectionStartBody": "Download the desktop app or install the terminal app, then open a project with a model key you already have or a model on your own computer. Neither needs an account.",
-    "terminalStartBody": "Install Codewhale and run it in a repository with a model key you already have or a model on your own computer. You need no account, and `codewhale update` keeps it current.",
+    "terminalStartBody": "Install Selfactor TUI and run it in a repository with a model key you already have or a model on your own computer. You need no account, and `stui update` keeps it current.",
     "contributorsCount": {
       "one": "{n} contributor",
       "other": "{n} contributors"
     },
-    "factsLabel": "Codewhale at a glance",
+    "factsLabel": "Selfactor TUI at a glance",
     "factRust": "Written in Rust",
     "factLicense": "Open source, {license} license",
     "factProviders": {
@@ -392,9 +392,9 @@
     "mapStateInviteOnly": "Invite-only",
     "mapStateBeingBuilt": "Being built",
     "mapTerminal": "Terminal app",
-    "mapTerminalSentence": "Install it on macOS, Linux or Windows and run `codewhale` in any repository.",
+    "mapTerminalSentence": "Install it on macOS, Linux or Windows and run `stui` in any repository.",
     "mapLocalBrowser": "Local browser client",
-    "mapLocalBrowserSentence": "Run `codewhale web` to read the conversation, send a task and answer approvals in your browser; it comes with the terminal and needs no account.",
+    "mapLocalBrowserSentence": "Run `stui web` to read the conversation, send a task and answer approvals in your browser; it comes with the terminal and needs no account.",
     "mapManyAgents": "Many agents on one task",
     "mapManyAgentsSentence": "Sub-agents, Fleets and workflows let several agents share one task, each with its own role.",
     "mapDesktop": "Desktop app",
@@ -407,26 +407,26 @@
     "copied": "Copied ✓"
   },
   "docs-guide": {
-    "metaTitle": "Start your first task · Codewhale Docs",
-    "metaDescription": "You need the desktop app or the terminal app. Get one, connect a model, and give Codewhale a task in your project. Add a Fleet later if you want several models and roles.",
+    "metaTitle": "Start your first task · Selfactor TUI Docs",
+    "metaDescription": "You need the desktop app or the terminal app. Get one, connect a model, and give Selfactor TUI a task in your project. Add a Fleet later if you want several models and roles.",
     "bodyClassName": "text-ink-soft leading-relaxed",
     "overviewTitle": "Start your first task",
-    "overviewLead": "You need the desktop app or the terminal app, an existing project folder, and a provider key or a running local model; in the terminal, replace /path/to/your/project with your folder. Install Codewhale, connect a model, and check its explanation of a real file before the optional Fleet setup.",
+    "overviewLead": "You need the desktop app or the terminal app, an existing project folder, and a provider key or a running local model; in the terminal, replace /path/to/your/project with your folder. Install Selfactor TUI, connect a model, and check its explanation of a real file before the optional Fleet setup.",
     "sessionTitle": "Watch a real session",
     "sessionLead": "Follow a task from the first request to the finished result.",
     "nextTitle": "Next",
     "sourceNote": "Source documents: docs/GUIDE.md, docs/INSTALL.md, docs/KEYBINDINGS.md · Update docs-map.ts when changing."
   },
   "docs-shell": {
-    "metaTitle": "Docs · Codewhale",
-    "metaDescription": "Install Codewhale, connect a provider, and get work done: modes and approvals, reviewing changes, workflows, sub-agents, MCP tools, hooks, the Runtime API, and troubleshooting.",
-    "heroTitle": "Install and use Codewhale",
+    "metaTitle": "Docs · Selfactor TUI",
+    "metaDescription": "Install Selfactor TUI, connect a provider, and get work done: modes and approvals, reviewing changes, workflows, sub-agents, MCP tools, hooks, the Runtime API, and troubleshooting.",
+    "heroTitle": "Install and use Selfactor TUI",
     "heroLead": "Find installation steps, model setup, tool configuration and troubleshooting. The guides include commands and examples you can run.",
-    "installCta": "Install Codewhale",
+    "installCta": "Install Selfactor TUI",
     "releaseLabel": "Release",
     "releasePublished": "Latest release {tag} · {date}",
     "releaseDescribes": "These pages describe {tag}, the published release.",
-    "sourceLead": "This section describes behavior that exists in the project's source and is not in the published release. Check which version you have with `codewhale --version`.",
+    "sourceLead": "This section describes behavior that exists in the project's source and is not in the published release. Check which version you have with `stui --version`.",
     "releaseChangelog": "Changelog →",
     "searchLabel": "Search the documentation",
     "searchPlaceholder": "Search guides and reference",
@@ -444,7 +444,7 @@
     "emptyTitle": "No matching entry",
     "emptyBody": "Try a different word — searches match English and Chinese — or browse the complete docs directory on GitHub.",
     "emptyCta": "GitHub docs directory ↗",
-    "indexNote": "Web guides open on codewhale.net. Source docs open the full reference in the GitHub repository.",
+    "indexNote": "Web guides open on stui.net. Source docs open the full reference in the GitHub repository.",
     "sidebarHeading": "Documentation",
     "sidebarAria": "Documentation index",
     "breadcrumbAria": "Breadcrumb",
@@ -466,21 +466,21 @@
     "mediaTranscript": "Transcript ↗"
   },
   "docs-hooks": {
-    "metaTitle": "Run commands on events · Codewhale Docs",
-    "metaDescription": "Run your own scripts when a session starts, before a tool call, when a turn ends, or when Codewhale is waiting for you — to add context, enforce a rule, or get notified.",
+    "metaTitle": "Run commands on events · Selfactor TUI Docs",
+    "metaDescription": "Run your own scripts when a session starts, before a tool call, when a turn ends, or when Selfactor TUI is waiting for you — to add context, enforce a rule, or get notified.",
     "bodyClassName": "text-ink-soft leading-relaxed",
     "title": "Run commands on events",
-    "lede": "Hooks run a command of yours at set moments in a Codewhale session. Use them to block a risky command, add context to a message, log what happened, or get told when Codewhale is waiting for you.",
+    "lede": "Hooks run a command of yours at set moments in a Selfactor TUI session. Use them to block a risky command, add context to a message, log what happened, or get told when Selfactor TUI is waiting for you.",
     "sections": [
       {
         "id": "first-hook",
         "title": "Add your first hook",
         "blocks": [
           {
-            "p": "Hooks live in `~/.codewhale/config.toml`. This one prints a line whenever a session starts:"
+            "p": "Hooks live in `~/.stui/config.toml`. This one prints a line whenever a session starts:"
           },
           {
-            "code": "[hooks]\nenabled = true\n\n[[hooks.hooks]]\nname = \"announce\"\nevent = \"session_start\"\ncommand = \"echo 'Codewhale session started'\"",
+            "code": "[hooks]\nenabled = true\n\n[[hooks.hooks]]\nname = \"announce\"\nevent = \"session_start\"\ncommand = \"echo 'Selfactor TUI session started'\"",
             "lang": "config.toml"
           },
           {
@@ -497,17 +497,17 @@
           },
           {
             "code": "#!/bin/sh\nprintf '%s\\n' '{\"decision\":\"deny\",\"reason\":\"Shell calls are blocked by this hook.\"}'",
-            "lang": "~/.codewhale/hooks/deny-shell.sh"
+            "lang": "~/.stui/hooks/deny-shell.sh"
           },
           {
-            "p": "Create `~/.codewhale/hooks/`, save the script there as `deny-shell.sh`, and make it executable on macOS or Linux:"
+            "p": "Create `~/.stui/hooks/`, save the script there as `deny-shell.sh`, and make it executable on macOS or Linux:"
           },
           {
-            "code": "chmod +x ~/.codewhale/hooks/deny-shell.sh",
+            "code": "chmod +x ~/.stui/hooks/deny-shell.sh",
             "lang": "Terminal"
           },
           {
-            "code": "[[hooks.hooks]]\nname = \"deny-shell\"\nevent = \"tool_call_before\"\ncommand = \"~/.codewhale/hooks/deny-shell.sh\"\ncondition = { type = \"tool_name\", name = \"bash\" }\ncontinue_on_error = false",
+            "code": "[[hooks.hooks]]\nname = \"deny-shell\"\nevent = \"tool_call_before\"\ncommand = \"~/.stui/hooks/deny-shell.sh\"\ncondition = { type = \"tool_name\", name = \"bash\" }\ncontinue_on_error = false",
             "lang": "config.toml"
           },
           {
@@ -556,7 +556,7 @@
               ],
               [
                 "waiting_for_user",
-                "When Codewhale starts waiting for an approval, an answer, or a paused goal."
+                "When Selfactor TUI starts waiting for an approval, an answer, or a paused goal."
               ],
               [
                 "session_idle / session_busy",
@@ -617,11 +617,11 @@
         "title": "Use hooks a repository ships",
         "blocks": [
           {
-            "p": "A repository can include hooks in `.codewhale/hooks.toml`. Because they run commands on your machine, they load only after you trust the workspace and approve that exact file:"
+            "p": "A repository can include hooks in `.stui/hooks.toml`. Because they run commands on your machine, they load only after you trust the workspace and approve that exact file:"
           },
           {
             "code": "/hooks review\n/hooks approve <digest>\n/hooks revoke",
-            "lang": "Codewhale"
+            "lang": "Selfactor TUI"
           },
           {
             "p": "`/hooks review` shows the commands and a digest of the file; approving that digest enables those exact bytes from the next session. Any change to the file needs a new approval. Review the scripts the commands call, too."
@@ -633,10 +633,10 @@
         "title": "Use hooks in scripts and CI",
         "blocks": [
           {
-            "p": "Hooks run in the interactive session. `codewhale exec` fires none by default; add `--hooks` to fire `tool_call_before` and `shell_env`. With no one to answer, an `ask` becomes a deny."
+            "p": "Hooks run in the interactive session. `stui exec` fires none by default; add `--hooks` to fire `tool_call_before` and `shell_env`. With no one to answer, an `ask` becomes a deny."
           },
           {
-            "code": "codewhale exec --auto --sandbox workspace-write --hooks \"run the test suite and fix the first failure\"",
+            "code": "stui exec --auto --sandbox workspace-write --hooks \"run the test suite and fix the first failure\"",
             "lang": "Terminal"
           }
         ]
@@ -662,8 +662,8 @@
     "sourceNote": "Source documents: docs/HOOKS.md (authoritative), docs/CONFIGURATION.md · Update docs-map.ts when changing."
   },
   "docs-troubleshooting": {
-    "metaTitle": "Fix a problem · Codewhale Docs",
-    "metaDescription": "Diagnose Codewhale in one command, then fix the common problems: command not found, no reply, a rejected key, network errors, a stuck turn, a session that will not resume, and MCP servers.",
+    "metaTitle": "Fix a problem · Selfactor TUI Docs",
+    "metaDescription": "Diagnose Selfactor TUI in one command, then fix the common problems: command not found, no reply, a rejected key, network errors, a stuck turn, a session that will not resume, and MCP servers.",
     "bodyClassName": "text-ink-soft leading-relaxed",
     "title": "Fix a problem",
     "lede": "Start with one diagnostic command, then find your symptom below. Each fix names the exact message you will see.",
@@ -673,11 +673,11 @@
         "title": "Run the diagnostics",
         "blocks": [
           {
-            "code": "codewhale --version\ncodewhale doctor\ncodewhale doctor --probe-api                  # one real test call to your provider\ncodewhale auth status --provider deepseek     # which key is in use",
+            "code": "stui --version\nstui doctor\nstui doctor --probe-api                  # one real test call to your provider\nstui auth status --provider deepseek     # which key is in use",
             "lang": "Terminal"
           },
           {
-            "p": "`codewhale doctor --json` produces a diagnostics bundle without secrets, ready to attach to an issue. Plain `doctor` does not tell you which key is active and exits successfully even with no key; use `auth status` for that."
+            "p": "`stui doctor --json` produces a diagnostics bundle without secrets, ready to attach to an issue. Plain `doctor` does not tell you which key is active and exits successfully even with no key; use `auth status` for that."
           }
         ]
       },
@@ -688,7 +688,7 @@
           {
             "rows": [
               [
-                "`codewhale: command not found`",
+                "`stui: command not found`",
                 "`~/.local/bin` is not on your PATH in this terminal. Add `export PATH=\"$HOME/.local/bin:$PATH\"` to your shell profile and open a new terminal."
               ],
               [
@@ -696,8 +696,8 @@
                 "Your Node install is owned by the system. Do not use sudo: point npm at a folder you own with `npm config set prefix \"$HOME/.npm-global\"`, add its `bin` to your PATH, and install again."
               ],
               [
-                "`is not a Codewhale release file this installer can upgrade`",
-                "The file at that path is a symlink, belongs to another user, or is a different program. It was not changed. Install into a new folder with `CODEWHALE_INSTALL_DIR`."
+                "`is not a Selfactor TUI release file this installer can upgrade`",
+                "The file at that path is a symlink, belongs to another user, or is a different program. It was not changed. Install into a new folder with `STUI_INSTALL_DIR`."
               ],
               [
                 "`checksum mismatch`",
@@ -705,7 +705,7 @@
               ],
               [
                 "`Not updated: use the command above.`",
-                "You installed with npm, Cargo, or Homebrew. Run the command printed above that line, for example `npm install -g codewhale`. `codewhale uninstall` ends the same way with `Not removed: use the command above.` Versions before 0.10.5 print `The package-managed executable was not changed.` instead."
+                "You installed with npm, Cargo, or Homebrew. Run the command printed above that line, for example `npm install -g stui`. `stui uninstall` ends the same way with `Not removed: use the command above.` Versions before 0.10.5 print `The package-managed executable was not changed.` instead."
               ]
             ]
           }
@@ -719,19 +719,19 @@
             "rows": [
               [
                 "No answer arrives",
-                "Check `codewhale --version`. If no model is connected, your message stays in the composer and provider setup opens, so connect a model and send it again. If setup is complete, check `codewhale auth status --provider <name>`, then run `codewhale doctor --probe-api` for your selected hosted route or `codewhale doctor --probe-local` for a local model; these probes contact the service."
+                "Check `stui --version`. If no model is connected, your message stays in the composer and provider setup opens, so connect a model and send it again. If setup is complete, check `stui auth status --provider <name>`, then run `stui doctor --probe-api` for your selected hosted route or `stui doctor --probe-local` for a local model; these probes contact the service."
               ],
               [
                 "`API key not found`",
-                "No key anywhere. Save one with `codewhale auth set --provider <name>`."
+                "No key anywhere. Save one with `stui auth set --provider <name>`."
               ],
               [
                 "`Authentication Fails … is invalid`",
-                "The key is wrong or revoked. Run `auth status` to see which source is used — a saved key beats an environment variable — then save the right key or `codewhale auth clear --provider <name>`."
+                "The key is wrong or revoked. Run `auth status` to see which source is used — a saved key beats an environment variable — then save the right key or `stui auth clear --provider <name>`."
               ],
               [
                 "`Network error: SSE stream request failed …`",
-                "Usually no connection to the provider. Check with `curl -sI https://api.deepseek.com` (a 401 means it is reachable). Behind a proxy, export `HTTPS_PROXY`. On Windows or strict proxies, try `CODEWHALE_FORCE_HTTP1=1`."
+                "Usually no connection to the provider. Check with `curl -sI https://api.deepseek.com` (a 401 means it is reachable). Behind a proxy, export `HTTPS_PROXY`. On Windows or strict proxies, try `STUI_FORCE_HTTP1=1`."
               ]
             ]
           }
@@ -749,7 +749,7 @@
             ]
           },
           {
-            "p": "For a detailed record, start Codewhale with `RUST_LOG=codewhale_tui=debug` (or `RUST_LOG=codewhale_tui::client=debug` for connection retries). Logs are written to `~/.codewhale/logs/`."
+            "p": "For a detailed record, start Selfactor TUI with `RUST_LOG=stui_tui=debug` (or `RUST_LOG=stui_tui::client=debug` for connection retries). Logs are written to `~/.stui/logs/`."
           }
         ]
       },
@@ -758,11 +758,11 @@
         "title": "Resume a session",
         "blocks": [
           {
-            "code": "codewhale sessions            # list saved sessions\ncodewhale resume <id>         # an id or a unique prefix\ncodewhale -c                  # the latest session in this folder",
+            "code": "stui sessions            # list saved sessions\nstui resume <id>         # an id or a unique prefix\nstui -c                  # the latest session in this folder",
             "lang": "Terminal"
           },
           {
-            "p": "Inside Codewhale, Ctrl-R opens the session picker. `No saved sessions found for workspace` after `codewhale exec --continue` means the earlier run was an answer-only `exec --no-tools` with text or `--json` output, which is not saved; add `--output-format stream-json` to an answer-only run you want to continue."
+            "p": "Inside Selfactor TUI, Ctrl-R opens the session picker. `No saved sessions found for workspace` after `stui exec --continue` means the earlier run was an answer-only `exec --no-tools` with text or `--json` output, which is not saved; add `--output-format stream-json` to an answer-only run you want to continue."
           },
           {
             "p": "Messages you send while offline wait in a queue, saved with the session. `/queue list` shows them. When the connection is back, open one with `/queue edit <n>` and press Enter to send it."
@@ -777,7 +777,7 @@
             "list": [
               "After changing `mcp.json` or a server's credentials, run `/mcp reload`. `/mcp validate` only refreshes what you see.",
               "Run the server's command yourself in a shell to confirm it starts.",
-              "If `mcp.json` is missing, `codewhale mcp init` can create it. Back up an existing file before repair; `--force` replaces its configuration."
+              "If `mcp.json` is missing, `stui mcp init` can create it. Back up an existing file before repair; `--force` replaces its configuration."
             ]
           }
         ]
@@ -787,11 +787,11 @@
         "title": "Run in Docker",
         "blocks": [
           {
-            "code": "docker volume create codewhale-home\ndocker run --rm -it \\\n  -e DEEPSEEK_API_KEY=\"$DEEPSEEK_API_KEY\" \\\n  -v codewhale-home:/home/codewhale/.codewhale \\\n  -v \"$PWD:/workspace\" -w /workspace \\\n  ghcr.io/codewhale-hq/codewhale:latest",
+            "code": "docker volume create stui-home\ndocker run --rm -it \\\n  -e DEEPSEEK_API_KEY=\"$DEEPSEEK_API_KEY\" \\\n  -v stui-home:/home/stui/.stui \\\n  -v \"$PWD:/workspace\" -w /workspace \\\n  ghcr.io/selfactor/stui:latest",
             "lang": "Terminal"
           },
           {
-            "p": "This uses the published image documented in the [Docker guide](https://github.com/codewhale-hq/CodeWhale/blob/main/docs/DOCKER.md) (pin a release tag for reproducible installs). It runs as a non-root user; keep settings in the named volume, use one volume per project and never bake keys into the image."
+            "p": "This uses the published image documented in the [Docker guide](https://github.com/selfactor/stui/blob/main/docs/DOCKER.md) (pin a release tag for reproducible installs). It runs as a non-root user; keep settings in the named volume, use one volume per project and never bake keys into the image."
           }
         ]
       }
@@ -804,7 +804,7 @@
       },
       {
         "href": "/install",
-        "label": "Install Codewhale",
+        "label": "Install Selfactor TUI",
         "note": "Every install method, with the output each step should print."
       },
       {
@@ -816,25 +816,25 @@
     "sourceNote": "Source documents: docs/INSTALL.md §13, docs/OPERATIONS_RUNBOOK.md, docs/DOCKER.md · Update docs-map.ts when changing."
   },
   "docs-configuration": {
-    "metaTitle": "Change settings · Codewhale Docs",
-    "metaDescription": "Find Codewhale's config file, change a setting from the session or the shell, try one for a single run, and see what a repository is allowed to override.",
+    "metaTitle": "Change settings · Selfactor TUI Docs",
+    "metaDescription": "Find Selfactor TUI's config file, change a setting from the session or the shell, try one for a single run, and see what a repository is allowed to override.",
     "bodyClassName": "text-ink-soft leading-relaxed",
     "title": "Change settings",
-    "lede": "Most settings can be changed without opening a file: from the session with `/config`, or from the shell with `codewhale config`. This page shows where settings live, how to change them, and what a repository can and cannot change for you.",
+    "lede": "Most settings can be changed without opening a file: from the session with `/config`, or from the shell with `stui config`. This page shows where settings live, how to change them, and what a repository can and cannot change for you.",
     "sections": [
       {
         "id": "file",
         "title": "Find the config file",
         "blocks": [
           {
-            "p": "Your settings live in `~/.codewhale/config.toml`. Print the exact path, or open the file in your editor:"
+            "p": "Your settings live in `~/.stui/config.toml`. Print the exact path, or open the file in your editor:"
           },
           {
-            "code": "codewhale config path\ncodewhale config edit",
+            "code": "stui config path\nstui config edit",
             "lang": "Terminal"
           },
           {
-            "p": "To use a different file, pass `--config <path>` or set `CODEWHALE_CONFIG_PATH`; the flag wins when both are set. Codewhale was once called DeepSeek-TUI: if only an old `~/.deepseek/` folder exists, it is still read, and new settings are always written to `~/.codewhale/`."
+            "p": "To use a different file, pass `--config <path>` or set `STUI_CONFIG_PATH`; the flag wins when both are set. Selfactor TUI was once called DeepSeek-TUI: if only an old `~/.deepseek/` folder exists, it is still read, and new settings are always written to `~/.stui/`."
           }
         ]
       },
@@ -849,7 +849,7 @@
             "p": "From the shell:"
           },
           {
-            "code": "codewhale config get tools\ncodewhale config set telemetry false\ncodewhale config unset telemetry\ncodewhale config dump       # the settings in effect, secrets redacted\ncodewhale config doctor     # unknown keys, empty secrets, malformed URLs",
+            "code": "stui config get tools\nstui config set telemetry false\nstui config unset telemetry\nstui config dump       # the settings in effect, secrets redacted\nstui config doctor     # unknown keys, empty secrets, malformed URLs",
             "lang": "Terminal"
           },
           {
@@ -865,7 +865,7 @@
             "p": "`--set KEY=VALUE` changes a setting for one launch and saves nothing. It accepts `provider`, `model`, `verbosity`, `approval_policy`, `sandbox_mode`, and `telemetry`, and can be repeated."
           },
           {
-            "code": "codewhale --set model=deepseek-flash --set sandbox_mode=read-only",
+            "code": "stui --set model=deepseek-flash --set sandbox_mode=read-only",
             "lang": "Terminal"
           }
         ]
@@ -875,7 +875,7 @@
         "title": "Share settings with a repository",
         "blocks": [
           {
-            "p": "A repository can include `.codewhale/config.toml` to suggest settings to everyone who works in it. Only a few keys are honored, and safety settings can only get stricter:"
+            "p": "A repository can include `.stui/config.toml` to suggest settings to everyone who works in it. Only a few keys are honored, and safety settings can only get stricter:"
           },
           {
             "rows": [
@@ -903,7 +903,7 @@
             "codeTerms": true
           },
           {
-            "p": "Provider keys, endpoints and provider choice come from your own config. MCP servers can also come from `.codewhale/mcp.json` after you trust the workspace in user-owned settings; project entries override same-named global entries. Review that executable authority before trusting a repository. See [MCP configuration](/docs/mcp#config)."
+            "p": "Provider keys, endpoints and provider choice come from your own config. MCP servers can also come from `.stui/mcp.json` after you trust the workspace in user-owned settings; project entries override same-named global entries. Review that executable authority before trusting a repository. See [MCP configuration](/docs/mcp#config)."
           },
           {
             "p": "Project instructions — how an agent should work in this repository — belong in `AGENTS.md` instead. Run `/init` to create one."
@@ -915,7 +915,7 @@
       {
         "href": "/docs/auth",
         "label": "Connect a provider",
-        "note": "Save a key and see which one Codewhale is using."
+        "note": "Save a key and see which one Selfactor TUI is using."
       },
       {
         "href": "/docs/modes",
@@ -931,11 +931,11 @@
     "sourceNote": "Source documents: docs/CONFIGURATION.md, docs/LEGACY_PATHS.md · Update docs-map.ts when changing."
   },
   "docs-fleet": {
-    "metaTitle": "Run a workflow · Codewhale Docs",
+    "metaTitle": "Run a workflow · Selfactor TUI Docs",
     "metaDescription": "Save roles and models in a Fleet, write a repeatable Workflow, run it as a Lane you can watch and stop, and run batches of tasks with durable workers.",
     "bodyClassName": "text-ink-soft leading-relaxed",
     "title": "Run a workflow",
-    "lede": "In Work, ask Codewhale to plan a larger task and delegate independent steps to agents. Write a Workflow when you want to repeat an ordered plan with phases, parallel branches and a record of each run.",
+    "lede": "In Work, ask Selfactor TUI to plan a larger task and delegate independent steps to agents. Write a Workflow when you want to repeat an ordered plan with phases, parallel branches and a record of each run.",
     "sections": [
       {
         "id": "fleet",
@@ -946,7 +946,7 @@
           },
           {
             "code": "/fleet setup\n/fleet\n/fleet saved",
-            "lang": "Codewhale"
+            "lang": "Selfactor TUI"
           },
           {
             "p": "`/fleet setup` saves one role profile at a time. Choose its model or inherit the session route, then choose this project or your personal profiles. Review the exact file before saving. `/fleet` shows the selected team; `/fleet saved` switches among named teams that already exist. Ask for a task and use `/fleet workers` to watch its session agents."
@@ -980,7 +980,7 @@
         "title": "Run it",
         "blocks": [
           {
-            "code": "codewhale workflow run docs-readiness --runtime inline",
+            "code": "stui workflow run docs-readiness --runtime inline",
             "lang": "Terminal"
           },
           {
@@ -1002,7 +1002,7 @@
             "p": "Each run is a Lane. Lanes are saved to disk, so you can check on them from any terminal:"
           },
           {
-            "code": "codewhale lane list\ncodewhale lane status <lane-id>\ncodewhale lane logs <lane-id>\ncodewhale lane attach <lane-id>\ncodewhale lane interrupt <lane-id>",
+            "code": "stui lane list\nstui lane status <lane-id>\nstui lane logs <lane-id>\nstui lane attach <lane-id>\nstui lane interrupt <lane-id>",
             "lang": "Terminal"
           },
           {
@@ -1018,11 +1018,11 @@
             "p": "When you have a list of separate tasks rather than one plan, write them as a task file and run them as a Fleet run. Each task names its goal, its role, and the paths it may write. [The tutorial](/docs/workflow-tutorial) has a complete `tasks.json`."
           },
           {
-            "code": "codewhale fleet init\ncodewhale fleet run tasks.json --check\ncodewhale fleet run tasks.json --max-workers 4\ncodewhale fleet status\ncodewhale fleet logs <worker-id>\ncodewhale fleet resume <run-id>\ncodewhale fleet stop --all",
+            "code": "stui fleet init\nstui fleet run tasks.json --check\nstui fleet run tasks.json --max-workers 4\nstui fleet status\nstui fleet logs <worker-id>\nstui fleet resume <run-id>\nstui fleet stop --all",
             "lang": "Terminal"
           },
           {
-            "p": "`fleet run --check` validates without creating a run; omit `--check` to start the foreground manager. Use another terminal for status and controls while it runs. After an interruption, `fleet resume <run-id>` reconciles stale leases and reports their state; it does not restart the manager or launch queued work. To explicitly retry a worker, inspect it and use `codewhale fleet restart <worker-id>`, which runs the manager for that run. `/fleet workers` and `/subagents` show current-session agents, not these durable runs."
+            "p": "`fleet run --check` validates without creating a run; omit `--check` to start the foreground manager. Use another terminal for status and controls while it runs. After an interruption, `fleet resume <run-id>` reconciles stale leases and reports their state; it does not restart the manager or launch queued work. To explicitly retry a worker, inspect it and use `stui fleet restart <worker-id>`, which runs the manager for that run. `/fleet workers` and `/subagents` show current-session agents, not these durable runs."
           }
         ]
       }
@@ -1052,11 +1052,11 @@
     "sourceNote": "Source documents: docs/FLEET.md, docs/FLEET_WORKFLOW_TUTORIAL.md, docs/WORKFLOW_AUTHORING.md · Update docs-map.ts when changing."
   },
   "docs-mcp": {
-    "metaTitle": "Connect tools with MCP · Codewhale Docs",
+    "metaTitle": "Connect tools with MCP · Selfactor TUI Docs",
     "metaDescription": "Connect local and remote MCP servers, understand authentication and plugin compatibility, and troubleshoot missing tools.",
     "bodyClassName": "text-ink-soft leading-relaxed",
     "title": "Connect tools with MCP",
-    "lede": "Connect a local tool server or a remote service through Model Context Protocol. Codewhale discovers its tools and applies your tool permissions and approvals when you use them.",
+    "lede": "Connect a local tool server or a remote service through Model Context Protocol. Selfactor TUI discovers its tools and applies your tool permissions and approvals when you use them.",
     "sections": [
       {
         "id": "add",
@@ -1066,20 +1066,20 @@
             "p": "The public [Cloudflare Documentation server](https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/) provides documentation search and a Pages-to-Workers migration guide. [View its official source](https://github.com/cloudflare/mcp-server-cloudflare/tree/main/apps/docs-vectorize). Add it without credentials:"
           },
           {
-            "code": "codewhale mcp add cloudflare-docs --url \"https://docs.mcp.cloudflare.com/mcp\"\ncodewhale mcp tools cloudflare-docs",
+            "code": "stui mcp add cloudflare-docs --url \"https://docs.mcp.cloudflare.com/mcp\"\nstui mcp tools cloudflare-docs",
             "lang": "Terminal"
           },
           {
             "p": "The tool list should include `search_cloudflare_documentation` and `migrate_pages_to_workers_guide`. In an existing TUI session, run `/mcp reload` to load the new configuration into that session."
           },
           {
-            "note": "Checked on November 7, 2026 with published CLI v0.10.2: both commands exited successfully and listed those two tools without credentials. This checked setup and discovery, not tool execution. See the [MCP source guide](https://github.com/codewhale-hq/Codewhale/blob/main/docs/MCP.md) for current details."
+            "note": "Checked on November 7, 2026 with published CLI v0.10.2: both commands exited successfully and listed those two tools without credentials. This checked setup and discovery, not tool execution. See the [MCP source guide](https://github.com/selfactor/stui/blob/main/docs/MCP.md) for current details."
           },
           {
             "p": "Inside a session, `/mcp` opens the MCP manager: each server's state, transport, timeouts, errors, and discovered tools. The same actions are available there, for example `/mcp add stdio <name> <command>` and `/mcp add http <name> <url>`."
           },
           {
-            "note": "Local MCP servers run with the permissions of the Codewhale process; remote calls use the access you grant that service. Add only servers you trust."
+            "note": "Local MCP servers run with the permissions of the Selfactor TUI process; remote calls use the access you grant that service. Add only servers you trust."
           }
         ]
       },
@@ -1091,7 +1091,7 @@
             "rows": [
               [
                 "Local stdio",
-                "Codewhale starts the executable you configure with `--command`; repeat `--arg` for its arguments. Install the server and its required runtime first."
+                "Selfactor TUI starts the executable you configure with `--command`; repeat `--arg` for its arguments. Install the server and its required runtime first."
               ],
               [
                 "Remote HTTP / SSE",
@@ -1107,15 +1107,15 @@
               ],
               [
                 "Tools, resources and prompts",
-                "Codewhale discovers what the server actually advertises. Resources, templates and prompts are available when the server implements them."
+                "Selfactor TUI discovers what the server actually advertises. Resources, templates and prompts are available when the server implements them."
               ],
               [
                 "Optional extensions and MCP Apps",
-                "Codewhale's main candidate supports SEP-1865 MCP Apps (`ui://` resources with `text/html;profile=mcp-app`) in Codewhale Desktop and `codewhale web`, rendered inside a sandboxed iframe. Current published releases do not include MCP Apps host rendering, and basic MCP transport support does not guarantee every optional extension."
+                "Selfactor TUI's main candidate supports SEP-1865 MCP Apps (`ui://` resources with `text/html;profile=mcp-app`) in Selfactor TUI Desktop and `stui web`, rendered inside a sandboxed iframe. Current published releases do not include MCP Apps host rendering, and basic MCP transport support does not guarantee every optional extension."
               ],
               [
                 "Server requirements",
-                "Each server keeps its own OS, executable, browser, dependency and account requirements. A local server runs on the computer hosting Codewhale; Computer Use has its own platform limits."
+                "Each server keeps its own OS, executable, browser, dependency and account requirements. A local server runs on the computer hosting Selfactor TUI; Computer Use has its own platform limits."
               ]
             ]
           },
@@ -1132,14 +1132,14 @@
             "p": "For a directly configured OAuth server, add its real URL, then log in using the name you gave it:"
           },
           {
-            "code": "codewhale mcp login <server>\ncodewhale mcp logout <server>",
+            "code": "stui mcp login <server>\nstui mcp logout <server>",
             "lang": "Terminal"
           },
           {
-            "p": "For a bearer token, use `--bearer-token-env-var TOKEN_NAME` when adding the server, and set that variable in the environment launching Codewhale. `env_headers` maps header names to environment variable names. Literal `headers` values do not expand `${TOKEN_NAME}`. Plugin MCP entries cannot use OAuth; configure that server directly instead."
+            "p": "For a bearer token, use `--bearer-token-env-var TOKEN_NAME` when adding the server, and set that variable in the environment launching Selfactor TUI. `env_headers` maps header names to environment variable names. Literal `headers` values do not expand `${TOKEN_NAME}`. Plugin MCP entries cannot use OAuth; configure that server directly instead."
           },
           {
-            "p": "An explicit Authorization header always wins: headers from config apply first, then the bearer-token variable, then a stored OAuth login. `codewhale mcp logout <name>` removes the stored login on this machine; the provider may keep its own grant until you revoke it there."
+            "p": "An explicit Authorization header always wins: headers from config apply first, then the bearer-token variable, then a stored OAuth login. `stui mcp logout <name>` removes the stored login on this machine; the provider may keep its own grant until you revoke it there."
           }
         ]
       },
@@ -1148,7 +1148,7 @@
         "title": "Edit the config file",
         "blocks": [
           {
-            "p": "Global servers live in `~/.codewhale/mcp.json`; the legacy `~/.deepseek/mcp.json` is read when the Codewhale file is absent. `codewhale mcp init` writes a starter file. Use an absolute `mcp_config_path` or `CODEWHALE_MCP_CONFIG` to override it. The environment also accepts `DEEPSEEK_MCP_CONFIG`; the Codewhale name wins when both are set."
+            "p": "Global servers live in `~/.stui/mcp.json`; the legacy `~/.deepseek/mcp.json` is read when the Selfactor TUI file is absent. `stui mcp init` writes a starter file. Use an absolute `mcp_config_path` or `STUI_MCP_CONFIG` to override it. The environment also accepts `DEEPSEEK_MCP_CONFIG`; the Selfactor TUI name wins when both are set."
           },
           {
             "code": "{\n  \"servers\": {\n    \"cloudflare-docs\": {\n      \"url\": \"https://docs.mcp.cloudflare.com/mcp\"\n    }\n  }\n}",
@@ -1158,7 +1158,7 @@
             "p": "Use either `servers` or its `mcpServers` alias, never both in one file. `env_http_headers` is an alias for `env_headers`. Adapt the server's documented command, arguments and auth fields rather than assuming every client's configuration format is interchangeable."
           },
           {
-            "p": "A trusted workspace can add `.codewhale/mcp.json`. Its entries override same-named global servers; the repository cannot grant itself that trust or override your global config path. Explicit global or trusted-project entries win over a colliding plugin server identity."
+            "p": "A trusted workspace can add `.stui/mcp.json`. Its entries override same-named global servers; the repository cannot grant itself that trust or override your global config path. Explicit global or trusted-project entries win over a colliding plugin server identity."
           },
           {
             "p": "After editing, run `/mcp reload` in the TUI; no restart is needed. Enabled, allowed servers connect at session start by default. Set `\"lazy\": true` on a user-configured server to connect on demand; `\"required\": true` still connects it at startup. Plugin MCP servers have no lazy manifest option. Headless runtimes need a restart after config changes."
@@ -1170,7 +1170,7 @@
         "title": "Find the tools",
         "blocks": [
           {
-            "p": "Each tool appears to the model as `mcp_<server>_<tool>`. For this example, documentation search is `mcp_cloudflare-docs_search_cloudflare_documentation`. `codewhale mcp tools <server>` lists discovered tools in its own process; it does not attach those connections to a running session."
+            "p": "Each tool appears to the model as `mcp_<server>_<tool>`. For this example, documentation search is `mcp_cloudflare-docs_search_cloudflare_documentation`. `stui mcp tools <server>` lists discovered tools in its own process; it does not attach those connections to a running session."
           },
           {
             "p": "MCP tools follow your [approval setting](/docs/modes), allow/deny rules and network policy. Whether a call asks first depends on that policy and posture. Full Access does not override repository rules or managed policy."
@@ -1185,7 +1185,7 @@
             "rows": [
               [
                 "Check configuration",
-                "Run `codewhale doctor` for static path and configuration diagnostics. Shell `codewhale mcp validate` connects enabled, allowed servers in a separate process; it is a live check."
+                "Run `stui doctor` for static path and configuration diagnostics. Shell `stui mcp validate` connects enabled, allowed servers in a separate process; it is a live check."
               ],
               [
                 "Refresh this session",
@@ -1193,11 +1193,11 @@
               ],
               [
                 "Connected, but missing a tool",
-                "Check `codewhale mcp tools <server>`, the server's advertised tools, `enabled_tools` / `disabled_tools`, and the session's allow/deny rules. A connected transport alone does not mean a tool is available or permitted."
+                "Check `stui mcp tools <server>`, the server's advertised tools, `enabled_tools` / `disabled_tools`, and the session's allow/deny rules. A connected transport alone does not mean a tool is available or permitted."
               ],
               [
                 "Authentication required",
-                "For a direct OAuth server, run `/mcp login <name>`. For token auth, check that the variable is present in Codewhale's launch environment. A successful login in one process does not attach its transport to another."
+                "For a direct OAuth server, run `/mcp login <name>`. For token auth, check that the variable is present in Selfactor TUI's launch environment. A successful login in one process does not attach its transport to another."
               ],
               [
                 "Local command fails",
@@ -1213,17 +1213,17 @@
       },
       {
         "id": "serve",
-        "title": "Run Codewhale as an MCP server",
+        "title": "Run Selfactor TUI as an MCP server",
         "blocks": [
           {
-            "p": "A client supporting Codewhale's advertised MCP protocol revisions can launch it as a stdio tool server. By default, it exposes only read-only `file_read` and `search` tools."
+            "p": "A client supporting Selfactor TUI's advertised MCP protocol revisions can launch it as a stdio tool server. By default, it exposes only read-only `file_read` and `search` tools."
           },
           {
-            "code": "codewhale mcp add-self\ncodewhale mcp tools codewhale",
+            "code": "stui mcp add-self\nstui mcp tools stui",
             "lang": "Terminal"
           },
           {
-            "p": "`add-self` registers `codewhale serve --mcp`; `codewhale mcp-server` is the equivalent entry point. This server reads its separate `[server]` settings from the legacy `~/.deepseek/mcp_server.toml`, not the client `mcp.json`. Write or shell tools require explicit exposure and `require_approval = false`; there is no interactive approval channel. [Runtime API](/docs/runtime-api) HTTP is separate from MCP."
+            "p": "`add-self` registers `stui serve --mcp`; `stui mcp-server` is the equivalent entry point. This server reads its separate `[server]` settings from the legacy `~/.deepseek/mcp_server.toml`, not the client `mcp.json`. Write or shell tools require explicit exposure and `require_approval = false`; there is no interactive approval channel. [Runtime API](/docs/runtime-api) HTTP is separate from MCP."
           }
         ]
       },
@@ -1238,7 +1238,7 @@
             "p": "Code mode lets the model write one short JavaScript program that calls several tools, loops, and filters results, instead of making each call as a separate step. Only the program's final value goes back to the model, which keeps long lookups compact. It is on by default — `execute_tools` is advertised from the first request — and MCP and plugin tools compose inside a program the same way built-in ones do. Turning it off does not remove code mode: `execute_tools` goes back to being deferred, and the model can still find it through `tool_search`. To turn it off for one session, or in config:"
           },
           {
-            "code": "codewhale --disable code_mode\n\n# ~/.codewhale/config.toml\n[features]\ncode_mode = false",
+            "code": "stui --disable code_mode\n\n# ~/.stui/config.toml\n[features]\ncode_mode = false",
             "lang": "Terminal / config.toml"
           },
           {
@@ -1259,14 +1259,14 @@
             "note": "This section follows the main candidate's source and can include behavior newer than the latest published release."
           },
           {
-            "p": "MCP servers that implement SEP-1865 MCP Apps can attach an interactive HTML view to their tools through `_meta.ui.resourceUri` (or legacy `_meta[\"ui/resourceUri\"]`). Codewhale Desktop and `codewhale web` render `ui://` resources inline in chat and in the side panel inside a dedicated zero-network `sandbox=\"allow-scripts\"` frame (`mcp-app-host.html`)."
+            "p": "MCP servers that implement SEP-1865 MCP Apps can attach an interactive HTML view to their tools through `_meta.ui.resourceUri` (or legacy `_meta[\"ui/resourceUri\"]`). Selfactor TUI Desktop and `stui web` render `ui://` resources inline in chat and in the side panel inside a dedicated zero-network `sandbox=\"allow-scripts\"` frame (`mcp-app-host.html`)."
           },
           {
             "list": [
               "App-only tools declared with `visibility: [\"app\"]` stay hidden from the model's tool list while remaining callable by the owning server's UI frame.",
               "Every UI-initiated tool call runs through `POST /v1/apps/mcp/servers/{name}/tools/call`, stays confined to that server, honors `enabled_tools` / `disabled_tools` and `permissions.toml` deny or ask rules, and refuses user-gated Computer Use consent or script actions.",
-              "Resources must use the `ui://` scheme and return `text/html;profile=mcp-app` matching the requested URI. Codewhale as an outbound MCP server (`codewhale serve --mcp`) does not advertise MCP Apps.",
-              "On `main`, the [Computer Use](/computer-use) plugin uses this surface to stream its isolated macOS background container (`ui://codewhale-cu/viewport.html`) into chat and the side panel with Live, Refresh, Return window, and Stop controls (Pause and Stop Sharing remain in the macOS menu bar)."
+              "Resources must use the `ui://` scheme and return `text/html;profile=mcp-app` matching the requested URI. Selfactor TUI as an outbound MCP server (`stui serve --mcp`) does not advertise MCP Apps.",
+              "On `main`, the [Computer Use](/computer-use) plugin uses this surface to stream its isolated macOS background container (`ui://stui-cu/viewport.html`) into chat and the side panel with Live, Refresh, Return window, and Stop controls (Pause and Stop Sharing remain in the macOS menu bar)."
             ]
           }
         ]
@@ -1286,14 +1286,14 @@
       {
         "href": "/docs/runtime-api",
         "label": "Automate with the Runtime API",
-        "note": "Drive Codewhale from your own app or script over HTTP."
+        "note": "Drive Selfactor TUI from your own app or script over HTTP."
       }
     ],
     "sourceNote": "Source documents: docs/MCP.md, crates/engine/src/mcp.rs, crates/engine/src/tools/codemode.rs · Update docs-map.ts when changing."
   },
   "docs-modes": {
-    "metaTitle": "Set modes and approvals · Codewhale Docs",
-    "metaDescription": "Choose Plan or Work and set when Codewhale asks for approval. You decide what it may do without asking.",
+    "metaTitle": "Set modes and approvals · Selfactor TUI Docs",
+    "metaDescription": "Choose Plan or Work and set when Selfactor TUI asks for approval. You decide what it may do without asking.",
     "bodyClassName": "text-ink-soft leading-relaxed",
     "title": "Set modes and approvals",
     "lede": "Plan lets you inspect and agree on an approach before making changes. Work edits files and runs commands within the permissions you choose. You decide what it may do without asking.",
@@ -1303,7 +1303,7 @@
         "title": "Check which version you use",
         "blocks": [
           {
-            "code": "codewhale --version",
+            "code": "stui --version",
             "lang": "Shell"
           },
           {
@@ -1323,11 +1323,11 @@
             "rows": [
               [
                 "Plan",
-                "Codewhale can read the workspace and perform permitted research, but it cannot edit files or run shell commands. Research may contact external services, and session state can still be saved."
+                "Selfactor TUI can read the workspace and perform permitted research, but it cannot edit files or run shell commands. Research may contact external services, and session state can still be saved."
               ],
               [
                 "Work",
-                "Codewhale reads, edits files and runs commands within the approval, sandbox and policy boundaries you set. It can delegate independent tasks to other agents."
+                "Selfactor TUI reads, edits files and runs commands within the approval, sandbox and policy boundaries you set. It can delegate independent tasks to other agents."
               ],
               [
                 "Operate",
@@ -1340,16 +1340,16 @@
           },
           {
             "code": "/mode plan\n/mode work\n/mode operate",
-            "lang": "Codewhale"
+            "lang": "Selfactor TUI"
           },
           {
-            "p": "After a successful Plan response, Codewhale asks whether to continue in Work with Ask or Auto-Review, or to keep planning. Switching to Work sends the approved plan as a follow-up."
+            "p": "After a successful Plan response, Selfactor TUI asks whether to continue in Work with Ask or Auto-Review, or to keep planning. Switching to Work sends the approved plan as a follow-up."
           }
         ]
       },
       {
         "id": "approvals",
-        "title": "Set when Codewhale asks",
+        "title": "Set when Selfactor TUI asks",
         "until": {
           "feature": "permission-postures",
           "describesCurrentRow": true
@@ -1362,11 +1362,11 @@
             "rows": [
               [
                 "Ask",
-                "The default. Codewhale asks before a command runs. Saved approvals and policy rules still apply."
+                "The default. Selfactor TUI asks before a command runs. Saved approvals and policy rules still apply."
               ],
               [
                 "Auto-Review",
-                "Provably safe calls run, while the deterministic safety floor blocks publishing and destructive background actions. Other held calls receive one independent model review; high-risk calls and failed reviews are denied. Codewhale may still ask you to resolve a user choice."
+                "Provably safe calls run, while the deterministic safety floor blocks publishing and destructive background actions. Other held calls receive one independent model review; high-risk calls and failed reviews are denied. Selfactor TUI may still ask you to resolve a user choice."
               ],
               [
                 "Full Access",
@@ -1402,7 +1402,7 @@
               ],
               [
                 "n",
-                "Deny the call and tell Codewhale it was refused."
+                "Deny the call and tell Selfactor TUI it was refused."
               ],
               [
                 "Esc",
@@ -1422,7 +1422,7 @@
             "lang": "config.toml"
           },
           {
-            "p": "The default user configuration is `~/.codewhale/config.toml`; see [Change settings](/docs/configuration) if you use a custom configuration path. Prompt settings change how a required card behaves, rather than granting permission to tools."
+            "p": "The default user configuration is `~/.stui/config.toml`; see [Change settings](/docs/configuration) if you use a custom configuration path. Prompt settings change how a required card behaves, rather than granting permission to tools."
           }
         ]
       }
@@ -1442,11 +1442,11 @@
                 "rows": [
                   [
                     "Plan",
-                    "Codewhale can read the workspace and perform permitted research, but it cannot edit files or run shell commands. Research may contact external services, and session state can still be saved."
+                    "Selfactor TUI can read the workspace and perform permitted research, but it cannot edit files or run shell commands. Research may contact external services, and session state can still be saved."
                   ],
                   [
                     "Work",
-                    "Codewhale reads, edits files and runs commands within the approval, sandbox and policy boundaries you set. It can delegate independent tasks to other agents."
+                    "Selfactor TUI reads, edits files and runs commands within the approval, sandbox and policy boundaries you set. It can delegate independent tasks to other agents."
                   ]
                 ]
               },
@@ -1455,10 +1455,10 @@
               },
               {
                 "code": "/mode plan\n/mode work",
-                "lang": "Codewhale"
+                "lang": "Selfactor TUI"
               },
               {
-                "p": "After a successful Plan response, Codewhale asks whether to continue in Work with Ask, Accept Edits or Auto-Review, or to keep planning."
+                "p": "After a successful Plan response, Selfactor TUI asks whether to continue in Work with Ask, Accept Edits or Auto-Review, or to keep planning."
               }
             ]
           }
@@ -1481,7 +1481,7 @@
                 "rows": [
                   [
                     "Ask",
-                    "Codewhale asks before every file edit and command, including edits inside the workspace. Saved approvals and policy rules still apply."
+                    "Selfactor TUI asks before every file edit and command, including edits inside the workspace. Saved approvals and policy rules still apply."
                   ],
                   [
                     "Accept Edits",
@@ -1489,7 +1489,7 @@
                   ],
                   [
                     "Auto-Review",
-                    "Provably safe calls run, while the deterministic safety floor blocks publishing and destructive background actions. Other held calls receive one independent model review; high-risk calls and failed reviews are denied. Codewhale may still ask you to resolve a user choice."
+                    "Provably safe calls run, while the deterministic safety floor blocks publishing and destructive background actions. Other held calls receive one independent model review; high-risk calls and failed reviews are denied. Selfactor TUI may still ask you to resolve a user choice."
                   ],
                   [
                     "Full Access",
@@ -1531,22 +1531,22 @@
     "sourceNote": "Source: docs/MODES.md, docs/KEYBINDINGS.md and docs/CONFIGURATION.md at the published release tag; the in-source section follows main."
   },
   "docs-runtime-api": {
-    "metaTitle": "Automate with the Runtime API · Codewhale Docs",
-    "metaDescription": "Drive Codewhale from your own scripts and apps: run one-shot prompts in CI, or start the local HTTP API and send turns, stream events, and answer approvals.",
+    "metaTitle": "Automate with the Runtime API · Selfactor TUI Docs",
+    "metaDescription": "Drive Selfactor TUI from your own scripts and apps: run one-shot prompts in CI, or start the local HTTP API and send turns, stream events, and answer approvals.",
     "bodyClassName": "text-ink-soft leading-relaxed",
     "title": "Automate with the Runtime API",
-    "lede": "Use `codewhale exec` for a one-shot job, or follow this tutorial to create a thread and stream a turn through the local Runtime API. The [complete reference](/docs/runtime-reference), generated from the repository's main branch, covers routes, request fields, events and compatibility limits.",
+    "lede": "Use `stui exec` for a one-shot job, or follow this tutorial to create a thread and stream a turn through the local Runtime API. The [complete reference](/docs/runtime-reference), generated from the repository's main branch, covers routes, request fields, events and compatibility limits.",
     "sections": [
       {
         "id": "exec",
         "title": "Run one job from a script",
         "blocks": [
           {
-            "code": "codewhale exec --no-tools \"Reply with exactly: pong\"\ncodewhale exec --auto --sandbox workspace-write \"fix the failing test and run it again\"\ncodewhale exec --auto --sandbox workspace-write --output-format stream-json \"update the changelog\"",
+            "code": "stui exec --no-tools \"Reply with exactly: pong\"\nstui exec --auto --sandbox workspace-write \"fix the failing test and run it again\"\nstui exec --auto --sandbox workspace-write --output-format stream-json \"update the changelog\"",
             "lang": "Terminal"
           },
           {
-            "p": "Plain `exec` runs the agent with the normal tool surface under your configured sandbox and approval settings; `--no-tools` answers once without tools. By default, `--auto` enables Full Access: tools run without asking, shell commands have no Codewhale sandbox, and trust mode lets file tools write outside the workspace. Any `--sandbox` other than `danger-full-access` (or the equivalent `sandbox_mode` in config) keeps trust mode off. Add `--sandbox workspace-write` for the [shell sandbox, where available](/docs/sandbox), and file-tool workspace restrictions; `external-sandbox` relies on your own isolation. Put flags before the prompt, and use `--` before prompt text that starts with `-` or contains literal exec flags. Runs that offer tools are saved in every output format. `--output-format stream-json` prints one JSON event per line and also saves answer-only runs so `--continue` can pick them up. `--max-turns` and `--allowed-tools` put limits on a run."
+            "p": "Plain `exec` runs the agent with the normal tool surface under your configured sandbox and approval settings; `--no-tools` answers once without tools. By default, `--auto` enables Full Access: tools run without asking, shell commands have no Selfactor TUI sandbox, and trust mode lets file tools write outside the workspace. Any `--sandbox` other than `danger-full-access` (or the equivalent `sandbox_mode` in config) keeps trust mode off. Add `--sandbox workspace-write` for the [shell sandbox, where available](/docs/sandbox), and file-tool workspace restrictions; `external-sandbox` relies on your own isolation. Put flags before the prompt, and use `--` before prompt text that starts with `-` or contains literal exec flags. Runs that offer tools are saved in every output format. `--output-format stream-json` prints one JSON event per line and also saves answer-only runs so `--continue` can pick them up. `--max-turns` and `--allowed-tools` put limits on a run."
           }
         ]
       },
@@ -1555,13 +1555,13 @@
         "title": "Start the Runtime API",
         "blocks": [
           {
-            "p": "Use bash or zsh with `curl`, `jq` and `openssl`, and a Codewhale build that supports `app-server --http`. Run all steps in the same terminal so the token, server process id and thread id remain available."
+            "p": "Use bash or zsh with `curl`, `jq` and `openssl`, and a Selfactor TUI build that supports `app-server --http`. Run all steps in the same terminal so the token, server process id and thread id remain available."
           },
           {
-            "note": "The commands on this page exist in the published release; check `codewhale --version` before comparing behavior. Connecting a provider is required for the turn below, and that request uses your provider's normal billing; starting the server and checking `/health` do not send a model request."
+            "note": "The commands on this page exist in the published release; check `stui --version` before comparing behavior. Connecting a provider is required for the turn below, and that request uses your provider's normal billing; starting the server and checking `/health` do not send a model request."
           },
           {
-            "code": "export CODEWHALE_RUNTIME_TOKEN=\"$(openssl rand -hex 32)\"\ncodewhale app-server --http &\nCODEWHALE_RUNTIME_PID=$!\ncurl --fail --silent --show-error --retry 10 --retry-connrefused   --retry-delay 1 http://127.0.0.1:7878/health",
+            "code": "export STUI_RUNTIME_TOKEN=\"$(openssl rand -hex 32)\"\nstui app-server --http &\nSTUI_RUNTIME_PID=$!\ncurl --fail --silent --show-error --retry 10 --retry-connrefused   --retry-delay 1 http://127.0.0.1:7878/health",
             "lang": "Terminal"
           },
           {
@@ -1574,7 +1574,7 @@
         "title": "Send a turn and watch it",
         "blocks": [
           {
-            "code": "API=http://127.0.0.1:7878\nauth() { printf 'Authorization: Bearer %s\\n' \"$CODEWHALE_RUNTIME_TOKEN\"; }\n\nTHREAD=$(curl -fsS -X POST \"$API/v1/threads\" -H @<(auth) \\\n  -H \"Content-Type: application/json\" -d '{}' | jq -er .id)\n\ncurl -fsS -X POST \"$API/v1/threads/$THREAD/turns\" -H @<(auth) \\\n  -H \"Content-Type: application/json\" -d '{\"prompt\": \"Summarize README.md\"}'\n\ncurl -fN \"$API/v1/threads/$THREAD/events?since_seq=0\" -H @<(auth)",
+            "code": "API=http://127.0.0.1:7878\nauth() { printf 'Authorization: Bearer %s\\n' \"$STUI_RUNTIME_TOKEN\"; }\n\nTHREAD=$(curl -fsS -X POST \"$API/v1/threads\" -H @<(auth) \\\n  -H \"Content-Type: application/json\" -d '{}' | jq -er .id)\n\ncurl -fsS -X POST \"$API/v1/threads/$THREAD/turns\" -H @<(auth) \\\n  -H \"Content-Type: application/json\" -d '{\"prompt\": \"Summarize README.md\"}'\n\ncurl -fN \"$API/v1/threads/$THREAD/events?since_seq=0\" -H @<(auth)",
             "lang": "Terminal"
           },
           {
@@ -1613,7 +1613,7 @@
             "p": "Press Ctrl+C to close the event stream, then stop the server you started in this terminal. Closing the stream alone does not stop the server or interrupt an active model turn; use the interrupt endpoint above if needed."
           },
           {
-            "code": "kill \"$CODEWHALE_RUNTIME_PID\"\nunset CODEWHALE_RUNTIME_TOKEN CODEWHALE_RUNTIME_PID",
+            "code": "kill \"$STUI_RUNTIME_PID\"\nunset STUI_RUNTIME_TOKEN STUI_RUNTIME_PID",
             "lang": "Terminal"
           }
         ]
@@ -1625,23 +1625,23 @@
           {
             "rows": [
               [
-                "codewhale app-server --stdio",
+                "stui app-server --stdio",
                 "JSON-RPC over standard input and output, with no network listener. Good for an SDK or a local probe."
               ],
               [
-                "codewhale serve --acp",
+                "stui serve --acp",
                 "Agent Client Protocol for editors such as Zed."
               ],
               [
-                "codewhale serve --mcp",
-                "Offer Codewhale's tools to another MCP client. See [Connect tools with MCP](/docs/mcp)."
+                "stui serve --mcp",
+                "Offer Selfactor TUI's tools to another MCP client. See [Connect tools with MCP](/docs/mcp)."
               ],
               [
-                "codewhale web",
+                "stui web",
                 "The built-in [browser client](/docs/web), on the same API."
               ],
               [
-                "codewhale doctor --json",
+                "stui doctor --json",
                 "Health and capabilities as JSON, with no secrets."
               ]
             ],
@@ -1688,11 +1688,11 @@
     "sourceNote": "Source document: docs/RUNTIME_API.md · Update docs-map.ts when changing."
   },
   "docs-sandbox": {
-    "metaTitle": "Limit what commands can touch · Codewhale Docs",
+    "metaTitle": "Limit what commands can touch · Selfactor TUI Docs",
     "metaDescription": "See which operating-system sandbox wraps shell commands on macOS, Linux, and Windows, turn it on where it is optional, and choose how much a command may write.",
     "bodyClassName": "text-ink-soft leading-relaxed",
     "title": "Limit what commands can touch",
-    "lede": "Approving a command decides whether it runs. A sandbox decides what it can reach once it does. Codewhale uses the operating system's sandbox where one is available and tells you plainly when there is none.",
+    "lede": "Approving a command decides whether it runs. A sandbox decides what it can reach once it does. Selfactor TUI uses the operating system's sandbox where one is available and tells you plainly when there is none.",
     "sections": [
       {
         "id": "execution-policy",
@@ -1700,7 +1700,7 @@
         "blocks": [
           {
             "code": "/permissions",
-            "lang": "Codewhale"
+            "lang": "Selfactor TUI"
           },
           {
             "p": "Typed permissions select User, Agent and BuiltinDefault rules in that order. Within one source layer, deny wins over ask and allow; specificity breaks ties."
@@ -1709,7 +1709,7 @@
             "p": "Hard denied command prefixes cannot be overridden by a typed allow. An allow never removes later safety checks, repository restrictions or sandbox limits."
           },
           {
-            "p": "[Read the authorization order and matching rules](https://github.com/codewhale-hq/CodeWhale/blob/main/docs/AUTHORIZATION_ORDER.md)"
+            "p": "[Read the authorization order and matching rules](https://github.com/selfactor/stui/blob/main/docs/AUTHORIZATION_ORDER.md)"
           }
         ]
       },
@@ -1725,11 +1725,11 @@
               ],
               [
                 "Linux",
-                "Bubblewrap, automatically, once it is installed and verified working (opt out below). Without it, commands run with no OS sandbox, and Codewhale shows the workspace limit as unenforced."
+                "Bubblewrap, automatically, once it is installed and verified working (opt out below). Without it, commands run with no OS sandbox, and Selfactor TUI shows the workspace limit as unenforced."
               ],
               [
                 "Windows",
-                "No OS sandbox. Codewhale shows the workspace limit as unenforced, and your approval setting and Windows permissions still apply."
+                "No OS sandbox. Selfactor TUI shows the workspace limit as unenforced, and your approval setting and Windows permissions still apply."
               ],
               [
                 "External service",
@@ -1738,14 +1738,14 @@
             ]
           },
           {
-            "p": "Ask Codewhale which one it found:"
+            "p": "Ask Selfactor TUI which one it found:"
           },
           {
-            "code": "codewhale doctor\ncodewhale setup --status",
+            "code": "stui doctor\nstui setup --status",
             "lang": "Terminal"
           },
           {
-            "p": "Both report the sandbox that is actually available after your settings are applied. Codewhale never counts source code that is not wired in as a sandbox."
+            "p": "Both report the sandbox that is actually available after your settings are applied. Selfactor TUI never counts source code that is not wired in as a sandbox."
           }
         ]
       },
@@ -1754,7 +1754,7 @@
         "title": "Enable (or turn off) the Linux sandbox",
         "blocks": [
           {
-            "p": "Install bubblewrap — Codewhale uses it by default. To run Linux commands unwrapped instead, opt out with one line in `~/.codewhale/config.toml`:"
+            "p": "Install bubblewrap — Selfactor TUI uses it by default. To run Linux commands unwrapped instead, opt out with one line in `~/.stui/config.toml`:"
           },
           {
             "code": "sudo apt install bubblewrap",
@@ -1762,10 +1762,10 @@
           },
           {
             "code": "prefer_bwrap = false",
-            "lang": "~/.codewhale/config.toml — optional opt-out"
+            "lang": "~/.stui/config.toml — optional opt-out"
           },
           {
-            "p": "Codewhale uses `/usr/bin/bwrap` only when that file exists, is executable, and a probe shows it can create its sandbox namespaces — an installed-but-blocked bwrap is treated as absent, not used. Commands then see a read-only view of the system, write only where the sandbox mode allows, and have no network unless the mode enables it."
+            "p": "Selfactor TUI uses `/usr/bin/bwrap` only when that file exists, is executable, and a probe shows it can create its sandbox namespaces — an installed-but-blocked bwrap is treated as absent, not used. Commands then see a read-only view of the system, write only where the sandbox mode allows, and have no network unless the mode enables it."
           }
         ]
       },
@@ -1793,13 +1793,13 @@
               ],
               [
                 "external-sandbox",
-                "You are already running inside isolation, so Codewhale adds none of its own."
+                "You are already running inside isolation, so Selfactor TUI adds none of its own."
               ]
             ],
             "codeTerms": true
           },
           {
-            "p": "The first two are enforced only where a sandbox is available — on Linux without bubblewrap, and on Windows, they are settings without an OS wrapper behind them. A repository's own config can make the mode stricter, never looser. For one headless run, pass `--sandbox <mode>` before the prompt to `codewhale exec`. By default, `--auto` enables Full Access: tools run without asking, shell commands have no Codewhale sandbox, and trust mode lets file tools write outside the workspace. Any `--sandbox` other than `danger-full-access` (or the equivalent `sandbox_mode` in config) keeps trust mode off. Use `--sandbox workspace-write` for the shell sandbox, where available, and file-tool workspace restrictions; `external-sandbox` relies on your own isolation."
+            "p": "The first two are enforced only where a sandbox is available — on Linux without bubblewrap, and on Windows, they are settings without an OS wrapper behind them. A repository's own config can make the mode stricter, never looser. For one headless run, pass `--sandbox <mode>` before the prompt to `stui exec`. By default, `--auto` enables Full Access: tools run without asking, shell commands have no Selfactor TUI sandbox, and trust mode lets file tools write outside the workspace. Any `--sandbox` other than `danger-full-access` (or the equivalent `sandbox_mode` in config) keeps trust mode off. Use `--sandbox workspace-write` for the shell sandbox, where available, and file-tool workspace restrictions; `external-sandbox` relies on your own isolation."
           }
         ]
       },
@@ -1810,7 +1810,7 @@
           {
             "list": [
               "Availability is checked before a command starts, but the sandbox can still fail at launch because of host policy or container restrictions.",
-              "A “Permission denied” from a command is not proof that the sandbox blocked it. Codewhale labels a denial as the sandbox's only when the sandbox itself reported it.",
+              "A “Permission denied” from a command is not proof that the sandbox blocked it. Selfactor TUI labels a denial as the sandbox's only when the sandbox itself reported it.",
               "No sandbox protects against kernel vulnerabilities or every kind of resource exhaustion."
             ]
           }
@@ -1837,18 +1837,18 @@
     "sourceNote": "Source documents: docs/SANDBOX.md, docs/CONFIGURATION.md · Update docs-map.ts when changing."
   },
   "docs-subagents": {
-    "metaTitle": "Run agents in parallel · Codewhale Docs",
-    "metaDescription": "Let Codewhale hand independent parts of a task to sub-agents, choose their roles, keep their edits in separate worktrees, and watch them work.",
+    "metaTitle": "Run agents in parallel · Selfactor TUI Docs",
+    "metaDescription": "Let Selfactor TUI hand independent parts of a task to sub-agents, choose their roles, keep their edits in separate worktrees, and watch them work.",
     "bodyClassName": "text-ink-soft leading-relaxed",
     "title": "Run agents in parallel",
-    "lede": "Codewhale can hand a focused piece of work to a sub-agent and keep going while it runs. Use this when a task splits into independent parts — mapping a codebase, reviewing a change, running tests — so they happen at the same time.",
+    "lede": "Selfactor TUI can hand a focused piece of work to a sub-agent and keep going while it runs. Use this when a task splits into independent parts — mapping a codebase, reviewing a change, running tests — so they happen at the same time.",
     "sections": [
       {
         "id": "ask",
         "title": "Ask for it",
         "blocks": [
           {
-            "p": "In Work, ask Codewhale in plain words to delegate independent parts of a task. Say what you want split up:"
+            "p": "In Work, ask Selfactor TUI in plain words to delegate independent parts of a task. Say what you want split up:"
           },
           {
             "code": "Use three explore agents in parallel: one maps the auth code,\none maps the billing code, one lists the tests that cover both.\nThen summarize what would break if we changed the session format.",
@@ -1864,7 +1864,7 @@
         "title": "Pick a role",
         "blocks": [
           {
-            "p": "A role is the stance a sub-agent takes. Name one in your request, or let Codewhale choose. A sub-agent never gets more permission than your session has."
+            "p": "A role is the stance a sub-agent takes. Name one in your request, or let Selfactor TUI choose. A sub-agent never gets more permission than your session has."
           },
           {
             "rows": [
@@ -1913,7 +1913,7 @@
         "title": "Keep parallel edits apart",
         "blocks": [
           {
-            "p": "When two sub-agents would edit the same repository, ask for each to work in its own worktree. Codewhale creates a fresh git worktree and branch for that agent beside your repository, under `.codewhale-worktrees/`, so your checkout stays clean until you merge."
+            "p": "When two sub-agents would edit the same repository, ask for each to work in its own worktree. Selfactor TUI creates a fresh git worktree and branch for that agent beside your repository, under `.stui-worktrees/`, so your checkout stays clean until you merge."
           },
           {
             "p": "A worktree is isolation, not permission: a writer still needs a writing role and the paths it may change. When a new write claim overlaps an active claim in the same checkout, the host refuses the new claimant; it does not rewind or pause the existing writer."
@@ -1926,7 +1926,7 @@
         "blocks": [
           {
             "code": "/subagents",
-            "lang": "Codewhale"
+            "lang": "Selfactor TUI"
           },
           {
             "p": "`/subagents` (the same view as `/fleet workers`) lists the agents attached to this session and what each one is doing. Select one to read its transcript."
@@ -1944,7 +1944,7 @@
             "rows": [
               [
                 "Running at once",
-                "64 by default. Set `max_subagents` (up to 128) in `~/.codewhale/config.toml`."
+                "64 by default. Set `max_subagents` (up to 128) in `~/.stui/config.toml`."
               ],
               [
                 "Queued plus running",
@@ -1982,25 +1982,25 @@
     "sourceNote": "Source documents: docs/SUBAGENTS.md, docs/FLEET.md, docs/MODES.md · Update docs-map.ts when changing."
   },
   "docs-web": {
-    "metaTitle": "Open the browser client · Codewhale Docs",
-    "metaDescription": "Work with Codewhale in a browser tab on your own machine, or continue a running terminal session from the Codewhale web app with /rc.",
+    "metaTitle": "Open the browser client · Selfactor TUI Docs",
+    "metaDescription": "Work with Selfactor TUI in a browser tab on your own machine, or continue a running terminal session from the Selfactor TUI web app with /rc.",
     "bodyClassName": "text-ink-soft leading-relaxed",
     "title": "Open the browser client",
-    "lede": "Prefer a browser window to a terminal? Codewhale can serve its own client on your machine. It is another view of the same local session — same approvals, same sandbox, no account.",
+    "lede": "Prefer a browser window to a terminal? Selfactor TUI can serve its own client on your machine. It is another view of the same local session — same approvals, same sandbox, no account.",
     "sections": [
       {
         "id": "start",
         "title": "Start it",
         "blocks": [
           {
-            "p": "Run this from the folder you want Codewhale to work in:"
+            "p": "Run this from the folder you want Selfactor TUI to work in:"
           },
           {
-            "code": "codewhale web\ncodewhale web --port 8788   # if 7878 is taken",
+            "code": "stui web\nstui web --port 8788   # if 7878 is taken",
             "lang": "Terminal"
           },
           {
-            "p": "Codewhale starts a local server at `http://127.0.0.1:7878`, prints a one-time link, and opens it in your default browser. If the browser does not open, use the printed link within ten minutes. Press Ctrl+C in the terminal to stop; the browser session ends with it."
+            "p": "Selfactor TUI starts a local server at `http://127.0.0.1:7878`, prints a one-time link, and opens it in your default browser. If the browser does not open, use the printed link within ten minutes. Press Ctrl+C in the terminal to stop; the browser session ends with it."
           }
         ]
       },
@@ -2009,7 +2009,7 @@
         "title": "Work in the browser",
         "blocks": [
           {
-            "p": "The browser client lists and searches your threads, shows the transcript with each tool's result, and has a composer. You can start, steer, or interrupt a turn, answer approvals, and rename or archive threads. Your provider keys stay in Codewhale; nothing is copied into browser storage."
+            "p": "The browser client lists and searches your threads, shows the transcript with each tool's result, and has a composer. You can start, steer, or interrupt a turn, answer approvals, and rename or archive threads. Your provider keys stay in Selfactor TUI; nothing is copied into browser storage."
           }
         ]
       },
@@ -2031,14 +2031,14 @@
         "title": "Continue a session from the web app",
         "blocks": [
           {
-            "p": "This is different: it hands a session already running in your terminal to the signed-in Codewhale web app, so you can keep going from another device. It needs a [Codewhale account](/docs/auth#account)."
+            "p": "This is different: it hands a session already running in your terminal to the signed-in Selfactor TUI web app, so you can keep going from another device. It needs a [Selfactor TUI account](/docs/auth#account)."
           },
           {
             "code": "/rc          # in the running session; approve the one-time code in your browser\n/rc status   # who controls the session now\n/rc link     # print the session link\n/rc stop     # hand control back to the terminal",
-            "lang": "Codewhale"
+            "lang": "Selfactor TUI"
           },
           {
-            "p": "While the web app holds the session, new prompts and approvals come from the browser, and the terminal stays readable. Either side can interrupt. You can also start a session this way with `codewhale rc`."
+            "p": "While the web app holds the session, new prompts and approvals come from the browser, and the terminal stays readable. Either side can interrupt. You can also start a session this way with `stui rc`."
           }
         ]
       },
@@ -2058,11 +2058,11 @@
               ],
               [
                 "Link expired or already used",
-                "That is expected. Run `codewhale web` again for a new one."
+                "That is expected. Run `stui web` again for a new one."
               ],
               [
                 "No model answers",
-                "The web command does not set up providers. Check `codewhale doctor` and `/provider`."
+                "The web command does not set up providers. Check `stui doctor` and `/provider`."
               ]
             ]
           }
@@ -2089,28 +2089,28 @@
     "sourceNote": "Source document: docs/WEB.md · Update docs-map.ts when changing."
   },
   "docs-auth": {
-    "metaTitle": "Connect a provider · Codewhale Docs",
-    "metaDescription": "Give Codewhale a model: save a provider key, check which key is in use, or run a local model with no key. A Codewhale account is optional.",
+    "metaTitle": "Connect a provider · Selfactor TUI Docs",
+    "metaDescription": "Give Selfactor TUI a model: save a provider key, check which key is in use, or run a local model with no key. A Selfactor TUI account is optional.",
     "bodyClassName": "text-ink-soft leading-relaxed",
     "title": "Connect a provider",
-    "lede": "Codewhale needs a model to answer. Save a key for a hosted provider, or point Codewhale at a model running on your own machine. You pay the provider directly; no Codewhale account is involved.",
+    "lede": "Selfactor TUI needs a model to answer. Save a key for a hosted provider, or point Selfactor TUI at a model running on your own machine. You pay the provider directly; no Selfactor TUI account is involved.",
     "sections": [
       {
         "id": "save-key",
         "title": "Save a provider key",
         "blocks": [
           {
-            "p": "Get an API key from your provider, then save it. Codewhale asks for the key and does not echo it. DeepSeek is the default provider, so it is the example here."
+            "p": "Get an API key from your provider, then save it. Selfactor TUI asks for the key and does not echo it. DeepSeek is the default provider, so it is the example here."
           },
           {
-            "code": "codewhale auth set --provider deepseek\ncodewhale auth status --provider deepseek",
+            "code": "stui auth set --provider deepseek\nstui auth status --provider deepseek",
             "lang": "Terminal"
           },
           {
             "p": "`auth status` names the source in use — config file, secret store, or environment variable — and shows only the last four characters. In a script, pipe the key in with `--api-key-stdin` instead of typing it."
           },
           {
-            "p": "You can also connect from inside Codewhale: press F3 (or type `/provider`), choose a provider, paste the key, then pick a model."
+            "p": "You can also connect from inside Selfactor TUI: press F3 (or type `/provider`), choose a provider, paste the key, then pick a model."
           }
         ]
       },
@@ -2124,8 +2124,8 @@
           {
             "steps": [
               "`--api-key` on the command line, for one run.",
-              "`api_key` in `~/.codewhale/config.toml`.",
-              "The secret store written by `codewhale auth set`.",
+              "`api_key` in `~/.stui/config.toml`.",
+              "The secret store written by `stui auth set`.",
               "The provider's environment variable, such as `DEEPSEEK_API_KEY`."
             ]
           },
@@ -2133,14 +2133,14 @@
             "p": "Exporting a new environment variable therefore does not replace a key you saved earlier. If a rotated key keeps failing, run `auth status` to see which source is active, then save the new key or clear the stored one:"
           },
           {
-            "code": "codewhale auth clear --provider deepseek",
+            "code": "stui auth clear --provider deepseek",
             "lang": "Terminal"
           },
           {
             "note": "A reported credential source is not proof that a key is accepted by the provider. `doctor --json` is an offline structural report; `doctor --probe-api` explicitly contacts the selected service and may incur provider usage."
           },
           {
-            "p": "On Linux the secret store is a private file (mode 0600) under `~/.codewhale/secrets/`, not an OS keyring. `codewhale doctor --probe-api` makes one test call to confirm that the key and the network both work."
+            "p": "On Linux the secret store is a private file (mode 0600) under `~/.stui/secrets/`, not an OS keyring. `stui doctor --probe-api` makes one test call to confirm that the key and the network both work."
           }
         ]
       },
@@ -2149,20 +2149,20 @@
         "title": "Use another provider or a local model",
         "blocks": [
           {
-            "p": "`codewhale auth list` shows the credential state Codewhale reports for each provider. For an API-key route, use `codewhale auth set --provider <name>` or its documented environment variable; OAuth and local routes have their own setup."
+            "p": "`stui auth list` shows the credential state Selfactor TUI reports for each provider. For an API-key route, use `stui auth set --provider <name>` or its documented environment variable; OAuth and local routes have their own setup."
           },
           {
             "p": "Save a key for another hosted provider, then select it and a model:"
           },
           {
-            "code": "codewhale auth set --provider anthropic\ncodewhale --provider anthropic --model claude-sonnet-5-5",
+            "code": "stui auth set --provider anthropic\nstui --provider anthropic --model claude-sonnet-5-5",
             "lang": "Terminal"
           },
           {
             "p": "A server you run yourself (vLLM, SGLang, Ollama) needs no API key by default. Connect a loopback endpoint, then select the model tag it serves:"
           },
           {
-            "code": "codewhale --provider vllm --model <model-tag>",
+            "code": "stui --provider vllm --model <model-tag>",
             "lang": "Terminal"
           },
           {
@@ -2172,30 +2172,30 @@
       },
       {
         "id": "account",
-        "title": "Codewhale accounts",
+        "title": "Selfactor TUI accounts",
         "blocks": [
           {
-            "p": "A provider key and a Codewhale account are different things. Local use never needs an account. The 0.10.6 preview supports sign-in for existing accounts. Cloud computers are invite-only. Provider keys stay on your machine with `codewhale auth set`."
+            "p": "A provider key and a Selfactor TUI account are different things. Local use never needs an account. The 0.10.6 preview supports sign-in for existing accounts. Cloud computers are invite-only. Provider keys stay on your machine with `stui auth set`."
           },
           {
             "rows": [
               [
-                "codewhale login",
+                "stui login",
                 "Sign in through your browser with a one-time code."
               ],
               [
-                "codewhale account status",
+                "stui account status",
                 "Show which account this profile is signed in to."
               ],
               [
-                "codewhale account logout",
+                "stui account logout",
                 "Remove this profile's session."
               ]
             ],
             "codeTerms": true
           },
           {
-            "p": "`codewhale login` does not accept provider keys; those always go through `codewhale auth set`. The private Codewhale secrets file stores the session by profile and service. [Sign in to Codewhale](/docs/account) covers each surface step by step."
+            "p": "`stui login` does not accept provider keys; those always go through `stui auth set`. The private Selfactor TUI secrets file stores the session by profile and service. [Sign in to Selfactor TUI](/docs/account) covers each surface step by step."
           }
         ]
       }
@@ -2204,12 +2204,12 @@
       {
         "href": "/docs/guide",
         "label": "Start your first task",
-        "note": "Open Codewhale in a project and give it something concrete to do."
+        "note": "Open Selfactor TUI in a project and give it something concrete to do."
       },
       {
         "href": "/docs/modes",
         "label": "Set modes and approvals",
-        "note": "Decide whether Codewhale asks before it runs commands."
+        "note": "Decide whether Selfactor TUI asks before it runs commands."
       },
       {
         "href": "/docs/trust",
@@ -2217,14 +2217,14 @@
         "note": "What the provider receives, what stays local, and how to turn usage counting off."
       }
     ],
-    "sourceNote": "Source documents: docs/INSTALL.md §8, docs/PROVIDERS.md, docs/CODEWHALE_AGENT.md · Update docs-map.ts when changing."
+    "sourceNote": "Source documents: docs/INSTALL.md §8, docs/PROVIDERS.md, docs/STUI_AGENT.md · Update docs-map.ts when changing."
   },
   "docs-trust": {
-    "metaTitle": "See what leaves your machine · Codewhale Docs",
+    "metaTitle": "See what leaves your machine · Selfactor TUI Docs",
     "metaDescription": "What stays local, what a model provider receives, what usage counting sends and how to turn it off, where the audit log lives, and how to report a vulnerability.",
     "bodyClassName": "text-ink-soft leading-relaxed",
     "title": "See what leaves your machine",
-    "lede": "Codewhale runs on your computer and talks to the model provider you choose. This page lists what goes where, what the anonymous usage count contains, and how to switch it off — as built today.",
+    "lede": "Selfactor TUI runs on your computer and talks to the model provider you choose. This page lists what goes where, what the anonymous usage count contains, and how to switch it off — as built today.",
     "sections": [
       {
         "id": "preview-request",
@@ -2235,13 +2235,13 @@
           },
           {
             "code": "/preview-request\n/preview-request json\n/preview-request json --prompt explain this project",
-            "lang": "Codewhale"
+            "lang": "Selfactor TUI"
           },
           {
             "note": "Without --prompt, route and body are unavailable. A configured classifier, hooks or pending runtime work can also prevent an exact preview; the manifest states why."
           },
           {
-            "p": "[Read the request preview contract](https://github.com/codewhale-hq/CodeWhale/blob/main/docs/PREVIEW_REQUEST.md)"
+            "p": "[Read the request preview contract](https://github.com/selfactor/stui/blob/main/docs/PREVIEW_REQUEST.md)"
           }
         ]
       },
@@ -2257,7 +2257,7 @@
               ],
               [
                 "Goes to your provider",
-                "The context each turn needs — your messages, the files and tool results Codewhale reads for that turn — goes directly to the provider you selected. There is no Codewhale relay in between."
+                "The context each turn needs — your messages, the files and tool results Selfactor TUI reads for that turn — goes directly to the provider you selected. There is no Selfactor TUI relay in between."
               ],
               [
                 "Stays local entirely",
@@ -2265,7 +2265,7 @@
               ],
               [
                 "Needs no account",
-                "Installing and running Codewhale locally needs no Codewhale account."
+                "Installing and running Selfactor TUI locally needs no Selfactor TUI account."
               ],
               [
                 "Plan mode",
@@ -2283,7 +2283,7 @@
         "title": "Know what usage counting sends",
         "blocks": [
           {
-            "p": "Codewhale counts anonymous usage by default and says so the first time you launch it, naming Codewhale as the sole first-party collector. Here is exactly what it covers:"
+            "p": "Selfactor TUI counts anonymous usage by default and says so the first time you launch it, naming Selfactor TUI as the sole first-party collector. Here is exactly what it covers:"
           },
           {
             "rows": [
@@ -2297,11 +2297,11 @@
               ],
               [
                 "Where it goes",
-                "`https://telemetry.codewhale.net/v1/telemetry`, a first-party service whose source is in the repository. It stores no IP address, country, or location, keeps no request logs, and holds raw data for three months; only aggregate daily totals with no install id are kept longer."
+                "`https://telemetry.stui.net/v1/telemetry`, a first-party service whose source is in the repository. It stores no IP address, country, or location, keeps no request logs, and holds raw data for three months; only aggregate daily totals with no install id are kept longer."
               ],
               [
                 "First-party only",
-                "Counts are stored only in Codewhale's Cloudflare Analytics Engine ingest; no third-party analytics processor is used."
+                "Counts are stored only in Selfactor TUI's Cloudflare Analytics Engine ingest; no third-party analytics processor is used."
               ]
             ]
           }
@@ -2312,14 +2312,14 @@
         "title": "Turn usage counting off",
         "blocks": [
           {
-            "code": "codewhale config set telemetry false   # stop, and erase the local id and buffer\nCODEWHALE_TELEMETRY=0 codewhale        # stop for this process, erase nothing",
+            "code": "stui config set telemetry false   # stop, and erase the local id and buffer\nSTUI_TELEMETRY=0 stui        # stop for this process, erase nothing",
             "lang": "Terminal"
           },
           {
             "p": "The config setting is the lasting choice: later versions keep it, and a command-line flag or environment variable cannot turn it back on. You can also switch it in `/settings`. Turning it off deletes what was kept on your machine; rows already sent are keyed only to the random id you just erased, and expire with the three-month window."
           },
           {
-            "p": "To see exactly what would be sent without sending anything, set `telemetry_endpoint = \"\"` in `~/.codewhale/config.toml`. Each batch is then written to `$CODEWHALE_HOME/telemetry/dryrun.jsonl` on your machine, byte for byte, and no network connection is made."
+            "p": "To see exactly what would be sent without sending anything, set `telemetry_endpoint = \"\"` in `~/.stui/config.toml`. Each batch is then written to `$STUI_HOME/telemetry/dryrun.jsonl` on your machine, byte for byte, and no network connection is made."
           }
         ]
       },
@@ -2328,7 +2328,7 @@
         "title": "Check the local audit log",
         "blocks": [
           {
-            "p": "Credential, approval, and elevation events are appended to `$CODEWHALE_HOME/audit.log` (by default `~/.codewhale/audit.log`). Writing is best-effort: if a write fails, the failure is logged rather than hidden. The log never leaves your machine."
+            "p": "Credential, approval, and elevation events are appended to `$STUI_HOME/audit.log` (by default `~/.stui/audit.log`). Writing is best-effort: if a write fails, the failure is logged rather than hidden. The log never leaves your machine."
           }
         ]
       },
@@ -2337,7 +2337,7 @@
         "title": "Report a vulnerability",
         "blocks": [
           {
-            "p": "Email security reports to the address below instead of opening a public issue. Include your Codewhale version (`codewhale --version`) and steps to reproduce if you have them."
+            "p": "Email security reports to the address below instead of opening a public issue. Include your Selfactor TUI version (`stui --version`) and steps to reproduce if you have them."
           }
         ]
       }
@@ -2351,7 +2351,7 @@
       {
         "href": "/docs/modes",
         "label": "Set modes and approvals",
-        "note": "Decide what Codewhale may do without asking."
+        "note": "Decide what Selfactor TUI may do without asking."
       },
       {
         "href": "/docs/auth",
@@ -2362,11 +2362,11 @@
     "sourceNote": "Source documents: docs/public-surface-facts.json (trust), docs/TELEMETRY.md, docs/SANDBOX.md · Update docs-map.ts when changing."
   },
   "docs-first-time": {
-    "metaTitle": "Use Codewhale for the first time · Codewhale Docs",
-    "metaDescription": "Download the desktop app or install the terminal app, choose the folder Codewhale works in, connect a model and finish a first task, with no terminal experience needed.",
+    "metaTitle": "Use Selfactor TUI for the first time · Selfactor TUI Docs",
+    "metaDescription": "Download the desktop app or install the terminal app, choose the folder Selfactor TUI works in, connect a model and finish a first task, with no terminal experience needed.",
     "bodyClassName": "text-ink-soft leading-relaxed",
-    "title": "Use Codewhale for the first time",
-    "lede": "This page takes you from downloading the desktop app, or opening a terminal for the first time, to finishing a small task with Codewhale. It also explains which folder to start in, because that folder decides what Codewhale can change.",
+    "title": "Use Selfactor TUI for the first time",
+    "lede": "This page takes you from downloading the desktop app, or opening a terminal for the first time, to finishing a small task with Selfactor TUI. It also explains which folder to start in, because that folder decides what Selfactor TUI can change.",
     "sections": [
       {
         "id": "what-you-need",
@@ -2379,7 +2379,7 @@
             "p": "Neither the desktop app nor the terminal app needs an account. A hosted provider bills you directly for what you use, and a model you run yourself needs no key."
           },
           {
-            "note": "Codewhale Desktop has no Windows download. On Windows, install the terminal app."
+            "note": "Selfactor TUI Desktop has no Windows download. On Windows, install the terminal app."
           }
         ]
       },
@@ -2392,18 +2392,18 @@
           },
           {
             "steps": [
-              "Open Codewhale and choose the folder you want to work in.",
-              "When Codewhale asks whether it can work with the files in that folder, choose Trust folder for a folder you know.",
+              "Open Selfactor TUI and choose the folder you want to work in.",
+              "When Selfactor TUI asks whether it can work with the files in that folder, choose Trust folder for a folder you know.",
               "Choose a model provider and connect it with its API key, or choose Ollama while it is running on your computer.",
               "Type a task in the message box. Permissions, next to the model name, sets what the agent may do without asking: Ask, Accept Edits, Plan, Auto-Review or Full Access.",
-              "When Codewhale asks to run a command, choose Allow or Deny."
+              "When Selfactor TUI asks to run a command, choose Allow or Deny."
             ]
           },
           {
-            "p": "When Codewhale has changed files, open the change in the Review panel to stage it, discard it or commit it."
+            "p": "When Selfactor TUI has changed files, open the change in the Review panel to stage it, discard it or commit it."
           },
           {
-            "note": "The desktop app does not add a `codewhale` command to your terminal. For that, install the terminal app below."
+            "note": "The desktop app does not add a `stui` command to your terminal. For that, install the terminal app below."
           }
         ]
       },
@@ -2449,27 +2449,27 @@
       },
       {
         "id": "install",
-        "title": "Install Codewhale",
+        "title": "Install Selfactor TUI",
         "blocks": [
           {
-            "p": "On a Mac or Linux, paste this command and press Return. It downloads Codewhale, checks the download, and adds Codewhale to your PATH, the list of folders your terminal searches for commands."
+            "p": "On a Mac or Linux, paste this command and press Return. It downloads Selfactor TUI, checks the download, and adds Selfactor TUI to your PATH, the list of folders your terminal searches for commands."
           },
           {
-            "code": "curl -fsSL https://codewhale.net/install.sh | sh",
+            "code": "curl -fsSL https://stui.net/install.sh | sh",
             "lang": "macOS · Linux"
           },
           {
             "p": "On Windows, paste this command and press Enter:"
           },
           {
-            "code": "winget install --id HunterBown.CodeWhale --exact --source winget",
+            "code": "winget install --id HunterBown.Stui --exact --source winget",
             "lang": "Windows"
           },
           {
-            "p": "When it finishes, open a new terminal window so it picks up the new PATH. Then check that it worked: a version number means Codewhale is installed."
+            "p": "When it finishes, open a new terminal window so it picks up the new PATH. Then check that it worked: a version number means Selfactor TUI is installed."
           },
           {
-            "code": "codewhale --version",
+            "code": "stui --version",
             "lang": "Terminal"
           },
           {
@@ -2482,16 +2482,16 @@
         "title": "Choose the folder to work in",
         "blocks": [
           {
-            "p": "Codewhale works in the folder your terminal is in when you start it. That folder is its workspace: Codewhale reads and changes files there, and its file tools cannot reach other folders unless you allow it."
+            "p": "Selfactor TUI works in the folder your terminal is in when you start it. That folder is its workspace: Selfactor TUI reads and changes files there, and its file tools cannot reach other folders unless you allow it."
           },
           {
-            "p": "On a Mac, an operating-system sandbox also stops its commands from writing outside the workspace, apart from temporary files. Linux gets the same sandbox when bubblewrap is installed. Windows has no such sandbox yet, so Codewhale relies on asking you first."
+            "p": "On a Mac, an operating-system sandbox also stops its commands from writing outside the workspace, apart from temporary files. Linux gets the same sandbox when bubblewrap is installed. Windows has no such sandbox yet, so Selfactor TUI relies on asking you first."
           },
           {
             "rows": [
               [
                 "A folder for one project",
-                "The best choice for most work. Codewhale sees only that project, and `/undo` can take back what it changed."
+                "The best choice for most work. Selfactor TUI sees only that project, and `/undo` can take back what it changed."
               ],
               [
                 "A new, empty folder",
@@ -2499,22 +2499,22 @@
               ],
               [
                 "A folder that holds several projects",
-                "Lets one task read and change files across all of them. Pick the smallest folder that holds everything the task needs; in a very large folder Codewhale turns snapshots off and tells you."
+                "Lets one task read and change files across all of them. Pick the smallest folder that holds everything the task needs; in a very large folder Selfactor TUI turns snapshots off and tells you."
               ],
               [
                 "Your home folder, Desktop, Documents or Downloads",
-                "Codewhale runs there, but `/undo` and snapshots are off in these folders themselves because they are too broad to snapshot safely. A folder inside one of them works normally."
+                "Selfactor TUI runs there, but `/undo` and snapshots are off in these folders themselves because they are too broad to snapshot safely. A folder inside one of them works normally."
               ]
             ]
           },
           {
-            "note": "Snapshots are Codewhale's own copies of the files it changes. It keeps them in its settings folder, not in your project, and they work without git."
+            "note": "Snapshots are Selfactor TUI's own copies of the files it changes. It keeps them in its settings folder, not in your project, and they work without git."
           },
           {
-            "p": "To let Codewhale reach one more folder, type `/trust add` and that folder's path in Codewhale. Full Access mode reaches every folder and runs commands without the sandbox, so use it only when you want Codewhale to work across your whole computer."
+            "p": "To let Selfactor TUI reach one more folder, type `/trust add` and that folder's path in Selfactor TUI. Full Access mode reaches every folder and runs commands without the sandbox, so use it only when you want Selfactor TUI to work across your whole computer."
           },
           {
-            "p": "By default, Codewhale makes file edits in a git repository without asking and shows you what changed. In a folder without git, it asks before each edit."
+            "p": "By default, Selfactor TUI makes file edits in a git repository without asking and shows you what changed. In a folder without git, it asks before each edit."
           }
         ]
       },
@@ -2538,7 +2538,7 @@
               ],
               [
                 "Without moving",
-                "Start Codewhale with `-C` and the folder's path, for example `codewhale -C ~/Projects/my-site` on a Mac."
+                "Start Selfactor TUI with `-C` and the folder's path, for example `stui -C ~/Projects/my-site` on a Mac."
               ]
             ]
           },
@@ -2577,20 +2577,20 @@
       },
       {
         "id": "connect",
-        "title": "Start Codewhale in the terminal and connect a model",
+        "title": "Start Selfactor TUI in the terminal and connect a model",
         "blocks": [
           {
-            "code": "codewhale",
+            "code": "stui",
             "lang": "Terminal"
           },
           {
-            "p": "Codewhale opens a message box right away. When you send your first message, it asks where your model runs: pick a hosted provider and paste its API key, or pick Ollama when it is running on your computer."
+            "p": "Selfactor TUI opens a message box right away. When you send your first message, it asks where your model runs: pick a hosted provider and paste its API key, or pick Ollama when it is running on your computer."
           },
           {
-            "p": "Keys you enter stay on your computer, in Codewhale's settings folder `~/.codewhale`. Change the provider later with `/provider`."
+            "p": "Keys you enter stay on your computer, in Selfactor TUI's settings folder `~/.stui`. Change the provider later with `/provider`."
           },
           {
-            "p": "If Codewhale asks whether to work with the instructions and files in this folder, answer yes for a folder you made yourself."
+            "p": "If Selfactor TUI asks whether to work with the instructions and files in this folder, answer yes for a folder you made yourself."
           }
         ]
       },
@@ -2605,7 +2605,7 @@
             "p": "Then try one that makes a file, for example: `Make a file called packing-list.md with a packing list for a weekend trip.`"
           },
           {
-            "p": "By default, Codewhale asks before it runs a command that is not read-only. Read what the approval says will run before you allow it."
+            "p": "By default, Selfactor TUI asks before it runs a command that is not read-only. Read what the approval says will run before you allow it."
           }
         ]
       },
@@ -2630,14 +2630,14 @@
               ],
               [
                 "/receipts",
-                "Lists what Codewhale did: files, commands and approvals."
+                "Lists what Selfactor TUI did: files, commands and approvals."
               ],
               [
                 "/exit",
-                "Quits Codewhale. Ctrl+D also quits when the message box is empty."
+                "Quits Selfactor TUI. Ctrl+D also quits when the message box is empty."
               ],
               [
-                "codewhale --continue",
+                "stui --continue",
                 "Run it in the same folder to pick up your last conversation there."
               ]
             ]
@@ -2649,7 +2649,7 @@
         "title": "Get help",
         "blocks": [
           {
-            "p": "Type `/help` in the terminal app to list its commands. [Ask in the Codewhale Discord](https://discord.gg/37gfS3ksug), or read [what to do when something goes wrong](/docs/troubleshooting)."
+            "p": "Type `/help` in the terminal app to list its commands. [Ask in the Selfactor TUI Discord](https://discord.gg/37gfS3ksug), or read [what to do when something goes wrong](/docs/troubleshooting)."
           }
         ]
       }
@@ -2702,8 +2702,8 @@
     "lastChecked": "Last checked {time}"
   },
   "changelog": {
-    "metaTitle": "Changelog · Codewhale",
-    "metaDescription": "Release notes for Codewhale and its Computer Use plugin, with published versions and upcoming changes.",
+    "metaTitle": "Changelog · Selfactor TUI",
+    "metaDescription": "Release notes for Selfactor TUI and its Computer Use plugin, with published versions and upcoming changes.",
     "kicker": "Release record",
     "title": "What changed, and in which version.",
     "lead": "Published releases and upcoming changes.",
@@ -2722,25 +2722,25 @@
     "releaseNotesLink": "Full notes for {version} ↗",
     "emptyTitle": "No release notes were derived",
     "emptyBody": "The build did not find a parsable CHANGELOG.md. The GitHub release list is still the record.",
-    "versionMetaTitle": "Codewhale {version} release notes",
-    "versionMetaDescription": "Every change in Codewhale {version}, section by section, drawn from CHANGELOG.md in the repository.",
+    "versionMetaTitle": "Selfactor TUI {version} release notes",
+    "versionMetaDescription": "Every change in Selfactor TUI {version}, section by section, drawn from CHANGELOG.md in the repository.",
     "versionKicker": "Release notes",
     "versionLead": "Released {date}. Every entry for this version, drawn from the repository's CHANGELOG.md.",
     "versionLeadUndated": "Every entry for this version, drawn from the repository's CHANGELOG.md.",
     "allReleasesLink": "All releases"
   },
   "computer-use": {
-    "metaTitle": "Computer Use · macOS & Windows · Codewhale",
-    "metaDescription": "Let your agent work in macOS and Windows apps. On a Mac, you can keep using the computer while it works. Download the helper, or use it built into Codewhale Desktop.",
+    "metaTitle": "Computer Use · macOS & Windows · Selfactor TUI",
+    "metaDescription": "Let your agent work in macOS and Windows apps. On a Mac, you can keep using the computer while it works. Download the helper, or use it built into Selfactor TUI Desktop.",
     "title": "Computer Use",
     "lead": "Let your agent work in macOS and Windows apps. On a Mac, you can keep using the computer while it works.",
-    "publisher": "By Codewhale",
+    "publisher": "By Selfactor TUI",
     "download": "Download for Mac",
     "downloadZip": "ZIP archive (used by the in-app updater)",
     "downloadWindows": "Download for Windows (x64 preview)",
     "windowsReceipt": "Windows SHA-256 checksums",
     "requirements": "macOS 13.5+ (Apple silicon & Intel) · Windows 11 x64 preview",
-    "included": "Each desktop helper includes its Node runtime. Codewhale Desktop also bundles Computer Use directly, or you can connect the standalone helper to any compatible MCP host.",
+    "included": "Each desktop helper includes its Node runtime. Selfactor TUI Desktop also bundles Computer Use directly, or you can connect the standalone helper to any compatible MCP host.",
     "pendingTitle": "Download in preparation",
     "pendingBody": "The public installer will appear here after Apple notarization and release checks are complete.",
     "unavailableTitle": "Download availability could not be checked",
@@ -2751,7 +2751,7 @@
     "steps": [
       {
         "title": "Install the helper",
-        "body": "On macOS, open the disk image, drag Codewhale Computer Use into Applications, and launch it from Applications. On Windows, extract the x64 preview ZIP and launch Codewhale Computer Use.exe."
+        "body": "On macOS, open the disk image, drag Selfactor TUI Computer Use into Applications, and launch it from Applications. On Windows, extract the x64 preview ZIP and launch Selfactor TUI Computer Use.exe."
       },
       {
         "title": "Review permissions",
@@ -2765,14 +2765,14 @@
     "controlsTitle": "Stay in control",
     "controlsBody": "Standard mode runs without per-app prompts. Apps you deny stay off limits; Pause suspends computer use and Stop computer use ends current sessions, while strict approval remains optional.",
     "updateTitle": "Updates when you choose",
-    "updateBody": "On macOS, choose Check for updates in the app. It verifies the download, the Codewhale signature and Apple notarization before it installs, and keeps the previous copy. On Windows, download the latest ZIP and check its SHA-256 checksum.",
+    "updateBody": "On macOS, choose Check for updates in the app. It verifies the download, the Selfactor TUI signature and Apple notarization before it installs, and keeps the previous copy. On Windows, download the latest ZIP and check its SHA-256 checksum.",
     "help": "Setup and troubleshooting",
     "notes": "Release notes",
     "demo": "See the background check",
     "source": "View on GitHub",
     "platforms": "The macOS app is notarized. The Windows 11 x64 preview is unsigned. Linux is experimental, from source or Docker. On Windows and Linux, some actions use your real mouse and keyboard.",
-    "connectTitle": "Connect Codewhale",
-    "connectVersion": "Codewhale 0.10.2 includes an older Computer Use plugin. Installing the catalog entry does not upgrade it. Use the installed desktop helper directly over MCP.",
+    "connectTitle": "Connect Selfactor TUI",
+    "connectVersion": "Selfactor TUI 0.10.2 includes an older Computer Use plugin. Installing the catalog entry does not upgrade it. Use the installed desktop helper directly over MCP.",
     "connectLimit": "Direct MCP adds tools without plugin skills. Do not use it alongside an older built-in plugin; if that plugin is enabled, run /plugin disable computer-use first.",
     "connectRuntime": "Both the macOS app and the Windows preview bundle Node; no separate Node install is needed. If installed elsewhere, set APP to the actual helper directory.",
     "connectReload": "In a running terminal session, run /mcp reload and ask:",

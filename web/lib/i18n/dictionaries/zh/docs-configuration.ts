@@ -2,22 +2,22 @@ import type { DocsConfigurationDict } from "../types";
 
 /** 「修改设置」页的简体中文词典；与 `en/docs-configuration.ts` 逐段对应。 */
 export const docsConfiguration: DocsConfigurationDict = {
-  metaTitle: "修改设置 · Codewhale 文档",
+  metaTitle: "修改设置 · Selfactor TUI 文档",
   metaDescription:
-    "找到 Codewhale 的配置文件，在会话或 shell 中修改设置，只对单次运行试用某个设置，并了解仓库可以覆盖哪些设置。",
+    "找到 Selfactor TUI 的配置文件，在会话或 shell 中修改设置，只对单次运行试用某个设置，并了解仓库可以覆盖哪些设置。",
   bodyClassName: "text-ink-soft leading-[1.9] tracking-wide",
   title: "修改设置",
   lede:
-    "大多数设置无需打开文件就能修改：在会话中用 `/config`，在 shell 中用 `codewhale config`。这一页介绍设置保存在哪里、如何修改，以及仓库能替你改什么、不能改什么。",
+    "大多数设置无需打开文件就能修改：在会话中用 `/config`，在 shell 中用 `stui config`。这一页介绍设置保存在哪里、如何修改，以及仓库能替你改什么、不能改什么。",
   sections: [
     {
       id: "file",
       title: "找到配置文件",
       blocks: [
-        { p: "你的设置保存在 `~/.codewhale/config.toml`。可以打印确切路径，或直接用编辑器打开：" },
-        { code: "codewhale config path\ncodewhale config edit", lang: "终端" },
+        { p: "你的设置保存在 `~/.stui/config.toml`。可以打印确切路径，或直接用编辑器打开：" },
+        { code: "stui config path\nstui config edit", lang: "终端" },
         {
-          p: "想使用别的文件，传入 `--config <path>` 或设置 `CODEWHALE_CONFIG_PATH`；两者同时存在时以命令行参数为准。Codewhale 曾名为 DeepSeek-TUI：如果只有旧的 `~/.deepseek/` 文件夹，仍会读取它，而新设置一律写入 `~/.codewhale/`。",
+          p: "想使用别的文件，传入 `--config <path>` 或设置 `STUI_CONFIG_PATH`；两者同时存在时以命令行参数为准。Selfactor TUI 曾名为 DeepSeek-TUI：如果只有旧的 `~/.deepseek/` 文件夹，仍会读取它，而新设置一律写入 `~/.stui/`。",
         },
       ],
     },
@@ -30,11 +30,11 @@ export const docsConfiguration: DocsConfigurationDict = {
         },
         { p: "在 shell 中：" },
         {
-          code: `codewhale config get tools
-codewhale config set telemetry false
-codewhale config unset telemetry
-codewhale config dump       # the settings in effect, secrets redacted
-codewhale config doctor     # unknown keys, empty secrets, malformed URLs`,
+          code: `stui config get tools
+stui config set telemetry false
+stui config unset telemetry
+stui config dump       # the settings in effect, secrets redacted
+stui config doctor     # unknown keys, empty secrets, malformed URLs`,
           lang: "终端",
         },
         {
@@ -49,7 +49,7 @@ codewhale config doctor     # unknown keys, empty secrets, malformed URLs`,
         {
           p: "`--set KEY=VALUE` 只在这一次启动中修改设置，不保存任何内容。它支持 `provider`、`model`、`verbosity`、`approval_policy`、`sandbox_mode` 和 `telemetry`，可以重复使用。",
         },
-        { code: "codewhale --set model=deepseek-flash --set sandbox_mode=read-only", lang: "终端" },
+        { code: "stui --set model=deepseek-flash --set sandbox_mode=read-only", lang: "终端" },
       ],
     },
     {
@@ -57,7 +57,7 @@ codewhale config doctor     # unknown keys, empty secrets, malformed URLs`,
       title: "与仓库共享设置",
       blocks: [
         {
-          p: "仓库可以附带 `.codewhale/config.toml`，为所有在其中工作的人建议一些设置。只有少数配置项会生效，而且安全相关的设置只能更严格：",
+          p: "仓库可以附带 `.stui/config.toml`，为所有在其中工作的人建议一些设置。只有少数配置项会生效，而且安全相关的设置只能更严格：",
         },
         {
           rows: [
@@ -70,7 +70,7 @@ codewhale config doctor     # unknown keys, empty secrets, malformed URLs`,
           codeTerms: true,
         },
         {
-          p: "提供商密钥、服务端点及提供商选择来自你自己的配置。在用户设置中信任工作区后，MCP 服务器也可来自 `.codewhale/mcp.json`；项目条目覆盖同名的全局条目。信任仓库前，请审阅这些可执行权限。参阅 [MCP 配置](/docs/mcp#config)。",
+          p: "提供商密钥、服务端点及提供商选择来自你自己的配置。在用户设置中信任工作区后，MCP 服务器也可来自 `.stui/mcp.json`；项目条目覆盖同名的全局条目。信任仓库前，请审阅这些可执行权限。参阅 [MCP 配置](/docs/mcp#config)。",
         },
         {
           p: "项目说明——智能体在这个仓库里应该如何工作——请写在 `AGENTS.md` 中。运行 `/init` 即可生成一份。",
@@ -82,7 +82,7 @@ codewhale config doctor     # unknown keys, empty secrets, malformed URLs`,
     {
       href: "/docs/auth",
       label: "连接模型提供商",
-      note: "保存密钥，并查看 Codewhale 当前使用的是哪一把。",
+      note: "保存密钥，并查看 Selfactor TUI 当前使用的是哪一把。",
     },
     {
       href: "/docs/modes",

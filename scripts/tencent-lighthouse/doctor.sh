@@ -1,46 +1,46 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-CODEWHALE_USER="${CODEWHALE_USER:-${DEEPSEEK_USER:-codewhale}}"
-CODEWHALE_ROOT="${CODEWHALE_ROOT:-${DEEPSEEK_ROOT:-/opt/codewhale}}"
+STUI_USER="${STUI_USER:-${DEEPSEEK_USER:-stui}}"
+STUI_ROOT="${STUI_ROOT:-${DEEPSEEK_ROOT:-/opt/stui}}"
 WHALEBRO_ROOT="${WHALEBRO_ROOT:-/opt/whalebro}"
 if [[ -z "${RUNTIME_ENV:-}" ]]; then
-  if [[ -f /etc/codewhale/runtime.env || ! -f /etc/deepseek/runtime.env ]]; then
-    RUNTIME_ENV="/etc/codewhale/runtime.env"
+  if [[ -f /etc/stui/runtime.env || ! -f /etc/deepseek/runtime.env ]]; then
+    RUNTIME_ENV="/etc/stui/runtime.env"
   else
     RUNTIME_ENV="/etc/deepseek/runtime.env"
   fi
 fi
-REPO_ROOT="${REPO_ROOT:-${WHALEBRO_ROOT}/codewhale}"
-BRIDGE_KIND="${CODEWHALE_BRIDGE:-${DEEPSEEK_BRIDGE:-feishu}}"
+REPO_ROOT="${REPO_ROOT:-${WHALEBRO_ROOT}/stui}"
+BRIDGE_KIND="${STUI_BRIDGE:-${DEEPSEEK_BRIDGE:-feishu}}"
 
 case "${BRIDGE_KIND}" in
   feishu|lark)
     if [[ -z "${BRIDGE_ENV:-}" ]]; then
-      if [[ -f /etc/codewhale/feishu-bridge.env || ! -f /etc/deepseek/feishu-bridge.env ]]; then
-        BRIDGE_ENV="/etc/codewhale/feishu-bridge.env"
+      if [[ -f /etc/stui/feishu-bridge.env || ! -f /etc/deepseek/feishu-bridge.env ]]; then
+        BRIDGE_ENV="/etc/stui/feishu-bridge.env"
       else
         BRIDGE_ENV="/etc/deepseek/feishu-bridge.env"
       fi
     fi
-    BRIDGE_DIR="${BRIDGE_DIR:-${CODEWHALE_ROOT}/bridge}"
-    BRIDGE_UNIT="${BRIDGE_UNIT:-codewhale-feishu-bridge}"
+    BRIDGE_DIR="${BRIDGE_DIR:-${STUI_ROOT}/bridge}"
+    BRIDGE_UNIT="${BRIDGE_UNIT:-stui-feishu-bridge}"
     BRIDGE_PACKAGE="${BRIDGE_PACKAGE:-integrations/feishu-bridge}"
     ;;
   telegram)
     if [[ -z "${BRIDGE_ENV:-}" ]]; then
-      if [[ -f /etc/codewhale/telegram-bridge.env || ! -f /etc/deepseek/telegram-bridge.env ]]; then
-        BRIDGE_ENV="/etc/codewhale/telegram-bridge.env"
+      if [[ -f /etc/stui/telegram-bridge.env || ! -f /etc/deepseek/telegram-bridge.env ]]; then
+        BRIDGE_ENV="/etc/stui/telegram-bridge.env"
       else
         BRIDGE_ENV="/etc/deepseek/telegram-bridge.env"
       fi
     fi
-    BRIDGE_DIR="${BRIDGE_DIR:-${CODEWHALE_ROOT}/telegram-bridge}"
-    BRIDGE_UNIT="${BRIDGE_UNIT:-codewhale-telegram-bridge}"
+    BRIDGE_DIR="${BRIDGE_DIR:-${STUI_ROOT}/telegram-bridge}"
+    BRIDGE_UNIT="${BRIDGE_UNIT:-stui-telegram-bridge}"
     BRIDGE_PACKAGE="${BRIDGE_PACKAGE:-integrations/telegram-bridge}"
     ;;
   *)
-    echo "Unknown bridge '${BRIDGE_KIND}'. Use CODEWHALE_BRIDGE=feishu or CODEWHALE_BRIDGE=telegram." >&2
+    echo "Unknown bridge '${BRIDGE_KIND}'. Use STUI_BRIDGE=feishu or STUI_BRIDGE=telegram." >&2
     exit 1
     ;;
 esac
@@ -147,15 +147,15 @@ check_workspace() {
 }
 
 check_binaries() {
-  section "CodeWhale binaries"
-  local cargo_bin="/home/${CODEWHALE_USER}/.cargo/bin"
-  local codewhale="${cargo_bin}/codewhale"
+  section "Stui binaries"
+  local cargo_bin="/home/${STUI_USER}/.cargo/bin"
+  local stui="${cargo_bin}/stui"
   local codew="${cargo_bin}/codew"
-  if [[ -x "${codewhale}" ]]; then
-    pass "${codewhale} is executable"
-    "${codewhale}" --version 2>/dev/null | sed 's/^/[info] codewhale version: /' || warn "codewhale --version failed"
+  if [[ -x "${stui}" ]]; then
+    pass "${stui} is executable"
+    "${stui}" --version 2>/dev/null | sed 's/^/[info] stui version: /' || warn "stui --version failed"
   else
-    fail "${codewhale} is missing or not executable"
+    fail "${stui} is missing or not executable"
   fi
   if [[ -x "${codew}" ]]; then
     pass "${codew} is executable"
@@ -189,18 +189,18 @@ check_env() {
   check_env_file "${BRIDGE_ENV}" "bridge"
 
   local runtime_token bridge_token workspace domain allow_groups allow_unlisted provider
-  runtime_token="$(env_value_any "${RUNTIME_ENV}" CODEWHALE_RUNTIME_TOKEN DEEPSEEK_RUNTIME_TOKEN)"
-  bridge_token="$(env_value_any "${BRIDGE_ENV}" CODEWHALE_RUNTIME_TOKEN DEEPSEEK_RUNTIME_TOKEN)"
-  workspace="$(env_value_any "${BRIDGE_ENV}" CODEWHALE_WORKSPACE DEEPSEEK_WORKSPACE)"
-  provider="$(env_value_any "${RUNTIME_ENV}" CODEWHALE_PROVIDER DEEPSEEK_PROVIDER)"
+  runtime_token="$(env_value_any "${RUNTIME_ENV}" STUI_RUNTIME_TOKEN DEEPSEEK_RUNTIME_TOKEN)"
+  bridge_token="$(env_value_any "${BRIDGE_ENV}" STUI_RUNTIME_TOKEN DEEPSEEK_RUNTIME_TOKEN)"
+  workspace="$(env_value_any "${BRIDGE_ENV}" STUI_WORKSPACE DEEPSEEK_WORKSPACE)"
+  provider="$(env_value_any "${RUNTIME_ENV}" STUI_PROVIDER DEEPSEEK_PROVIDER)"
 
   if [[ "${BRIDGE_KIND}" == "telegram" ]]; then
     allow_groups="$(env_value "${BRIDGE_ENV}" TELEGRAM_ALLOW_GROUPS)"
-    allow_unlisted="$(env_value_any "${BRIDGE_ENV}" TELEGRAM_ALLOW_UNLISTED CODEWHALE_ALLOW_UNLISTED DEEPSEEK_ALLOW_UNLISTED)"
+    allow_unlisted="$(env_value_any "${BRIDGE_ENV}" TELEGRAM_ALLOW_UNLISTED STUI_ALLOW_UNLISTED DEEPSEEK_ALLOW_UNLISTED)"
   else
     domain="$(env_value "${BRIDGE_ENV}" FEISHU_DOMAIN)"
     allow_groups="$(env_value "${BRIDGE_ENV}" FEISHU_ALLOW_GROUPS)"
-    allow_unlisted="$(env_value_any "${BRIDGE_ENV}" CODEWHALE_ALLOW_UNLISTED DEEPSEEK_ALLOW_UNLISTED)"
+    allow_unlisted="$(env_value_any "${BRIDGE_ENV}" STUI_ALLOW_UNLISTED DEEPSEEK_ALLOW_UNLISTED)"
   fi
 
   if is_placeholder "${runtime_token}"; then
@@ -247,8 +247,8 @@ check_validator() {
     return
   fi
   local runner=(node)
-  if [[ "${EUID}" -eq 0 ]] && id -u "${CODEWHALE_USER}" >/dev/null 2>&1 && have_command sudo; then
-    runner=(sudo -u "${CODEWHALE_USER}" node)
+  if [[ "${EUID}" -eq 0 ]] && id -u "${STUI_USER}" >/dev/null 2>&1 && have_command sudo; then
+    runner=(sudo -u "${STUI_USER}" node)
   fi
   if "${runner[@]}" "${validator}" --env "${BRIDGE_ENV}" --runtime-env "${RUNTIME_ENV}" --workspace-root "${WHALEBRO_ROOT}" --check-filesystem; then
     pass "bridge config validator passed"
@@ -263,7 +263,7 @@ check_systemd() {
     warn "systemd is not available in this environment"
     return
   fi
-  for unit in codewhale-runtime "${BRIDGE_UNIT}"; do
+  for unit in stui-runtime "${BRIDGE_UNIT}"; do
     [[ -f "/etc/systemd/system/${unit}.service" ]] \
       && pass "${unit}.service is installed" \
       || fail "${unit}.service is missing"
@@ -292,9 +292,9 @@ check_bridge_install() {
 check_localhost_health() {
   section "Localhost health"
   local port token
-  port="$(env_value_any "${RUNTIME_ENV}" CODEWHALE_RUNTIME_PORT DEEPSEEK_RUNTIME_PORT)"
+  port="$(env_value_any "${RUNTIME_ENV}" STUI_RUNTIME_PORT DEEPSEEK_RUNTIME_PORT)"
   port="${port:-7878}"
-  token="$(env_value_any "${BRIDGE_ENV}" CODEWHALE_RUNTIME_TOKEN DEEPSEEK_RUNTIME_TOKEN)"
+  token="$(env_value_any "${BRIDGE_ENV}" STUI_RUNTIME_TOKEN DEEPSEEK_RUNTIME_TOKEN)"
 
   if have_command ss; then
     local listeners
@@ -347,7 +347,7 @@ check_localhost_health() {
 }
 
 main() {
-  printf 'Tencent Lighthouse CodeWhale doctor (%s bridge)\n' "${BRIDGE_KIND}"
+  printf 'Tencent Lighthouse Stui doctor (%s bridge)\n' "${BRIDGE_KIND}"
   check_commands
   check_node
   check_workspace

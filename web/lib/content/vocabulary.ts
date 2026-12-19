@@ -1,5 +1,5 @@
 /**
- * vocabulary.ts — shared, locale-aware product vocabulary for codewhale.net.
+ * vocabulary.ts — shared, locale-aware product vocabulary for stui.net.
  *
  * This module is the single source of truth for the exact product nouns a new
  * user meets on the site: the Fleet/Workflow/Lane/Runtime execution nouns,
@@ -123,16 +123,16 @@ export const RELEASED_PERMISSION_POSTURES: ControlTerm[] = [
     term: "Ask",
     kind: "permission-posture",
     description: {
-      en: "The default. Codewhale asks before a command runs; saved approvals and policy rules still apply.",
-      zh: "默认设置。Codewhale 在运行命令前询问；已保存的批准和策略规则仍然适用。",
+      en: "The default. Selfactor TUI asks before a command runs; saved approvals and policy rules still apply.",
+      zh: "默认设置。Selfactor TUI 在运行命令前询问；已保存的批准和策略规则仍然适用。",
     },
   },
   {
     term: "Auto-Review",
     kind: "permission-posture",
     description: {
-      en: "Codewhale reviews eligible tool actions automatically and denies high-risk calls or failed reviews. It can still ask you to resolve a user choice.",
-      zh: "Codewhale 自动审查符合条件的工具操作，并拒绝高风险调用或审查失败的调用。它仍可能请你作出用户选择。",
+      en: "Selfactor TUI reviews eligible tool actions automatically and denies high-risk calls or failed reviews. It can still ask you to resolve a user choice.",
+      zh: "Selfactor TUI 自动审查符合条件的工具操作，并拒绝高风险调用或审查失败的调用。它仍可能请你作出用户选择。",
     },
   },
   {
@@ -172,8 +172,8 @@ export const PERMISSION_POSTURES: ControlTerm[] = [
     term: "Ask",
     kind: "permission-posture",
     description: {
-      en: "Codewhale asks before file edits and commands, including workspace edits; saved approvals and policy rules still apply.",
-      zh: "Codewhale 在修改文件和运行命令前询问，包括工作区内的修改；已保存的批准和策略规则仍然适用。",
+      en: "Selfactor TUI asks before file edits and commands, including workspace edits; saved approvals and policy rules still apply.",
+      zh: "Selfactor TUI 在修改文件和运行命令前询问，包括工作区内的修改；已保存的批准和策略规则仍然适用。",
     },
   },
   {
@@ -188,8 +188,8 @@ export const PERMISSION_POSTURES: ControlTerm[] = [
     term: "Auto-Review",
     kind: "permission-posture",
     description: {
-      en: "Codewhale reviews eligible tool actions automatically and denies high-risk calls or failed reviews. It can still ask you to resolve a user choice.",
-      zh: "Codewhale 自动审查符合条件的工具操作，并拒绝高风险调用或审查失败的调用。它仍可能请你作出用户选择。",
+      en: "Selfactor TUI reviews eligible tool actions automatically and denies high-risk calls or failed reviews. It can still ask you to resolve a user choice.",
+      zh: "Selfactor TUI 自动审查符合条件的工具操作，并拒绝高风险调用或审查失败的调用。它仍可能请你作出用户选择。",
     },
   },
   {
@@ -219,8 +219,8 @@ export const ROUTE_IDENTITY: { term: string; description: LocalizedText }[] = [
   {
     term: "Model",
     description: {
-      en: "The exact model on that provider. Codewhale treats models as selectable components; no provider or model is privileged over another.",
-      zh: "该提供商上的具体模型。Codewhale 把模型当作可选组件；任何提供商或模型都不享有特权。",
+      en: "The exact model on that provider. Selfactor TUI treats models as selectable components; no provider or model is privileged over another.",
+      zh: "该提供商上的具体模型。Selfactor TUI 把模型当作可选组件；任何提供商或模型都不享有特权。",
     },
   },
   {
@@ -270,8 +270,8 @@ export const MEASUREMENT_PRINCIPLES: LocalizedText[] = [
     zh: "成本、进度、能力和交付状态仅在有来源能够确认时显示。暂不可用的值保持暂不可用，绝不会变成零或成功。",
   },
   {
-    en: "This site publishes no benchmark leaderboard. Any number Codewhale ever publishes must name its exact provider, model, requested and effective reasoning, and measurement harness alongside the result.",
-    zh: "本站不发布基准排行榜。Codewhale 今后发布任何数字时，都必须同时给出确切的提供商、模型、请求与实际思考档位和测量工具链。",
+    en: "This site publishes no benchmark leaderboard. Any number Selfactor TUI ever publishes must name its exact provider, model, requested and effective reasoning, and measurement harness alongside the result.",
+    zh: "本站不发布基准排行榜。Selfactor TUI 今后发布任何数字时，都必须同时给出确切的提供商、模型、请求与实际思考档位和测量工具链。",
   },
 ];
 

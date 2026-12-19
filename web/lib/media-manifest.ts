@@ -6,7 +6,7 @@
  */
 export const TERMINAL_SCREENSHOT = {
   frame: "cols100/05-task-result",
-  src: "/codewhale-tui-latest.png",
+  src: "/stui-tui-latest.png",
   width: 1828,
   height: 1216,
   version: "0.10.5",

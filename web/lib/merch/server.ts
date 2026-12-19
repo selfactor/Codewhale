@@ -45,7 +45,7 @@ async function limited(env: MerchEnv, request: Request, config: MerchConfig) {
   const origin = request.headers.get("origin");
   if (!origin || origin !== new URL(config.siteOrigin).origin || !request.headers.get("content-type")?.startsWith("application/json")) throw new MerchError(403, "request_blocked", "Refresh the page before trying again.");
   // Shared limiter never becomes a permissive per-isolate in-memory fallback.
-  const result = await env.MERCH_RATE_LIMITER!.limit({ key: "codewhale-merch:public" });
+  const result = await env.MERCH_RATE_LIMITER!.limit({ key: "stui-merch:public" });
   if (!result.success) throw new MerchError(429, "try_later", "Please wait a minute and try again.");
 }
 async function body(request: Request) {
@@ -90,20 +90,20 @@ async function checkout(request: Request, env: MerchEnv) {
   const client = stripe(env);
   const session = await client.checkout.sessions.create({
     mode: "payment", client_reference_id: id, expires_at: Math.floor((value.expiresAt + 30 * 60 * 1000) / 1000),
-    integration_identifier: "codewhale_merch_" + Array.from(id.replaceAll("-", "").slice(0, 8), n => String.fromCharCode(97 + parseInt(n, 16))).join(""),
+    integration_identifier: "stui_merch_" + Array.from(id.replaceAll("-", "").slice(0, 8), n => String.fromCharCode(97 + parseInt(n, 16))).join(""),
     payment_method_configuration: env.MERCH_PAYMENT_CONFIGURATION,
     line_items: [
-      { price_data: { currency: value.currency, unit_amount: value.merchandise + value.processing, product_data: { name: "Codewhale · " + product.title, description: value.input.size + " · " + value.input.color + " · " + value.input.quantity + " item(s)" + (value.processing ? " · cost-recovery processing included" : "") } }, quantity: 1 },
+      { price_data: { currency: value.currency, unit_amount: value.merchandise + value.processing, product_data: { name: "Selfactor TUI · " + product.title, description: value.input.size + " · " + value.input.color + " · " + value.input.quantity + " item(s)" + (value.processing ? " · cost-recovery processing included" : "") } }, quantity: 1 },
       { price_data: { currency: value.currency, unit_amount: value.shipping, product_data: { name: "Delivery · " + value.shippingName } }, quantity: 1 },
     ],
     // Delivery is an explicit line item: no dependency on Stripe's address collector.
     // Do not collect a different shipping address after the destination quote.
     payment_intent_data: { shipping: { name: value.input.address.name, phone: value.input.address.phone, address: { line1: value.input.address.line1, line2: value.input.address.line2 || undefined, city: value.input.address.city, state: value.input.address.region || undefined, postal_code: value.input.address.postalCode || undefined, country: value.input.country } }, metadata: { merch_order_id: id } },
     metadata: { merch_order_id: id, merch_product_id: product.id },
-    custom_text: { submit: { message: "Ships to the address provided on Codewhale. " + value.taxNote } },
+    custom_text: { submit: { message: "Ships to the address provided on Selfactor TUI. " + value.taxNote } },
     success_url: new URL("/en/merch?payment=received", config.siteOrigin).href,
     cancel_url: new URL("/en/merch?payment=cancelled", config.siteOrigin).href,
-  }, { idempotencyKey: "codewhale-merch:" + id });
+  }, { idempotencyKey: "stui-merch:" + id });
   if (session.livemode !== (config.mode === "live") || !session.url || new URL(session.url).hostname !== "checkout.stripe.com" || !session.url.startsWith("https:")) throw new MerchError(503, "checkout_unavailable", "Checkout needs review.");
   await db.prepare("UPDATE merch_orders SET stripe_session_id=?,checkout_url=?,updated_at=? WHERE id=? AND payment_state='quoted'").bind(session.id, session.url, Date.now(), id).run();
   return json({ url: session.url });

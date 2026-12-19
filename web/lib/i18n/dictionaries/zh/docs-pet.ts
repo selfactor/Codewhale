@@ -2,7 +2,7 @@ import type { DocsPetDict } from "../types";
 
 /** 「用鲸鱼视图查看每个会话」页的简体中文词典；与 `en/docs-pet.ts` 逐段对应。 */
 export const docsPet: DocsPetDict = {
-  metaTitle: "用鲸鱼视图查看每个会话 · Codewhale 文档",
+  metaTitle: "用鲸鱼视图查看每个会话 · Selfactor TUI 文档",
   metaDescription:
     "/whale 把每个终端变成一眼可读的状态视图：一头由点组成的鲸鱼显示工作中、在等你、已完成或失败，回复和智能体只需按一个键即可查看。",
   bodyClassName: "text-ink-soft leading-[1.9] tracking-wide",
@@ -14,10 +14,10 @@ export const docsPet: DocsPetDict = {
       id: "turn-on",
       title: "开启",
       blocks: [
-        { note: "本页描述的是 Codewhale 0.10.5。命令现在是 `/whale`；`/pet` 仍然可以运行它，但不再列出。更早的版本会运行一个共享的伴随进程，提供声音、回放导出、外观工作室和其他视图。这些已在 0.10.5 中移除，见下文“0.10.5 移除了什么”。" },
+        { note: "本页描述的是 Selfactor TUI 0.10.5。命令现在是 `/whale`；`/pet` 仍然可以运行它，但不再列出。更早的版本会运行一个共享的伴随进程，提供声音、回放导出、外观工作室和其他视图。这些已在 0.10.5 中移除，见下文“0.10.5 移除了什么”。" },
         {
           code: "/whale         # turn the whale view on or off\n/whale on      # on, without toggling\n/whale off     # back to the standard view",
-          lang: "Codewhale",
+          lang: "Selfactor TUI",
         },
         {
           p: "视图的开关会保存为 `pet_mode` 设置，新会话沿用上次的状态。鲸鱼视图只呈现你已在运行的会话：不会发起回合、不会调用模型，也不会改动草稿、模式或审批。",
@@ -83,7 +83,7 @@ export const docsPet: DocsPetDict = {
             ["/whale, /whale on, /whale off", "为当前终端切换、开启或关闭鲸鱼视图。"],
             ["/whale full", "与 `/whale` 相同；保留这个词是为了让命令与桌面应用中的写法一致。"],
             ["/whale still", "让鲸鱼保持静止，或让它重新动起来。"],
-            ["/whale name <text>", "给鲸鱼起名，最多 32 个字符。名字会替换视图第一行中的 Codewhale。"],
+            ["/whale name <text>", "给鲸鱼起名，最多 32 个字符。名字会替换视图第一行中的 Selfactor TUI。"],
             ["/whale color <#rrggbb>", "给鲸鱼上色。`/whale color default` 恢复它自己的颜色。"],
           ],
           codeTerms: false,
@@ -107,7 +107,7 @@ export const docsPet: DocsPetDict = {
       title: "0.10.5 移除了什么",
       blocks: [
         {
-          p: "共享的伴随进程（`codewhale pet serve`）已移除，只有它才能提供的功能也一并移除：",
+          p: "共享的伴随进程（`stui pet serve`）已移除，只有它才能提供的功能也一并移除：",
         },
         {
           list: [
@@ -120,7 +120,7 @@ export const docsPet: DocsPetDict = {
           ],
         },
         {
-          p: "旧版本留在 `~/.codewhale/pet-shared` 中的文件不会被读取，也不会被删除；你可以自行删除该文件夹。",
+          p: "旧版本留在 `~/.stui/pet-shared` 中的文件不会被读取，也不会被删除；你可以自行删除该文件夹。",
         },
       ],
     },

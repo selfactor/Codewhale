@@ -2,12 +2,12 @@ import type { DocsVocabularyDict } from "../types";
 
 /** Chinese dictionary for `app/[locale]/docs/vocabulary/page.tsx`. */
 export const docsVocabulary: DocsVocabularyDict = {
-  metaTitle: "产品名词 · Codewhale 文档",
+  metaTitle: "产品名词 · Selfactor TUI 文档",
   metaDescription:
     "确切的产品名词：Fleet、Workflow、Lane、Runtime、Advisor，Plan、Work 与权限设置，以及请求→实际思考强度、路由来源与测量原则。",
   bodyClassName: "text-ink-soft leading-[1.9] tracking-wide",
   title: "产品名词",
-  lead: "这些定义介绍 Codewhale 的产品名词，先写已发布版本的控制方式，仅存在于源码的控制方式单独放在带标注的一节。执行名词与仓库中的公共事实矩阵一致。",
+  lead: "这些定义介绍 Selfactor TUI 的产品名词，先写已发布版本的控制方式，仅存在于源码的控制方式单独放在带标注的一节。执行名词与仓库中的公共事实矩阵一致。",
   executionHeading: "执行名词",
   controlHeading: "模式与权限",
   controlLead:

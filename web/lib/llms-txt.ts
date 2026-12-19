@@ -51,23 +51,23 @@ const EXTRA_PAGES: readonly { path: string; title: string; description: string }
     path: "/changelog",
     title: "Changelog",
     description:
-      "Codewhale release record: the latest published release, the unreleased source candidate, and the notes for each version, drawn from CHANGELOG.md in the repository.",
+      "Selfactor TUI release record: the latest published release, the unreleased source candidate, and the notes for each version, drawn from CHANGELOG.md in the repository.",
   },
   {
     path: "/ratatui",
-    title: "Codewhale Ratatui",
+    title: "Selfactor TUI Ratatui",
     description:
-      "Explore Codewhale’s reusable Ratatui components. Compare terminal themes and widths, inspect real rendered previews, and use the Rust examples in your app.",
+      "Explore Selfactor TUI’s reusable Ratatui components. Compare terminal themes and widths, inspect real rendered previews, and use the Rust examples in your app.",
   },
   {
     path: "/legal/terms",
     title: "Terms of service",
-    description: "Terms that govern your use of Codewhale, a Shannon Labs product.",
+    description: "Terms that govern your use of Selfactor TUI, a Shannon Labs product.",
   },
   {
     path: "/legal/privacy",
     title: "Privacy policy",
-    description: "How Shannon Labs handles information when you use Codewhale.",
+    description: "How Shannon Labs handles information when you use Selfactor TUI.",
   },
 ];
 
@@ -323,12 +323,12 @@ export function buildLlmsTxt(input: AgentTextInput = {}): string {
     `- [Feature JSON](${SITE_URL}/features.json): The generated feature registry, including its source hash.`,
     `- [Full documentation](${SITE_URL}/llms-full.txt): Every documentation topic as plain text.`,
     `- [Runtime API](${SITE_URL}/docs-markdown/runtime-api.md): HTTP/SSE API and ACP integration.`,
-    `- [MCP](${SITE_URL}/docs-markdown/mcp.md): Connect tools or run codewhale mcp-server / codewhale serve --mcp. Default server tools are read-only file_read and search.`,
+    `- [MCP](${SITE_URL}/docs-markdown/mcp.md): Connect tools or run stui mcp-server / stui serve --mcp. Default server tools are read-only file_read and search.`,
     "", "## Plugins and MCP", "",
     `- [Choose an integration](${SITE_URL}/en/plugins): Skills are instructions; plugins package reviewed capabilities; MCP servers supply external tools, resources and prompts.`,
     `- [Connect MCP servers](${SITE_URL}/en/docs/mcp): Local stdio and remote Streamable HTTP, legacy SSE, environment-backed tokens and direct-server OAuth. Plugin-bundled MCP does not support OAuth.`,
     `- [Computer Use](${SITE_URL}/en/computer-use): Mac helper setup, CLI-version limitations and its separate open-source repository.`,
-    `- [Public plugin catalog](https://github.com/codewhale-hq/codewhale-plugin-marketplace): Installed CLI releases bundle a dated snapshot; current catalog entries are not proof of installed versions or end-to-end qualification.`,
+    `- [Public plugin catalog](https://github.com/selfactor/stui-plugin-marketplace): Installed CLI releases bundle a dated snapshot; current catalog entries are not proof of installed versions or end-to-end qualification.`,
     "", "## Documentation", "",
   ];
   for (const topic of DOC_TOPICS.filter((entry) => releasedIndex.slugs.includes(entry.slug))) {

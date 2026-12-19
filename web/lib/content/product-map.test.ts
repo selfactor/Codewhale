@@ -19,16 +19,16 @@ const desktopRelease: DesktopReleaseFact = {
   version: "1.2.3",
   publishedAt: "2026-12-01T10:00:00Z",
   readAt: "2026-12-01T11:00:00Z",
-  url: "https://github.com/codewhale-hq/codewhale-app/releases/tag/v1.2.3",
+  url: "https://github.com/selfactor/stui-app/releases/tag/v1.2.3",
   assets: [
     {
-      name: "Codewhale-1.2.3-arm64.dmg",
+      name: "Selfactor TUI-1.2.3-arm64.dmg",
       platform: "macos",
       size: 123_456_789,
       sha256: "a".repeat(64),
       signed: true,
       notarized: true,
-      url: "https://github.com/codewhale-hq/codewhale-app/releases/download/v1.2.3/Codewhale-1.2.3-arm64.dmg",
+      url: "https://github.com/selfactor/stui-app/releases/download/v1.2.3/Selfactor TUI-1.2.3-arm64.dmg",
     },
   ],
 };

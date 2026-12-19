@@ -21,7 +21,7 @@ pub struct ModelEnvGuard {
 
 impl ModelEnvGuard {
     const VARS: &'static [&'static str] = &[
-        "CODEWHALE_MODEL",
+        "STUI_MODEL",
         "DEEPSEEK_MODEL",
         "DEEPSEEK_DEFAULT_TEXT_MODEL",
         "GLM_MODEL",

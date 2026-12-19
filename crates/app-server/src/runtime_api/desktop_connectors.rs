@@ -3,7 +3,7 @@ use sha2::{Digest, Sha256};
 use std::io::{BufRead, Read, Write};
 use std::sync::Weak;
 
-const PREFIX: &str = "codewhale-connector-pipe-v1";
+const PREFIX: &str = "stui-connector-pipe-v1";
 const LIMIT: u64 = 16 * 1024;
 
 #[derive(serde::Deserialize)]
@@ -18,8 +18,8 @@ struct Delivery {
 }
 
 pub(super) fn requested() -> bool {
-    std::env::var("CODEWHALE_DESKTOP_CONNECTOR_PIPE").as_deref() == Ok("1")
-        && std::env::var("CODEWHALE_DESKTOP_CONNECTORS").as_deref() == Ok("1")
+    std::env::var("STUI_DESKTOP_CONNECTOR_PIPE").as_deref() == Ok("1")
+        && std::env::var("STUI_DESKTOP_CONNECTORS").as_deref() == Ok("1")
 }
 
 pub(super) fn clear(state: &RuntimeApiState, server: &str) {
@@ -30,7 +30,7 @@ pub(super) fn clear(state: &RuntimeApiState, server: &str) {
 
 pub(super) fn env_name(server: &str) -> String {
     use std::fmt::Write as _;
-    let mut name = String::from("CODEWHALE_MCP_TOKEN_");
+    let mut name = String::from("STUI_MCP_TOKEN_");
     for byte in &Sha256::digest(server.as_bytes())[..6] {
         write!(&mut name, "{byte:02X}").expect("writing to String");
     }
@@ -38,9 +38,9 @@ pub(super) fn env_name(server: &str) -> String {
 }
 
 pub(super) fn active(
-    auth: &dyn codewhale_runtime::credentials::AuthContext,
+    auth: &dyn stui_runtime::credentials::AuthContext,
     server: &str,
-    entry: &codewhale_mcp::config::McpServerConfig,
+    entry: &stui_mcp::config::McpServerConfig,
 ) -> bool {
     let Some(url) = entry.url.as_deref() else {
         return false;
@@ -49,7 +49,7 @@ pub(super) fn active(
     eligible(entry, &env) && auth.mcp_bearer_generation(server, url, &env).is_some()
 }
 
-fn accepts(delivery: &Delivery, entry: &codewhale_mcp::config::McpServerConfig, env: &str) -> bool {
+fn accepts(delivery: &Delivery, entry: &stui_mcp::config::McpServerConfig, env: &str) -> bool {
     let Ok(url) = reqwest::Url::parse(&delivery.url) else {
         return false;
     };
@@ -67,7 +67,7 @@ fn accepts(delivery: &Delivery, entry: &codewhale_mcp::config::McpServerConfig, 
         && eligible(entry, env)
 }
 
-fn eligible(entry: &codewhale_mcp::config::McpServerConfig, env: &str) -> bool {
+fn eligible(entry: &stui_mcp::config::McpServerConfig, env: &str) -> bool {
     entry.bearer_token_env_var.as_deref() == Some(env)
         && entry.is_enabled()
         && !entry.runtime_added
@@ -87,9 +87,9 @@ fn apply(state: &RuntimeApiState, mut delivery: Delivery) -> bool {
         return false;
     }
     let path = state.config.read().mcp_config_path();
-    codewhale_config::with_config_write_lock(&path, |path| {
+    stui_config::with_config_write_lock(&path, |path| {
         state.workspace_scope.validate_sync()?;
-        if codewhale_engine::mcp::read_config_revision(path)? != delivery.revision {
+        if stui_engine::mcp::read_config_revision(path)? != delivery.revision {
             return Ok(false);
         }
         if delivery.token.is_none() {
@@ -211,10 +211,10 @@ mod tests {
 
     #[test]
     fn connector_delivery_distinguishes_cli_and_desktop_bearer_ownership() {
-        let mut server = serde_json::from_value::<codewhale_mcp::config::McpServerConfig>(
+        let mut server = serde_json::from_value::<stui_mcp::config::McpServerConfig>(
             serde_json::json!({"url":"https://fixture.example/mcp","bearer_token_env_var":"CLI_TOKEN"}),
         ).unwrap();
-        let detail = |server: &codewhale_mcp::config::McpServerConfig| {
+        let detail = |server: &stui_mcp::config::McpServerConfig| {
             let row =
                 super::super::McpServerDetail::from_config("github", server, false, String::new());
             assert!(row.has_bearer_token_env_var);
@@ -230,7 +230,7 @@ mod tests {
     #[test]
     fn connector_delivery_reports_only_an_exact_active_grant() {
         struct Grant;
-        impl codewhale_runtime::credentials::AuthContext for Grant {
+        impl stui_runtime::credentials::AuthContext for Grant {
             fn env(&self, _: &str) -> Option<String> {
                 None
             }
@@ -242,13 +242,13 @@ mod tests {
                 .then_some(7)
             }
         }
-        let mut server = serde_json::from_value::<codewhale_mcp::config::McpServerConfig>(
+        let mut server = serde_json::from_value::<stui_mcp::config::McpServerConfig>(
             serde_json::json!({"url":"https://fixture.example/mcp","bearer_token_env_var":env_name("github")}),
         ).unwrap();
         assert!(active(&Grant, "github", &server));
         assert!(!active(&Grant, "other", &server));
         assert!(!active(
-            &codewhale_runtime::credentials::context::ProcessAuthContext,
+            &stui_runtime::credentials::context::ProcessAuthContext,
             "github",
             &server
         ));
@@ -263,8 +263,8 @@ mod tests {
     fn connector_delivery_binds_to_one_enabled_http_target() {
         let mut delivery = serde_json::from_value::<Delivery>(frame()).unwrap();
         let env = env_name("github");
-        assert_eq!(env, "CODEWHALE_MCP_TOKEN_C0B0109D9439");
-        let mut server = serde_json::from_value::<codewhale_mcp::config::McpServerConfig>(
+        assert_eq!(env, "STUI_MCP_TOKEN_C0B0109D9439");
+        let mut server = serde_json::from_value::<stui_mcp::config::McpServerConfig>(
             serde_json::json!({"url":delivery.url,"bearer_token_env_var":env}),
         )
         .unwrap();

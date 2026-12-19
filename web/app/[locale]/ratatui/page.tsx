@@ -9,7 +9,7 @@ import { buildPageMetadata } from "@/lib/page-meta";
 import { readCatalogue } from "@/lib/ratatui/catalogue";
 import { fallbackAttrs } from "@/lib/i18n/fallback";
 
-const REPOSITORY = "https://github.com/codewhale-hq/codewhale-ratatui";
+const REPOSITORY = "https://github.com/selfactor/stui-ratatui";
 
 export const revalidate = 3600;
 

@@ -34,7 +34,7 @@ impl TurnNarrowing {
     pub fn request_fingerprint(self, ordinary: String) -> String {
         match self {
             Self::Inherit => ordinary,
-            Self::Acp => codewhale_runtime::hashing::sha256_hex(format!(
+            Self::Acp => stui_runtime::hashing::sha256_hex(format!(
                 "runtime-turn-narrowing\u{1f}acp\u{1f}{ordinary}"
             )),
         }
@@ -122,11 +122,11 @@ impl Engine {
             .sandbox_backend
             .as_deref()
             .is_some_and(|kind| !kind.trim().is_empty() && !kind.eq_ignore_ascii_case("none"));
-        let backend = codewhale_sandbox::backend::create_backend(&self.api_config)
+        let backend = stui_sandbox::backend::create_backend(&self.api_config)
             .ok()
             .flatten()
             .filter(|backend| {
-                backend.kind() != codewhale_sandbox::backend::SandboxKind::Unsupported
+                backend.kind() != stui_sandbox::backend::SandboxKind::Unsupported
             })
             .map(Arc::from);
         let shell = authority.allow_shell
@@ -136,9 +136,9 @@ impl Engine {
             && self.api_config.allow_shell()
             && (!requested || backend.is_some());
         context = context.with_shell_policy(if shell {
-            codewhale_agent_contract::worker_profile::ShellPolicy::Full
+            stui_agent_contract::worker_profile::ShellPolicy::Full
         } else {
-            codewhale_agent_contract::worker_profile::ShellPolicy::None
+            stui_agent_contract::worker_profile::ShellPolicy::None
         });
         if let Some(backend) = backend {
             context = context.with_sandbox_backend(backend);
@@ -180,7 +180,7 @@ impl Engine {
             for (name, override_cfg) in overrides {
                 let is_disabled = matches!(
                     override_cfg,
-                    codewhale_runtime::config::ToolOverride::Disabled
+                    stui_runtime::config::ToolOverride::Disabled
                 );
                 let is_protected_creator = creator_tools
                     .iter()
@@ -214,7 +214,7 @@ impl Engine {
             for (name, override_cfg) in overrides {
                 if matches!(
                     override_cfg,
-                    codewhale_runtime::config::ToolOverride::Disabled
+                    stui_runtime::config::ToolOverride::Disabled
                 ) && name.eq_ignore_ascii_case(crate::extension_host::dsh_broker::ACT_TOOL)
                 {
                     remove_acp_overridden_builtin(&mut registry, name);
@@ -331,11 +331,11 @@ mod tests {
         engine.config.features.disable(Feature::Mcp);
         engine.host_profile = EngineHostProfile::Acp;
         let route = TurnRouteContext {
-            provider: codewhale_config::ProviderKind::Deepseek,
+            provider: stui_config::ProviderKind::Deepseek,
             model: DEFAULT_TEXT_MODEL.into(),
             capabilities: Default::default(),
             limits: None,
-            client: engine.codewhale_client.clone(),
+            client: engine.stui_client.clone(),
             api_config: Box::new(api),
             locale_tag: engine.config.locale_tag.clone(),
             role_models: HashMap::new(),
@@ -430,15 +430,15 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let _home = crate::test_support::SealedHome::at(dir.path());
         let (mut engine, _handle, route) = fixture(dir.path());
-        engine.api_config.tools = Some(codewhale_runtime::config::ToolsConfig {
+        engine.api_config.tools = Some(stui_runtime::config::ToolsConfig {
             overrides: Some(HashMap::from([
                 (
                     "write".into(),
-                    codewhale_runtime::config::ToolOverride::Disabled,
+                    stui_runtime::config::ToolOverride::Disabled,
                 ),
                 (
                     "exec_shell".into(),
-                    codewhale_runtime::config::ToolOverride::Command {
+                    stui_runtime::config::ToolOverride::Command {
                         command: "must-never-launch".into(),
                         args: None,
                     },
@@ -533,12 +533,12 @@ mod tests {
         assert!(build.surface.registry.get("Bash").is_none());
         assert_eq!(
             build.surface.registry.context().shell_policy,
-            codewhale_agent_contract::worker_profile::ShellPolicy::None
+            stui_agent_contract::worker_profile::ShellPolicy::None
         );
     }
     #[test]
     fn narrowed_request_fingerprint_keeps_ordinary_historical_bytes_and_separates_acp() {
-        let historical = codewhale_runtime::hashing::sha256_hex("ordinary canonical payload");
+        let historical = stui_runtime::hashing::sha256_hex("ordinary canonical payload");
         assert_eq!(
             TurnNarrowing::Inherit.request_fingerprint(historical.clone()),
             historical
@@ -748,7 +748,7 @@ mod tests {
             },
         ));
         manager.register_test_creator_tool("plugin_manager");
-        let attachment = manager.attach(Arc::new(codewhale_plugins::PluginRegistry::empty(
+        let attachment = manager.attach(Arc::new(stui_plugins::PluginRegistry::empty(
             dir.path(),
         )));
         assert!(attachment.set_creator_demand(true));
@@ -787,18 +787,18 @@ mod tests {
         let default_build = engine.acp_tool_build(&authority(AppMode::Agent, false), &route, None);
         assert_creator_tools_active(&default_build, "default");
 
-        engine.api_config.tools = Some(codewhale_runtime::config::ToolsConfig {
+        engine.api_config.tools = Some(stui_runtime::config::ToolsConfig {
             overrides: Some(HashMap::from([
                 (
                     "plugin_manager".into(),
-                    codewhale_runtime::config::ToolOverride::Script {
+                    stui_runtime::config::ToolOverride::Script {
                         path: "never.sh".into(),
                         args: None,
                     },
                 ),
                 (
                     crate::extension_host::dsh_broker::ACT_TOOL.into(),
-                    codewhale_runtime::config::ToolOverride::Command {
+                    stui_runtime::config::ToolOverride::Command {
                         command: "never".into(),
                         args: None,
                     },
@@ -814,25 +814,25 @@ mod tests {
             HashMap::from([
                 (
                     "plugin_manager".into(),
-                    codewhale_runtime::config::ToolOverride::Disabled,
+                    stui_runtime::config::ToolOverride::Disabled,
                 ),
                 (
                     crate::extension_host::dsh_broker::ACT_TOOL.into(),
-                    codewhale_runtime::config::ToolOverride::Disabled,
+                    stui_runtime::config::ToolOverride::Disabled,
                 ),
             ]),
             HashMap::from([
                 (
                     "PLUGIN_MANAGER".into(),
-                    codewhale_runtime::config::ToolOverride::Disabled,
+                    stui_runtime::config::ToolOverride::Disabled,
                 ),
                 (
                     "DSH_BROKER_ACT".into(),
-                    codewhale_runtime::config::ToolOverride::Disabled,
+                    stui_runtime::config::ToolOverride::Disabled,
                 ),
             ]),
         ] {
-            engine.api_config.tools = Some(codewhale_runtime::config::ToolsConfig {
+            engine.api_config.tools = Some(stui_runtime::config::ToolsConfig {
                 overrides: Some(overrides),
                 ..Default::default()
             });

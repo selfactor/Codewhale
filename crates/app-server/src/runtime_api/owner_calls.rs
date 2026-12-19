@@ -218,7 +218,7 @@ async fn execute_ordinary(state: RuntimeApiState, request: RuntimeOwnerRequest) 
                 approval_id,
                 binding.as_ref(),
                 decision,
-                Some(codewhale_engine::runtime_threads::manager::ApprovalResponder::Desktop),
+                Some(stui_engine::runtime_threads::manager::ApprovalResponder::Desktop),
             )
             .await)?;
             serde_json::to_value(value)?
@@ -329,7 +329,7 @@ async fn native_response(response: Response) -> Result<Value> {
     let status = response.status();
     let bytes = axum::body::to_bytes(
         response.into_body(),
-        codewhale_app_server_protocol::runtime::MAX_RUNTIME_IMAGE_BODY_BYTES,
+        stui_app_server_protocol::runtime::MAX_RUNTIME_IMAGE_BODY_BYTES,
     )
     .await?;
     let value: Value = serde_json::from_slice(&bytes)?;
@@ -382,11 +382,11 @@ async fn native_automation(state: &RuntimeApiState, record: &AutomationRecord) -
 async fn execute_native(
     state: RuntimeApiState,
     selected: PathBuf,
-    request: codewhale_app_server_protocol::runtime::NativeRuntimeRequest,
+    request: stui_app_server_protocol::runtime::NativeRuntimeRequest,
 ) -> Result<Value> {
-    use codewhale_app_server_protocol::runtime::NativeApprovalDecision;
-    use codewhale_app_server_protocol::runtime::NativeRuntimeRequest as N;
-    use codewhale_engine::runtime_threads::manager::{
+    use stui_app_server_protocol::runtime::NativeApprovalDecision;
+    use stui_app_server_protocol::runtime::NativeRuntimeRequest as N;
+    use stui_engine::runtime_threads::manager::{
         ExternalApprovalBinding, ExternalApprovalDecision,
     };
     if !selected.is_absolute() || selected != state.workspace {
@@ -516,7 +516,7 @@ async fn execute_native(
                     params.approval_id,
                     Some(&binding),
                     decision,
-                    Some(codewhale_engine::runtime_threads::manager::ApprovalResponder::Desktop),
+                    Some(stui_engine::runtime_threads::manager::ApprovalResponder::Desktop),
                     Some(&selected),
                 )
                 .await,
@@ -572,12 +572,12 @@ async fn execute_native(
             let (action, status) = if resume {
                 (
                     "resume",
-                    codewhale_engine::automation_manager::AutomationStatus::Active,
+                    stui_engine::automation_manager::AutomationStatus::Active,
                 )
             } else {
                 (
                     "pause",
-                    codewhale_engine::automation_manager::AutomationStatus::Paused,
+                    stui_engine::automation_manager::AutomationStatus::Paused,
                 )
             };
             return native_response(api(set_automation_status_in_workspace(

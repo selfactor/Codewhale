@@ -94,18 +94,18 @@ mod tests {
     use crate::tui::history::{
         FileMutationReceipt, GenericToolCell, HistoryCell, PatchSummaryCell, ToolCell, ToolStatus,
     };
-    use codewhale_agent_contract::role::FleetRole;
-    use codewhale_config::ProviderKind;
-    use codewhale_engine::tools::subagent::{
+    use stui_agent_contract::role::FleetRole;
+    use stui_config::ProviderKind;
+    use stui_engine::tools::subagent::{
         AgentWorkerStatus, MailboxMessage, SubAgentAssignment, SubAgentResult, SubAgentStatus,
     };
-    use codewhale_engine::tools::todo::TodoStatus;
-    use codewhale_engine::work_graph::{
+    use stui_engine::tools::todo::TodoStatus;
+    use stui_engine::work_graph::{
         AcceptanceRequirement, ChangeCtx, EdgeKind, EvidenceKindTag, NodeKind, NodeState,
         OperationBinding, OperationOwnerSnapshot, OwnerState, Provenance, WorkEdge, WorkEdgeId,
         WorkGraph, WorkGraphChange, WorkNode, WorkNodeId,
     };
-    use codewhale_runtime::config::Config;
+    use stui_runtime::config::Config;
 
     const SESSION: &str = "work-surface-test";
 
@@ -116,7 +116,7 @@ mod tests {
             ..crate::tui::test_support::test_tui_options(PathBuf::from("."))
         };
         let mut app = App::new(options, &Config::default());
-        app.ui_locale = codewhale_localization::Locale::En;
+        app.ui_locale = stui_localization::Locale::En;
         // Dogfood guard: App::new reads the developer's real settings.toml,
         // and the 0.9.4 migration maps a legacy sidebar_focus onto the rail
         // panel. These tests exercise the Tasks panel's row machinery, so
@@ -160,7 +160,7 @@ mod tests {
         }
     }
 
-    fn operation_graph(state: NodeState) -> codewhale_engine::work_graph::WorkGraphSnapshot {
+    fn operation_graph(state: NodeState) -> stui_engine::work_graph::WorkGraphSnapshot {
         let objective = WorkNodeId::derive(SESSION, "objective");
         let operation = WorkNodeId::derive(SESSION, "operation");
         let ctx = |now| ChangeCtx {
@@ -236,9 +236,9 @@ mod tests {
                 .apply(
                     WorkGraphChange::UpdateNode {
                         id: operation,
-                        patch: codewhale_engine::work_graph::WorkNodePatch {
+                        patch: stui_engine::work_graph::WorkNodePatch {
                             state: Some(state),
-                            ..codewhale_engine::work_graph::WorkNodePatch::default()
+                            ..stui_engine::work_graph::WorkNodePatch::default()
                         },
                     },
                     ctx(5),
@@ -248,7 +248,7 @@ mod tests {
         graph.into_snapshot()
     }
 
-    fn restore_graph(app: &mut App, graph: &codewhale_engine::work_graph::WorkGraphSnapshot) {
+    fn restore_graph(app: &mut App, graph: &stui_engine::work_graph::WorkGraphSnapshot) {
         app.current_session_id = Some(SESSION.to_string());
         app.runtime_services
             .work
@@ -257,18 +257,18 @@ mod tests {
             .restore(
                 SESSION,
                 Some(graph),
-                &codewhale_engine::work_graph::project_todos(graph),
-                &codewhale_engine::work_graph::project_plan(graph),
+                &stui_engine::work_graph::project_todos(graph),
+                &stui_engine::work_graph::project_plan(graph),
             )
             .expect("restore graph");
     }
 
-    fn restore_saved_graph(app: &mut App, graph: &codewhale_engine::work_graph::WorkGraphSnapshot) {
+    fn restore_saved_graph(app: &mut App, graph: &stui_engine::work_graph::WorkGraphSnapshot) {
         app.current_session_id = Some(SESSION.to_string());
-        let state = codewhale_engine::session_manager::SessionWorkState {
+        let state = stui_engine::session_manager::SessionWorkState {
             graph: Some(graph.clone()),
-            todos: codewhale_engine::work_graph::project_todos(graph),
-            plan: codewhale_engine::work_graph::project_plan(graph),
+            todos: stui_engine::work_graph::project_todos(graph),
+            plan: stui_engine::work_graph::project_plan(graph),
         };
         app.restore_work_state(SESSION, std::path::Path::new("."), Some(&state))
             .expect("restore saved graph");
@@ -333,8 +333,8 @@ mod tests {
 
     #[test]
     fn coordination_projection_is_one_selectable_work_row_with_shared_details() {
-        use codewhale_engine::tools::subagent::CoordinationDetailProjection;
-        use codewhale_engine::tools::subagent::coord::{
+        use stui_engine::tools::subagent::CoordinationDetailProjection;
+        use stui_engine::tools::subagent::coord::{
             CoordinationDetailMetrics, DecisionRecord, DecisionStatus,
         };
 
@@ -408,8 +408,8 @@ mod tests {
 
     #[test]
     fn empty_coordination_projection_does_not_create_work_chrome() {
-        use codewhale_engine::tools::subagent::CoordinationDetailProjection;
-        use codewhale_engine::tools::subagent::coord::{
+        use stui_engine::tools::subagent::CoordinationDetailProjection;
+        use stui_engine::tools::subagent::coord::{
             ContextProjectionReceipt, CoordinationDetailMetrics,
         };
 
@@ -454,8 +454,8 @@ mod tests {
 
     #[test]
     fn nonempty_context_projection_remains_inspectable_work() {
-        use codewhale_engine::tools::subagent::CoordinationDetailProjection;
-        use codewhale_engine::tools::subagent::coord::{
+        use stui_engine::tools::subagent::CoordinationDetailProjection;
+        use stui_engine::tools::subagent::coord::{
             ContextProjectionReceipt, CoordinationDetailMetrics,
         };
 
@@ -496,8 +496,8 @@ mod tests {
 
     #[test]
     fn current_blocked_contention_uses_attention_bucket_mark_and_tone() {
-        use codewhale_engine::tools::subagent::CoordinationDetailProjection;
-        use codewhale_engine::tools::subagent::coord::{
+        use stui_engine::tools::subagent::CoordinationDetailProjection;
+        use stui_engine::tools::subagent::coord::{
             CoordinationDetailMetrics, PersistedWriteClaim, WriteContentionDisposition,
             WriteContentionReceipt, WriteScopeClaim,
         };
@@ -552,7 +552,7 @@ mod tests {
             .iter()
             .find(|row| row.id.0 == "coordination")
             .expect("blocked coordination Work row");
-        assert_eq!(row.mark, codewhale_tui_kit::glyphs::ATTENTION);
+        assert_eq!(row.mark, stui_tui_kit::glyphs::ATTENTION);
         assert_eq!(row.tone, super::model::WorkTone::Attention);
         assert_eq!(row.detail, "0 decisions · 1 contentions · 0 reconciled");
     }
@@ -595,9 +595,9 @@ mod tests {
         }
 
         let text = render_text(&mut app, 80, 7);
-        let done = format!("1 · {} finished", codewhale_tui_kit::glyphs::DONE);
-        let current = format!("2 · {} current", codewhale_tui_kit::glyphs::SELECTION);
-        let next = format!("3 · {} next", codewhale_tui_kit::glyphs::READY);
+        let done = format!("1 · {} finished", stui_tui_kit::glyphs::DONE);
+        let current = format!("2 · {} current", stui_tui_kit::glyphs::SELECTION);
+        let next = format!("3 · {} next", stui_tui_kit::glyphs::READY);
 
         assert!(text.contains("To-do · 1/3 · 2 left"), "{text:?}");
         assert_eq!(text.matches("To-do ·").count(), 1, "{text:?}");
@@ -929,7 +929,7 @@ mod tests {
         assert!(
             text.contains(&format!(
                 "2 · {} current",
-                codewhale_tui_kit::glyphs::SELECTION
+                stui_tui_kit::glyphs::SELECTION
             )),
             "{text:?}"
         );
@@ -1025,7 +1025,7 @@ mod tests {
             },
             model: "test-model".to_string(),
             nickname: Some(
-                codewhale_engine::tools::subagent::whale_name_for_id_in_locale(
+                stui_engine::tools::subagent::whale_name_for_id_in_locale(
                     "agent_worker",
                     "en",
                 ),
@@ -1071,7 +1071,7 @@ mod tests {
         // (#36), and carries no `(+N)` while the agent is childless.
         assert_eq!(
             row.label,
-            codewhale_engine::tools::subagent::whale_name_for_id_in_locale("agent_worker", "en")
+            stui_engine::tools::subagent::whale_name_for_id_in_locale("agent_worker", "en")
         );
         let facts = row.agent.as_ref().expect("agent row facts");
         assert_eq!(facts.role_label, "general");
@@ -1401,7 +1401,7 @@ mod tests {
         assert!(launched.contains("deepseek-v4-pro"), "{launched}");
         assert!(!launched.contains("tokens"), "{launched}");
 
-        let route = codewhale_engine::cost_status::EffectiveRouteEnvelope::capture(
+        let route = stui_engine::cost_status::EffectiveRouteEnvelope::capture(
             None,
             ProviderKind::Deepseek,
             ProviderKind::Deepseek.as_str(),
@@ -1414,7 +1414,7 @@ mod tests {
             agent_id: "agent_stream".to_string(),
             source_id: source_id.to_string(),
             route: Box::new(route.clone()),
-            usage: codewhale_models::Usage {
+            usage: stui_models::Usage {
                 input_tokens,
                 output_tokens,
                 ..Default::default()
@@ -1492,7 +1492,7 @@ mod tests {
 
     #[test]
     fn fleet_identity_prefers_the_nickname_and_falls_back_to_the_role() {
-        // Nicknames are CodeWhale identity, so they lead. An agent that has
+        // Nicknames are Stui identity, so they lead. An agent that has
         // none falls back to its fleet role rather than showing a blank or a
         // fabricated name.
         let mut app = app();
@@ -1861,12 +1861,12 @@ mod tests {
             ),
         );
         agent.worker_status = Some(AgentWorkerStatus::WaitingForUser);
-        agent.needs_input = Some(codewhale_engine::tools::subagent::SubAgentNeedsInput {
+        agent.needs_input = Some(stui_engine::tools::subagent::SubAgentNeedsInput {
             question: format!(
                 "Resume this parked child with agent(action=\"start\", resume_from=\"{id}\")."
             ),
         });
-        agent.checkpoint = Some(codewhale_engine::tools::subagent::SubAgentCheckpoint {
+        agent.checkpoint = Some(stui_engine::tools::subagent::SubAgentCheckpoint {
             limit_kind: None,
             checkpoint_id: format!("{id}:step:2"),
             agent_id: id.to_string(),
@@ -1892,7 +1892,7 @@ mod tests {
             SubAgentStatus::Running,
         );
         agent.worker_status = Some(AgentWorkerStatus::WaitingForUser);
-        agent.needs_input = Some(codewhale_engine::tools::subagent::SubAgentNeedsInput {
+        agent.needs_input = Some(stui_engine::tools::subagent::SubAgentNeedsInput {
             question: "Which path should I use?".to_string(),
         });
         agent
@@ -2031,7 +2031,7 @@ mod tests {
                 },
                 model: "test-model".to_string(),
                 nickname: Some(
-                    codewhale_engine::tools::subagent::whale_name_for_id_in_locale(
+                    stui_engine::tools::subagent::whale_name_for_id_in_locale(
                         "agent_converge",
                         "en",
                     ),
@@ -2482,7 +2482,7 @@ mod tests {
 
     /// A durable failed operation, as a fleet agent task from a crashed or
     /// sibling instance leaves behind in the persisted graph (#4416).
-    fn durable_failed_operation_graph() -> codewhale_engine::work_graph::WorkGraphSnapshot {
+    fn durable_failed_operation_graph() -> stui_engine::work_graph::WorkGraphSnapshot {
         let mut graph = WorkGraph::from_snapshot(operation_graph(NodeState::Failed));
         let operation = WorkNodeId::derive(SESSION, "operation");
         graph
@@ -2512,7 +2512,7 @@ mod tests {
     fn prior_instance_failed_rows_stay_out_of_the_default_listing() {
         let dir = tempfile::tempdir().expect("tempdir");
         let manager =
-            codewhale_engine::session_manager::SessionManager::new(dir.path().to_path_buf())
+            stui_engine::session_manager::SessionManager::new(dir.path().to_path_buf())
                 .expect("manager");
         manager
             .record_session_boot_owner(SESSION, "boot_other_instance")
@@ -2555,12 +2555,12 @@ mod tests {
     fn current_instance_failed_rows_still_render_in_the_default_listing() {
         let dir = tempfile::tempdir().expect("tempdir");
         let manager =
-            codewhale_engine::session_manager::SessionManager::new(dir.path().to_path_buf())
+            stui_engine::session_manager::SessionManager::new(dir.path().to_path_buf())
                 .expect("manager");
         manager
             .record_session_boot_owner(
                 SESSION,
-                codewhale_engine::session_manager::current_session_boot_id(),
+                stui_engine::session_manager::current_session_boot_id(),
             )
             .expect("stamp current instance");
 
@@ -2584,7 +2584,7 @@ mod tests {
     fn first_live_graph_after_empty_prior_restore_stays_visible() {
         let dir = tempfile::tempdir().expect("tempdir");
         let manager =
-            codewhale_engine::session_manager::SessionManager::new(dir.path().to_path_buf())
+            stui_engine::session_manager::SessionManager::new(dir.path().to_path_buf())
                 .expect("manager");
         manager
             .record_session_boot_owner(SESSION, "boot_other_instance")
@@ -2614,12 +2614,12 @@ mod tests {
             .apply(
                 WorkGraphChange::UpdateNode {
                     id: operation,
-                    patch: codewhale_engine::work_graph::WorkNodePatch {
+                    patch: stui_engine::work_graph::WorkNodePatch {
                         state: Some(NodeState::Completed),
                         acceptance: Some(vec![AcceptanceRequirement::EvidenceOfKind {
                             kind: EvidenceKindTag::ToolRun,
                         }]),
-                        ..codewhale_engine::work_graph::WorkNodePatch::default()
+                        ..stui_engine::work_graph::WorkNodePatch::default()
                     },
                 },
                 ChangeCtx {
@@ -2643,7 +2643,7 @@ mod tests {
             .iter()
             .find(|row| row.selectable)
             .expect("operation row");
-        assert_eq!(row.mark, codewhale_tui_kit::glyphs::ATTENTION);
+        assert_eq!(row.mark, stui_tui_kit::glyphs::ATTENTION);
         assert!(row.detail.contains("completed · evidence pending"));
         assert_ne!(row.mark, "✓");
         let Some(SidebarRowAction::InspectWork { body, .. }) = row.primary_action.as_ref() else {
@@ -2746,7 +2746,7 @@ mod tests {
     fn narrow_file_activity_prioritizes_the_canonical_aggregate_label() {
         let mut app = app();
         app.workspace = PathBuf::from("/workspace/project");
-        let result = codewhale_engine::tools::spec::ToolResult::success("ok").with_metadata(
+        let result = stui_engine::tools::spec::ToolResult::success("ok").with_metadata(
             serde_json::json!({
                 "mutation": {
                     "diff": "--- a/update.rs\n+++ b/update.rs\n@@ -1 +1 @@\n-old\n+new\n--- /dev/null\n+++ b/create.rs\n@@ -0,0 +1 @@\n+created\n--- a/delete.rs\n+++ /dev/null\n@@ -1 +0,0 @@\n-deleted\n",
@@ -3043,7 +3043,7 @@ mod tests {
     fn dock_selection_is_readable_and_close_target_stays_inside_small_hosts() {
         use super::model::DockTabTarget;
         use ratatui::style::Modifier;
-        for theme_id in codewhale_palette::SELECTABLE_THEMES {
+        for theme_id in stui_palette::SELECTABLE_THEMES {
             let mut app = app();
             app.ui_theme = theme_id.ui_theme();
             app.work_surface.explicit_view = true;
@@ -3062,7 +3062,7 @@ mod tests {
             assert_eq!(cell.bg, app.ui_theme.composer_bg, "{theme_id:?}");
             assert!(cell.modifier.contains(Modifier::BOLD), "{theme_id:?}");
             assert!(!cell.modifier.contains(Modifier::REVERSED), "{theme_id:?}");
-            if let Some(ratio) = codewhale_palette::contrast_ratio(cell.fg, cell.bg) {
+            if let Some(ratio) = stui_palette::contrast_ratio(cell.fg, cell.bg) {
                 assert!(ratio >= 4.5, "{theme_id:?}: {cell:?} ({ratio})");
             } else {
                 assert_eq!(
@@ -4076,12 +4076,12 @@ mod tests {
         let mut app = app();
         app.onboarding_workspace_trust_gate = false;
         app.onboarding = crate::tui::app::OnboardingState::None;
-        app.ui_theme = codewhale_palette::UNDERWATER_UI_THEME;
+        app.ui_theme = stui_palette::UNDERWATER_UI_THEME;
         app.viewport.ocean_caps = Some(
             crate::tui::color_compat::ColorCompatBackend::new(
                 std::io::sink(),
-                codewhale_palette::ColorDepth::TrueColor,
-                codewhale_palette::PaletteMode::Dark,
+                stui_palette::ColorDepth::TrueColor,
+                stui_palette::PaletteMode::Dark,
             )
             .native_ocean_caps(),
         );
@@ -4116,7 +4116,7 @@ mod tests {
         assert_eq!(buf[(strip.right() - 1, strip.bottom() - 1)].symbol(), "╯");
         assert_ne!(
             buf[(strip.x + 1, strip.y + 1)].bg,
-            codewhale_palette::UNDERWATER_UI_THEME.composer_bg
+            stui_palette::UNDERWATER_UI_THEME.composer_bg
         );
 
         let terminal_tab = app

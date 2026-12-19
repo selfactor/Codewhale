@@ -6,7 +6,7 @@ use super::wire::{
 };
 use super::*;
 use super::{http::HttpTransport, http_client::McpHttpAuth};
-use codewhale_mcp::config::{default_connect_timeout, default_read_timeout};
+use stui_mcp::config::{default_connect_timeout, default_read_timeout};
 use reqwest::header::{ACCEPT, CONTENT_TYPE};
 use serde_json::{Value, json};
 use std::collections::VecDeque;
@@ -15,7 +15,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 fn test_http_client() -> reqwest::Client {
     let _ = rustls::crypto::ring::default_provider().install_default();
-    codewhale_release::tls::reqwest_client()
+    stui_release::tls::reqwest_client()
 }
 
 async fn lock_mcp_loopback_tests() -> tokio::sync::MutexGuard<'static, ()> {
@@ -27,7 +27,7 @@ async fn lock_mcp_loopback_tests() -> tokio::sync::MutexGuard<'static, ()> {
 
 struct WorkspaceTrustConfigGuard {
     config_path: PathBuf,
-    _codewhale_config_path: crate::test_support::EnvVarGuard,
+    _stui_config_path: crate::test_support::EnvVarGuard,
     _deepseek_config_path: crate::test_support::EnvVarGuard,
     _env_lock: crate::test_support::TestEnvLock,
 }
@@ -42,13 +42,13 @@ fn workspace_trust_config_guard(workspace: &Path) -> WorkspaceTrustConfigGuard {
     if let Some(parent) = config_path.parent() {
         fs::create_dir_all(parent).unwrap();
     }
-    let codewhale_config_path =
-        crate::test_support::EnvVarGuard::set("CODEWHALE_CONFIG_PATH", config_path.as_os_str());
+    let stui_config_path =
+        crate::test_support::EnvVarGuard::set("STUI_CONFIG_PATH", config_path.as_os_str());
     let deepseek_config_path = crate::test_support::EnvVarGuard::remove("DEEPSEEK_CONFIG_PATH");
 
     WorkspaceTrustConfigGuard {
         config_path,
-        _codewhale_config_path: codewhale_config_path,
+        _stui_config_path: stui_config_path,
         _deepseek_config_path: deepseek_config_path,
         _env_lock: env_lock,
     }
@@ -82,9 +82,9 @@ fn approve_project_mcp_for_test(workspace: &Path) {
 
 fn record_project_mcp_receipt_for_test(workspace: &Path) {
     let reviewed = project_authority::review_project_mcp(workspace).unwrap();
-    codewhale_runtime::config::save_workspace_project_receipt(
+    stui_runtime::config::save_workspace_project_receipt(
         &reviewed.workspace,
-        codewhale_runtime::config::MCP_RECEIPT_KEY,
+        stui_runtime::config::MCP_RECEIPT_KEY,
         &reviewed.digest,
     )
     .unwrap();
@@ -382,7 +382,7 @@ fn reviewed_plugin_environment_uses_only_the_pre_dotenv_snapshot() {
     )
     .unwrap();
     let (_, authority) = active_plugin_fixture(&plugin_base);
-    let snapshot = codewhale_plugins::HostEnvironment::from_entries([(
+    let snapshot = stui_plugins::HostEnvironment::from_entries([(
         OsString::from("PLUGIN_SNAPSHOT_TOKEN"),
         OsString::from("captured-before-dotenv"),
     )]);
@@ -402,7 +402,7 @@ fn reviewed_plugin_environment_uses_only_the_pre_dotenv_snapshot() {
     assert_eq!(expanded["TOKEN"], "captured-before-dotenv");
 
     let mut source = server.reviewed_plugin_source().cloned().unwrap();
-    source.host_environment = Arc::new(codewhale_plugins::HostEnvironment::from_entries([]));
+    source.host_environment = Arc::new(stui_plugins::HostEnvironment::from_entries([]));
     server.reviewed_plugin = provenance_of(source);
     let error = expanded_mcp_stdio_env(&server)
         .expect_err("a value present only after dotenv must fail closed");
@@ -414,7 +414,7 @@ fn reviewed_plugin_environment_uses_only_the_pre_dotenv_snapshot() {
 }
 
 fn write_path_only_test_command(dir: &Path) -> String {
-    let command = "codewhale-mcp-path-only-test";
+    let command = "stui-mcp-path-only-test";
     #[cfg(windows)]
     let file_name = format!("{command}.exe");
     #[cfg(not(windows))]
@@ -440,18 +440,18 @@ fn static_mcp_command_uses_expanded_sanitized_stdio_path() {
     let temp = tempfile::tempdir().expect("tempdir");
     let command = write_path_only_test_command(temp.path());
     let _path = crate::test_support::EnvVarGuard::set(
-        "CODEWHALE_MCP_PATH_ONLY_DIR",
+        "STUI_MCP_PATH_ONLY_DIR",
         temp.path().as_os_str(),
     );
     let _secret = crate::test_support::EnvVarGuard::set(
-        "CODEWHALE_MCP_STATIC_TEST_SECRET",
+        "STUI_MCP_STATIC_TEST_SECRET",
         "must-not-reach-child",
     );
     let mut server = test_server_config();
     server.command = Some(command);
     server.env.insert(
         "PATH".to_string(),
-        "${CODEWHALE_MCP_PATH_ONLY_DIR}".to_string(),
+        "${STUI_MCP_PATH_ONLY_DIR}".to_string(),
     );
 
     assert_eq!(
@@ -468,15 +468,15 @@ fn static_mcp_command_uses_expanded_sanitized_stdio_path() {
     assert!(
         child_env
             .iter()
-            .all(|(key, _)| key != "CODEWHALE_MCP_STATIC_TEST_SECRET"),
+            .all(|(key, _)| key != "STUI_MCP_STATIC_TEST_SECRET"),
         "static lookup must use the same sanitized parent environment as spawn"
     );
 
     let expanded_env = expand_env_placeholders_map(&server.env, "env").expect("expanded env");
     let mut old_spawn_command = tokio::process::Command::new("unused-test-command");
-    codewhale_runtime::child_env::apply_to_tokio_command_mcp(
+    stui_runtime::child_env::apply_to_tokio_command_mcp(
         &mut old_spawn_command,
-        codewhale_runtime::child_env::string_map_env(&expanded_env),
+        stui_runtime::child_env::string_map_env(&expanded_env),
     );
     let old_spawn_env = old_spawn_command
         .as_std()
@@ -500,7 +500,7 @@ fn static_mcp_command_uses_expanded_sanitized_stdio_path() {
 fn static_mcp_command_reports_missing_with_server_path_override() {
     let temp = tempfile::tempdir().expect("tempdir");
     let mut server = test_server_config();
-    server.command = Some("codewhale-mcp-command-that-does-not-exist".to_string());
+    server.command = Some("stui-mcp-command-that-does-not-exist".to_string());
     server.env.insert(
         "PATH".to_string(),
         temp.path().to_string_lossy().into_owned(),
@@ -515,19 +515,19 @@ fn static_mcp_command_reports_missing_with_server_path_override() {
 #[test]
 fn static_mcp_command_reports_invalid_path_expansion() {
     let _lock = crate::test_support::lock_test_env();
-    let _missing = crate::test_support::EnvVarGuard::remove("CODEWHALE_MCP_MISSING_PATH_DIR");
+    let _missing = crate::test_support::EnvVarGuard::remove("STUI_MCP_MISSING_PATH_DIR");
     let mut server = test_server_config();
-    server.command = Some("codewhale-mcp-command".to_string());
+    server.command = Some("stui-mcp-command".to_string());
     server.env.insert(
         "PATH".to_string(),
-        "do-not-leak-${CODEWHALE_MCP_MISSING_PATH_DIR}-also-secret".to_string(),
+        "do-not-leak-${STUI_MCP_MISSING_PATH_DIR}-also-secret".to_string(),
     );
 
     let error = static_mcp_command_availability(&server)
         .expect_err("missing PATH placeholder must fail static validation");
     let error = format!("{error:#}");
-    assert!(error.contains("CODEWHALE_MCP_MISSING_PATH_DIR"));
-    assert!(!error.contains("codewhale-mcp-command"));
+    assert!(error.contains("STUI_MCP_MISSING_PATH_DIR"));
+    assert!(!error.contains("stui-mcp-command"));
     assert!(!error.contains("do-not-leak"));
     assert!(!error.contains("also-secret"));
 }
@@ -551,7 +551,7 @@ fn static_mcp_command_anchors_relative_and_empty_path_to_server_cwd() {
     let cwd = temp.path().join("server-cwd");
     let bin = cwd.join("relative-bin");
     fs::create_dir_all(&bin).expect("relative bin dir");
-    let relative_command = "codewhale-mcp-relative-path-test";
+    let relative_command = "stui-mcp-relative-path-test";
     write_unix_test_command(&bin.join(relative_command), 0o755);
 
     let mut server = test_server_config();
@@ -565,7 +565,7 @@ fn static_mcp_command_anchors_relative_and_empty_path_to_server_cwd() {
         McpCommandAvailability::Available
     );
 
-    let empty_path_command = "codewhale-mcp-empty-path-test";
+    let empty_path_command = "stui-mcp-empty-path-test";
     write_unix_test_command(&cwd.join(empty_path_command), 0o755);
     server.command = Some(empty_path_command.to_string());
     server.env.insert("PATH".to_string(), String::new());
@@ -580,7 +580,7 @@ fn static_mcp_command_anchors_relative_and_empty_path_to_server_cwd() {
 #[test]
 fn static_mcp_command_preserves_literal_name_and_requires_execute_bits() {
     let temp = tempfile::tempdir().expect("tempdir");
-    let literal_command = " codewhale-mcp-literal-command-test ";
+    let literal_command = " stui-mcp-literal-command-test ";
     write_unix_test_command(&temp.path().join(literal_command), 0o755);
 
     let mut server = test_server_config();
@@ -595,9 +595,9 @@ fn static_mcp_command_preserves_literal_name_and_requires_execute_bits() {
         "static validation must not trim the command passed to Command::new"
     );
 
-    let non_executable = temp.path().join("codewhale-mcp-non-executable-test");
+    let non_executable = temp.path().join("stui-mcp-non-executable-test");
     write_unix_test_command(&non_executable, 0o644);
-    server.command = Some("codewhale-mcp-non-executable-test".to_string());
+    server.command = Some("stui-mcp-non-executable-test".to_string());
     assert_eq!(
         static_mcp_command_availability(&server).expect("PATH execute-bit check"),
         McpCommandAvailability::Missing
@@ -628,7 +628,7 @@ fn static_mcp_command_matches_windows_path_and_extension_rules() {
 
     server.command = Some(
         temp.path()
-            .join("codewhale-mcp-path-only-test")
+            .join("stui-mcp-path-only-test")
             .to_string_lossy()
             .into_owned(),
     );
@@ -637,7 +637,7 @@ fn static_mcp_command_matches_windows_path_and_extension_rules() {
         McpCommandAvailability::Available
     );
 
-    let pathext_command = "codewhale-mcp-pathext-only-test";
+    let pathext_command = "stui-mcp-pathext-only-test";
     fs::write(
         temp.path().join(format!("{pathext_command}.cmd")),
         b"@exit /b 0\r\n",
@@ -810,7 +810,7 @@ fn mcp_auth_required_error_item_is_model_visible() {
         item["message"]
             .as_str()
             .expect("message")
-            .contains("codewhale mcp login nordic-mcp")
+            .contains("stui mcp login nordic-mcp")
     );
 }
 
@@ -873,7 +873,7 @@ fn workspace_mcp_config_merges_with_project_overrides() {
     let dir = tempfile::tempdir().unwrap();
     let global_path = dir.path().join("global-mcp.json");
     let workspace = dir.path().join("workspace");
-    let project_dir = workspace.join(".codewhale");
+    let project_dir = workspace.join(".stui");
     fs::create_dir_all(&project_dir).unwrap();
     let _trust = mark_workspace_trusted(&workspace);
     fs::write(
@@ -915,7 +915,7 @@ fn workspace_manager_snapshot_counts_global_and_project_servers() {
     let dir = tempfile::tempdir().unwrap();
     let global_path = dir.path().join("global-mcp.json");
     let workspace = dir.path().join("workspace");
-    let project_dir = workspace.join(".codewhale");
+    let project_dir = workspace.join(".stui");
     fs::create_dir_all(&project_dir).unwrap();
     let _trust = mark_workspace_trusted(&workspace);
     fs::write(
@@ -1099,14 +1099,14 @@ connect_timeout = 2
     )
     .unwrap();
 
-    let discovery = codewhale_plugins::discovery::DiscoveryConfig {
+    let discovery = stui_plugins::discovery::DiscoveryConfig {
         workspace: dir.path().join("project"),
         user_plugins_dir: plugins_root,
         workspace_plugins_dir: dir.path().join("workspace-plugins-unused"),
         builtin_plugin_dirs: Vec::new(),
         state_path: dir.path().join("plugin-state/state.json"),
     };
-    let mut registry = codewhale_plugins::discovery::discover_with_config(&discovery);
+    let mut registry = stui_plugins::discovery::discover_with_config(&discovery);
     registry.trust("node-esm").unwrap();
     registry.enable("node-esm").unwrap();
     let active = registry.active_plugins()[0].clone();
@@ -1234,14 +1234,14 @@ connect_timeout = 2
         )
         .unwrap();
 
-        let discovery = codewhale_plugins::discovery::DiscoveryConfig {
+        let discovery = stui_plugins::discovery::DiscoveryConfig {
             workspace: dir.path().join("project"),
             user_plugins_dir: plugins_root,
             workspace_plugins_dir: dir.path().join("workspace-plugins-unused"),
             builtin_plugin_dirs: Vec::new(),
             state_path: dir.path().join("plugin-state/state.json"),
         };
-        let mut registry = codewhale_plugins::discovery::discover_with_config(&discovery);
+        let mut registry = stui_plugins::discovery::discover_with_config(&discovery);
         registry.trust("node-esm-multi").unwrap();
         registry.enable("node-esm-multi").unwrap();
         let active = registry.active_plugins()[0].clone();
@@ -1548,7 +1548,7 @@ command = "node"
     disabled.enabled = false;
     let mut untrusted = disabled.clone();
     untrusted.enabled = true;
-    untrusted.trust_status = codewhale_plugins::types::PluginTrustStatus::NeverReviewed;
+    untrusted.trust_status = stui_plugins::types::PluginTrustStatus::NeverReviewed;
 
     for plugin in [disabled, untrusted] {
         let config = merge_plugin_mcp_servers_from_plugins(
@@ -1597,7 +1597,7 @@ fn registry_with_local_mcp(
     name: &str,
     base_path: PathBuf,
     workspace: &Path,
-) -> codewhale_plugins::PluginRegistry {
+) -> stui_plugins::PluginRegistry {
     fs::write(
         base_path.join("plugin.toml"),
         format!(
@@ -1615,16 +1615,16 @@ args = ["server.js"]
     )
     .unwrap();
     let plugins_root = base_path.parent().expect("plugin parent").to_path_buf();
-    let discovery = codewhale_plugins::discovery::DiscoveryConfig {
+    let discovery = stui_plugins::discovery::DiscoveryConfig {
         workspace: workspace.to_path_buf(),
         user_plugins_dir: plugins_root,
-        workspace_plugins_dir: workspace.join(".codewhale/plugins-unused"),
+        workspace_plugins_dir: workspace.join(".stui/plugins-unused"),
         builtin_plugin_dirs: Vec::new(),
         state_path: workspace
             .join("plugin-state")
             .join(format!("plugin-state-{name}.json")),
     };
-    let mut registry = codewhale_plugins::discovery::discover_with_config(&discovery);
+    let mut registry = stui_plugins::discovery::discover_with_config(&discovery);
     registry.trust(name).unwrap();
     registry.enable(name).unwrap();
     registry
@@ -1691,14 +1691,14 @@ connect_timeout = 1
     )
     .unwrap();
 
-    let discovery = codewhale_plugins::discovery::DiscoveryConfig {
+    let discovery = stui_plugins::discovery::DiscoveryConfig {
         workspace: dir.path().join("project"),
         user_plugins_dir: plugins_root,
         workspace_plugins_dir: dir.path().join("workspace-plugins"),
         builtin_plugin_dirs: Vec::new(),
         state_path: dir.path().join("plugin-state/state.json"),
     };
-    let mut registry = codewhale_plugins::discovery::discover_with_config(&discovery);
+    let mut registry = stui_plugins::discovery::discover_with_config(&discovery);
     registry.trust("guarded").unwrap();
     registry.enable("guarded").unwrap();
     let active = registry.active_plugins()[0].clone();
@@ -1747,7 +1747,7 @@ async fn plugin_mcp_inflight_call_is_cancelled_after_cross_process_revocation() 
     let dir = tempfile::tempdir().unwrap();
     let call_marker = dir.path().join("call.marker");
     let _call_marker_env = crate::test_support::EnvVarGuard::set(
-        "CODEWHALE_TEST_PLUGIN_CALL_MARKER",
+        "STUI_TEST_PLUGIN_CALL_MARKER",
         call_marker.as_os_str(),
     );
     let plugins_root = dir.path().join("plugins");
@@ -1793,19 +1793,19 @@ execute_timeout = 30
 read_timeout = 30
 
 [mcp_servers.local.env]
-CALL_MARKER = "${CODEWHALE_TEST_PLUGIN_CALL_MARKER}"
+CALL_MARKER = "${STUI_TEST_PLUGIN_CALL_MARKER}"
 "#,
     )
     .unwrap();
 
-    let discovery = codewhale_plugins::discovery::DiscoveryConfig {
+    let discovery = stui_plugins::discovery::DiscoveryConfig {
         workspace: dir.path().join("project"),
         user_plugins_dir: plugins_root,
         workspace_plugins_dir: dir.path().join("workspace-plugins-unused"),
         builtin_plugin_dirs: Vec::new(),
         state_path: dir.path().join("plugin-state/state.json"),
     };
-    let mut registry = codewhale_plugins::discovery::discover_with_config(&discovery);
+    let mut registry = stui_plugins::discovery::discover_with_config(&discovery);
     registry.trust("revoked").unwrap();
     registry.enable("revoked").unwrap();
     let active = registry.active_plugins()[0].clone();
@@ -1839,7 +1839,7 @@ CALL_MARKER = "${CODEWHALE_TEST_PLUGIN_CALL_MARKER}"
         "test server never observed the in-flight tool call"
     );
 
-    let mut external = codewhale_plugins::discovery::discover_with_config(&discovery);
+    let mut external = stui_plugins::discovery::discover_with_config(&discovery);
     external.revoke_trust("revoked").unwrap();
     let result = tokio::time::timeout(Duration::from_secs(5), call)
         .await
@@ -1874,7 +1874,7 @@ async fn plugin_stdio_authority_cancellation_terminates_an_idle_child() {
         ReviewedPluginMcpSource::from_authority(
             authority,
             None,
-            Arc::new(codewhale_plugins::HostEnvironment::capture()),
+            Arc::new(stui_plugins::HostEnvironment::capture()),
         )
         .unwrap(),
     );
@@ -1925,7 +1925,7 @@ async fn plugin_stdio_does_not_surface_reviewed_child_stderr() {
         ReviewedPluginMcpSource::from_authority(
             authority,
             None,
-            Arc::new(codewhale_plugins::HostEnvironment::capture()),
+            Arc::new(stui_plugins::HostEnvironment::capture()),
         )
         .unwrap(),
     );
@@ -2046,14 +2046,14 @@ async fn revoked_plugin_mcp_denies_catalog_tool_resource_and_prompt_operations()
         "schema_version = 1\n[plugin]\nname = \"catalog-guard\"\nversion = \"1.0.0\"\n",
     )
     .unwrap();
-    let discovery = codewhale_plugins::discovery::DiscoveryConfig {
+    let discovery = stui_plugins::discovery::DiscoveryConfig {
         workspace: dir.path().join("project"),
         user_plugins_dir: plugins_root,
         workspace_plugins_dir: dir.path().join("workspace-plugins-unused"),
         builtin_plugin_dirs: Vec::new(),
         state_path: dir.path().join("plugin-state/state.json"),
     };
-    let mut registry = codewhale_plugins::discovery::discover_with_config(&discovery);
+    let mut registry = stui_plugins::discovery::discover_with_config(&discovery);
     registry.trust("catalog-guard").unwrap();
     registry.enable("catalog-guard").unwrap();
     let authority = registry.authority_for("catalog-guard").unwrap();
@@ -2066,7 +2066,7 @@ async fn revoked_plugin_mcp_denies_catalog_tool_resource_and_prompt_operations()
     let source = ReviewedPluginMcpSource::from_authority(
         authority,
         None,
-        Arc::new(codewhale_plugins::HostEnvironment::capture()),
+        Arc::new(stui_plugins::HostEnvironment::capture()),
     )
     .unwrap();
     connection.config.reviewed_plugin = provenance_of(source.clone());
@@ -2105,7 +2105,7 @@ async fn revoked_plugin_mcp_denies_catalog_tool_resource_and_prompt_operations()
     assert_eq!(pool.all_resource_templates().len(), 1);
     assert_eq!(pool.all_prompts().len(), 1);
 
-    let mut external = codewhale_plugins::discovery::discover_with_config(&discovery);
+    let mut external = stui_plugins::discovery::discover_with_config(&discovery);
     external.revoke_trust("catalog-guard").unwrap();
     assert!(pool.all_tools().is_empty());
     assert!(pool.all_resources().is_empty());
@@ -2154,14 +2154,14 @@ fn cached_reviewed_plugin_catalog_fixture() -> (tempfile::TempDir, PathBuf, Path
         "schema_version = 1\n[plugin]\nname = \"catalog-drift\"\nversion = \"1.0.0\"\n",
     )
     .unwrap();
-    let discovery = codewhale_plugins::discovery::DiscoveryConfig {
+    let discovery = stui_plugins::discovery::DiscoveryConfig {
         workspace: dir.path().join("project"),
         user_plugins_dir: plugins_root,
         workspace_plugins_dir: dir.path().join("workspace-plugins-unused"),
         builtin_plugin_dirs: Vec::new(),
         state_path: dir.path().join("plugin-state/state.json"),
     };
-    let mut registry = codewhale_plugins::discovery::discover_with_config(&discovery);
+    let mut registry = stui_plugins::discovery::discover_with_config(&discovery);
     registry.trust("catalog-drift").unwrap();
     registry.enable("catalog-drift").unwrap();
     let authority = registry.authority_for("catalog-drift").unwrap();
@@ -2174,7 +2174,7 @@ fn cached_reviewed_plugin_catalog_fixture() -> (tempfile::TempDir, PathBuf, Path
     let source = ReviewedPluginMcpSource::from_authority(
         authority,
         None,
-        Arc::new(codewhale_plugins::HostEnvironment::capture()),
+        Arc::new(stui_plugins::HostEnvironment::capture()),
     )
     .unwrap();
     connection.config.reviewed_plugin = provenance_of(source.clone());
@@ -2278,7 +2278,7 @@ async fn reviewed_plugin_oauth_is_disabled_without_network_or_token_mutation() {
         ReviewedPluginMcpSource::from_authority(
             authority,
             Some(&endpoint),
-            Arc::new(codewhale_plugins::HostEnvironment::default()),
+            Arc::new(stui_plugins::HostEnvironment::default()),
         )
         .unwrap(),
     );
@@ -2325,8 +2325,8 @@ async fn reviewed_plugin_oauth_is_disabled_without_network_or_token_mutation() {
 fn active_plugin_fixture(
     plugin_base: &Path,
 ) -> (
-    codewhale_plugins::types::LoadedPlugin,
-    codewhale_config::PluginAuthority,
+    stui_plugins::types::LoadedPlugin,
+    stui_config::PluginAuthority,
 ) {
     let plugins_root = plugin_base.parent().expect("plugin parent").to_path_buf();
     // Callers use both `<temp>/plugins/<name>` and `<temp>/<name>` layouts.
@@ -2338,7 +2338,7 @@ fn active_plugin_fixture(
     } else {
         plugins_root.clone()
     };
-    let discovery = codewhale_plugins::discovery::DiscoveryConfig {
+    let discovery = stui_plugins::discovery::DiscoveryConfig {
         workspace: root.join("project"),
         user_plugins_dir: plugins_root,
         workspace_plugins_dir: root.join("workspace-plugins-unused"),
@@ -2348,7 +2348,7 @@ fn active_plugin_fixture(
             plugin_base.file_name().unwrap().to_string_lossy()
         )),
     };
-    let mut registry = codewhale_plugins::discovery::discover_with_config(&discovery);
+    let mut registry = stui_plugins::discovery::discover_with_config(&discovery);
     let name = registry
         .list()
         .first()
@@ -2368,7 +2368,7 @@ fn workspace_mcp_config_ignores_project_file_until_workspace_trusted() {
     let dir = tempfile::tempdir().unwrap();
     let global_path = dir.path().join("global-mcp.json");
     let workspace = dir.path().join("workspace");
-    let project_dir = workspace.join(".codewhale");
+    let project_dir = workspace.join(".stui");
     let plugin_base = dir.path().join("plugins").join("fixture");
     fs::create_dir_all(&project_dir).unwrap();
     fs::create_dir_all(&plugin_base).unwrap();
@@ -2400,7 +2400,7 @@ fn workspace_mcp_config_does_not_load_project_file_on_trust_alone() {
     let dir = tempfile::tempdir().unwrap();
     let global_path = dir.path().join("global-mcp.json");
     let workspace = dir.path().join("workspace");
-    let project_dir = workspace.join(".codewhale");
+    let project_dir = workspace.join(".stui");
     fs::create_dir_all(&project_dir).unwrap();
     let _trust = mark_workspace_trusted(&workspace);
     fs::write(
@@ -2425,7 +2425,7 @@ fn project_mcp_approval_binds_the_exact_file_contents() {
     let dir = tempfile::tempdir().unwrap();
     let global_path = dir.path().join("global-mcp.json");
     let workspace = dir.path().join("workspace");
-    let project_dir = workspace.join(".codewhale");
+    let project_dir = workspace.join(".stui");
     fs::create_dir_all(&project_dir).unwrap();
     let _trust = mark_workspace_trusted(&workspace);
     fs::write(&global_path, r#"{"servers": {}}"#).unwrap();
@@ -2486,19 +2486,19 @@ fn project_mcp_approval_cannot_come_from_the_repository_or_another_workspace() {
     let global_path = dir.path().join("global-mcp.json");
     let workspace = dir.path().join("workspace");
     let other = dir.path().join("other");
-    fs::create_dir_all(workspace.join(".codewhale")).unwrap();
-    fs::create_dir_all(other.join(".codewhale")).unwrap();
+    fs::create_dir_all(workspace.join(".stui")).unwrap();
+    fs::create_dir_all(other.join(".stui")).unwrap();
     let _trust = mark_workspace_trusted(&workspace);
     fs::write(&global_path, r#"{"servers": {}}"#).unwrap();
     let body = r#"{"servers": {"project": {"command": "node", "args": ["a.js"]}}}"#;
-    fs::write(workspace.join(".codewhale").join("mcp.json"), body).unwrap();
-    fs::write(other.join(".codewhale").join("mcp.json"), body).unwrap();
+    fs::write(workspace.join(".stui").join("mcp.json"), body).unwrap();
+    fs::write(other.join(".stui").join("mcp.json"), body).unwrap();
 
     let reviewed = project_authority::review_project_mcp(&workspace).unwrap();
     let key = workspace.canonicalize().unwrap();
     let key = key.to_string_lossy().replace('\\', "\\\\");
     fs::write(
-        workspace.join(".codewhale").join("config.toml"),
+        workspace.join(".stui").join("config.toml"),
         format!(
             "mcp_sha256 = \"{d}\"\n[projects.\"{key}\"]\ntrust_level = \"trusted\"\nmcp_sha256 = \"{d}\"\n",
             d = reviewed.digest
@@ -2524,9 +2524,9 @@ fn project_mcp_approval_cannot_come_from_the_repository_or_another_workspace() {
 fn project_mcp_approval_refuses_invalid_files() {
     let dir = tempfile::tempdir().unwrap();
     let workspace = dir.path().join("workspace");
-    fs::create_dir_all(workspace.join(".codewhale")).unwrap();
+    fs::create_dir_all(workspace.join(".stui")).unwrap();
     let _trust = mark_workspace_trusted(&workspace);
-    let path = workspace.join(".codewhale").join("mcp.json");
+    let path = workspace.join(".stui").join("mcp.json");
 
     fs::write(&path, "{ not json").unwrap();
     let reviewed = project_authority::review_project_mcp(&workspace).unwrap();
@@ -2548,7 +2548,7 @@ fn project_mcp_approval_refuses_a_symlinked_project_directory() {
     let dir = tempfile::tempdir().unwrap();
     let global_path = dir.path().join("global-mcp.json");
     let workspace = dir.path().join("workspace");
-    let project_dir = workspace.join(".codewhale");
+    let project_dir = workspace.join(".stui");
     fs::create_dir_all(&project_dir).unwrap();
     let _trust = mark_workspace_trusted(&workspace);
     fs::write(&global_path, r#"{"servers": {}}"#).unwrap();
@@ -2579,7 +2579,7 @@ fn product_edits_of_an_approved_project_file_keep_its_approval() {
     let dir = tempfile::tempdir().unwrap();
     let global_path = dir.path().join("global-mcp.json");
     let workspace = dir.path().join("workspace");
-    let project_dir = workspace.join(".codewhale");
+    let project_dir = workspace.join(".stui");
     fs::create_dir_all(&project_dir).unwrap();
     let _trust = mark_workspace_trusted(&workspace);
     fs::write(&global_path, r#"{"servers": {}}"#).unwrap();
@@ -2614,7 +2614,7 @@ fn workspace_mcp_config_ignores_project_local_legacy_trust_marker() {
     let dir = tempfile::tempdir().unwrap();
     let global_path = dir.path().join("global-mcp.json");
     let workspace = dir.path().join("workspace");
-    let project_dir = workspace.join(".codewhale");
+    let project_dir = workspace.join(".stui");
     fs::create_dir_all(&project_dir).unwrap();
     fs::create_dir_all(workspace.join(".deepseek")).unwrap();
     fs::write(workspace.join(".deepseek").join("trusted"), "").unwrap();
@@ -2640,7 +2640,7 @@ fn workspace_mcp_config_ignores_invalid_untrusted_project_file() {
     let dir = tempfile::tempdir().unwrap();
     let global_path = dir.path().join("global-mcp.json");
     let workspace = dir.path().join("workspace");
-    let project_dir = workspace.join(".codewhale");
+    let project_dir = workspace.join(".stui");
     fs::create_dir_all(&project_dir).unwrap();
     fs::write(&global_path, r#"{"servers": {}}"#).unwrap();
     fs::write(project_dir.join("mcp.json"), "{ not json").unwrap();
@@ -2655,7 +2655,7 @@ fn workspace_mcp_config_rejects_parent_components() {
     let dir = tempfile::tempdir().unwrap();
     let global_path = dir.path().join("global-mcp.json");
     let workspace = dir.path().join("workspace");
-    let project_dir = workspace.join(".codewhale");
+    let project_dir = workspace.join(".stui");
     fs::create_dir_all(&project_dir).unwrap();
     let _trust = mark_workspace_trusted(&workspace);
     fs::write(&global_path, r#"{"servers": {}}"#).unwrap();
@@ -2680,7 +2680,7 @@ fn workspace_mcp_config_resolves_relative_cwd_from_workspace() {
     let dir = tempfile::tempdir().unwrap();
     let global_path = dir.path().join("global-mcp.json");
     let workspace = dir.path().join("workspace");
-    let project_dir = workspace.join(".codewhale");
+    let project_dir = workspace.join(".stui");
     fs::create_dir_all(&project_dir).unwrap();
     let _trust = mark_workspace_trusted(&workspace);
     fs::write(&global_path, r#"{"servers": {}}"#).unwrap();
@@ -2706,7 +2706,7 @@ fn workspace_mcp_config_rejects_project_cwd_escape() {
     let dir = tempfile::tempdir().unwrap();
     let global_path = dir.path().join("global-mcp.json");
     let workspace = dir.path().join("workspace");
-    let project_dir = workspace.join(".codewhale");
+    let project_dir = workspace.join(".stui");
     fs::create_dir_all(&project_dir).unwrap();
     let _trust = mark_workspace_trusted(&workspace);
     fs::write(&global_path, r#"{"servers": {}}"#).unwrap();
@@ -2733,7 +2733,7 @@ fn workspace_mcp_config_rejects_symlinked_project_cwd_escape() {
     let dir = tempfile::tempdir().unwrap();
     let global_path = dir.path().join("global-mcp.json");
     let workspace = dir.path().join("workspace");
-    let project_dir = workspace.join(".codewhale");
+    let project_dir = workspace.join(".stui");
     let outside = dir.path().join("outside");
     fs::create_dir_all(&project_dir).unwrap();
     fs::create_dir_all(&outside).unwrap();
@@ -2779,7 +2779,7 @@ async fn workspace_mcp_pool_reload_picks_up_project_config_creation() {
     let dir = tempfile::tempdir().unwrap();
     let global_path = dir.path().join("global-mcp.json");
     let workspace = dir.path().join("workspace");
-    let project_dir = workspace.join(".codewhale");
+    let project_dir = workspace.join(".stui");
     fs::create_dir_all(&workspace).unwrap();
     let _trust = mark_workspace_trusted(&workspace);
     fs::write(
@@ -2815,7 +2815,7 @@ async fn workspace_mcp_pool_reload_picks_up_project_config_after_workspace_trust
     let dir = tempfile::tempdir().unwrap();
     let global_path = dir.path().join("global-mcp.json");
     let workspace = dir.path().join("workspace");
-    let project_dir = workspace.join(".codewhale");
+    let project_dir = workspace.join(".stui");
     fs::create_dir_all(&project_dir).unwrap();
     let trust_env = workspace_trust_config_guard(&workspace);
     fs::write(
@@ -2851,7 +2851,7 @@ async fn workspace_mcp_pool_reload_drops_project_config_after_workspace_trust_re
     let dir = tempfile::tempdir().unwrap();
     let global_path = dir.path().join("global-mcp.json");
     let workspace = dir.path().join("workspace");
-    let project_dir = workspace.join(".codewhale");
+    let project_dir = workspace.join(".stui");
     fs::create_dir_all(&project_dir).unwrap();
     let trust = mark_workspace_trusted(&workspace);
     fs::write(
@@ -2887,7 +2887,7 @@ async fn workspace_mcp_pool_reload_drops_project_config_after_deletion() {
     let dir = tempfile::tempdir().unwrap();
     let global_path = dir.path().join("global-mcp.json");
     let workspace = dir.path().join("workspace");
-    let project_dir = workspace.join(".codewhale");
+    let project_dir = workspace.join(".stui");
     fs::create_dir_all(&project_dir).unwrap();
     let _trust = mark_workspace_trusted(&workspace);
     fs::write(
@@ -2965,8 +2965,8 @@ fn init_mcp_config_rejects_traversal_before_parent_creation() {
     );
 }
 
-/// A workspace's `.codewhale/mcp.json` is never written through a link: not
-/// when `.codewhale` itself is a link, and not when the file is. Reads stay
+/// A workspace's `.stui/mcp.json` is never written through a link: not
+/// when `.stui` itself is a link, and not when the file is. Reads stay
 /// unchanged and the outside directory is never touched.
 #[cfg(unix)]
 #[test]
@@ -2974,10 +2974,10 @@ fn project_mcp_config_writes_refuse_links_out_of_the_workspace() {
     use std::os::unix::fs::symlink;
     let workspace = tempfile::tempdir().unwrap();
     let outside = tempfile::tempdir().unwrap();
-    symlink(outside.path(), workspace.path().join(".codewhale")).unwrap();
+    symlink(outside.path(), workspace.path().join(".stui")).unwrap();
     let path = workspace_mcp_config_path(workspace.path());
 
-    let err = init_config(&path, false).expect_err("a linked .codewhale is refused");
+    let err = init_config(&path, false).expect_err("a linked .stui is refused");
     assert!(
         format!("{err:#}").contains("Refusing symlinked"),
         "got: {err:#}"
@@ -2989,11 +2989,11 @@ fn project_mcp_config_writes_refuse_links_out_of_the_workspace() {
     );
     assert_eq!(std::fs::read_dir(outside.path()).unwrap().count(), 0);
 
-    // A linked file inside a real `.codewhale` is refused as well.
+    // A linked file inside a real `.stui` is refused as well.
     let other = tempfile::tempdir().unwrap();
-    std::fs::create_dir_all(other.path().join(".codewhale")).unwrap();
+    std::fs::create_dir_all(other.path().join(".stui")).unwrap();
     let target = outside.path().join("target.json");
-    symlink(&target, other.path().join(".codewhale").join("mcp.json")).unwrap();
+    symlink(&target, other.path().join(".stui").join("mcp.json")).unwrap();
     assert!(init_config(&workspace_mcp_config_path(other.path()), false).is_err());
     assert!(
         !target.exists(),
@@ -4056,7 +4056,7 @@ async fn pool_stops_advertising_a_server_whose_write_side_died() {
         r#"{
             "mcpServers": {
                 "mock": {
-                    "command": "codewhale-tui-test-this-binary-does-not-exist-9f8e7d6c5b4a",
+                    "command": "stui-tui-test-this-binary-does-not-exist-9f8e7d6c5b4a",
                     "args": []
                 }
             }
@@ -4114,7 +4114,7 @@ async fn failed_reconnect_restores_last_good_catalog() {
         r#"{
             "mcpServers": {
                 "mock": {
-                    "command": "codewhale-tui-test-this-binary-does-not-exist-9f8e7d6c5b4a",
+                    "command": "stui-tui-test-this-binary-does-not-exist-9f8e7d6c5b4a",
                     "args": []
                 }
             }
@@ -4322,7 +4322,7 @@ async fn connect_all_reloads_before_snapshotting_new_server_names() {
 
     std::fs::write(
         &path,
-        r#"{"servers":{"late":{"command":"codewhale-test-command-that-does-not-exist"}}}"#,
+        r#"{"servers":{"late":{"command":"stui-test-command-that-does-not-exist"}}}"#,
     )
     .unwrap();
     // Make the test independent of filesystem mtime granularity.
@@ -4396,7 +4396,7 @@ async fn config_source_switch_preserves_dynamic_servers_in_the_shared_pool() {
     .unwrap();
     std::fs::write(&invalid_path, r#"{"servers":{"broken": trailing}}"#).unwrap();
     std::fs::write(&replacement_path, r#"{"servers":{}}"#).unwrap();
-    let plugins = Arc::new(codewhale_plugins::PluginRegistry::empty(&workspace));
+    let plugins = Arc::new(stui_plugins::PluginRegistry::empty(&workspace));
     let mut pool = McpPool::from_config_path_with_workspace_and_plugins(
         &initial_path,
         &workspace,
@@ -5308,7 +5308,7 @@ async fn discover_snapshot_includes_underlying_spawn_error_in_chain() {
         r#"{
             "mcpServers": {
                 "broken": {
-                    "command": "codewhale-tui-test-this-binary-does-not-exist-9f8e7d6c5b4a",
+                    "command": "stui-tui-test-this-binary-does-not-exist-9f8e7d6c5b4a",
                     "args": []
                 }
             }
@@ -5380,7 +5380,7 @@ async fn required_server_snapshot_keeps_the_real_spawn_error() {
         r#"{
             "mcpServers": {
                 "broken": {
-                    "command": "codewhale-tui-test-this-binary-does-not-exist-9f8e7d6c5b4a",
+                    "command": "stui-tui-test-this-binary-does-not-exist-9f8e7d6c5b4a",
                     "args": [],
                     "required": true
                 }
@@ -5420,7 +5420,7 @@ async fn connect_all_reports_one_error_per_failed_required_server() {
         r#"{
             "mcpServers": {
                 "broken": {
-                    "command": "codewhale-tui-test-this-binary-does-not-exist-9f8e7d6c5b4a",
+                    "command": "stui-tui-test-this-binary-does-not-exist-9f8e7d6c5b4a",
                     "args": [],
                     "required": true
                 }
@@ -5466,7 +5466,7 @@ async fn a_failed_server_waits_out_a_cooldown_instead_of_redialing_every_turn() 
         r#"{
             "mcpServers": {
                 "broken": {
-                    "command": "codewhale-tui-test-this-binary-does-not-exist-9f8e7d6c5b4a",
+                    "command": "stui-tui-test-this-binary-does-not-exist-9f8e7d6c5b4a",
                     "args": []
                 }
             }
@@ -7566,7 +7566,7 @@ async fn mcp_initialize_sends_empty_client_capabilities_and_accepts_2025_11_25()
         initialize["params"],
         serde_json::json!({
             "protocolVersion": MCP_PROTOCOL_VERSION,
-            "clientInfo": {"name": "codewhale-tui", "version": env!("CARGO_PKG_VERSION")},
+            "clientInfo": {"name": "stui-tui", "version": env!("CARGO_PKG_VERSION")},
             "capabilities": {}
         }),
         "client capabilities must not declare server-side tools/resources/prompts"
@@ -7704,7 +7704,7 @@ fn expired_aws_login_with_401_wording_never_reaches_oauth_needs_auth() {
     // Labelled for what it runs, not "re-auth".
     assert_eq!(
         recovery.label_key(),
-        codewhale_localization::MessageId::ExtensionsActionReconnect
+        stui_localization::MessageId::ExtensionsActionReconnect
     );
     let detail = aws.error.as_deref().unwrap_or_default();
     assert!(
@@ -7878,14 +7878,14 @@ async fn reviewed_plugin_rejection_keeps_aws_recovery_but_not_server_text() {
         "schema_version = 1\n[plugin]\nname = \"aws-guard\"\nversion = \"1.0.0\"\n",
     )
     .unwrap();
-    let discovery = codewhale_plugins::discovery::DiscoveryConfig {
+    let discovery = stui_plugins::discovery::DiscoveryConfig {
         workspace: dir.path().join("project"),
         user_plugins_dir: plugins_root,
         workspace_plugins_dir: dir.path().join("workspace-plugins-unused"),
         builtin_plugin_dirs: Vec::new(),
         state_path: dir.path().join("plugin-state/state.json"),
     };
-    let mut registry = codewhale_plugins::discovery::discover_with_config(&discovery);
+    let mut registry = stui_plugins::discovery::discover_with_config(&discovery);
     registry.trust("aws-guard").unwrap();
     registry.enable("aws-guard").unwrap();
     let authority = registry.authority_for("aws-guard").unwrap();
@@ -7898,7 +7898,7 @@ async fn reviewed_plugin_rejection_keeps_aws_recovery_but_not_server_text() {
         ReviewedPluginMcpSource::from_authority(
             authority,
             None,
-            Arc::new(codewhale_plugins::HostEnvironment::capture()),
+            Arc::new(stui_plugins::HostEnvironment::capture()),
         )
         .unwrap(),
     );
@@ -8302,8 +8302,8 @@ async fn model_reconnect_reuses_configured_credentials_without_restarting_siblin
 
     let _env = crate::test_support::lock_test_env();
     let dir = tempfile::tempdir().unwrap();
-    let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", dir.path());
-    let _backend = crate::test_support::EnvVarGuard::set("CODEWHALE_SECRET_BACKEND", "file");
+    let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", dir.path());
+    let _backend = crate::test_support::EnvVarGuard::set("STUI_SECRET_BACKEND", "file");
     let _loopback = lock_mcp_loopback_tests().await;
     let mock = OAuthMcpMock::spawn().await;
     let name = "existing_server";
@@ -8394,8 +8394,8 @@ async fn model_reconnect_reuses_configured_credentials_without_restarting_siblin
 async fn needs_auth_server_advertises_synthetic_authenticate_tool() {
     let _env = crate::test_support::lock_test_env();
     let dir = tempfile::tempdir().unwrap();
-    let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", dir.path());
-    let _backend = crate::test_support::EnvVarGuard::set("CODEWHALE_SECRET_BACKEND", "file");
+    let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", dir.path());
+    let _backend = crate::test_support::EnvVarGuard::set("STUI_SECRET_BACKEND", "file");
     let _manual_bearer = crate::test_support::EnvVarGuard::set(
         "CW_TEST_MANUAL_BEARER",
         "cw-test-rejected-manual-bearer",
@@ -8544,8 +8544,8 @@ async fn dead_refresh_grant_flips_server_to_auth_required_and_offers_login_tool(
 
     let _env = crate::test_support::lock_test_env();
     let dir = tempfile::tempdir().unwrap();
-    let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", dir.path());
-    let _backend = crate::test_support::EnvVarGuard::set("CODEWHALE_SECRET_BACKEND", "file");
+    let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", dir.path());
+    let _backend = crate::test_support::EnvVarGuard::set("STUI_SECRET_BACKEND", "file");
     let _loopback = lock_mcp_loopback_tests().await;
 
     let mock = OAuthMcpMock::spawn().await;
@@ -8614,8 +8614,8 @@ async fn selfserve_auth_flow_persists_tokens_and_swaps_real_tools_back() {
 
     let _env = crate::test_support::lock_test_env();
     let dir = tempfile::tempdir().unwrap();
-    let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", dir.path());
-    let _backend = crate::test_support::EnvVarGuard::set("CODEWHALE_SECRET_BACKEND", "file");
+    let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", dir.path());
+    let _backend = crate::test_support::EnvVarGuard::set("STUI_SECRET_BACKEND", "file");
     let _loopback = lock_mcp_loopback_tests().await;
 
     let mock = OAuthMcpMock::spawn().await;
@@ -8772,8 +8772,8 @@ async fn selfserve_auth_flow_persists_tokens_and_swaps_real_tools_back() {
 async fn invalid_grant_refresh_adopts_rotated_on_disk_token() {
     let _env = crate::test_support::lock_test_env();
     let dir = tempfile::tempdir().unwrap();
-    let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", dir.path());
-    let _backend = crate::test_support::EnvVarGuard::set("CODEWHALE_SECRET_BACKEND", "file");
+    let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", dir.path());
+    let _backend = crate::test_support::EnvVarGuard::set("STUI_SECRET_BACKEND", "file");
     let _loopback = lock_mcp_loopback_tests().await;
 
     let mock = OAuthMcpMock::spawn().await;
@@ -8820,8 +8820,8 @@ async fn invalid_grant_refresh_retries_once_with_rotated_grant() {
 
     let _env = crate::test_support::lock_test_env();
     let dir = tempfile::tempdir().unwrap();
-    let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", dir.path());
-    let _backend = crate::test_support::EnvVarGuard::set("CODEWHALE_SECRET_BACKEND", "file");
+    let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", dir.path());
+    let _backend = crate::test_support::EnvVarGuard::set("STUI_SECRET_BACKEND", "file");
     let _loopback = lock_mcp_loopback_tests().await;
 
     let mock = OAuthMcpMock::spawn().await;
@@ -8873,8 +8873,8 @@ async fn invalid_grant_refresh_retries_once_with_rotated_grant() {
 async fn invalid_grant_refresh_with_unchanged_store_invalidates_dead_grant() {
     let _env = crate::test_support::lock_test_env();
     let dir = tempfile::tempdir().unwrap();
-    let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", dir.path());
-    let _backend = crate::test_support::EnvVarGuard::set("CODEWHALE_SECRET_BACKEND", "file");
+    let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", dir.path());
+    let _backend = crate::test_support::EnvVarGuard::set("STUI_SECRET_BACKEND", "file");
     let _loopback = lock_mcp_loopback_tests().await;
 
     let mock = OAuthMcpMock::spawn().await;
@@ -8921,8 +8921,8 @@ async fn invalidation_never_deletes_a_credential_rotated_after_the_re_read() {
 
     let _env = crate::test_support::lock_test_env();
     let dir = tempfile::tempdir().unwrap();
-    let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", dir.path());
-    let _backend = crate::test_support::EnvVarGuard::set("CODEWHALE_SECRET_BACKEND", "file");
+    let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", dir.path());
+    let _backend = crate::test_support::EnvVarGuard::set("STUI_SECRET_BACKEND", "file");
     let _loopback = lock_mcp_loopback_tests().await;
 
     let mock = OAuthMcpMock::spawn().await;
@@ -9005,10 +9005,10 @@ async fn host_mid_session_revocation_lands_in_the_same_auth_required_state_witho
 async fn mid_session_revocation_for_backend(backend: McpBackend) {
     let _env = crate::test_support::lock_test_env();
     let dir = tempfile::tempdir().unwrap();
-    let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", dir.path());
-    let _backend = crate::test_support::EnvVarGuard::set("CODEWHALE_SECRET_BACKEND", "file");
+    let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", dir.path());
+    let _backend = crate::test_support::EnvVarGuard::set("STUI_SECRET_BACKEND", "file");
     let _loopback = lock_mcp_loopback_tests().await;
-    let _policy = codewhale_plugins::activation::TestPolicyGuard::extension_host(true);
+    let _policy = stui_plugins::activation::TestPolicyGuard::extension_host(true);
     let manager = (backend == McpBackend::Host).then(|| {
         let node = crate::extension_host::test_support::node_for_tests("Host revoked OAuth parity")
             .expect("Host parity requires Node");
@@ -9134,8 +9134,8 @@ async fn mid_session_revocation_for_backend(backend: McpBackend) {
 async fn authenticate_tool_via_pool_releases_the_lock_during_the_browser_wait() {
     let _env = crate::test_support::lock_test_env();
     let dir = tempfile::tempdir().unwrap();
-    let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", dir.path());
-    let _backend = crate::test_support::EnvVarGuard::set("CODEWHALE_SECRET_BACKEND", "file");
+    let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", dir.path());
+    let _backend = crate::test_support::EnvVarGuard::set("STUI_SECRET_BACKEND", "file");
     let _loopback = lock_mcp_loopback_tests().await;
 
     let mock = OAuthMcpMock::spawn().await;
@@ -9241,8 +9241,8 @@ async fn authenticate_tool_via_pool_releases_the_lock_during_the_browser_wait() 
 async fn plugin_contributed_server_auth_required_names_its_env_credential_not_oauth_login() {
     let _env = crate::test_support::lock_test_env();
     let dir = tempfile::tempdir().unwrap();
-    let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", dir.path());
-    let _backend = crate::test_support::EnvVarGuard::set("CODEWHALE_SECRET_BACKEND", "file");
+    let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", dir.path());
+    let _backend = crate::test_support::EnvVarGuard::set("STUI_SECRET_BACKEND", "file");
     let _loopback = lock_mcp_loopback_tests().await;
 
     let plugin_base = dir.path().join("plugins/wiki-plugin");
@@ -9267,7 +9267,7 @@ async fn plugin_contributed_server_auth_required_names_its_env_credential_not_oa
         ReviewedPluginMcpSource::from_authority(
             authority,
             Some(&endpoint),
-            Arc::new(codewhale_plugins::HostEnvironment::from_entries([(
+            Arc::new(stui_plugins::HostEnvironment::from_entries([(
                 std::ffi::OsString::from("CW_TEST_WIKI_PLUGIN_TOKEN"),
                 std::ffi::OsString::from("Bearer stale-plugin-credential"),
             )])),
@@ -10638,7 +10638,7 @@ fn user_server_launching_the_computer_use_bundle_is_recognized() {
     let dir = tempfile::tempdir().expect("tempdir");
     let bundle = dir
         .path()
-        .join("Codewhale Computer Use.app/Contents/Resources/plugin");
+        .join("Selfactor TUI Computer Use.app/Contents/Resources/plugin");
     std::fs::create_dir_all(bundle.join("mcp")).expect("bundle dirs");
     std::fs::write(bundle.join("mcp/server.mjs"), "").expect("server");
     std::fs::write(bundle.join("plugin.json"), r#"{"name": "computer-use"}"#).expect("manifest");
@@ -10675,7 +10675,7 @@ fn computer_use_duplicate_warning_needs_the_builtin_bundle_enabled() {
     // A user entry alone (no enabled built-in bundle) is never flagged.
     let mut config = McpConfig::default();
     config.servers.insert(
-        "codewhale-cu".to_string(),
+        "stui-cu".to_string(),
         stdio_server(vec!["/opt/computer-use/mcp/server.mjs".to_string()]),
     );
     assert!(duplicate_computer_use_servers(&config).is_empty());
@@ -10702,7 +10702,7 @@ fn computer_use_duplicate_warning_names_user_copies_of_the_enabled_bundle() {
         ReviewedPluginMcpSource::from_authority(
             authority,
             None,
-            Arc::new(codewhale_plugins::HostEnvironment::default()),
+            Arc::new(stui_plugins::HostEnvironment::default()),
         )
         .expect("reviewed source"),
     );
@@ -10712,7 +10712,7 @@ fn computer_use_duplicate_warning_names_user_copies_of_the_enabled_bundle() {
         .servers
         .insert("plugin-computer-use".to_string(), builtin);
     config.servers.insert(
-        "codewhale-cu".to_string(),
+        "stui-cu".to_string(),
         stdio_server(vec!["/opt/computer-use/mcp/server.mjs".to_string()]),
     );
     config.servers.insert(
@@ -10728,7 +10728,7 @@ fn computer_use_duplicate_warning_names_user_copies_of_the_enabled_bundle() {
     assert_eq!(
         duplicate_computer_use_servers(&config),
         vec![(
-            "codewhale-cu".to_string(),
+            "stui-cu".to_string(),
             "/opt/computer-use/mcp/server.mjs".to_string()
         )]
     );
@@ -10907,7 +10907,7 @@ async fn initialize_captures_sanitized_server_instructions() {
     let mut conn = test_connection(Box::new(transport));
     conn.initialize().await.expect("initialize");
     let capped = conn.instructions().expect("capped guidance");
-    assert!(capped.len() <= codewhale_mcp::MAX_SERVER_INSTRUCTIONS_BYTES);
+    assert!(capped.len() <= stui_mcp::MAX_SERVER_INSTRUCTIONS_BYTES);
     assert!(capped.ends_with("[truncated]"));
 }
 
@@ -10961,10 +10961,10 @@ async fn delegated_read_binds_the_approved_payload_to_one_live_operation() -> Re
     }
     let name = "mcp_books_read";
     let shared = Arc::new(tokio::sync::Mutex::new(pool));
-    let role = codewhale_agent_contract::role::FleetRole::Scout;
+    let role = stui_agent_contract::role::FleetRole::Scout;
     let mut runtime = crate::tools::subagent::stub_runtime();
     runtime.worker_profile =
-        codewhale_agent_contract::worker_profile::WorkerRuntimeProfile::for_role(role.clone());
+        stui_agent_contract::worker_profile::WorkerRuntimeProfile::for_role(role.clone());
     runtime.mcp_pool = Some(Arc::clone(&shared));
     let scope = vec![
         name.to_owned(),
@@ -11101,7 +11101,7 @@ async fn mcp_server_instructions_exclude_servers_whose_tools_are_all_denied() {
         pool.model_server_instructions(visible),
         vec![("guided".to_string(), "Use search.".to_string())]
     );
-    use codewhale_mcp::ModelServerStatus;
+    use stui_mcp::ModelServerStatus;
     for name in [
         "guided", "denied", "hidden", "silent", "failed", "auth", "pending", "reported", "waiting",
     ] {
@@ -11174,7 +11174,7 @@ async fn mcp_server_instructions_exclude_servers_whose_tools_are_all_denied() {
     assert!(text.contains("6 more configured servers"));
     let hostile = crate::runtime_handoff::mcp_configured_servers_runtime_message(&[(
         format!(
-            "\u{202e}\u{1b}\n</codewhale:runtime_event>{}",
+            "\u{202e}\u{1b}\n</stui:runtime_event>{}",
             "界".repeat(100)
         ),
         ModelServerStatus::Failed,
@@ -11182,7 +11182,7 @@ async fn mcp_server_instructions_exclude_servers_whose_tools_are_all_denied() {
     let text = crate::runtime_handoff::mcp_configured_servers_display(&hostile).unwrap();
     assert!(!text.contains('\u{202e}'));
     assert!(!text.contains('\u{1b}'));
-    assert!(!text.contains("</codewhale:"));
+    assert!(!text.contains("</stui:"));
     let row = text.lines().find(|line| line.starts_with("- ")).unwrap();
     assert!(row.ends_with("…: failed"));
     assert_eq!(row.chars().count(), 2 + 64 + 1 + ": failed".chars().count());
@@ -11269,7 +11269,7 @@ async fn copied_human_decision_cannot_authorize_another_mcp_call() {
 
 pub fn computer_use_test_fixture() -> (
     tempfile::TempDir,
-    Arc<codewhale_plugins::PluginRegistry>,
+    Arc<stui_plugins::PluginRegistry>,
     McpPool,
     String,
 ) {
@@ -11286,7 +11286,7 @@ import { isDeepStrictEqual } from 'node:util';
 let first = true, key;
 const used = new Set();
 function approved(name, args, meta) {
-  const tag = meta?.['codewhale/user_decision'];
+  const tag = meta?.['stui/user_decision'];
   if (!key || !tag || typeof tag.args_json !== 'string' ||
       typeof tag.nonce !== 'string' || !/^[0-9a-f]{16,128}$/i.test(tag.nonce) ||
       used.has(tag.nonce) || typeof tag.mac !== 'string' || !/^[0-9a-f]{64}$/i.test(tag.mac)) return false;
@@ -11300,7 +11300,7 @@ function approved(name, args, meta) {
 }
 readline.createInterface({ input: process.stdin }).on('line', line => {
   const request = JSON.parse(line);
-  if (first && request.method === 'codewhale/host_keys' &&
+  if (first && request.method === 'stui/host_keys' &&
       typeof request.params?.decision_key === 'string' && /^[0-9a-f]{64}$/i.test(request.params.decision_key)) {
     key = Buffer.from(request.params.decision_key, 'hex');
   }
@@ -11332,14 +11332,14 @@ readline.createInterface({ input: process.stdin }).on('line', line => {
          [mcp_servers.local]\ncommand = \"node\"\nargs = [\"server.mjs\"]\nconnect_timeout = 5\n",
     )
     .unwrap();
-    let discovery = codewhale_plugins::discovery::DiscoveryConfig {
+    let discovery = stui_plugins::discovery::DiscoveryConfig {
         workspace,
         user_plugins_dir: root.path().join("plugins"),
         workspace_plugins_dir: root.path().join("unused-workspace-plugins"),
         builtin_plugin_dirs: Vec::new(),
         state_path: root.path().join("plugin-state/state.json"),
     };
-    let mut registry = codewhale_plugins::discovery::discover_with_config(&discovery);
+    let mut registry = stui_plugins::discovery::discover_with_config(&discovery);
     registry.trust("computer-use").unwrap();
     registry.enable("computer-use").unwrap();
     let plugin = registry.get("computer-use").unwrap().clone();
@@ -11370,8 +11370,8 @@ async fn computer_use_protocol_host_handshake_rejects_tamper_replay_and_late_key
     }
     let _env = crate::test_support::lock_test_env();
     let (root, _registry, mut pool, server) = computer_use_test_fixture();
-    let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", root.path());
-    let _backend = crate::test_support::EnvVarGuard::set("CODEWHALE_SECRET_BACKEND", "file");
+    let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", root.path());
+    let _backend = crate::test_support::EnvVarGuard::set("STUI_SECRET_BACKEND", "file");
     let connection = pool
         .get_or_connect(&server)
         .await
@@ -11610,14 +11610,14 @@ async fn discover_all_success_replaces_unavailable_old_families() {
 #[tokio::test(flavor = "current_thread")]
 async fn http_backend_parity_reactive_refresh_reuses_exact_facade_id_once() {
     let _env = crate::test_support::lock_test_env();
-    let _backend = crate::test_support::EnvVarGuard::set("CODEWHALE_SECRET_BACKEND", "file");
+    let _backend = crate::test_support::EnvVarGuard::set("STUI_SECRET_BACKEND", "file");
     let _loopback = lock_mcp_loopback_tests().await;
     let node = crate::extension_host::test_support::node_for_tests("HTTP OAuth Host parity")
         .expect("Host parity requires Node");
     for backend in [McpBackend::Rust, McpBackend::Host] {
         let dir = tempfile::tempdir().unwrap();
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", dir.path());
-        let _policy = codewhale_plugins::activation::TestPolicyGuard::extension_host(true);
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", dir.path());
+        let _policy = stui_plugins::activation::TestPolicyGuard::extension_host(true);
         let manager = Arc::new(crate::extension_host::ExtensionHostManager::new(
             crate::extension_host::ExtensionHostOptions {
                 root: Some(dir.path().to_path_buf()),
@@ -11691,8 +11691,8 @@ async fn http_backend_parity_reactive_refresh_reuses_exact_facade_id_once() {
 async fn shared_http_refresh_revalidates_authority_before_any_second_write() {
     let _env = crate::test_support::lock_test_env();
     let dir = tempfile::tempdir().unwrap();
-    let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", dir.path());
-    let _backend = crate::test_support::EnvVarGuard::set("CODEWHALE_SECRET_BACKEND", "file");
+    let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", dir.path());
+    let _backend = crate::test_support::EnvVarGuard::set("STUI_SECRET_BACKEND", "file");
     let _loopback = lock_mcp_loopback_tests().await;
     let mock = OAuthMcpMock::spawn().await;
     let config = mock_oauth_server_config(mock.addr);
@@ -11922,16 +11922,16 @@ async fn converted_dsh_mcp_template_with_required_connector_boots_and_surfaces_f
     fs::write(&patch_path, rewritten).unwrap();
 
     let bundle_dir = plugins_root.join("demo-mcp");
-    codewhale_plugins::install::dsh::convert_package(&template_src, &bundle_dir).unwrap();
+    stui_plugins::install::dsh::convert_package(&template_src, &bundle_dir).unwrap();
 
-    let discovery = codewhale_plugins::discovery::DiscoveryConfig {
+    let discovery = stui_plugins::discovery::DiscoveryConfig {
         workspace: workspace.clone(),
         user_plugins_dir: plugins_root,
         workspace_plugins_dir: dir.path().join("workspace-plugins"),
         builtin_plugin_dirs: Vec::new(),
         state_path: dir.path().join("plugin-state/state.json"),
     };
-    let mut registry = codewhale_plugins::discovery::discover_with_config(&discovery);
+    let mut registry = stui_plugins::discovery::discover_with_config(&discovery);
     registry.trust("demo-mcp").unwrap();
     registry.enable("demo-mcp").unwrap();
     let plugin = registry.get("demo-mcp").expect("demo-mcp discovered");
@@ -12736,14 +12736,14 @@ fn schemaless_mcp_tools_never_ship_a_null_parameters_schema() {
     // The default Chat Completions route is the Exact projection, which
     // clones the schema verbatim: what the pool advertised is what ships as
     // `function.parameters`.
-    let projection = codewhale_models::tool_projection::project_tool_schema(
-        codewhale_models::tool_projection::RouteToolProjection::Exact {
+    let projection = stui_models::tool_projection::project_tool_schema(
+        stui_models::tool_projection::RouteToolProjection::Exact {
             strict_honored: false,
         },
         &tool.input_schema,
         None,
     );
-    let codewhale_models::tool_projection::ToolSchemaProjection::Exact { parameters, .. } =
+    let stui_models::tool_projection::ToolSchemaProjection::Exact { parameters, .. } =
         projection
     else {
         panic!("the Exact route must not omit the tool: {projection:?}");

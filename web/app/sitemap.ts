@@ -7,7 +7,7 @@ import { REDIRECTED_ROUTES } from "@/lib/route-redirects";
 const PATHS = ["", "/app", "/computer-use", "/docs", "/faq", "/changelog", "/contribute", "/ratatui", "/legal/terms", "/legal/privacy"];
 
 function buildTime(): Date {
-  const committed = Date.parse(process.env.NEXT_PUBLIC_CODEWHALE_SOURCE_COMMITTED_AT ?? "");
+  const committed = Date.parse(process.env.NEXT_PUBLIC_STUI_SOURCE_COMMITTED_AT ?? "");
   return new Date(Number.isFinite(committed) ? committed : Date.now());
 }
 

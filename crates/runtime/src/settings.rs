@@ -1,6 +1,6 @@
 //! Settings system - Persistent user preferences
 //!
-//! Settings are stored at ~/.codewhale/settings.toml, with legacy fallbacks.
+//! Settings are stored at ~/.stui/settings.toml, with legacy fallbacks.
 //!
 //! There is one persisted settings store. The historical `tui.toml` second
 //! store is folded into it on load and moved aside with a receipt — see
@@ -11,15 +11,15 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
-use codewhale_config::resolve::Layer;
-use codewhale_localization::normalize_configured_locale;
-use codewhale_palette::{normalize_hex_rgb_color, normalize_theme_setting};
+use stui_config::resolve::Layer;
+use stui_localization::normalize_configured_locale;
+use stui_palette::{normalize_hex_rgb_color, normalize_theme_setting};
 
 const SETTINGS_FILE_NAME: &str = "settings.toml";
 static LAUNCH_CONFIG: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 
 /// Fresh terminal installs and explicit theme resets share one default.
-use codewhale_config::settings_schema::DEFAULT_TUI_THEME;
+use stui_config::settings_schema::DEFAULT_TUI_THEME;
 
 /// Smallest Top work surface that can show its divider plus the compact
 /// goal / to-do / Agent projection without turning the rail into invisible
@@ -106,8 +106,8 @@ impl TuiPrefsMigration {
     /// One localized line per outcome, in the order a reader needs them:
     /// what moved, what did not, and what was parked.
     #[must_use]
-    pub fn lines(&self, locale: codewhale_localization::Locale) -> Vec<String> {
-        use codewhale_localization::{MessageId, tr};
+    pub fn lines(&self, locale: stui_localization::Locale) -> Vec<String> {
+        use stui_localization::{MessageId, tr};
 
         let backup = self
             .backup
@@ -475,7 +475,7 @@ pub struct Settings {
     pub pinned_models: Vec<PinnedModel>,
     /// Header status indicator next to the effort chip. Cycles through a
     /// per-turn animation keyed off `App::turn_started_at`:
-    /// - `"cw"` (default): static typographic Codewhale mark.
+    /// - `"cw"` (default): static typographic Selfactor TUI mark.
     /// - `"whale"`: historical `🐳 → 🐋` 12-frame sequence
     ///   originally shipped in v0.3.5, removed in v0.8.x's "smoother TUI
     ///   streaming" pass, restored in v0.8.30. Idle frame is a steady `🐳`.
@@ -870,7 +870,7 @@ enum ObservedOverride<'a> {
 impl Settings {
     /// Get the canonical settings file path.
     ///
-    /// New writes should target `~/.codewhale/settings.toml`. Legacy
+    /// New writes should target `~/.stui/settings.toml`. Legacy
     /// DeepSeek-branded paths remain readable as fallbacks during load, but we
     /// no longer surface them as the primary path in `/config`.
     pub fn path() -> Result<PathBuf> {
@@ -886,10 +886,10 @@ impl Settings {
     }
 
     pub fn select_launch_config(path: &Path) -> Result<()> {
-        let path = codewhale_config::resolve_config_path(Some(path.to_owned()))?;
+        let path = stui_config::resolve_config_path(Some(path.to_owned()))?;
         let (primary, _, _) = settings_path_candidates_for_config(&path);
         if let Some(primary) = primary {
-            codewhale_config::resolve_config_path(Some(primary))?;
+            stui_config::resolve_config_path(Some(primary))?;
         }
         anyhow::ensure!(
             LAUNCH_CONFIG.get_or_init(|| path.clone()) == &path,
@@ -909,7 +909,7 @@ impl Settings {
     ///
     /// This preserves the same candidate precedence, parser normalization, and
     /// environment overlays as [`Settings::load`]. Unlike an interactive
-    /// startup, diagnostics must not create `~/.codewhale/settings.toml` just
+    /// startup, diagnostics must not create `~/.stui/settings.toml` just
     /// because they inspected a legacy `~/.deepseek/settings.toml` file.
     pub fn load_read_only() -> Result<Self> {
         let mut settings = Self::load_persisted_read_only()?;
@@ -1040,10 +1040,10 @@ impl Settings {
             let mut s: Settings = match toml::from_str(&content) {
                 Ok(s) => s,
                 Err(e) => {
-                    let path = codewhale_config::quote_os_path(&read_path);
+                    let path = stui_config::quote_os_path(&read_path);
                     let location = e.span().map_or_else(
                         || "position unknown".to_owned(),
-                        |span| codewhale_config::masked_toml_location(&content, span.start),
+                        |span| stui_config::masked_toml_location(&content, span.start),
                     );
                     let diagnostic = format!("{path}: invalid settings at {location}");
                     tracing::warn!("{diagnostic} (using defaults)");
@@ -1156,8 +1156,8 @@ impl Settings {
             s.theme = normalize_settings_theme(&s.theme);
             s.default_model = s.default_model.as_deref().and_then(|value| {
                 let trimmed = value.trim();
-                codewhale_config::route::resolve_model(
-                    codewhale_config::ProviderKind::Deepseek,
+                stui_config::route::resolve_model(
+                    stui_config::ProviderKind::Deepseek,
                     trimmed,
                     None,
                 )
@@ -1520,7 +1520,7 @@ impl Settings {
     /// never share an object — a background startup-default drain and a
     /// synchronous Shift+Tab permission write, the concrete pair that lost
     /// `default_mode` / `permission_posture` against each other — and a
-    /// cross-process file lock, which covers a second Codewhale process on the
+    /// cross-process file lock, which covers a second Selfactor TUI process on the
     /// same home directory.
     ///
     /// The closure must not call `transact`, [`with_settings_transaction`],
@@ -1594,7 +1594,7 @@ impl Settings {
         let mut serialized =
             toml::to_string_pretty(self).context("Failed to serialize settings")?;
         let inherited_default_mode = self.default_mode
-            == codewhale_config::AppMode::Agent.as_setting()
+            == stui_config::AppMode::Agent.as_setting()
             && self.provenance("default_mode") == Layer::Default;
         if !self.auto_compact_explicit || inherited_default_mode {
             let mut document = serialized
@@ -1612,7 +1612,7 @@ impl Settings {
         let body = if path.exists() {
             let raw = std::fs::read_to_string(path)
                 .with_context(|| format!("Failed to read settings at {}", path.display()))?;
-            codewhale_config::merge_and_preserve_comments(&serialized, &raw).unwrap_or_else(|e| {
+            stui_config::merge_and_preserve_comments(&serialized, &raw).unwrap_or_else(|e| {
                 tracing::warn!("failed to merge settings comments, saving without them: {e:#}");
                 serialized
             })
@@ -1753,33 +1753,33 @@ impl Settings {
                 settings.set(key, input)?;
                 let values = toml::to_string(&settings)?.parse::<toml_edit::DocumentMut>()?;
                 if let Some(value) = values.get(field).and_then(toml_edit::Item::as_value) {
-                    codewhale_config::set_config_document_value(&mut doc, &[field], value.clone())?;
+                    stui_config::set_config_document_value(&mut doc, &[field], value.clone())?;
                 } else {
-                    codewhale_config::unset_config_document_value(&mut doc, &[field])?;
+                    stui_config::unset_config_document_value(&mut doc, &[field])?;
                 }
                 if canonical == "work_surface_placement" {
-                    codewhale_config::set_config_document_value(
+                    stui_config::set_config_document_value(
                         &mut doc,
                         &["work_surface_bottom_migrated"],
                         true,
                     )?;
                 }
                 if canonical == "theme" {
-                    codewhale_config::unset_config_document_value(&mut doc, &["ocean_treatment"])?;
+                    stui_config::unset_config_document_value(&mut doc, &["ocean_treatment"])?;
                 }
                 if canonical == "auto_compact_threshold_percent" && doc.contains_key("auto_compact")
                 {
-                    codewhale_config::set_config_document_value(
+                    stui_config::set_config_document_value(
                         &mut doc,
                         &["auto_compact"],
                         settings.auto_compact,
                     )?;
                 }
             } else {
-                codewhale_config::unset_config_document_value(&mut doc, &[field])?;
+                stui_config::unset_config_document_value(&mut doc, &[field])?;
             }
             if canonical == "auto_compact_threshold_percent" {
-                codewhale_config::unset_config_document_value(
+                stui_config::unset_config_document_value(
                     &mut doc,
                     &["auto_compact_threshold"],
                 )?;
@@ -1943,7 +1943,7 @@ impl Settings {
                 let Some(locale) = normalize_configured_locale(value) else {
                     anyhow::bail!(
                         "Failed to update setting: invalid locale '{value}'. Expected: {}.",
-                        codewhale_localization::configured_locale_values(", ")
+                        stui_localization::configured_locale_values(", ")
                     );
                 };
                 self.locale = locale.to_string();
@@ -2037,15 +2037,15 @@ impl Settings {
                 self.session_auto_resume = parse_bool(value)?;
             }
             "cost_currency" | "currency" => {
-                let Some(currency) = codewhale_config::pricing::CostCurrency::from_setting(value)
+                let Some(currency) = stui_config::pricing::CostCurrency::from_setting(value)
                 else {
                     anyhow::bail!(
                         "Failed to update setting: invalid cost currency '{value}'. Expected: usd, cny, rmb, yuan."
                     );
                 };
                 self.cost_currency = match currency {
-                    codewhale_config::pricing::CostCurrency::Usd => "usd",
-                    codewhale_config::pricing::CostCurrency::Cny => "cny",
+                    stui_config::pricing::CostCurrency::Usd => "usd",
+                    stui_config::pricing::CostCurrency::Cny => "cny",
                 }
                 .to_string();
             }
@@ -2083,12 +2083,12 @@ impl Settings {
             }
             "whale_name" => {
                 self.whale_name =
-                    codewhale_command_contract::whale_identity::normalize_whale_name(value)
+                    stui_command_contract::whale_identity::normalize_whale_name(value)
                         .map_err(|error| anyhow::anyhow!("Failed to update setting: {error}."))?;
             }
             "whale_color" | "whale_colour" => {
                 self.whale_color =
-                    codewhale_command_contract::whale_identity::normalize_whale_color(value)
+                    stui_command_contract::whale_identity::normalize_whale_color(value)
                         .map_err(|error| anyhow::anyhow!("Failed to update setting: {error}"))?;
             }
             quota if quota.starts_with(AGENT_QUOTA_KEY_PREFIX) => {
@@ -2132,8 +2132,8 @@ impl Settings {
     /// Get all settings as a displayable string
     /// Test-only whole-report renderer; the command renders from [`Self::command_report`].
     #[cfg(any(test, feature = "test-support"))]
-    pub fn display(&self, locale: codewhale_localization::Locale) -> String {
-        use codewhale_localization::{MessageId, tr};
+    pub fn display(&self, locale: stui_localization::Locale) -> String {
+        use stui_localization::{MessageId, tr};
         let report = self.command_report();
         let mut lines = Vec::new();
         lines.push(tr(locale, MessageId::SettingsTitle).to_string());
@@ -2172,149 +2172,149 @@ impl Settings {
 
     /// Typed `/settings text` report: the command owns the frame and joining.
     #[must_use]
-    pub fn command_report(&self) -> codewhale_command_contract::config::CommandSettingsReport {
+    pub fn command_report(&self) -> stui_command_contract::config::CommandSettingsReport {
         let mut rows = Vec::new();
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "auto_compact:".to_string(),
             value: self.auto_compact.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "auto_compact_pct:".to_string(),
             value: format!("{:.0}", self.auto_compact_threshold_percent),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "calm_mode:".to_string(),
             value: self.calm_mode.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "pet_mode:".to_string(),
             value: self.pet_mode.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "tool_collapse:".to_string(),
             value: self.tool_collapse_mode.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "low_motion:".to_string(),
             value: self.low_motion.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "fancy_animations:".to_string(),
             value: self.fancy_animations.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "focus_texture:".to_string(),
             value: self.focus_texture.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "work_surface:".to_string(),
             value: self.work_surface_placement.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "work_top_height:".to_string(),
             value: self.work_surface_top_height.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "work_side_width:".to_string(),
             value: self.work_surface_side_width.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "rail_panel:".to_string(),
             value: self.rail_panel.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "bracketed_paste:".to_string(),
             value: self.bracketed_paste.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "paste_burst_detect:".to_string(),
             value: self.paste_burst_detection.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "mention_menu_limit:".to_string(),
             value: self.mention_menu_limit.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "mention_walk_depth:".to_string(),
             value: self.mention_walk_depth.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "mention_behavior:".to_string(),
             value: self.mention_menu_behavior.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "show_thinking:".to_string(),
             value: self.show_thinking.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "thinking_expanded:".to_string(),
             value: self.thinking_default_expanded.to_string(),
             label_width: 21,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "thinking_preview:".to_string(),
             value: self.thinking_preview_lines.to_string(),
             label_width: 21,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "thinking_highlight:".to_string(),
             value: self.thinking_highlight.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "help_expand_groups:".to_string(),
             value: self.help_expand_groups.to_string(),
             label_width: 21,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "pin_last_prompt:".to_string(),
             value: self.pin_last_prompt.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "contextual_tips:".to_string(),
             value: self.contextual_tips.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "show_tool_details:".to_string(),
             value: self.show_tool_details.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "inline_diffs:".to_string(),
             value: self.inline_diffs.to_string(),
             label_width: 19,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "locale:".to_string(),
             value: self.locale.to_string(),
             label_width: 19,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "theme:".to_string(),
             value: self.theme.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "background_color:".to_string(),
             value: self
                 .background_color
@@ -2323,77 +2323,77 @@ impl Settings {
                 .to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "chrome_density:".to_string(),
             value: self.chrome_density.as_str().to_owned(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "composer_density:".to_string(),
             value: self.composer_density.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "composer_border:".to_string(),
             value: self.composer_border.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "composer_multiline_mode:".to_string(),
             value: self.composer_multiline_mode.to_string(),
             label_width: 25,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "composer_vim_mode:".to_string(),
             value: self.composer_vim_mode.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "transcript_spacing:".to_string(),
             value: self.transcript_spacing.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "status_indicator:".to_string(),
             value: self.status_indicator.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "synchronized_output:".to_string(),
             value: self.synchronized_output.to_string(),
             label_width: 21,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "workspace_follow_symlinks:".to_string(),
             value: self.workspace_follow_symlinks.to_string(),
             label_width: 27,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "default_mode:".to_string(),
             value: self.default_mode.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "context_panel:".to_string(),
             value: self.context_panel.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "cost_currency:".to_string(),
             value: self.cost_currency.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "max_history:".to_string(),
             value: self.max_input_history.to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "model defaults:".to_string(),
             value: "config.toml (use /config)".to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "reasoning_effort:".to_string(),
             value: self
                 .reasoning_effort
@@ -2402,7 +2402,7 @@ impl Settings {
                 .to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "permission_posture:".to_string(),
             value: self
                 .permission_posture
@@ -2411,7 +2411,7 @@ impl Settings {
                 .to_string(),
             label_width: 20,
         });
-        rows.push(codewhale_command_contract::config::CommandSettingsRow {
+        rows.push(stui_command_contract::config::CommandSettingsRow {
             label: "sandbox_mode:".to_string(),
             value: format!(
                 "{}  # filesystem scope (not approval)",
@@ -2434,7 +2434,7 @@ impl Settings {
                 Layer::ManagedPolicy | Layer::CliFlag | Layer::ProjectConfig | Layer::Default => {}
             }
         }
-        codewhale_command_contract::config::CommandSettingsReport {
+        stui_command_contract::config::CommandSettingsReport {
             rows,
             config_file: Self::path()
                 .map_or_else(|_| "(unknown)".to_string(), |p| p.display().to_string()),
@@ -2573,8 +2573,8 @@ impl SettingsTransaction {
 ///    and a synchronous Shift+Tab permission write, the concrete pair that lost
 ///    `default_mode` / `permission_posture` against each other.
 /// 2. An **advisory file lock on an adjacent `settings.toml.lock`**, following
-///    the `codewhale_config::config_document` pattern. The process mutex says
-///    nothing about a second Codewhale process (a second TUI, `codewhale exec`,
+///    the `stui_config::config_document` pattern. The process mutex says
+///    nothing about a second Selfactor TUI process (a second TUI, `stui exec`,
 ///    the runtime HTTP surface in another instance) doing its own
 ///    load/modify/save. Without a cross-process lock those two interleave and
 ///    the later save reverts the earlier one's field — last-save-wins across
@@ -2618,7 +2618,7 @@ pub fn with_settings_transaction<T>(
 /// The lock file is opened (not followed) with owner-only permissions and is
 /// created if absent. Dropping the `fd_lock` guard — including on an unwind —
 /// releases it, and the OS releases it if the process dies, so a crash cannot
-/// wedge another Codewhale instance out of its settings.
+/// wedge another Selfactor TUI instance out of its settings.
 fn with_settings_file_lock<T>(path: &Path, operation: impl FnOnce() -> Result<T>) -> Result<T> {
     use std::fs;
 
@@ -2699,7 +2699,7 @@ fn reject_settings_lock_symlink(lock_path: &Path) -> Result<()> {
 /// renaming it into place.
 ///
 /// A direct `fs::write` truncates first, so any concurrent reader — another
-/// Codewhale process, an editor, a `cat` — can observe a half-written file and
+/// Selfactor TUI process, an editor, a `cat` — can observe a half-written file and
 /// parse it as truncated TOML, silently losing every key past the tear. A
 /// same-directory temp file plus the platform's replace primitive makes the
 /// swap atomic for readers: they see either the whole previous file or the
@@ -2713,7 +2713,7 @@ fn atomically_replace_settings_file(path: &Path, body: &[u8]) -> Result<()> {
     atomically_replace_settings_file_with_dir_sync(
         path,
         body,
-        codewhale_config::persistence::sync_parent_dir,
+        stui_config::persistence::sync_parent_dir,
     )
 }
 
@@ -2777,7 +2777,7 @@ fn atomically_replace_settings_file_with_dir_sync(
                 sync_settings_dir_best_effort(dir, sync_dir);
                 return Ok(());
             }
-            // A directory that refuses every rename — Codewhale's own home is
+            // A directory that refuses every rename — Selfactor TUI's own home is
             // one of them on this machine — will refuse this call forever, so a
             // save that only ever replaces can never land. Rewrite in place
             // instead: not atomic, but a settings file that saves is worth more
@@ -2845,7 +2845,7 @@ const SETTINGS_REPLACE_RETRY_STEP_MS: u64 = 50;
 
 /// Whether a refused `ReplaceFileW` is worth retrying.
 ///
-/// The destination being held open — by another Codewhale instance's reader, a
+/// The destination being held open — by another Selfactor TUI instance's reader, a
 /// virus scanner, or an editor's preview pane — is momentary, and every code
 /// below says exactly that: 5 `ERROR_ACCESS_DENIED`, 32
 /// `ERROR_SHARING_VIOLATION`, 33 `ERROR_LOCK_VIOLATION` and 1175
@@ -3010,11 +3010,11 @@ fn settings_path_candidates_for_scope(
         crate::test_support::with_test_env_lock(|| {
             // A project-path guard cannot authorize a reader that deliberately
             // ignores that path. Likewise, a guarded HOME must not expose an
-            // ambient CODEWHALE_HOME that takes precedence over it.
+            // ambient STUI_HOME that takes precedence over it.
             let home_is_guarded = || {
                 let present = |var| std::env::var_os(var).is_some_and(|value| !value.is_empty());
-                if present("CODEWHALE_HOME") {
-                    crate::test_support::env_var_currently_guarded("CODEWHALE_HOME")
+                if present("STUI_HOME") {
+                    crate::test_support::env_var_currently_guarded("STUI_HOME")
                 } else {
                     ["HOME", "USERPROFILE"].iter().any(|var| {
                         crate::test_support::env_var_currently_guarded(var) && present(var)
@@ -3042,7 +3042,7 @@ fn settings_path_candidates_from_environment() -> (Option<PathBuf>, Option<PathB
     if let Some(path) = LAUNCH_CONFIG.get() {
         return settings_path_candidates_for_config(path);
     }
-    if let Ok(Some(path)) = codewhale_paths::config_path_override() {
+    if let Ok(Some(path)) = stui_paths::config_path_override() {
         return settings_path_candidates_for_config(&path);
     }
     home_settings_path_candidates_from_environment()
@@ -3051,7 +3051,7 @@ fn settings_path_candidates_from_environment() -> (Option<PathBuf>, Option<PathB
 fn settings_path_candidates_for_config(
     config: &Path,
 ) -> (Option<PathBuf>, Option<PathBuf>, Option<PathBuf>) {
-    if codewhale_config::config_path_is_workspace_scoped(config) {
+    if stui_config::config_path_is_workspace_scoped(config) {
         return home_settings_path_candidates_from_environment();
     }
     if config.file_name().is_some_and(|name| name == "config.toml") {
@@ -3080,13 +3080,13 @@ fn settings_path_candidates_for_config(
 
 fn home_settings_path_candidates_from_environment()
 -> (Option<PathBuf>, Option<PathBuf>, Option<PathBuf>) {
-    let primary = codewhale_config::codewhale_home()
+    let primary = stui_config::stui_home()
         .ok()
         .map(|home| home.join(SETTINGS_FILE_NAME));
-    if codewhale_config::codewhale_home_is_explicit() {
+    if stui_config::stui_home_is_explicit() {
         return (primary, None, None);
     }
-    let legacy_home = codewhale_config::legacy_deepseek_home()
+    let legacy_home = stui_config::legacy_deepseek_home()
         .ok()
         .map(|home| home.join(SETTINGS_FILE_NAME));
     let legacy_config_dir =
@@ -3211,7 +3211,7 @@ fn normalize_reasoning_effort_setting(value: &str) -> Result<Option<String>> {
         return Ok(None);
     }
 
-    codewhale_config::settings_schema::canonical_reasoning_effort(trimmed)
+    stui_config::settings_schema::canonical_reasoning_effort(trimmed)
         .map(|effort| Some(effort.to_string()))
         .map_err(|err| anyhow::anyhow!("Failed to update setting: {err}"))
 }
@@ -3522,8 +3522,8 @@ mod tests {
     // Cross-process settings integrity
     // -----------------------------------------------------------------------
     //
-    // The in-process mutex says nothing about a *second* Codewhale process on
-    // the same home directory — a second TUI, `codewhale exec`, the runtime HTTP
+    // The in-process mutex says nothing about a *second* Selfactor TUI process on
+    // the same home directory — a second TUI, `stui exec`, the runtime HTTP
     // surface in another instance. Two of those doing load/modify/save at once
     // is the same last-save-wins bug the in-process lock was added to prevent,
     // and no amount of thread-based testing can observe it: threads share the
@@ -3531,18 +3531,18 @@ mod tests {
     // real child process.
     //
     // The child is this same test binary, re-invoked with `--ignored --exact`
-    // on the helper below. It inherits the sealed `HOME`/`CODEWHALE_HOME`
+    // on the helper below. It inherits the sealed `HOME`/`STUI_HOME`
     // through its environment, so both processes resolve the same
     // `settings.toml`.
 
     /// Selects which child behavior [`settings_cross_process_child_helper`] runs.
-    const CHILD_ROLE_ENV: &str = "CODEWHALE_TEST_SETTINGS_CHILD_ROLE";
+    const CHILD_ROLE_ENV: &str = "STUI_TEST_SETTINGS_CHILD_ROLE";
     /// Path of the parent↔child handshake file. Its meaning is per-role: the
     /// slow writer *creates* it once its transaction is open; the reader *waits*
     /// for it as a stop signal.
-    const CHILD_SIGNAL_ENV: &str = "CODEWHALE_TEST_SETTINGS_CHILD_SIGNAL";
+    const CHILD_SIGNAL_ENV: &str = "STUI_TEST_SETTINGS_CHILD_SIGNAL";
     /// Where the child writes what it observed, for the parent to assert on.
-    const CHILD_RESULT_ENV: &str = "CODEWHALE_TEST_SETTINGS_CHILD_RESULT";
+    const CHILD_RESULT_ENV: &str = "STUI_TEST_SETTINGS_CHILD_RESULT";
 
     /// The other process in the cross-process regressions.
     ///
@@ -3562,9 +3562,9 @@ mod tests {
         // the isolated per-process test root and never touch the parent's file.
         // The child is a fresh process, so the acquisition is uncontended.
         let _env_lock = crate::test_support::lock_test_env();
-        let inherited_home = std::env::var_os("CODEWHALE_HOME")
-            .expect("settings child needs an inherited Codewhale home");
-        let _state_home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", inherited_home);
+        let inherited_home = std::env::var_os("STUI_HOME")
+            .expect("settings child needs an inherited Selfactor TUI home");
+        let _state_home = crate::test_support::EnvVarGuard::set("STUI_HOME", inherited_home);
         let signal = PathBuf::from(
             std::env::var(CHILD_SIGNAL_ENV).expect("child helper needs a signal path"),
         );
@@ -3657,9 +3657,9 @@ mod tests {
             .env(CHILD_SIGNAL_ENV, signal)
             .env("HOME", home)
             .env("USERPROFILE", home)
-            .env("CODEWHALE_HOME", home.join(".codewhale"))
+            .env("STUI_HOME", home.join(".stui"))
             .env_remove("DEEPSEEK_CONFIG_PATH")
-            .env_remove("CODEWHALE_CONFIG_PATH")
+            .env_remove("STUI_CONFIG_PATH")
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null());
         if let Some(result) = result {
@@ -3673,9 +3673,9 @@ mod tests {
         vec![
             EnvVarGuard::set("HOME", home),
             EnvVarGuard::set("USERPROFILE", home),
-            EnvVarGuard::set("CODEWHALE_HOME", home.join(".codewhale")),
+            EnvVarGuard::set("STUI_HOME", home.join(".stui")),
             EnvVarGuard::remove("DEEPSEEK_CONFIG_PATH"),
-            EnvVarGuard::remove("CODEWHALE_CONFIG_PATH"),
+            EnvVarGuard::remove("STUI_CONFIG_PATH"),
         ]
     }
 
@@ -4253,10 +4253,10 @@ mod tests {
 
     #[test]
     fn density_hints_match_selectable_values() {
-        use codewhale_localization::{Locale, tr_key};
+        use stui_localization::{Locale, tr_key};
 
         for key in ["transcript_spacing", "composer_density"] {
-            let setting = codewhale_config::setting(key).expect("density setting");
+            let setting = stui_config::setting(key).expect("density setting");
             let expected = setting.values().expect("density choices").join(" | ");
             let hint = setting.ui.expect("density setting row").description;
             for &locale in Locale::shipped() {
@@ -4870,14 +4870,14 @@ mod tests {
     #[test]
     fn display_localizes_header_and_config_file_label() {
         let settings = Settings::default();
-        let en = settings.display(codewhale_localization::Locale::En);
+        let en = settings.display(stui_localization::Locale::En);
         assert!(en.contains("Settings:"), "english header missing:\n{en}");
         assert!(
             en.contains("Config file:"),
             "english config label missing:\n{en}"
         );
 
-        let zh = settings.display(codewhale_localization::Locale::ZhHans);
+        let zh = settings.display(stui_localization::Locale::ZhHans);
         assert!(zh.contains("设置"), "chinese header missing:\n{zh}");
         assert!(
             zh.contains("配置文件"),
@@ -4897,7 +4897,7 @@ mod tests {
             ..Settings::default()
         };
 
-        let display = settings.display(codewhale_localization::Locale::En);
+        let display = settings.display(stui_localization::Locale::En);
 
         assert!(display.contains("model defaults:     config.toml (use /config)"));
         for archived in [
@@ -4946,8 +4946,8 @@ mod tests {
         .unwrap();
         config.apply_saved_selection(&settings);
         let model = config.default_model();
-        let wire = codewhale_config::route::resolve_model(
-            codewhale_config::ProviderKind::Deepseek,
+        let wire = stui_config::route::resolve_model(
+            stui_config::ProviderKind::Deepseek,
             &model,
             Some(&config.active_route_base_url()),
         )
@@ -5368,7 +5368,7 @@ zai = ["GLM-5.2", "GLM-5.3"]
                 // test isolates the VTE signal instead, so keep that separate
                 // platform heuristic from changing its motion assertions.
                 #[cfg(windows)]
-                std::env::set_var("WT_SESSION", "codewhale-test");
+                std::env::set_var("WT_SESSION", "stui-test");
             }
             let mut settings = animated_settings();
             assert!(!settings.low_motion, "default is animated");
@@ -5611,7 +5611,7 @@ zai = ["GLM-5.2", "GLM-5.3"]
                 }
                 std::env::set_var(var, val);
                 #[cfg(windows)]
-                std::env::set_var("WT_SESSION", "codewhale-test");
+                std::env::set_var("WT_SESSION", "stui-test");
             }
             let mut settings = animated_settings();
             assert!(!settings.low_motion, "default is animated");
@@ -5937,15 +5937,15 @@ zai = ["GLM-5.2", "GLM-5.3"]
     fn legacy_startup_modes_migrate_without_losing_permission_intent() {
         let _g = config_path_test_guard();
         let tmp = tempfile::tempdir().expect("tempdir");
-        let codewhale_home = tmp.path().join(".codewhale");
-        std::fs::create_dir_all(&codewhale_home).expect("codewhale home");
+        let stui_home = tmp.path().join(".stui");
+        std::fs::create_dir_all(&stui_home).expect("stui home");
         std::fs::write(
-            codewhale_home.join("settings.toml"),
+            stui_home.join("settings.toml"),
             "default_mode = \"yolo\"\n",
         )
         .expect("legacy settings");
         let _config_override = EnvVarRestore::remove("DEEPSEEK_CONFIG_PATH");
-        let _codewhale_home = EnvVarRestore::set("CODEWHALE_HOME", &codewhale_home);
+        let _stui_home = EnvVarRestore::set("STUI_HOME", &stui_home);
         let _home = EnvVarRestore::set("HOME", tmp.path());
 
         let loaded = Settings::load_persisted().expect("load legacy settings");
@@ -5954,7 +5954,7 @@ zai = ["GLM-5.2", "GLM-5.3"]
         assert_eq!(loaded.permission_posture.as_deref(), Some("full-access"));
 
         std::fs::write(
-            codewhale_home.join("settings.toml"),
+            stui_home.join("settings.toml"),
             "default_mode = \"operate\"\n",
         )
         .expect("operate startup settings");
@@ -5968,8 +5968,8 @@ zai = ["GLM-5.2", "GLM-5.3"]
     fn unrelated_settings_save_preserves_inherited_default_mode() -> Result<()> {
         let _lock = config_path_test_guard();
         let root = tempfile::tempdir()?;
-        let _home = EnvVarRestore::set("CODEWHALE_HOME", root.path());
-        let _config = EnvVarRestore::set("CODEWHALE_CONFIG_PATH", root.path().join("config.toml"));
+        let _home = EnvVarRestore::set("STUI_HOME", root.path());
+        let _config = EnvVarRestore::set("STUI_CONFIG_PATH", root.path().join("config.toml"));
         let path = root.path().join("settings.toml");
         std::fs::write(&path, "default_mode = 'plan'\ncalm_mode = false\n")?;
 
@@ -6011,8 +6011,8 @@ zai = ["GLM-5.2", "GLM-5.3"]
     fn named_config_edits_only_its_companion_and_unsets_persisted_aliases() {
         let _lock = config_path_test_guard();
         let tmp = tempfile::tempdir().unwrap();
-        let _home = EnvVarRestore::set("CODEWHALE_HOME", tmp.path());
-        let _config = EnvVarRestore::set("CODEWHALE_CONFIG_PATH", tmp.path().join("demo.toml"));
+        let _home = EnvVarRestore::set("STUI_HOME", tmp.path());
+        let _config = EnvVarRestore::set("STUI_CONFIG_PATH", tmp.path().join("demo.toml"));
         let primary = tmp.path().join("settings.toml");
         let named = tmp.path().join("demo.toml.settings.toml");
         let old_tui = tmp.path().join("tui.toml");
@@ -6061,7 +6061,7 @@ zai = ["GLM-5.2", "GLM-5.3"]
 
     #[test]
     fn explicit_launch_settings_scope_reaches_interactive_writer_threads() {
-        const CHILD: &str = "CODEWHALE_TEST_LAUNCH_SETTINGS";
+        const CHILD: &str = "STUI_TEST_LAUNCH_SETTINGS";
         if let Some(root) = std::env::var_os(CHILD) {
             crate::test_support::resolve_state_from_environment();
             Settings::select_launch_config(Path::new("example.toml")).unwrap();
@@ -6096,8 +6096,8 @@ zai = ["GLM-5.2", "GLM-5.3"]
             .env(CHILD, root)
             .env("HOME", root)
             .env("USERPROFILE", root)
-            .env("CODEWHALE_HOME", &profile)
-            .env("CODEWHALE_CONFIG_PATH", root.join("config.toml"))
+            .env("STUI_HOME", &profile)
+            .env("STUI_CONFIG_PATH", root.join("config.toml"))
             .output().unwrap();
         assert!(
             result.status.success(),
@@ -6114,20 +6114,20 @@ zai = ["GLM-5.2", "GLM-5.3"]
     }
 
     #[test]
-    fn settings_path_defaults_to_codewhale_home_for_new_writes() {
+    fn settings_path_defaults_to_stui_home_for_new_writes() {
         let _g = config_path_test_guard();
         let tmp = tempfile::tempdir().expect("tempdir");
         let _config_override = EnvVarRestore::remove("DEEPSEEK_CONFIG_PATH");
-        let _codewhale_home = EnvVarRestore::set("CODEWHALE_HOME", tmp.path().join(".codewhale"));
+        let _stui_home = EnvVarRestore::set("STUI_HOME", tmp.path().join(".stui"));
         let _home = EnvVarRestore::set("HOME", tmp.path());
 
         let got = Settings::path().expect("settings path");
 
-        assert_eq!(got, tmp.path().join(".codewhale").join("settings.toml"));
+        assert_eq!(got, tmp.path().join(".stui").join("settings.toml"));
     }
 
     #[test]
-    fn settings_path_prefers_codewhale_home_even_when_legacy_exists() {
+    fn settings_path_prefers_stui_home_even_when_legacy_exists() {
         let _g = config_path_test_guard();
         let tmp = tempfile::tempdir().expect("tempdir");
         let legacy_dir = tmp.path().join(".deepseek");
@@ -6135,25 +6135,25 @@ zai = ["GLM-5.2", "GLM-5.3"]
         std::fs::write(legacy_dir.join("settings.toml"), "low_motion = true\n")
             .expect("legacy settings");
         let _config_override = EnvVarRestore::remove("DEEPSEEK_CONFIG_PATH");
-        let _codewhale_home = EnvVarRestore::set("CODEWHALE_HOME", tmp.path().join(".codewhale"));
+        let _stui_home = EnvVarRestore::set("STUI_HOME", tmp.path().join(".stui"));
         let _home = EnvVarRestore::set("HOME", tmp.path());
 
         let got = Settings::path().expect("settings path");
 
-        assert_eq!(got, tmp.path().join(".codewhale").join("settings.toml"));
+        assert_eq!(got, tmp.path().join(".stui").join("settings.toml"));
     }
 
     #[test]
-    fn settings_load_migrates_legacy_deepseek_home_into_codewhale_home_without_explicit_home() {
+    fn settings_load_migrates_legacy_deepseek_home_into_stui_home_without_explicit_home() {
         let _g = config_path_test_guard();
         let tmp = tempfile::tempdir().expect("tempdir");
-        let primary = tmp.path().join(".codewhale").join("settings.toml");
+        let primary = tmp.path().join(".stui").join("settings.toml");
         let legacy_dir = tmp.path().join(".deepseek");
         let legacy_home = legacy_dir.join("settings.toml");
         std::fs::create_dir_all(&legacy_dir).expect("legacy dir");
         std::fs::write(&legacy_home, "low_motion = true\n").expect("legacy settings");
         let _config_override = EnvVarRestore::remove("DEEPSEEK_CONFIG_PATH");
-        let _codewhale_home = EnvVarRestore::remove("CODEWHALE_HOME");
+        let _stui_home = EnvVarRestore::remove("STUI_HOME");
         let _home = EnvVarRestore::set("HOME", tmp.path());
 
         let loaded = Settings::load_persisted().expect("load persisted settings");
@@ -6163,10 +6163,10 @@ zai = ["GLM-5.2", "GLM-5.3"]
             primary.exists(),
             "settings load should migrate to primary path"
         );
-        let display = loaded.display(codewhale_localization::Locale::En);
+        let display = loaded.display(stui_localization::Locale::En);
         assert!(
             display.contains(&format!("Config file: {}", primary.display())),
-            "settings display should surface the canonical codewhale path:\n{display}"
+            "settings display should surface the canonical stui path:\n{display}"
         );
     }
 
@@ -6174,14 +6174,14 @@ zai = ["GLM-5.2", "GLM-5.3"]
     fn settings_load_read_only_reads_legacy_home_without_creating_primary() {
         let _g = config_path_test_guard();
         let tmp = tempfile::tempdir().expect("tempdir");
-        let primary = tmp.path().join(".codewhale").join("settings.toml");
+        let primary = tmp.path().join(".stui").join("settings.toml");
         let legacy = tmp.path().join(".deepseek").join("settings.toml");
         let legacy_bytes =
             b"default_mode = \"plan\"\nlow_motion = false\nfancy_animations = true\n";
         std::fs::create_dir_all(legacy.parent().expect("legacy parent")).expect("legacy directory");
         std::fs::write(&legacy, legacy_bytes).expect("legacy settings");
         let _config_override = EnvVarRestore::remove("DEEPSEEK_CONFIG_PATH");
-        let _codewhale_home = EnvVarRestore::remove("CODEWHALE_HOME");
+        let _stui_home = EnvVarRestore::remove("STUI_HOME");
         let _home = EnvVarRestore::set("HOME", tmp.path());
         let _no_animations = EnvVarRestore::set("NO_ANIMATIONS", "1");
 
@@ -6218,9 +6218,9 @@ zai = ["GLM-5.2", "GLM-5.3"]
         let project_settings = project.join(SETTINGS_FILE_NAME);
         std::fs::write(&global_settings, global_bytes).expect("global settings");
         std::fs::write(&project_settings, project_bytes).expect("project settings");
-        let _global_home = EnvVarRestore::set("CODEWHALE_HOME", &global);
+        let _global_home = EnvVarRestore::set("STUI_HOME", &global);
         let _config_override =
-            EnvVarRestore::set("CODEWHALE_CONFIG_PATH", project.join("config.toml"));
+            EnvVarRestore::set("STUI_CONFIG_PATH", project.join("config.toml"));
         let _legacy_override =
             EnvVarRestore::set("DEEPSEEK_CONFIG_PATH", project.join("config.toml"));
         let _no_animations = EnvVarRestore::set("NO_ANIMATIONS", "1");
@@ -6273,8 +6273,8 @@ zai = ["GLM-5.2", "GLM-5.3"]
         let _g = config_path_test_guard();
         let tmp = tempfile::tempdir().expect("tempdir");
         let _config_override =
-            EnvVarRestore::set("CODEWHALE_CONFIG_PATH", tmp.path().join("config.toml"));
-        let _global_home = EnvVarRestore::remove("CODEWHALE_HOME");
+            EnvVarRestore::set("STUI_CONFIG_PATH", tmp.path().join("config.toml"));
+        let _global_home = EnvVarRestore::remove("STUI_HOME");
         let _home = EnvVarRestore::remove("HOME");
         let _userprofile = EnvVarRestore::remove("USERPROFILE");
 
@@ -6290,13 +6290,13 @@ zai = ["GLM-5.2", "GLM-5.3"]
     }
 
     #[test]
-    fn settings_load_migrates_platform_legacy_fallback_into_codewhale_home_without_explicit_home() {
+    fn settings_load_migrates_platform_legacy_fallback_into_stui_home_without_explicit_home() {
         let _g = config_path_test_guard();
         let tmp = tempfile::tempdir().expect("tempdir");
-        let primary = tmp.path().join(".codewhale").join("settings.toml");
+        let primary = tmp.path().join(".stui").join("settings.toml");
         let _config_override = EnvVarRestore::remove("DEEPSEEK_CONFIG_PATH");
-        let _codewhale_home =
-            EnvVarRestore::set("CODEWHALE_HOME", primary.parent().expect("primary parent"));
+        let _stui_home =
+            EnvVarRestore::set("STUI_HOME", primary.parent().expect("primary parent"));
         let legacy_config_dir = tmp
             .path()
             .join("platform-config")
@@ -6322,18 +6322,18 @@ zai = ["GLM-5.2", "GLM-5.3"]
             primary.exists(),
             "legacy fallback should be copied into primary"
         );
-        let display = loaded.display(codewhale_localization::Locale::En);
+        let display = loaded.display(stui_localization::Locale::En);
         assert!(
             display.contains(&format!("Config file: {}", primary.display())),
-            "settings display should surface the canonical codewhale path:\n{display}"
+            "settings display should surface the canonical stui path:\n{display}"
         );
     }
 
     #[test]
-    fn settings_load_ignores_legacy_files_when_codewhale_home_is_explicit() {
+    fn settings_load_ignores_legacy_files_when_stui_home_is_explicit() {
         let _g = config_path_test_guard();
         let tmp = tempfile::tempdir().expect("tempdir");
-        let explicit_home = tmp.path().join("isolated-codewhale");
+        let explicit_home = tmp.path().join("isolated-stui");
         let legacy_dir = tmp.path().join(".deepseek");
         std::fs::create_dir_all(&legacy_dir).expect("legacy dir");
         std::fs::write(
@@ -6342,26 +6342,26 @@ zai = ["GLM-5.2", "GLM-5.3"]
         )
         .expect("legacy settings");
         let _config_override = EnvVarRestore::remove("DEEPSEEK_CONFIG_PATH");
-        let _codewhale_home = EnvVarRestore::set("CODEWHALE_HOME", &explicit_home);
+        let _stui_home = EnvVarRestore::set("STUI_HOME", &explicit_home);
         let _home = EnvVarRestore::set("HOME", tmp.path());
 
         let loaded = Settings::load().expect("load settings");
 
         assert_eq!(
             loaded.theme, "underwater",
-            "explicit CODEWHALE_HOME must not inherit ambient legacy settings"
+            "explicit STUI_HOME must not inherit ambient legacy settings"
         );
         assert_eq!(
             loaded.composer_density, "comfortable",
-            "explicit CODEWHALE_HOME must not inherit ambient legacy settings"
+            "explicit STUI_HOME must not inherit ambient legacy settings"
         );
         assert_eq!(
             loaded.sidebar_width_percent, 28,
-            "explicit CODEWHALE_HOME must not inherit ambient legacy settings"
+            "explicit STUI_HOME must not inherit ambient legacy settings"
         );
         assert!(
             !explicit_home.join("settings.toml").exists(),
-            "ambient legacy settings must not be migrated into explicit CODEWHALE_HOME"
+            "ambient legacy settings must not be migrated into explicit STUI_HOME"
         );
     }
 
@@ -6472,7 +6472,7 @@ zai = ["GLM-5.2", "GLM-5.3"]
             vec![("theme".to_string(), "light".to_string(), "dark".to_string())]
         );
         assert!(
-            !receipt.lines(codewhale_localization::Locale::En).is_empty(),
+            !receipt.lines(stui_localization::Locale::En).is_empty(),
             "a disagreement must be sayable"
         );
     }
@@ -6499,7 +6499,7 @@ zai = ["GLM-5.2", "GLM-5.3"]
         assert!(preserved.contains("font_size = 14"), "{preserved}");
         assert!(preserved.contains("ctrl+enter"), "{preserved}");
         let line = receipt
-            .lines(codewhale_localization::Locale::En)
+            .lines(stui_localization::Locale::En)
             .join(" ")
             .to_lowercase();
         assert!(line.contains("font_size"), "{line}");
@@ -6641,7 +6641,7 @@ zai = ["GLM-5.2", "GLM-5.3"]
             // from the schema by this canonical key; a `/set` spelling with
             // no declaration would be settable but unplaceable.
             assert!(
-                codewhale_config::setting(canonical).is_some(),
+                stui_config::setting(canonical).is_some(),
                 "`/set {canonical}` is accepted but undeclared in SETTINGS_SCHEMA"
             );
             for spelling in *spellings {
@@ -6670,7 +6670,7 @@ zai = ["GLM-5.2", "GLM-5.3"]
         // `default_model` has no provenance case above; check its spellings too.
         for spelling in ["default_model", "model"] {
             let canonical = Settings::canonical_key(spelling).expect("model spelling");
-            assert!(codewhale_config::setting(canonical).is_some(), "{spelling}");
+            assert!(stui_config::setting(canonical).is_some(), "{spelling}");
         }
     }
 
@@ -6708,13 +6708,13 @@ zai = ["GLM-5.2", "GLM-5.3"]
             EnvVarRestore::set("DEEPSEEK_CONFIG_PATH", tmp.path().join("config.toml"));
 
         let loaded = Settings::load().expect("load settings");
-        let text = loaded.display(codewhale_localization::Locale::En);
+        let text = loaded.display(stui_localization::Locale::En);
         assert!(text.contains("from settings.toml: theme"), "{text}");
         assert!(!text.contains("session override"), "{text}");
 
         let mut session = Settings::default();
         session.set("locale", "en").expect("set locale");
-        let text = session.display(codewhale_localization::Locale::En);
+        let text = session.display(stui_localization::Locale::En);
         assert!(text.contains("session override: locale"), "{text}");
     }
 

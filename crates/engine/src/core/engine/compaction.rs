@@ -50,7 +50,7 @@ impl crate::compaction::CompactionNoticeSink for EngineCompactionNoticeSink {
     fn notice(&self, message: String) {
         let _ = self.tx.try_send(Event::Status { message });
     }
-    fn tool_projection_warning(&self, warning: codewhale_models::ToolProjectionWarning) {
+    fn tool_projection_warning(&self, warning: stui_models::ToolProjectionWarning) {
         let _ = self.tx.try_send(warning.into());
     }
     fn accounting_origin(&self) -> std::io::Result<Option<crate::cost_status::NativeUsageOrigin>> {
@@ -163,7 +163,7 @@ impl Engine {
         if let Err(error) = tokio::task::spawn_blocking(move || {
             #[cfg(any(test, feature = "test-support"))]
             let _membership = crate::test_support::join_env_scope(env_ticket);
-            codewhale_runtime::audit::log_sensitive_event(event, details);
+            stui_runtime::audit::log_sensitive_event(event, details);
         })
         .await
         {
@@ -288,7 +288,7 @@ impl Engine {
             system_prompt,
             current_text,
         );
-        let pressure = codewhale_runtime::context_budget::usage_percent(
+        let pressure = stui_runtime::context_budget::usage_percent(
             budget.window_tokens,
             conservative as u64,
         );
@@ -312,9 +312,9 @@ impl Engine {
             &prepared.config.model,
         );
         if let Some(cap) = prepared.image_cap {
-            codewhale_models::image_window::cap_request_images(&mut messages, cap);
+            stui_models::image_window::cap_request_images(&mut messages, cap);
         }
-        let sent = codewhale_models::image_window::count_request_images(&messages);
+        let sent = stui_models::image_window::count_request_images(&messages);
         self.learn_image_cap(&prepared.config.model, sent, rejection)
     }
 
@@ -379,7 +379,7 @@ impl Engine {
             model: self.session.model.clone(),
             capabilities: self.active_route_capabilities,
             limits: self.active_route_limits,
-            client: self.codewhale_client.clone(),
+            client: self.stui_client.clone(),
             api_config: Box::new(self.api_config.clone()),
             locale_tag: self.config.locale_tag.clone(),
             role_models: self.subagent_role_models(),
@@ -541,7 +541,7 @@ impl Engine {
             output_tokens: 0,
             ..Usage::default()
         };
-        let Some(client) = self.codewhale_client.clone() else {
+        let Some(client) = self.stui_client.clone() else {
             let message = "Can't make room: no model is connected".to_string();
             let messages_before = self.session.messages.len();
             let tokens_before = self.estimated_input_tokens();
@@ -1510,7 +1510,7 @@ impl Engine {
     }
 
     /// Capture the current session-owned Agent topology at the replacement
-    /// history boundary. This is the Codewhale equivalent of Codex clearing
+    /// history boundary. This is the Selfactor TUI equivalent of Codex clearing
     /// its world-state reference after standalone compaction so the next turn
     /// receives fresh environment/subagent context instead of trusting the
     /// narrative summary as live process state.
@@ -1566,7 +1566,7 @@ fn elapsed_millis(started: Instant) -> u64 {
 /// summary itself. Context-length rejections are excluded: those really are
 /// the budget problem the caller already reports.
 pub(super) fn is_provider_rejection(err: &anyhow::Error) -> bool {
-    use codewhale_error_taxonomy::{ErrorCategory, classify_error_message};
+    use stui_error_taxonomy::{ErrorCategory, classify_error_message};
     let text = format!("{err:#}");
     if super::context::is_context_length_error_message(&text)
         || matches!(
@@ -1614,14 +1614,14 @@ mod tests {
     #[tokio::test]
     async fn compaction_forwards_blocking_tool_projection_warning() {
         let client = crate::llm_client::mock::MockLlmClient::new(vec![]);
-        let mut reply: codewhale_models::MessageResponse =
+        let mut reply: stui_models::MessageResponse =
             serde_json::from_value(serde_json::json!({
                 "id": "summary", "type": "message", "role": "assistant", "model": "test",
                 "content": [{"type": "text", "text": "Continue repairing the parser."}],
                 "usage": {"input_tokens": 8, "output_tokens": 4}
             }))
             .unwrap();
-        reply.tool_projection_warning = Some(codewhale_models::ToolProjectionWarning {
+        reply.tool_projection_warning = Some(stui_models::ToolProjectionWarning {
             provider: "Moonshot".into(),
             omitted_tool_names: vec!["schema_tool".into()],
             omitted_tool_count: 1,

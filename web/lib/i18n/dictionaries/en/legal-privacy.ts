@@ -7,8 +7,8 @@ import type { LegalPrivacyDict } from "../types";
  * legal text itself is English for every locale and stays in `lib/legal-copy`.
  */
 export const legalPrivacy: LegalPrivacyDict = {
-  metaTitle: "Privacy policy · Codewhale",
-  metaDescription: "How Shannon Labs handles information when you use Codewhale.",
+  metaTitle: "Privacy policy · Selfactor TUI",
+  metaDescription: "How Shannon Labs handles information when you use Selfactor TUI.",
   kicker: "Legal",
   title: "Privacy policy",
   updated: "Effective and last updated {date}.",

@@ -2,8 +2,8 @@
 /*  Tokens and roles — the whale-road                                  */
 /* ------------------------------------------------------------------ */
 /*
- * Direction: codewhale-design/DIRECTION.md. The site's colour roles are the
- * codewhale-design 5.x light and dark roles (the desktop app's), type is
+ * Direction: stui-design/DIRECTION.md. The site's colour roles are the
+ * stui-design 5.x light and dark roles (the desktop app's), type is
  * Geist, and shared spacing, radius, motion and elevation come from
  * tokens.json, exported to ../tokens.css (`--gpui-*`) by
  * scripts/export-design-tokens.py. Pages paint with these roles rather than

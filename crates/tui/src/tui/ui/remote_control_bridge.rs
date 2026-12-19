@@ -1,6 +1,6 @@
 //! Remote-control bridge: `/rc` event draining, local-turn attachment, and
 //! session start projection, extracted from the composition root
-//! (docs/architecture/TUI_MODULARIZATION.md slice 3). The controller in `codewhale_app_server::remote_control`
+//! (docs/architecture/TUI_MODULARIZATION.md slice 3). The controller in `stui_app_server::remote_control`
 //! owns connection state; this module only projects its events into the UI.
 
 use super::*;
@@ -25,14 +25,14 @@ pub(crate) async fn drain_remote_control_events(
         };
         changed = true;
         match event {
-            codewhale_app_server::remote_control::RemoteEvent::Notice(message) => {
+            stui_app_server::remote_control::RemoteEvent::Notice(message) => {
                 app.add_message(HistoryCell::System {
                     content: message.clone(),
                 });
 
                 show_remote_control_banner(app, message);
             }
-            codewhale_app_server::remote_control::RemoteEvent::Connected {
+            stui_app_server::remote_control::RemoteEvent::Connected {
                 account_ref,
                 runner_id,
                 attachment,
@@ -44,7 +44,7 @@ pub(crate) async fn drain_remote_control_events(
                     .await;
                 let active_local_turn = local_turn_is_active(app);
                 let attached_active_turn = try_attach_active_local_turn_to_remote(app).await;
-                let status = codewhale_app_server::remote_control::remote_control_banner(
+                let status = stui_app_server::remote_control::remote_control_banner(
                     &account_ref,
                     &runner_id,
                     links.run_url.as_deref(),
@@ -59,7 +59,7 @@ pub(crate) async fn drain_remote_control_events(
                 });
                 if let Some(run_url) = links.run_url.as_deref() {
                     app.add_message(HistoryCell::System {
-                        content: codewhale_app_server::remote_control::remote_control_link_notice(
+                        content: stui_app_server::remote_control::remote_control_link_notice(
                             run_url,
                         ),
                     });
@@ -67,7 +67,7 @@ pub(crate) async fn drain_remote_control_events(
 
                 show_remote_control_banner(app, status);
             }
-            codewhale_app_server::remote_control::RemoteEvent::Attachment {
+            stui_app_server::remote_control::RemoteEvent::Attachment {
                 attachment, ..
             } => {
                 // Reconnect responses carry the server's current cursor and
@@ -77,33 +77,33 @@ pub(crate) async fn drain_remote_control_events(
                     .upload_snapshot_async(&attachment.run_id, &app.api_messages)
                     .await;
             }
-            codewhale_app_server::remote_control::RemoteEvent::RuntimeCursor { .. } => {
+            stui_app_server::remote_control::RemoteEvent::RuntimeCursor { .. } => {
                 // The controller has already retired the acknowledged prefix.
             }
-            codewhale_app_server::remote_control::RemoteEvent::RuntimeChatHostReleased => {
+            stui_app_server::remote_control::RemoteEvent::RuntimeChatHostReleased => {
                 // Internal provider-config handoff; the controller has already
                 // reopened the isolated host and queued its fresh catalog.
             }
-            codewhale_app_server::remote_control::RemoteEvent::RuntimeChatProjection(_) => {
+            stui_app_server::remote_control::RemoteEvent::RuntimeChatProjection(_) => {
                 // The controller journaled this isolated native event before
                 // exposing it to the UI bridge. It is web-Chat output, not a
                 // mutation of the current interactive TUI transcript.
             }
-            codewhale_app_server::remote_control::RemoteEvent::FailedPreLease(error) => {
+            stui_app_server::remote_control::RemoteEvent::FailedPreLease(error) => {
                 let status = format!("WEB MIRROR · could not start · {error} · /rc to retry");
                 report_remote_control_failure(app, status);
             }
-            codewhale_app_server::remote_control::RemoteEvent::Failed(error) => {
+            stui_app_server::remote_control::RemoteEvent::Failed(error) => {
                 let status = format!(
                     "WEB MIRROR LOST · {error} · this terminal is unaffected; reconnecting waits briefly for the server lease to drain"
                 );
                 report_remote_control_failure(app, status);
             }
-            codewhale_app_server::remote_control::RemoteEvent::Stopped => {
+            stui_app_server::remote_control::RemoteEvent::Stopped => {
                 app.retire_progress_notice(StatusToastKind::RemoteMirror);
                 app.show_command_result("Web mirror stopped.".to_string(), StatusToastLevel::Info);
             }
-            codewhale_app_server::remote_control::RemoteEvent::OwnershipRestored { approvals } => {
+            stui_app_server::remote_control::RemoteEvent::OwnershipRestored { approvals } => {
                 app.retire_progress_notice(StatusToastKind::RemoteMirror);
                 app.show_command_result(
                     "The web mirror lease expired; pending approvals stay actionable here."
@@ -115,7 +115,7 @@ pub(crate) async fn drain_remote_control_events(
                 // list only tells us the web can no longer answer them.
                 let _ = approvals;
             }
-            codewhale_app_server::remote_control::RemoteEvent::Command {
+            stui_app_server::remote_control::RemoteEvent::Command {
                 run_id,
                 seq,
                 command,
@@ -128,7 +128,7 @@ pub(crate) async fn drain_remote_control_events(
                         // acknowledgement: the previous provider submission
                         // may be durable even though its acknowledgement POST
                         // was lost with a worker failure.
-                        if let codewhale_app_server::remote_control::RemoteCommand::RuntimeChatPrompt(prompt) =
+                        if let stui_app_server::remote_control::RemoteCommand::RuntimeChatPrompt(prompt) =
                             &command
                         {
                             match app.remote_control.apply_runtime_chat_prompt(prompt).await {
@@ -162,7 +162,7 @@ pub(crate) async fn drain_remote_control_events(
                 }
                 if matches!(
                     &command,
-                    codewhale_app_server::remote_control::RemoteCommand::RuntimeChatPrompt(_)
+                    stui_app_server::remote_control::RemoteCommand::RuntimeChatPrompt(_)
                 ) && local_turn_is_active(app)
                 {
                     app.remote_control.acknowledge(
@@ -178,7 +178,7 @@ pub(crate) async fn drain_remote_control_events(
                     continue;
                 }
                 match command.clone() {
-                    codewhale_app_server::remote_control::RemoteCommand::RuntimeChatPrompt(
+                    stui_app_server::remote_control::RemoteCommand::RuntimeChatPrompt(
                         prompt,
                     ) => match app.remote_control.apply_runtime_chat_prompt(&prompt).await {
                         Ok(()) => app
@@ -192,7 +192,7 @@ pub(crate) async fn drain_remote_control_events(
                             Some(error),
                         ),
                     },
-                    codewhale_app_server::remote_control::RemoteCommand::Prompt {
+                    stui_app_server::remote_control::RemoteCommand::Prompt {
                         turn_id,
                         prompt,
                     } => {
@@ -273,7 +273,7 @@ pub(crate) async fn drain_remote_control_events(
                             }
                         }
                     }
-                    codewhale_app_server::remote_control::RemoteCommand::Approval {
+                    stui_app_server::remote_control::RemoteCommand::Approval {
                         gate,
                         approved,
                     } => {
@@ -335,7 +335,7 @@ pub(crate) async fn drain_remote_control_events(
                             ),
                         }
                     }
-                    codewhale_app_server::remote_control::RemoteCommand::Control {
+                    stui_app_server::remote_control::RemoteCommand::Control {
                         runtime_chat: Some(scope),
                         turn_id: Some(turn_id),
                         ..
@@ -357,7 +357,7 @@ pub(crate) async fn drain_remote_control_events(
                             ),
                         }
                     }
-                    codewhale_app_server::remote_control::RemoteCommand::Control {
+                    stui_app_server::remote_control::RemoteCommand::Control {
                         turn_id,
                         ..
                     } => {
@@ -439,7 +439,7 @@ pub(crate) fn show_remote_control_banner(app: &mut App, status: String) {
 }
 
 fn report_remote_control_failure(app: &mut App, error: String) {
-    let error = codewhale_config::persistence::redact_secrets(&error);
+    let error = stui_config::persistence::redact_secrets(&error);
     tracing::warn!(%error, "remote-control failure");
     app.add_message(HistoryCell::System {
         content: error.clone(),
@@ -453,11 +453,11 @@ fn report_remote_control_failure(app: &mut App, error: String) {
 
 fn report_remote_control_start_failure(app: &mut App, error: String) {
     app.remote_control.record_start_failure(&error);
-    if app.remote_control.status() == codewhale_app_server::remote_control::Status::Failed {
+    if app.remote_control.status() == stui_app_server::remote_control::Status::Failed {
         report_remote_control_failure(app, error);
     } else {
         app.push_status_toast(
-            codewhale_config::persistence::redact_secrets(&error),
+            stui_config::persistence::redact_secrets(&error),
             StatusToastLevel::Error,
             Some(12_000),
         );
@@ -472,26 +472,26 @@ pub(crate) async fn start_remote_control_session(app: &mut App, config: &Config)
     app.current_session_id = Some(session_id.clone());
     // The target is the folder, not the session: repeated `/rc` runs in the
     // same folder reuse one enrollment grant instead of minting a new one.
-    let target_ref = codewhale_app_server::remote_control::target_ref(&app.workspace);
+    let target_ref = stui_app_server::remote_control::target_ref(&app.workspace);
     let workspace_label = app
         .workspace
         .file_name()
         .and_then(|value| value.to_str())
         .filter(|value| !value.is_empty())
-        .unwrap_or("Codewhale session")
+        .unwrap_or("Selfactor TUI session")
         .to_string();
-    let git_remote = codewhale_engine::git_status::observed_git_repo(&app.workspace);
-    let runtime_commit = option_env!("CODEWHALE_BUILD_COMMIT")
+    let git_remote = stui_engine::git_status::observed_git_repo(&app.workspace);
+    let runtime_commit = option_env!("STUI_BUILD_COMMIT")
         .unwrap_or("")
         .to_string();
     // The crash-recoverable delivery journal is mandatory outside tests: it is
     // what lets an interrupted session prove which terminal/approval events
     // never reached the account before handing the session back.
-    let journal_dir = match codewhale_config::codewhale_home() {
+    let journal_dir = match stui_config::stui_home() {
         Ok(home) => home.join("remote-control"),
         Err(_) => {
             let error =
-                "Remote control needs a writable Codewhale home directory for its delivery journal."
+                "Remote control needs a writable Selfactor TUI home directory for its delivery journal."
                     .to_string();
             report_remote_control_start_failure(app, error);
             return;
@@ -522,7 +522,7 @@ pub(crate) async fn start_remote_control_session(app: &mut App, config: &Config)
     match app
         .remote_control
         .start_for_profile_async(
-            codewhale_app_server::remote_control::RemoteStart {
+            stui_app_server::remote_control::RemoteStart {
                 workspace_label,
                 target_ref,
                 session_id,

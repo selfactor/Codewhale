@@ -102,7 +102,7 @@ describe("task-based docs index", () => {
       const tasks = await tasksWith([]);
       expect(tasks.some((t) => t.id === "desktop")).toBe(false);
       expect(tasks[0].id).toBe("install");
-      expect(tasks[0].label).toEqual({ en: "Install Codewhale", zh: "安装 Codewhale" });
+      expect(tasks[0].label).toEqual({ en: "Install Selfactor TUI", zh: "安装 Selfactor TUI" });
     });
   });
 });

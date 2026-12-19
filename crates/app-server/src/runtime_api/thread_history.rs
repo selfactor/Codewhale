@@ -7,25 +7,25 @@ use std::sync::Arc;
 use anyhow::{Context, Result, anyhow, bail, ensure};
 use axum::{Json, extract::State};
 use chrono::{DateTime, Utc};
-use codewhale_models::{ContentBlock, Message, Role};
-use codewhale_protocol::{
+use stui_models::{ContentBlock, Message, Role};
+use stui_protocol::{
     CanonicalHistoryImportRequest, CanonicalHistoryOptions, CanonicalHistorySource,
     CanonicalThreadMutation, CanonicalThreadMutationRequest, CanonicalThreadReceipt,
     LegacyThreadHistory, MAX_CANONICAL_HISTORY_BYTES, MAX_CANONICAL_HISTORY_ENTRIES,
 };
 
 use super::{ApiError, RuntimeApiState};
-use codewhale_engine::runtime_threads::manager::history::{
+use stui_engine::runtime_threads::manager::history::{
     HistorySizeBound, history_owner_work, saved_document_digest,
 };
-use codewhale_engine::runtime_threads::{
+use stui_engine::runtime_threads::{
     RuntimeHistoryOperation, RuntimeHistoryWitness, manager::CreateThreadRequest,
     manager::RuntimeThreadManager, manager::ThreadListFilter,
 };
-use codewhale_engine::session_manager::{
+use stui_engine::session_manager::{
     SavedSession, SessionManager, paths_equivalent, shell_quote_path,
 };
-use codewhale_runtime::session_tree::{
+use stui_runtime::session_tree::{
     SessionEntry, SessionEntryKind, SessionImportContainer, SessionJournal,
 };
 
@@ -152,7 +152,7 @@ fn legacy_journal(history: &LegacyThreadHistory) -> Result<SessionJournal> {
             }
         };
         if message.role == Role::User {
-            codewhale_engine::image_attach::runtime_images_from_blocks(&message.content)
+            stui_engine::image_attach::runtime_images_from_blocks(&message.content)
                 .map_err(|error| anyhow!("invalid imported image: {error}"))?;
         }
         entries.push(SessionEntry {
@@ -235,11 +235,11 @@ async fn import_into_owner(
     // owner worker boundary before retaining or mutating canonical records.
     let (request, journal, request_digest, history_digest) = history_owner_work(move || {
         let journal = legacy_journal(&request.history)?;
-        let request_digest = codewhale_runtime::hashing::sha256_hex(
-            codewhale_runtime::hashing::canonical_json(&serde_json::to_value(&request)?).as_bytes(),
+        let request_digest = stui_runtime::hashing::sha256_hex(
+            stui_runtime::hashing::canonical_json(&serde_json::to_value(&request)?).as_bytes(),
         );
-        let history_digest = codewhale_runtime::hashing::sha256_hex(
-            codewhale_runtime::hashing::canonical_json(&serde_json::to_value(&journal)?).as_bytes(),
+        let history_digest = stui_runtime::hashing::sha256_hex(
+            stui_runtime::hashing::canonical_json(&serde_json::to_value(&journal)?).as_bytes(),
         );
         Ok((request, journal, request_digest, history_digest))
     })
@@ -472,7 +472,7 @@ async fn import_into_owner(
         }
         session.schema_version = session
             .schema_version
-            .max(codewhale_engine::session_manager::CURRENT_SESSION_SCHEMA_VERSION);
+            .max(stui_engine::session_manager::CURRENT_SESSION_SCHEMA_VERSION);
         let document_digest = saved_document_digest(&session)?;
         let prepare_runtime = Arc::clone(&runtime);
         let prepared_operation = operation.clone();
@@ -564,8 +564,8 @@ async fn import_into_owner(
 
 fn verify_import_checkpoint(
     manager: &SessionManager,
-    thread: &codewhale_engine::runtime_threads::ThreadRecord,
-    binding: &codewhale_engine::runtime_threads::RuntimeStoreBinding,
+    thread: &stui_engine::runtime_threads::ThreadRecord,
+    binding: &stui_engine::runtime_threads::RuntimeStoreBinding,
     expected: &SessionJournal,
 ) -> Result<()> {
     let id = thread
@@ -578,8 +578,8 @@ fn verify_import_checkpoint(
 
 fn verify_import_checkpoint_under_lease(
     manager: &SessionManager,
-    thread: &codewhale_engine::runtime_threads::ThreadRecord,
-    binding: &codewhale_engine::runtime_threads::RuntimeStoreBinding,
+    thread: &stui_engine::runtime_threads::ThreadRecord,
+    binding: &stui_engine::runtime_threads::RuntimeStoreBinding,
     expected: &SessionJournal,
 ) -> Result<()> {
     let id = thread
@@ -597,7 +597,7 @@ fn verify_import_checkpoint_under_lease(
         .as_ref()
         .ok_or_else(|| anyhow!("committed history has no verifiable checkpoint"))?;
     ensure!(
-        codewhale_engine::runtime_threads::checkpoint_prefix_len(checkpoint, &observed.messages)?
+        stui_engine::runtime_threads::checkpoint_prefix_len(checkpoint, &observed.messages)?
             .is_some(),
         "committed history checkpoint differs from its document; recovery required"
     );
@@ -625,7 +625,7 @@ fn verify_import_checkpoint_under_lease(
 pub(super) async fn snapshot_thread_history(
     State(state): State<RuntimeApiState>,
     axum::extract::Path(id): axum::extract::Path<String>,
-) -> Result<Json<codewhale_protocol::CanonicalThreadSnapshot>, ApiError> {
+) -> Result<Json<stui_protocol::CanonicalThreadSnapshot>, ApiError> {
     let _admission = state.runtime_threads.session_checkpoint_guard().await;
     snapshot_in_owner(state, id)
         .await
@@ -637,8 +637,8 @@ async fn snapshot_in_owner(
     id: String,
 ) -> Result<
     (
-        codewhale_protocol::CanonicalThreadSnapshot,
-        Option<codewhale_engine::session_manager::SessionWriteReceipt>,
+        stui_protocol::CanonicalThreadSnapshot,
+        Option<stui_engine::session_manager::SessionWriteReceipt>,
     ),
     ApiError,
 > {
@@ -651,8 +651,8 @@ pub(super) async fn snapshot_in_runtime(
     id: String,
 ) -> Result<
     (
-        codewhale_protocol::CanonicalThreadSnapshot,
-        Option<codewhale_engine::session_manager::SessionWriteReceipt>,
+        stui_protocol::CanonicalThreadSnapshot,
+        Option<stui_engine::session_manager::SessionWriteReceipt>,
     ),
     ApiError,
 > {
@@ -687,7 +687,7 @@ pub(super) async fn snapshot_in_runtime(
                 let checkpoint = checkpoint
                     .ok_or_else(|| anyhow!("bound history has no verifiable checkpoint"))?;
                 ensure!(
-                    codewhale_engine::runtime_threads::checkpoint_prefix_len(
+                    stui_engine::runtime_threads::checkpoint_prefix_len(
                         &checkpoint,
                         &document.messages
                     )?
@@ -729,13 +729,13 @@ pub(super) async fn snapshot_in_runtime(
             session_goal_digest(&document.as_ref().and_then(|(_, _, goal)| goal.clone()))?;
         let persisted_document_digest = document.as_ref().map(|(_, digest, _)| digest.clone());
         let mut session = match document {
-            Some((existing, _, _)) => codewhale_engine::session_manager::update_session(
+            Some((existing, _, _)) => stui_engine::session_manager::update_session(
                 existing,
                 &snapshot.messages,
                 snapshot.total_tokens,
                 snapshot.system_prompt.as_ref(),
             ),
-            None => codewhale_engine::session_manager::create_saved_session_with_id_and_mode(
+            None => stui_engine::session_manager::create_saved_session_with_id_and_mode(
                 snapshot.session_id.clone(),
                 &snapshot.messages,
                 &snapshot.model,
@@ -776,7 +776,7 @@ pub(super) async fn snapshot_in_runtime(
         let mut size = HistorySizeBound(MAX_CANONICAL_HISTORY_BYTES);
         serde_json::to_writer(&mut size, &session)?;
         let source = session.write_receipt.clone();
-        let response = codewhale_protocol::CanonicalThreadSnapshot {
+        let response = stui_protocol::CanonicalThreadSnapshot {
             version: 1,
             data_dir: expected_binding.data_dir,
             execution_scope: expected_binding.execution_scope,
@@ -799,7 +799,7 @@ pub(super) async fn snapshot_in_runtime(
 fn stable_projection_entries(
     session: &mut SavedSession,
     retained_count: usize,
-    thread: &codewhale_engine::runtime_threads::ThreadRecord,
+    thread: &stui_engine::runtime_threads::ThreadRecord,
 ) -> Result<()> {
     let journal = session
         .journal
@@ -808,8 +808,8 @@ fn stable_projection_entries(
     let mut ids = HashMap::new();
     for (index, entry) in journal.entries.iter_mut().enumerate().skip(retained_count) {
         let old = entry.id.clone();
-        let digest = codewhale_runtime::hashing::sha256_hex(
-            codewhale_runtime::hashing::canonical_json(&serde_json::to_value(&entry.kind)?)
+        let digest = stui_runtime::hashing::sha256_hex(
+            stui_runtime::hashing::canonical_json(&serde_json::to_value(&entry.kind)?)
                 .as_bytes(),
         );
         entry.id = format!(
@@ -894,23 +894,23 @@ pub async fn mutate_thread_history_in_runtime(
 }
 
 fn journal_digest(journal: &SessionJournal) -> Result<String> {
-    Ok(codewhale_runtime::hashing::sha256_hex(
-        codewhale_runtime::hashing::canonical_json(&serde_json::to_value(journal)?).as_bytes(),
+    Ok(stui_runtime::hashing::sha256_hex(
+        stui_runtime::hashing::canonical_json(&serde_json::to_value(journal)?).as_bytes(),
     ))
 }
 
 pub fn session_goal_digest(
-    goal: &Option<codewhale_engine::session_manager::SessionGoalState>,
+    goal: &Option<stui_engine::session_manager::SessionGoalState>,
 ) -> Result<String> {
-    Ok(codewhale_runtime::hashing::sha256_hex(
-        codewhale_runtime::hashing::canonical_json(&serde_json::to_value(goal)?).as_bytes(),
+    Ok(stui_runtime::hashing::sha256_hex(
+        stui_runtime::hashing::canonical_json(&serde_json::to_value(goal)?).as_bytes(),
     ))
 }
 
 fn history_source_digest(session: &SavedSession, goal_digest: &str) -> Result<String> {
-    Ok(codewhale_runtime::hashing::sha256_hex(
+    Ok(stui_runtime::hashing::sha256_hex(
         format!(
-            "codewhale:full-history-source:v1\0{}\0{goal_digest}",
+            "stui:full-history-source:v1\0{}\0{goal_digest}",
             saved_document_digest(session)?
         )
         .as_bytes(),
@@ -918,12 +918,12 @@ fn history_source_digest(session: &SavedSession, goal_digest: &str) -> Result<St
 }
 
 fn forked_session_goal(
-    mut goal: Option<codewhale_engine::session_manager::SessionGoalState>,
-) -> Option<codewhale_engine::session_manager::SessionGoalState> {
+    mut goal: Option<stui_engine::session_manager::SessionGoalState>,
+) -> Option<stui_engine::session_manager::SessionGoalState> {
     if let Some(goal) = goal.as_mut()
-        && goal.status == codewhale_engine::session_manager::SessionGoalStatus::Active
+        && goal.status == stui_engine::session_manager::SessionGoalStatus::Active
     {
-        goal.status = codewhale_engine::session_manager::SessionGoalStatus::Paused;
+        goal.status = stui_engine::session_manager::SessionGoalStatus::Paused;
         goal.pause_reason = None;
     }
     goal
@@ -942,8 +942,8 @@ fn operation_witness(journal: &SessionJournal, workspace: &Path) -> RuntimeHisto
 
 fn verify_operation_checkpoint(
     manager: &SessionManager,
-    thread: &codewhale_engine::runtime_threads::ThreadRecord,
-    binding: &codewhale_engine::runtime_threads::RuntimeStoreBinding,
+    thread: &stui_engine::runtime_threads::ThreadRecord,
+    binding: &stui_engine::runtime_threads::RuntimeStoreBinding,
     operation: &RuntimeHistoryOperation,
 ) -> Result<()> {
     let id = thread
@@ -966,7 +966,7 @@ fn verify_operation_checkpoint(
         .as_ref()
         .ok_or_else(|| anyhow!("canonical operation checkpoint is absent"))?;
     ensure!(
-        codewhale_engine::runtime_threads::checkpoint_prefix_len(checkpoint, &observed.messages)?
+        stui_engine::runtime_threads::checkpoint_prefix_len(checkpoint, &observed.messages)?
             .is_some(),
         "canonical operation checkpoint differs from its document"
     );
@@ -1097,7 +1097,7 @@ async fn settle_prepared_history_operation(
             .saved_session_checkpoint
             .as_ref()
             .map(|checkpoint| {
-                codewhale_engine::runtime_threads::checkpoint_prefix_len(
+                stui_engine::runtime_threads::checkpoint_prefix_len(
                     checkpoint,
                     &saved.messages,
                 )
@@ -1148,8 +1148,8 @@ async fn mutate_in_owner(
     config_profile: Option<String>,
     request: CanonicalThreadMutationRequest,
 ) -> Result<CanonicalThreadReceipt> {
-    let request_digest = codewhale_runtime::hashing::sha256_hex(
-        codewhale_runtime::hashing::canonical_json(&serde_json::to_value(&request)?).as_bytes(),
+    let request_digest = stui_runtime::hashing::sha256_hex(
+        stui_runtime::hashing::canonical_json(&serde_json::to_value(&request)?).as_bytes(),
     );
     let lookup_runtime = Arc::clone(&runtime);
     let key = request.operation_key.clone();
@@ -1308,7 +1308,7 @@ async fn mutate_in_owner(
                     );
                     ensure!(
                         !is_resume || paths_equivalent(&observed.metadata.workspace, &selected_workspace),
-                        "saved history belongs to another workspace or owner store (session has {}, launch has {}); if the workspace moved or was renamed, run `codewhale sessions migrate --old-path {} --new-path {} --session {} --dry-run` to update it",
+                        "saved history belongs to another workspace or owner store (session has {}, launch has {}); if the workspace moved or was renamed, run `stui sessions migrate --old-path {} --new-path {} --session {} --dry-run` to update it",
                         observed.metadata.workspace.display(),
                         selected_workspace.display(),
                         shell_quote_path(&observed.metadata.workspace),
@@ -1340,7 +1340,7 @@ async fn mutate_in_owner(
                     ensure!(
                         paths_equivalent_async(&thread.workspace, &observed.metadata.workspace)
                             .await,
-                        "saved history holder source workspace changed (thread has {}, session document has {}); if the workspace moved or was renamed, run `codewhale sessions migrate --old-path {} --new-path {} --session {} --dry-run` to update both",
+                        "saved history holder source workspace changed (thread has {}, session document has {}); if the workspace moved or was renamed, run `stui sessions migrate --old-path {} --new-path {} --session {} --dry-run` to update both",
                         thread.workspace.display(),
                         observed.metadata.workspace.display(),
                         shell_quote_path(&thread.workspace),
@@ -1356,12 +1356,12 @@ async fn mutate_in_owner(
                         .saved_session_checkpoint
                         .as_ref()
                         .ok_or_else(|| anyhow!("saved holder checkpoint is missing"))?;
-                    let covered = codewhale_engine::runtime_threads::checkpoint_prefix_len(
+                    let covered = stui_engine::runtime_threads::checkpoint_prefix_len(
                         checkpoint,
                         &observed.messages,
                     )?;
                     let released =
-                        if codewhale_engine::runtime_threads::checkpoint_covers_every_turn(
+                        if stui_engine::runtime_threads::checkpoint_covers_every_turn(
                             checkpoint,
                             &detail.turns,
                         ) {
@@ -1499,7 +1499,7 @@ async fn mutate_in_owner(
                             return Ok(false);
                         };
                         Ok(
-                            codewhale_engine::session_manager::load_journal_archive_ids(&dir, &id)?
+                            stui_engine::session_manager::load_journal_archive_ids(&dir, &id)?
                                 .contains(&entry),
                         )
                     })
@@ -1564,16 +1564,16 @@ async fn mutate_in_owner(
     } else {
         None
     };
-    let association = codewhale_protocol::CanonicalThreadOperationAssociation {
+    let association = stui_protocol::CanonicalThreadOperationAssociation {
         kind: match &request.mutation {
             CanonicalThreadMutation::Create { .. } => {
-                codewhale_protocol::CanonicalThreadOperationKind::Create
+                stui_protocol::CanonicalThreadOperationKind::Create
             }
             CanonicalThreadMutation::Resume { .. } => {
-                codewhale_protocol::CanonicalThreadOperationKind::Resume
+                stui_protocol::CanonicalThreadOperationKind::Resume
             }
             CanonicalThreadMutation::Fork { .. } => {
-                codewhale_protocol::CanonicalThreadOperationKind::Fork
+                stui_protocol::CanonicalThreadOperationKind::Fork
             }
         },
         source_runtime_thread_id: source_thread.as_ref().map(|thread| thread.id.clone()),
@@ -1699,7 +1699,7 @@ async fn mutate_in_owner(
         .await?
     };
     let mut session = source.unwrap_or_else(|| {
-        codewhale_engine::session_manager::create_saved_session_with_id_and_mode(
+        stui_engine::session_manager::create_saved_session_with_id_and_mode(
             operation.receipt.session_id.clone(),
             &[],
             &thread.model,
@@ -1730,7 +1730,7 @@ async fn mutate_in_owner(
     );
     session.schema_version = session
         .schema_version
-        .max(codewhale_engine::session_manager::CURRENT_SESSION_SCHEMA_VERSION);
+        .max(stui_engine::session_manager::CURRENT_SESSION_SCHEMA_VERSION);
     let document_digest = saved_document_digest(&session)?;
     let prepare_runtime = Arc::clone(&runtime);
     let operation = history_owner_work(move || {
@@ -1858,8 +1858,8 @@ async fn mutate_in_owner(
 
 pub(super) async fn lookup_thread_history_operation(
     State(state): State<RuntimeApiState>,
-    Json(request): Json<codewhale_protocol::CanonicalThreadOperationLookup>,
-) -> Result<Json<codewhale_protocol::CanonicalThreadOperationStatus>, ApiError> {
+    Json(request): Json<stui_protocol::CanonicalThreadOperationLookup>,
+) -> Result<Json<stui_protocol::CanonicalThreadOperationStatus>, ApiError> {
     lookup_thread_history_operation_in_runtime(&state.runtime_threads, &state.sessions_dir, request)
         .await
         .map(Json)
@@ -1872,8 +1872,8 @@ pub(super) async fn lookup_thread_history_operation(
 pub async fn lookup_thread_history_operation_in_runtime(
     runtime: &Arc<RuntimeThreadManager>,
     sessions_dir: &Path,
-    request: codewhale_protocol::CanonicalThreadOperationLookup,
-) -> Result<codewhale_protocol::CanonicalThreadOperationStatus> {
+    request: stui_protocol::CanonicalThreadOperationLookup,
+) -> Result<stui_protocol::CanonicalThreadOperationStatus> {
     let binding = runtime.session_store_binding();
     ensure!(
         request.version == 1
@@ -1886,7 +1886,7 @@ pub async fn lookup_thread_history_operation_in_runtime(
     let operation =
         history_owner_work(move || manager.lookup_history_operation_by_key(&key)).await?;
     let Some(operation) = operation else {
-        return Ok(codewhale_protocol::CanonicalThreadOperationStatus::Absent);
+        return Ok(stui_protocol::CanonicalThreadOperationStatus::Absent);
     };
     ensure!(
         match operation.journal_witness.as_ref() {
@@ -1902,7 +1902,7 @@ pub async fn lookup_thread_history_operation_in_runtime(
     })?;
     if !operation.committed {
         return Ok(
-            codewhale_protocol::CanonicalThreadOperationStatus::Pending {
+            stui_protocol::CanonicalThreadOperationStatus::Pending {
                 receipt: operation.receipt,
                 association,
             },
@@ -1917,7 +1917,7 @@ pub async fn lookup_thread_history_operation_in_runtime(
             .history_operation_thread(&operation.receipt.runtime_thread_id)?
             .ok_or_else(|| anyhow!("committed operation target is absent; recovery required"))?;
         ensure!(
-            codewhale_engine::session_manager::paths_equivalent(
+            stui_engine::session_manager::paths_equivalent(
                 &thread.workspace,
                 &request.workspace
             ),
@@ -1925,7 +1925,7 @@ pub async fn lookup_thread_history_operation_in_runtime(
         );
         verify_operation_checkpoint(&SessionManager::new(dir)?, &thread, &binding, &operation)?;
         Ok(
-            codewhale_protocol::CanonicalThreadOperationStatus::Committed {
+            stui_protocol::CanonicalThreadOperationStatus::Committed {
                 receipt: operation.receipt,
                 association,
             },
@@ -1936,8 +1936,8 @@ pub async fn lookup_thread_history_operation_in_runtime(
 
 pub(super) async fn recover_thread_history_operation(
     State(state): State<RuntimeApiState>,
-    Json(request): Json<codewhale_protocol::CanonicalThreadOperationRecovery>,
-) -> Result<Json<codewhale_protocol::CanonicalThreadOperationStatus>, ApiError> {
+    Json(request): Json<stui_protocol::CanonicalThreadOperationRecovery>,
+) -> Result<Json<stui_protocol::CanonicalThreadOperationStatus>, ApiError> {
     recover_thread_history_operation_in_runtime(
         &state.runtime_threads,
         &state.sessions_dir,
@@ -1953,8 +1953,8 @@ pub(super) async fn recover_thread_history_operation(
 pub async fn recover_thread_history_operation_in_runtime(
     runtime: &Arc<RuntimeThreadManager>,
     sessions_dir: &Path,
-    request: codewhale_protocol::CanonicalThreadOperationRecovery,
-) -> Result<codewhale_protocol::CanonicalThreadOperationStatus> {
+    request: stui_protocol::CanonicalThreadOperationRecovery,
+) -> Result<stui_protocol::CanonicalThreadOperationStatus> {
     let binding = runtime.session_store_binding();
     ensure!(
         request.operation.version == 1
@@ -1972,7 +1972,7 @@ pub async fn recover_thread_history_operation_in_runtime(
         let Some(operation) =
             history_owner_work(move || captured.lookup_history_operation_by_key(&key)).await?
         else {
-            return Ok(codewhale_protocol::CanonicalThreadOperationStatus::Absent);
+            return Ok(stui_protocol::CanonicalThreadOperationStatus::Absent);
         };
         ensure!(
             operation.association.as_ref() == Some(&request.association),
@@ -1996,7 +1996,7 @@ pub async fn recover_thread_history_operation_in_runtime(
                     .history_operation_thread(&expected.receipt.runtime_thread_id)?
                     .ok_or_else(|| anyhow!("committed operation target is absent"))?;
                 ensure!(
-                    codewhale_engine::session_manager::paths_equivalent(
+                    stui_engine::session_manager::paths_equivalent(
                         &thread.workspace,
                         &workspace
                     ),
@@ -2021,7 +2021,7 @@ pub async fn recover_thread_history_operation_in_runtime(
             .await?
             else {
                 return Ok(
-                    codewhale_protocol::CanonicalThreadOperationStatus::Pending {
+                    stui_protocol::CanonicalThreadOperationStatus::Pending {
                         receipt: operation.receipt,
                         association: request.association,
                     },
@@ -2030,7 +2030,7 @@ pub async fn recover_thread_history_operation_in_runtime(
             receipt
         };
         Ok(
-            codewhale_protocol::CanonicalThreadOperationStatus::Committed {
+            stui_protocol::CanonicalThreadOperationStatus::Committed {
                 receipt: committed,
                 association: request.association,
             },
@@ -2056,13 +2056,13 @@ fn append_offered_history(
                 "offered message has unsupported fields"
             );
             if message.role == Role::User {
-                codewhale_engine::image_attach::runtime_images_from_blocks(&message.content)
+                stui_engine::image_attach::runtime_images_from_blocks(&message.content)
                     .map_err(anyhow::Error::msg)?;
             }
             Ok(message)
         })
         .collect::<Result<_>>()?;
-    let overlap = codewhale_core::persisted_overlap(&session.messages, &offered);
+    let overlap = stui_core::persisted_overlap(&session.messages, &offered);
     let journal = session
         .journal
         .as_mut()
@@ -2086,7 +2086,7 @@ fn append_offered_history(
             .ok_or_else(|| anyhow!("offered journal append missing"))?;
         entry.id = format!(
             "offered:{}:{index}",
-            codewhale_runtime::hashing::sha256_hex(key.as_bytes())
+            stui_runtime::hashing::sha256_hex(key.as_bytes())
         );
         journal.leaf_id = Some(entry.id.clone());
     }
@@ -2099,9 +2099,9 @@ fn append_offered_history(
 
 async fn decode_history_overrides(
     value: &serde_json::Value,
-    config: &codewhale_runtime::config::Config,
+    config: &stui_runtime::config::Config,
     workspace: &Path,
-) -> Result<Option<codewhale_engine::runtime_threads::manager::UpdateThreadRequest>> {
+) -> Result<Option<stui_engine::runtime_threads::manager::UpdateThreadRequest>> {
     if value.is_null() {
         return Ok(None);
     }
@@ -2209,7 +2209,7 @@ async fn decode_history_overrides(
 
 fn apply_history_create_overrides(
     create: &mut CreateThreadRequest,
-    update: &codewhale_engine::runtime_threads::manager::UpdateThreadRequest,
+    update: &stui_engine::runtime_threads::manager::UpdateThreadRequest,
 ) {
     if update.model.is_some() {
         create.model.clone_from(&update.model);
@@ -2249,7 +2249,7 @@ fn apply_history_create_overrides(
 #[cfg(test)]
 mod graph_tests {
     use super::*;
-    use codewhale_protocol::MessageRecord;
+    use stui_protocol::MessageRecord;
 
     fn history() -> LegacyThreadHistory {
         LegacyThreadHistory {
@@ -2280,7 +2280,7 @@ mod graph_tests {
 
     #[tokio::test]
     async fn history_override_conflicts_refuse_every_insert_and_preserve_full_access_posture() {
-        let config = codewhale_runtime::config::Config::default();
+        let config = stui_runtime::config::Config::default();
         let workspace = std::path::PathBuf::from("/checked-workspace");
         for value in [
             serde_json::json!({"config":{"model":"first"},"model":"second"}),

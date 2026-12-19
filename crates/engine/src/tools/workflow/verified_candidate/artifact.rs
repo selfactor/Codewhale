@@ -284,7 +284,7 @@ impl ArtifactStore {
                 && !protected_paths.iter().any(|root| in_scope(&relative, root))
                 && !protected_test_path(&relative)
                 && !protected_git_path(&relative)
-                && !relative.split('/').any(|part| part == ".codewhale")
+                && !relative.split('/').any(|part| part == ".stui")
             {
                 excluded_generated_paths.push(relative);
                 continue;

@@ -6,7 +6,7 @@
 use super::*;
 
 pub(crate) struct OfflineQueueTransition {
-    lease: Arc<codewhale_engine::session_manager::OfflineQueueLease>,
+    lease: Arc<stui_engine::session_manager::OfflineQueueLease>,
     restored: Option<OfflineQueueState>,
 }
 
@@ -19,7 +19,7 @@ pub(crate) struct OfflineQueueTransition {
 pub(crate) fn surface_session_load_failure(app: &mut App, message: String) {
     app.add_message(crate::tui::history::HistoryCell::Error {
         message: message.clone(),
-        severity: codewhale_error_taxonomy::ErrorSeverity::Error,
+        severity: stui_error_taxonomy::ErrorSeverity::Error,
         code: None,
     });
     app.show_command_result(message, StatusToastLevel::Error);
@@ -95,7 +95,7 @@ pub(crate) fn offline_queue_projection(
 #[derive(Clone)]
 pub(crate) struct SavedWorkProjection {
     pub(super) owner: Option<String>,
-    pub(super) state: Option<codewhale_engine::session_manager::SessionWorkState>,
+    pub(super) state: Option<stui_engine::session_manager::SessionWorkState>,
 }
 
 pub(crate) fn saved_work_projection(app: &App, session: &SavedSession) -> SavedWorkProjection {
@@ -190,7 +190,7 @@ pub(crate) fn try_persist_session(app: &mut App, mut request: PersistRequest) ->
 
 pub(crate) fn prepare_fresh_session_write(
     id: &str,
-) -> Result<codewhale_engine::session_manager::SessionWriteReceipt, String> {
+) -> Result<stui_engine::session_manager::SessionWriteReceipt, String> {
     SessionManager::default_location()
         .and_then(|manager| manager.expect_absent_session(id))
         .map_err(|error| error.to_string())
@@ -198,14 +198,14 @@ pub(crate) fn prepare_fresh_session_write(
 
 pub(crate) fn expect_fresh_session(app: &mut App, id: &str) -> Result<(), String> {
     app.session_write_receipt = Some(prepare_fresh_session_write(id)?);
-    app.session_write_owner = Some(codewhale_engine::session_manager::SessionWriteOwner::control());
+    app.session_write_owner = Some(stui_engine::session_manager::SessionWriteOwner::control());
     Ok(())
 }
 
 #[derive(Default)]
 pub(super) struct WorkCheckpointRetry {
     session: Option<String>,
-    owner: Option<codewhale_engine::session_manager::SessionWriteOwner>,
+    owner: Option<stui_engine::session_manager::SessionWriteOwner>,
     revision: u64,
     failures: usize,
     retry_at: Option<Instant>,
@@ -435,7 +435,7 @@ fn record_ui_stall(app: &App, phase: &str, since_progress: Duration, bound: Dura
             suspects.join(", ")
         )
     });
-    codewhale_runtime::stall_report::report_stall(&codewhale_runtime::stall_report::StallReport {
+    stui_runtime::stall_report::report_stall(&stui_runtime::stall_report::StallReport {
         source: "ui",
         phase: phase.to_string(),
         detail,
@@ -465,7 +465,7 @@ fn record_ui_stall(app: &App, phase: &str, since_progress: Duration, bound: Dura
 pub(crate) fn reconcile_turn_liveness_supervised(
     app: &mut App,
     now: Instant,
-    heartbeat: &codewhale_engine::core::engine::turn_heartbeat::HeartbeatSnapshot,
+    heartbeat: &stui_engine::core::engine::turn_heartbeat::HeartbeatSnapshot,
     engine: &EngineHandle,
 ) -> bool {
     if app.external_agent.is_some() {
@@ -482,7 +482,7 @@ pub(crate) fn reconcile_turn_liveness_supervised(
     let has_live_agents = live_running_agent_count(app, now) > 0;
     let recovered = reconcile_turn_liveness_with(app, now, has_live_agents, Some(heartbeat));
     if recovered && turn_in_progress && app.runtime_turn_status.is_none() {
-        engine.cancel_with_reason(codewhale_engine::core::engine::CancelReason::Stalled);
+        engine.cancel_with_reason(stui_engine::core::engine::CancelReason::Stalled);
         app.suppress_stream_events_until_turn_complete = true;
     }
     recovered
@@ -502,7 +502,7 @@ pub(crate) fn reconcile_turn_liveness_with(
     app: &mut App,
     now: Instant,
     has_running_agents: bool,
-    heartbeat: Option<&codewhale_engine::core::engine::turn_heartbeat::HeartbeatSnapshot>,
+    heartbeat: Option<&stui_engine::core::engine::turn_heartbeat::HeartbeatSnapshot>,
 ) -> bool {
     if app.external_agent.is_some() {
         return false;
@@ -661,7 +661,7 @@ pub(crate) fn persist_recovery_snapshot(app: &mut App) {
         && app
             .api_messages
             .last()
-            .is_some_and(|message| message.role == codewhale_models::Role::User)
+            .is_some_and(|message| message.role == stui_models::Role::User)
         && let Some(HistoryCell::Assistant {
             content,
             streaming: true,
@@ -699,7 +699,7 @@ fn surface_session_save_failure(app: &mut App, error: &str) {
     let id = app
         .current_session_id
         .as_deref()
-        .map(codewhale_engine::session_manager::truncate_id)
+        .map(stui_engine::session_manager::truncate_id)
         .unwrap_or("—");
     let message = app
         .tr(MessageId::SessionSaveFailed)
@@ -707,7 +707,7 @@ fn surface_session_save_failure(app: &mut App, error: &str) {
         .replace("{error}", error);
     app.add_message(HistoryCell::Error {
         message: message.clone(),
-        severity: codewhale_error_taxonomy::ErrorSeverity::Error,
+        severity: stui_error_taxonomy::ErrorSeverity::Error,
         code: None,
     });
     let session_id = app.current_session_id.clone();
@@ -823,16 +823,16 @@ pub(crate) fn recover_stalled_runtime_turn(app: &mut App, message: &str, level: 
     // signal. Until now a wedged turn was only visible as this toast; with
     // the outbox enabled a supervisor can react to the same moment.
     // No-op when the feature is disabled.
-    app.lifecycle_outbox.emit(codewhale_hooks::LifecycleEvent {
+    app.lifecycle_outbox.emit(stui_hooks::LifecycleEvent {
         event: "turn_stalled".to_string(),
         kind: "turn.stalled".to_string(),
         thread_id: stalled_session_id,
         turn_id: stalled_turn_id,
         item_id: None,
         payload: serde_json::json!({
-            "message": codewhale_hooks::bounded_text(
+            "message": stui_hooks::bounded_text(
                 message,
-                codewhale_hooks::OUTBOX_DETAIL_MAX_CHARS,
+                stui_hooks::OUTBOX_DETAIL_MAX_CHARS,
             ),
             "workspace": app.workspace.display().to_string(),
         }),
@@ -891,9 +891,9 @@ pub(crate) fn recover_engine_event_disconnect(app: &mut App) -> bool {
     app.user_scrolled_during_stream = false;
 
     app.add_message(HistoryCell::Error {
-        message: "Engine stopped before completing the turn. Check ~/.codewhale/crashes and retry."
+        message: "Engine stopped before completing the turn. Check ~/.stui/crashes and retry."
             .to_string(),
-        severity: codewhale_error_taxonomy::ErrorSeverity::Error,
+        severity: stui_error_taxonomy::ErrorSeverity::Error,
         code: None,
     });
     app.push_status_toast(
@@ -913,12 +913,12 @@ pub(crate) fn capture_turn_started_metadata(app: &mut App, event: &EngineEvent) 
             route,
             submission_id,
         } => {
-            let source = codewhale_engine::core::ops::SessionSnapshotSource::turn(
+            let source = stui_engine::core::ops::SessionSnapshotSource::turn(
                 turn_id.clone(),
                 submission_id.clone(),
             );
             let admitted = match app.session_write_owner.as_ref() {
-                Some(codewhale_engine::session_manager::SessionWriteOwner::Submission(id)) => {
+                Some(stui_engine::session_manager::SessionWriteOwner::Submission(id)) => {
                     submission_id.as_ref() == Some(id)
                 }
                 Some(owner) => {
@@ -933,7 +933,7 @@ pub(crate) fn capture_turn_started_metadata(app: &mut App, event: &EngineEvent) 
                 return false;
             }
             app.session_write_owner =
-                Some(codewhale_engine::session_manager::SessionWriteOwner::Engine(source));
+                Some(stui_engine::session_manager::SessionWriteOwner::Engine(source));
             app.ocean_completion_started_at = None;
             let auto_route_receipt = if route.as_ref().is_some_and(|route| route.auto_model) {
                 app.pending_auto_route_receipt.take()
@@ -967,7 +967,7 @@ pub(crate) fn capture_turn_started_metadata(app: &mut App, event: &EngineEvent) 
         EngineEvent::RouteDispatched { turn_id, route } => {
             let newer_submission = matches!(
                 app.session_write_owner.as_ref(),
-                Some(codewhale_engine::session_manager::SessionWriteOwner::Submission(_))
+                Some(stui_engine::session_manager::SessionWriteOwner::Submission(_))
             );
             if let Some(active) = app
                 .active_turn
@@ -993,7 +993,7 @@ pub(crate) fn capture_turn_started_metadata(app: &mut App, event: &EngineEvent) 
             auto: false,
             ..
         } => {
-            let source = codewhale_engine::core::ops::SessionSnapshotSource::compaction(id.clone());
+            let source = stui_engine::core::ops::SessionSnapshotSource::compaction(id.clone());
             let admitted = app.session_write_owner.as_ref().is_none_or(|owner| {
                 owner.matches_source(&source)
                     || previous_source
@@ -1004,7 +1004,7 @@ pub(crate) fn capture_turn_started_metadata(app: &mut App, event: &EngineEvent) 
                 return false;
             }
             app.session_write_owner =
-                Some(codewhale_engine::session_manager::SessionWriteOwner::Engine(source));
+                Some(stui_engine::session_manager::SessionWriteOwner::Engine(source));
         }
         _ => {}
     }
@@ -1204,7 +1204,7 @@ pub(crate) fn resume_launch_session(app: &mut App, session_id: &str) -> commands
         );
         commands::CommandResult::ok()
     };
-    let manager = match codewhale_engine::session_manager::SessionManager::default_location() {
+    let manager = match stui_engine::session_manager::SessionManager::default_location() {
         Ok(manager) => manager,
         Err(err) => return failed(app, &err.to_string()),
     };
@@ -1353,7 +1353,7 @@ pub(crate) fn keep_unsent_message_for_connect(app: &mut App, message: QueuedMess
         && let Some(save) = error
             .lines()
             .map(str::trim)
-            .find(|line| line.starts_with("codewhale auth set"))
+            .find(|line| line.starts_with("stui auth set"))
     {
         content.push('\n');
         content.push_str(
@@ -1443,8 +1443,8 @@ pub(crate) fn restore_failed_immediate_submit(
 /// rather than deleting the key. This is an explicit reset, so any custom
 /// bindings are replaced with the recommended set.
 pub(crate) fn restore_hotbar_defaults(app: &mut App, config: &mut Config) {
-    let defaults = codewhale_config::default_hotbar_bindings_toml();
-    match codewhale_runtime::config_persistence::persist_hotbar_bindings(
+    let defaults = stui_config::default_hotbar_bindings_toml();
+    match stui_runtime::config_persistence::persist_hotbar_bindings(
         app.config_path.as_deref(),
         &defaults,
     ) {
@@ -1476,16 +1476,16 @@ pub(crate) fn restore_hotbar_defaults(app: &mut App, config: &mut Config) {
 pub(crate) fn persist_rules_from_approval(
     app: &mut App,
     config: &mut Config,
-    rules: &[codewhale_config::ToolAskRule],
+    rules: &[stui_config::ToolAskRule],
 ) -> bool {
     let action = rules.first().map(|rule| rule.action);
-    match codewhale_config::ConfigStore::load(app.config_path.clone()).and_then(|mut store| {
+    match stui_config::ConfigStore::load(app.config_path.clone()).and_then(|mut store| {
         let added = match action {
-            Some(codewhale_execpolicy::PermissionAction::Ask) => store.append_ask_rules(rules)?,
-            Some(codewhale_execpolicy::PermissionAction::Allow) => {
+            Some(stui_execpolicy::PermissionAction::Ask) => store.append_ask_rules(rules)?,
+            Some(stui_execpolicy::PermissionAction::Allow) => {
                 store.append_allow_rules(rules)?
             }
-            Some(codewhale_execpolicy::PermissionAction::Deny) => {
+            Some(stui_execpolicy::PermissionAction::Deny) => {
                 anyhow::bail!("the approval UI cannot persist deny rules")
             }
             None => 0,
@@ -1498,7 +1498,7 @@ pub(crate) fn persist_rules_from_approval(
     }) {
         Ok((added, path)) if added > 0 => {
             let action = match action {
-                Some(codewhale_execpolicy::PermissionAction::Allow) => "allow",
+                Some(stui_execpolicy::PermissionAction::Allow) => "allow",
                 _ => "ask",
             };
             app.show_owned_command_result(
@@ -1513,7 +1513,7 @@ pub(crate) fn persist_rules_from_approval(
         }
         Ok((_added, path)) => {
             let action = match action {
-                Some(codewhale_execpolicy::PermissionAction::Allow) => "Allow",
+                Some(stui_execpolicy::PermissionAction::Allow) => "Allow",
                 _ => "Ask",
             };
             app.show_owned_command_result(
@@ -1586,7 +1586,7 @@ pub(crate) fn mirror_saved_api_key_in_config(
     }
     let pin_kimi_code_base_url = provider == ProviderKind::Moonshot
         && config.provider_config_for(identity).is_some_and(|entry| {
-            codewhale_runtime::config::provider_config_uses_kimi_imported_token(entry)
+            stui_runtime::config::provider_config_uses_kimi_imported_token(entry)
                 && entry
                     .base_url
                     .as_deref()
@@ -1602,7 +1602,7 @@ pub(crate) fn mirror_saved_api_key_in_config(
         .map_err(|error| error.to_string())?;
     if pin_kimi_code_base_url {
         entry.base_url =
-            Some(codewhale_config::descriptors::defaults::DEFAULT_KIMI_CODE_BASE_URL.to_string());
+            Some(stui_config::descriptors::defaults::DEFAULT_KIMI_CODE_BASE_URL.to_string());
     }
     entry.auth_mode = Some("api_key".to_string());
     entry.api_key = Some(api_key);
@@ -1632,13 +1632,13 @@ pub(crate) fn restore_loaded_session_provider(
     let provider = identity.provider;
     config.scope_to_provider_identity(&identity)?;
     app.set_provider_identity_record(identity.clone());
-    app.billing_presentation = codewhale_engine::route_billing::for_route(config, &identity);
+    app.billing_presentation = stui_engine::route_billing::for_route(config, &identity);
     app.max_subagents = config
         .max_subagents_for_provider(&identity)
-        .clamp(1, codewhale_runtime::config::MAX_SUBAGENTS);
+        .clamp(1, stui_runtime::config::MAX_SUBAGENTS);
     app.provider_chain = (identity.key.as_str() == provider.as_str()
         && provider != ProviderKind::Antigravity)
-        .then(|| codewhale_config::ProviderChain::new(provider, &config.fallback_providers))
+        .then(|| stui_config::ProviderChain::new(provider, &config.fallback_providers))
         .filter(|chain| chain.providers().len() > 1);
     app.last_fallback_reason = None;
     app.model_ids_passthrough = config.model_ids_pass_through();
@@ -1660,7 +1660,7 @@ pub(crate) fn restore_loaded_session_provider(
     app.active_context_window_source = app
         .configured_context_window_for(&app.model)
         .map(|resolution| resolution.source)
-        .unwrap_or(codewhale_engine::route_runtime::ContextWindowSource::Fallback);
+        .unwrap_or(stui_engine::route_runtime::ContextWindowSource::Fallback);
     Ok(())
 }
 
@@ -1686,11 +1686,11 @@ pub(crate) fn resolve_loaded_session_route(app: &mut App, config: &Config) {
         app.active_context_window_source = app
             .configured_context_window_for(&app.model)
             .map(|resolution| resolution.source)
-            .unwrap_or(codewhale_engine::route_runtime::ContextWindowSource::Fallback);
+            .unwrap_or(stui_engine::route_runtime::ContextWindowSource::Fallback);
         return;
     }
 
-    match codewhale_engine::route_runtime::resolve_runtime_route_for_identity(
+    match stui_engine::route_runtime::resolve_runtime_route_for_identity(
         config,
         &identity,
         Some(&app.model),
@@ -1709,7 +1709,7 @@ pub(crate) fn resolve_loaded_session_route(app: &mut App, config: &Config) {
             app.active_context_window_source = app
                 .configured_context_window_for(&app.model)
                 .map(|resolution| resolution.source)
-                .unwrap_or(codewhale_engine::route_runtime::ContextWindowSource::Fallback);
+                .unwrap_or(stui_engine::route_runtime::ContextWindowSource::Fallback);
         }
     }
 }
@@ -1725,9 +1725,9 @@ pub(crate) fn resolve_loaded_session_route(app: &mut App, config: &Config) {
 ///
 /// Never leaks raw prompt text — the result is always a concise label.
 pub(crate) fn derive_session_title(messages: &[Message]) -> Option<String> {
-    let text = codewhale_engine::session_manager::conversation_title_prompt(messages)?;
+    let text = stui_engine::session_manager::conversation_title_prompt(messages)?;
 
-    let first_line = codewhale_engine::session_manager::sanitize_session_title(
+    let first_line = stui_engine::session_manager::sanitize_session_title(
         text.lines().next().unwrap_or("").trim(),
     );
     let first_line = first_line.trim();
@@ -1754,7 +1754,7 @@ pub(crate) fn derive_session_title(messages: &[Message]) -> Option<String> {
 #[cfg(test)]
 mod derived_title_tests {
     use super::*;
-    use codewhale_models::Role;
+    use stui_models::Role;
 
     fn user(text: &str) -> Message {
         Message {
@@ -1781,7 +1781,7 @@ mod derived_title_tests {
 
     #[test]
     fn live_title_uses_the_same_user_prompt_after_runtime_handoffs() {
-        let handoff = codewhale_engine::runtime_handoff::operate_contract_runtime_message();
+        let handoff = stui_engine::runtime_handoff::operate_contract_runtime_message();
         assert_eq!(derive_session_title(std::slice::from_ref(&handoff)), None);
         let messages = [handoff, user("/goal Fix the diagnostic display")];
         assert_eq!(
@@ -1789,7 +1789,7 @@ mod derived_title_tests {
             Some("/goal Fix")
         );
         assert_eq!(
-            codewhale_engine::session_manager::conversation_title_prompt(&messages),
+            stui_engine::session_manager::conversation_title_prompt(&messages),
             Some("/goal Fix the diagnostic display")
         );
     }
@@ -1810,7 +1810,7 @@ mod stall_outbox_tests {
         let outbox_path = dir.path().join("outbox.jsonl");
 
         let config = {
-            let __cw_config_init_0_0 = Some(codewhale_config::LifecycleOutboxToml {
+            let __cw_config_init_0_0 = Some(stui_config::LifecycleOutboxToml {
                 path: Some(outbox_path.clone()),
                 webhook_url: None,
                 webhook_token: None,
@@ -1868,7 +1868,7 @@ mod stall_outbox_tests {
         let message = line["payload"]["message"].as_str().expect("message");
         assert!(message.contains("stalled"));
         assert!(
-            message.chars().count() <= codewhale_hooks::OUTBOX_DETAIL_MAX_CHARS,
+            message.chars().count() <= stui_hooks::OUTBOX_DETAIL_MAX_CHARS,
             "stall message must be bounded"
         );
     }
@@ -1987,13 +1987,13 @@ mod launch_resume_tests {
         keep_unsent_message_for_connect(
             &mut app,
             crate::tui::app::QueuedMessage::new("hello".to_string(), None),
-            "DeepSeek API key not found.\n\n 1. Get a key:  https://platform.deepseek.com/api_keys\n 2. Save it (works in every folder, no OS prompts):\n        codewhale auth set --provider deepseek\n\n Alternatives:\n   • export DEEPSEEK_API_KEY=<your-key>. Failed to configure provider route deepseek / deepseek-flash.",
+            "DeepSeek API key not found.\n\n 1. Get a key:  https://platform.deepseek.com/api_keys\n 2. Save it (works in every folder, no OS prompts):\n        stui auth set --provider deepseek\n\n Alternatives:\n   • export DEEPSEEK_API_KEY=<your-key>. Failed to configure provider route deepseek / deepseek-flash.",
         );
         let Some(HistoryCell::System { content }) = app.history.last() else {
             panic!("keyless submit must leave a transcript line");
         };
         assert!(
-            content.contains("codewhale auth set --provider deepseek"),
+            content.contains("stui auth set --provider deepseek"),
             "{content}"
         );
         assert!(content.contains("F3"), "{content}");
@@ -2022,7 +2022,7 @@ mod launch_resume_tests {
             app.low_motion = reduced;
             app.onboarding = crate::tui::app::OnboardingState::None;
             app.launch.visible = true;
-            app.ui_locale = codewhale_localization::Locale::En;
+            app.ui_locale = stui_localization::Locale::En;
             app.ambient_clock_ms = 500;
             crate::tui::underwater::refresh_launch_row_hitboxes(&mut app, area);
             assert!(!app.launch.row_hitboxes.is_empty());
@@ -2070,31 +2070,31 @@ mod launch_resume_tests {
 }
 
 enum FreshSessionPhase {
-    Inspecting(tokio::sync::oneshot::Receiver<codewhale_engine::core::ops::SessionSnapshot>),
-    Syncing(tokio::sync::oneshot::Receiver<codewhale_engine::core::ops::SessionSnapshot>),
+    Inspecting(tokio::sync::oneshot::Receiver<stui_engine::core::ops::SessionSnapshot>),
+    Syncing(tokio::sync::oneshot::Receiver<stui_engine::core::ops::SessionSnapshot>),
     Acknowledged,
     Uncertain,
 }
 
 pub(crate) struct PendingFreshSession {
     id: String,
-    control: codewhale_engine::core::ops::SessionControlId,
+    control: stui_engine::core::ops::SessionControlId,
     previous_id: Option<String>,
     ui_id: Option<String>,
-    previous_source: Option<codewhale_engine::core::ops::SessionSnapshotSource>,
-    provider_identity: codewhale_runtime::config::ProviderIdentity,
+    previous_source: Option<stui_engine::core::ops::SessionSnapshotSource>,
+    provider_identity: stui_runtime::config::ProviderIdentity,
     model: String,
     workspace: PathBuf,
     mode: AppMode,
     agent_preset: Option<String>,
     queue_transition: Option<OfflineQueueTransition>,
-    write_receipt: codewhale_engine::session_manager::SessionWriteReceipt,
+    write_receipt: stui_engine::session_manager::SessionWriteReceipt,
     input: String,
     input_cursor: usize,
     paste_reference: Option<String>,
     oversized_paste: Option<String>,
     skill: Option<String>,
-    skill_provenance: Option<codewhale_skills::SkillProvenance>,
+    skill_provenance: Option<stui_skills::SkillProvenance>,
     queued: VecDeque<QueuedMessage>,
     queued_draft: Option<QueuedMessage>,
     pub(crate) draft: Option<String>,
@@ -2106,7 +2106,7 @@ pub(crate) struct PendingFreshSession {
 pub(crate) fn begin_fresh_session(
     app: &mut App,
     engine: &EngineHandle,
-    sync: codewhale_command_contract::facets::SessionSyncPayload,
+    sync: stui_command_contract::facets::SessionSyncPayload,
     force: bool,
     draft: Option<String>,
 ) -> Result<(), String> {
@@ -2147,7 +2147,7 @@ pub(crate) fn begin_fresh_session(
         .map_err(|error| format!("Could not inspect the Engine session: {error}"))?;
     app.pending_fresh_session = Some(PendingFreshSession {
         id,
-        control: codewhale_engine::core::ops::SessionControlId::new(),
+        control: stui_engine::core::ops::SessionControlId::new(),
         previous_id: app.current_session_id.clone(),
         ui_id: app.current_session_id.clone(),
         previous_source: None,
@@ -2273,8 +2273,8 @@ pub(crate) fn poll_fresh_session(app: &mut App, engine: &EngineHandle) -> bool {
                     app,
                     format!(
                         "Could not start new session {}: the Engine kept session {}. The current draft and transcript were preserved.",
-                        codewhale_engine::session_manager::truncate_id(&pending.id),
-                        codewhale_engine::session_manager::truncate_id(&snapshot.session_id)
+                        stui_engine::session_manager::truncate_id(&pending.id),
+                        stui_engine::session_manager::truncate_id(&snapshot.session_id)
                     ),
                 );
                 return false;
@@ -2312,7 +2312,7 @@ pub(crate) fn poll_fresh_session(app: &mut App, engine: &EngineHandle) -> bool {
 fn fresh_session_ack_matches(
     pending: &PendingFreshSession,
     id: &str,
-    source: Option<&codewhale_engine::core::ops::SessionSnapshotSource>,
+    source: Option<&stui_engine::core::ops::SessionSnapshotSource>,
     workspace: &Path,
     model: &str,
 ) -> bool {
@@ -2322,7 +2322,7 @@ fn fresh_session_ack_matches(
     ) && id == pending.id
         && source
             == Some(
-                &codewhale_engine::core::ops::SessionSnapshotSource::control(
+                &stui_engine::core::ops::SessionSnapshotSource::control(
                     pending.control.clone(),
                 ),
             )
@@ -2333,7 +2333,7 @@ fn fresh_session_ack_matches(
 pub(crate) fn acknowledge_fresh_session(
     app: &mut App,
     id: &str,
-    source: Option<&codewhale_engine::core::ops::SessionSnapshotSource>,
+    source: Option<&stui_engine::core::ops::SessionSnapshotSource>,
     workspace: &Path,
     model: &str,
 ) -> bool {
@@ -2423,9 +2423,9 @@ fn commit_fresh_session(app: &mut App, mut pending: PendingFreshSession) -> bool
     }
     app.session_write_receipt = Some(pending.write_receipt);
     app.session_write_owner =
-        Some(codewhale_engine::session_manager::SessionWriteOwner::Control(pending.control));
+        Some(stui_engine::session_manager::SessionWriteOwner::Control(pending.control));
     app.current_session_metadata = None;
-    app.session_title = Some(codewhale_engine::session_manager::DEFAULT_SESSION_TITLE.to_string());
+    app.session_title = Some(stui_engine::session_manager::DEFAULT_SESSION_TITLE.to_string());
     app.window_title = None;
     app.composer_color = None;
     app.fleet_coordination_mode = false;
@@ -2433,7 +2433,7 @@ fn commit_fresh_session(app: &mut App, mut pending: PendingFreshSession) -> bool
     app.scroll_to_bottom();
     let message = format!(
         "Started new session {} (New Session). Previous sessions remain available via /resume.",
-        codewhale_engine::session_manager::truncate_id(&pending.id)
+        stui_engine::session_manager::truncate_id(&pending.id)
     );
     app.add_message(HistoryCell::System {
         content: message.clone(),

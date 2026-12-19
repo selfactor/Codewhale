@@ -40,7 +40,7 @@ describe("install page", () => {
     expect(version).toBeTruthy();
     for (const html of [await render("en"), await renderWithoutDesktop("en")]) {
       expect(html).toContain(`v${version}`);
-      expect(html).toContain(`<code>codewhale ${version}</code>`);
+      expect(html).toContain(`<code>stui ${version}</code>`);
     }
   });
 
@@ -48,12 +48,12 @@ describe("install page", () => {
     const facts = await getFacts();
     const released = claimAvailability({ feature: "unix-uninstall" }, runtimeCapabilityContext(facts)) === "released";
     const html = await render("en");
-    expect(html.includes("codewhale uninstall")).toBe(released);
+    expect(html.includes("stui uninstall")).toBe(released);
   });
 
   it("states what the installer adds to the profile and never tells people to open a new terminal because it changed PATH", async () => {
     const html = await render("en");
-    expect(html).toContain("# &gt;&gt;&gt; codewhale PATH &gt;&gt;&gt;");
+    expect(html).toContain("# &gt;&gt;&gt; stui PATH &gt;&gt;&gt;");
     expect(html).toContain("--no-modify-path");
     expect(html).toContain('id="mirrors"');
     expect(html).not.toContain("Open a new terminal if the installer changed your PATH");
@@ -93,7 +93,7 @@ describe("install page", () => {
       const order = ids(html);
       expect(order, locale).not.toContain("desktop");
       expect(order, locale).not.toContain("terminal");
-      expect(html).not.toContain("downloads.codewhale.net");
+      expect(html).not.toContain("downloads.stui.net");
       expect(html).not.toContain(".dmg");
       for (const copy of [INSTALL_COPY.desktopTitle, INSTALL_COPY.desktopNeed, INSTALL_COPY.desktopWindows, INSTALL_COPY.terminalTitle]) {
         expect(html, copy.en).not.toContain(locale === "zh" ? copy.zh : copy.en);

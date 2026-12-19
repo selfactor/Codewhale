@@ -1685,7 +1685,7 @@
         "acquisition": "oauth",
         "credential_url": null,
         "docs_url": "https://developers.openai.com/siwc/quickstart",
-        "guidance": "Sign in with ChatGPT via `codewhale auth chatgpt` to use your plan allowance with Codewhale-owned credentials. The openai API-key route has separate usage billing."
+        "guidance": "Sign in with ChatGPT via `stui auth chatgpt` to use your plan allowance with Selfactor TUI-owned credentials. The openai API-key route has separate usage billing."
       },
       "selectable": true,
       "retired": false,
@@ -1693,7 +1693,7 @@
       "family": "openai-codex",
       "web": {
         "label": "OpenAI Codex",
-        "env": "ChatGPT OAuth via `codewhale auth chatgpt`; optional consented Codex CLI credentials (OPENAI_CODEX_ACCESS_TOKEN / CODEX_ACCESS_TOKEN override)",
+        "env": "ChatGPT OAuth via `stui auth chatgpt`; optional consented Codex CLI credentials (OPENAI_CODEX_ACCESS_TOKEN / CODEX_ACCESS_TOKEN override)",
         "order": 23
       },
       "selection_order": 22,
@@ -2507,7 +2507,7 @@
         "acquisition": "api_key_or_oauth",
         "credential_url": "https://console.x.ai/",
         "docs_url": null,
-        "guidance": "Use an xAI Console API key or Codewhale's native device login. Reading an existing Grok CLI file requires explicit provider-scoped read-only consent."
+        "guidance": "Use an xAI Console API key or Selfactor TUI's native device login. Reading an existing Grok CLI file requires explicit provider-scoped read-only consent."
       },
       "selectable": true,
       "retired": false,
@@ -2807,7 +2807,7 @@
         "acquisition": "api_key",
         "credential_url": "https://concentrate.ai/",
         "docs_url": "https://concentrate.ai/docs/api-reference/introduction",
-        "guidance": "Create a Universal API key in the Concentrate dashboard (API Keys → Create API Key). Codewhale sends it only to the Concentrate base URL and never stores or forwards it elsewhere."
+        "guidance": "Create a Universal API key in the Concentrate dashboard (API Keys → Create API Key). Selfactor TUI sends it only to the Concentrate base URL and never stores or forwards it elsewhere."
       },
       "selectable": true,
       "retired": false,
@@ -2839,47 +2839,47 @@
       }
     },
     {
-      "kind": "Codewhale",
-      "id": "codewhale",
-      "label": "Codewhale",
-      "base_url": "https://api.codewhale.net/v1",
+      "kind": "Stui",
+      "id": "stui",
+      "label": "Selfactor TUI",
+      "base_url": "https://api.stui.net/v1",
       "default_model": "deepseek/deepseek-v4-pro",
       "env_vars": [
-        "CODEWHALE_API_KEY"
+        "STUI_API_KEY"
       ],
-      "config_key": "codewhale",
+      "config_key": "stui",
       "aliases": [
-        "codewhale-api",
-        "codewhale_api",
+        "stui-api",
+        "stui_api",
         "cw-api",
-        "codewhale-cloud"
+        "stui-cloud"
       ],
       "wire_policy": "model_aware",
       "credential_help": {
         "acquisition": "api_key",
-        "credential_url": "https://app.codewhale.net/settings?section=api",
-        "docs_url": "https://app.codewhale.net/settings?section=api",
-        "guidance": "Create an API key with the models:infer scope at https://app.codewhale.net/settings?section=api"
+        "credential_url": "https://app.stui.net/settings?section=api",
+        "docs_url": "https://app.stui.net/settings?section=api",
+        "guidance": "Create an API key with the models:infer scope at https://app.stui.net/settings?section=api"
       },
       "selectable": true,
       "retired": false,
-      "secret_store_slot": "codewhale",
-      "family": "codewhale",
+      "secret_store_slot": "stui",
+      "family": "stui",
       "web": {
         "order": 45
       },
       "selection_order": 44,
-      "tui_wire_tag": "codewhale",
+      "tui_wire_tag": "stui",
       "tui_order": 47,
-      "catalog_id": "codewhale",
-      "catalog_source_id": "codewhale",
+      "catalog_id": "stui",
+      "catalog_source_id": "stui",
       "subagent_aliases": [
-        "codewhale",
-        "codewhale_api",
+        "stui",
+        "stui_api",
         "cw_api",
-        "codewhale_cloud"
+        "stui_cloud"
       ],
-      "table_field": "codewhale",
+      "table_field": "stui",
       "selector_aliases": [],
       "models": {
         "ids": "verbatim",
@@ -3108,7 +3108,7 @@
         "acquisition": "api_key",
         "credential_url": "https://aistudio.google.com/apikey",
         "docs_url": "https://ai.google.dev/gemini-api/docs",
-        "guidance": "Create a Google AI Studio API key. Codewhale uses the native Gemini Generate Content API and never reads Google OAuth files."
+        "guidance": "Create a Google AI Studio API key. Selfactor TUI uses the native Gemini Generate Content API and never reads Google OAuth files."
       },
       "selectable": true,
       "retired": false,
@@ -3155,7 +3155,7 @@
         "acquisition": "configuration",
         "credential_url": null,
         "docs_url": null,
-        "guidance": "Legacy configuration only; this route is disabled. Run `codewhale auth clear --provider antigravity` to clear only Codewhale-owned legacy state, then use provider `google` with `GEMINI_API_KEY` for Gemini."
+        "guidance": "Legacy configuration only; this route is disabled. Run `stui auth clear --provider antigravity` to clear only Selfactor TUI-owned legacy state, then use provider `google` with `GEMINI_API_KEY` for Gemini."
       },
       "selectable": false,
       "retired": true,
@@ -3214,7 +3214,7 @@
       }
     }
   ],
-  "schema": "codewhale.provider_descriptors.v2",
+  "schema": "stui.provider_descriptors.v2",
   "note": "One built-in and compatible-host metadata owner. Defaults are bootstrap hints; model offerings and route/auth behavior retain their existing Rust and live-catalog authorities.",
   "descriptors": [
     {
@@ -3248,7 +3248,7 @@
       "api_key_env": "AICRAFT_API_KEY",
       "default_model": "claude-4.6-sonnet",
       "discovery": "models_endpoint",
-      "docs_url": "https://aicraftapi.com/docs.html#codewhale",
+      "docs_url": "https://aicraftapi.com/docs.html#stui",
       "credential_url": "https://aicraftapi.com/dashboard.html",
       "guidance": "OpenAI-compatible host (Chat Completions + GET /v1/models). Live /v1/models is the model authority: the roster spans DeepSeek, Claude, Gemini, Qwen, GLM, MiniMax and Doubao ids. The same API is served from two hosts: https://aicraftapi.com/v1 for mainland China and https://aicraftapi.net/v1 elsewhere; point base_url at whichever one your network reaches. Store AICRAFT_API_KEY, not a raw key.",
       "aliases": [
@@ -3646,8 +3646,8 @@
     }
   ],
   "constant_refs": {
-    "CODEWHALE_API_KEY_URL": {
-      "provider": "codewhale",
+    "STUI_API_KEY_URL": {
+      "provider": "stui",
       "field": "credential_url"
     },
     "DEFAULT_ANTHROPIC_BASE_URL": {
@@ -3682,12 +3682,12 @@
       "provider": "atlascloud",
       "field": "default_model"
     },
-    "DEFAULT_CODEWHALE_BASE_URL": {
-      "provider": "codewhale",
+    "DEFAULT_STUI_BASE_URL": {
+      "provider": "stui",
       "field": "base_url"
     },
-    "DEFAULT_CODEWHALE_MODEL": {
-      "provider": "codewhale",
+    "DEFAULT_STUI_MODEL": {
+      "provider": "stui",
       "field": "default_model"
     },
     "DEFAULT_CONCENTRATE_BASE_URL": {
@@ -4056,7 +4056,7 @@
     }
   },
   "compatibility_constants": {
-    "CODEWHALE_API_BASE_ENV": "CODEWHALE_API_BASE",
+    "STUI_API_BASE_ENV": "STUI_API_BASE",
     "DEFAULT_DEEPINFRA_FLASH_MODEL": "deepseek-ai/DeepSeek-V4-Flash",
     "DEFAULT_DEEPSEEKCN_BASE_URL": "https://api.deepseek.com/beta",
     "DEFAULT_HUGGINGFACE_FLASH_MODEL": "deepseek-ai/DeepSeek-V4-Flash",
@@ -4088,7 +4088,7 @@
       "acquisition": "api_key",
       "credential_url": "https://www.kimi.com/code/console",
       "docs_url": null,
-      "guidance": "Create a Kimi Code membership-plan API key in the Kimi Code console. This route uses an official Kimi Code coding endpoint (api.kimi.com/coding/v1 or api.kimi.ai/coding/v1); Codewhale does not import Kimi CLI credentials."
+      "guidance": "Create a Kimi Code membership-plan API key in the Kimi Code console. This route uses an official Kimi Code coding endpoint (api.kimi.com/coding/v1 or api.kimi.ai/coding/v1); Selfactor TUI does not import Kimi CLI credentials."
     }
   },
   "legacy_tui": {

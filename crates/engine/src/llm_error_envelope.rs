@@ -1,5 +1,5 @@
 use crate::llm_client::{LlmError, RequestTransmission};
-use codewhale_error_taxonomy::{
+use stui_error_taxonomy::{
     ErrorCategory, ErrorEnvelope, ErrorSeverity, classify_error_message,
 };
 use serde::{Deserialize, Serialize};

@@ -280,7 +280,7 @@ describe("cloud facts transport", () => {
 });
 
 describe("facts response protocol", () => {
-  const req = (headers: Record<string, string> = {}) => new Request("https://codewhale.net/api/facts/v1/stable", { headers });
+  const req = (headers: Record<string, string> = {}) => new Request("https://stui.net/api/facts/v1/stable", { headers });
   async function ok(): Promise<CloudFactsResult> { return { kind: "ok", envelope: fixture, body: JSON.stringify(fixture), etag: await etagFor(fixture), source: "supabase", verified: "verified", keyId: TEST_KEY.keyId }; }
 
   it("serves cacheable GET, conditional 304 and bodyless successful HEAD", async () => {
@@ -397,7 +397,7 @@ describe("facts publisher boundaries", () => {
 
   it("refuses CI signing before reading a source or private credential path", () => {
     const result = spawnSync(process.execPath, [script, "sign", "--source", "/nonexistent-source-must-not-be-read"], {
-      encoding: "utf8", env: { ...process.env, CI: "true", CODEWHALE_FACTS_SIGNING_KEY_FILE: "/nonexistent-key-must-not-be-read" },
+      encoding: "utf8", env: { ...process.env, CI: "true", STUI_FACTS_SIGNING_KEY_FILE: "/nonexistent-key-must-not-be-read" },
     });
     expect(result.status).toBe(1);
     expect(result.stderr).toContain("refusing to run with a secret under CI");
@@ -553,11 +553,11 @@ describe("registry channel relay and publisher", () => {
   function sampleRegistry(overrides: Record<string, unknown> = {}): Record<string, unknown> {
     const providers = bundledProvidersList();
     return {
-      schema: "codewhale.registry.v1",
+      schema: "stui.registry.v1",
       revision: 12,
       content_hash: `sha256:${"a".repeat(64)}`,
       generated_at: "2026-11-17T18:00:00Z",
-      source: { engine: { repository: "codewhale", commit: "b".repeat(40) }, revision_seq: 12, revision_kind: "engine_import" },
+      source: { engine: { repository: "stui", commit: "b".repeat(40) }, revision_seq: 12, revision_kind: "engine_import" },
       counts: { providers: providers.length, models: 1, offerings: 1 },
       providers,
       models: [{ id: "deepseek/deepseek-v4-flash", catalog: { name: "DeepSeek Flash" } }],
@@ -646,7 +646,7 @@ describe("registry channel relay and publisher", () => {
       fetchImpl: supabaseFetch([rowFrom(envelope, { published_at: "2026-11-17T18:00:00+00:00" })]),
     });
     expect(resolved).toMatchObject({ kind: "ok", keyId: EPHEMERAL_KEY.keyId, envelope: { channel: "registry", facts_version: 12, published_at: "2026-11-17T18:00:00Z" } });
-    const httpRes = responseFor(resolved, new Request("https://codewhale.dev/api/facts/v1/registry"), "registry", "GET");
+    const httpRes = responseFor(resolved, new Request("https://stui.dev/api/facts/v1/registry"), "registry", "GET");
     expect(httpRes.status).toBe(200);
     expect(httpRes.headers.get("X-Facts-Channel")).toBe("registry");
     expect(httpRes.headers.get("X-Facts-Version")).toBe("12");

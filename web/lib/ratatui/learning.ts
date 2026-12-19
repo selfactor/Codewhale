@@ -35,7 +35,7 @@ export const TASKS: LearningTask[] = [
   },
   {
     id: "style", label: { en: "Style your terminal", zh: "设计终端风格" },
-    description: { en: "Choose a Codewhale theme, ocean depth and readable terminal details.", zh: "选择 Codewhale 主题、海洋深度与易读的终端细节。" },
+    description: { en: "Choose a Selfactor TUI theme, ocean depth and readable terminal details.", zh: "选择 Selfactor TUI 主题、海洋深度与易读的终端细节。" },
     families: ["tui-palettes", "water", "foundation"], recommended: ["tui-theme-underwater", "ocean-column", "depth"],
   },
   {
@@ -59,7 +59,7 @@ export const FAMILY_GUIDANCE: Record<string, FamilyGuidance> = {
     example: "examples/showcase.rs",
   },
   "native-views": {
-    purpose: { en: "Build session lists, settings and pickers from Codewhale's terminal parts.", zh: "用 Codewhale 终端组件构建会话列表、设置与选择器。" },
+    purpose: { en: "Build session lists, settings and pickers from Selfactor TUI's terminal parts.", zh: "用 Selfactor TUI 终端组件构建会话列表、设置与选择器。" },
     responsibility: { en: "Supply rows and selection, then handle the resulting actions in your app.", zh: "提供行与选择状态，并在应用中处理相应操作。" },
     example: "examples/gallery.rs",
   },
@@ -104,7 +104,7 @@ export const FAMILY_GUIDANCE: Record<string, FamilyGuidance> = {
     example: "examples/gallery.rs",
   },
   "tui-palettes": {
-    purpose: { en: "Compare the sixteen native Codewhale themes and their backgrounds and semantic inks.", zh: "比较十六种原生 Codewhale 主题及其背景与语义颜色。" },
+    purpose: { en: "Compare the sixteen native Selfactor TUI themes and their backgrounds and semantic inks.", zh: "比较十六种原生 Selfactor TUI 主题及其背景与语义颜色。" },
     responsibility: { en: "Choose a palette and terminal capabilities; use semantic roles for readable states.", zh: "选择调色板与终端能力，并用语义角色保证状态易读。" },
     example: "examples/showcase.rs",
   },

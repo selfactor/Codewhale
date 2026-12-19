@@ -1,8 +1,8 @@
 //! OpenAI Responses API bridge for the OpenAI Codex / ChatGPT provider.
 //!
-//! Implements a dedicated Responses API client that maps CodeWhale's internal
+//! Implements a dedicated Responses API client that maps Stui's internal
 //! message/tool types to the Responses wire format and parses streaming SSE
-//! events back into CodeWhale's `StreamEvent` / `MessageResponse` types.
+//! events back into Stui's `StreamEvent` / `MessageResponse` types.
 //!
 //! This is intentionally separate from the Chat Completions path
 //! (`client/chat.rs`) to avoid protocol hacks.
@@ -11,8 +11,8 @@ use anyhow::{Context, Result, bail};
 use serde_json::{Value, json};
 
 use crate::llm_client::StreamEventBox;
-use codewhale_config::ProviderKind;
-use codewhale_config::responses_dialect::{
+use stui_config::ProviderKind;
+use stui_config::responses_dialect::{
     AudioUsageFieldPolicy, CacheUsageFieldPolicy, CompletionPolicy, DoneMarkerPolicy,
     EncryptedReasoningReplayPolicy, IncludePolicy, IncompleteResponsePolicy, InstructionsPlacement,
     MalformedEventPolicy, OutputTokenFieldPolicy, ParallelToolCallPolicy,
@@ -20,17 +20,17 @@ use codewhale_config::responses_dialect::{
     ReasoningUsageFieldPolicy, ResponsesDialectProfile, SamplingPolicy, StorePolicy,
     SystemRoleReplayPolicy, ToolEnvelopePolicy,
 };
-use codewhale_models::tool_projection::{
+use stui_models::tool_projection::{
     RouteToolProjection, ToolSchemaProjection, description_with_constraint_note, forced_tool_name,
     project_tool_schema,
 };
-use codewhale_models::{
+use stui_models::{
     ContentBlock, ContentBlockStart, Delta, MessageDelta, MessageRequest, MessageResponse,
     OpaqueReasoningState, StreamEvent, Tool, Usage,
 };
-use codewhale_runtime::logging;
+use stui_runtime::logging;
 
-use super::CodewhaleClient;
+use super::StuiClient;
 use super::chat::REASONING_REPLAY_PLACEHOLDER;
 use super::deepseek_tools::{
     deepseek_web_tool_kind, validate_and_apply_safety_check_and_title,
@@ -62,7 +62,7 @@ fn profile_for_provider(provider: ProviderKind) -> &'static ResponsesDialectProf
         ProviderKind::Deepseek => "deepseek_stateless_plain_reasoning",
         _ => "standard",
     };
-    codewhale_config::responses_dialect::profile(profile_id)
+    stui_config::responses_dialect::profile(profile_id)
         .unwrap_or_else(|| panic!("responses profile {profile_id}"))
 }
 
@@ -161,7 +161,7 @@ pub(super) fn build_responses_wire_body(
     if request
         .messages
         .iter()
-        .any(|m| m.role == codewhale_models::Role::LatestReminder)
+        .any(|m| m.role == stui_models::Role::LatestReminder)
     {
         bail!("latest_reminder is not supported in the Responses API");
     }
@@ -251,7 +251,7 @@ pub(super) fn build_responses_wire_body(
                         );
                     };
                     json!([{ "type": "namespace", "name": namespace,
-                        "description": "Codewhale tools running under the user's local permissions.",
+                        "description": "Selfactor TUI tools running under the user's local permissions.",
                         "tools": responses_tools }])
                 }
                 ToolEnvelopePolicy::NamespaceWrapped | ToolEnvelopePolicy::FunctionArray => {
@@ -295,7 +295,7 @@ pub(super) fn build_responses_wire_body(
     Ok((body, omitted_tool_names))
 }
 
-impl CodewhaleClient {
+impl StuiClient {
     /// Handle a streaming Responses request for the resolved provider route.
     pub(super) async fn handle_responses_stream(
         &self,
@@ -310,7 +310,7 @@ impl CodewhaleClient {
                 self.api_provider.as_str()
             );
         };
-        let Some(profile) = codewhale_config::responses_dialect::profile(profile_id.as_str())
+        let Some(profile) = stui_config::responses_dialect::profile(profile_id.as_str())
         else {
             bail!(
                 "responses profile {} is not in the dialect table",
@@ -554,7 +554,7 @@ impl CodewhaleClient {
                                                 && item.get("namespace").and_then(Value::as_str)
                                                     != Some(namespace)
                                             {
-                                                yield Err(LlmError::ParseError("ChatGPT returned a function outside the Codewhale tool namespace".into()).into());
+                                                yield Err(LlmError::ParseError("ChatGPT returned a function outside the Selfactor TUI tool namespace".into()).into());
                                                 return;
                                             }
                                             let call_id = item
@@ -1232,7 +1232,7 @@ impl CodewhaleClient {
 
 pub(super) fn responses_tool_output(content: &str, content_blocks: Option<&[Value]>) -> Value {
     let (image, omitted) = crate::image_attach::provider_tool_result_image_refs(content_blocks);
-    let content = codewhale_models::image_window::tool_result_text_with_omission(content, omitted);
+    let content = stui_models::image_window::tool_result_text_with_omission(content, omitted);
     let Some((mime_type, data)) = image else {
         return json!(content);
     };
@@ -1248,7 +1248,7 @@ pub(super) fn responses_tool_output(content: &str, content_blocks: Option<&[Valu
     json!(output)
 }
 
-/// Convert Codewhale messages to Responses API input items.
+/// Convert Selfactor TUI messages to Responses API input items.
 pub(super) fn convert_messages_to_responses_input(
     request: &MessageRequest,
     profile: &ResponsesDialectProfile,
@@ -1395,7 +1395,7 @@ pub(super) fn convert_messages_to_responses_input(
                             let text = if placement == RolePlacement::InterruptedAssistant {
                                 format!(
                                     "{}{}",
-                                    codewhale_models::INTERRUPTED_ASSISTANT_CONTEXT_PREFIX,
+                                    stui_models::INTERRUPTED_ASSISTANT_CONTEXT_PREFIX,
                                     text
                                 )
                             } else {

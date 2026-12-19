@@ -3,7 +3,7 @@ import { SITE_NAME } from "@/lib/page-meta";
 
 /**
  * Web app manifest. The PWA icons are the desktop app icon tile (cream mark on
- * the near-black tile) rasterised from codewhale-design/whale/svg/icon-light.svg.
+ * the near-black tile) rasterised from stui-design/whale/svg/icon-light.svg.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {

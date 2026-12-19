@@ -6,33 +6,33 @@ use crate::path_io::{
 use crate::provider_toml::CONFIG_FILE_NAME;
 use anyhow::Context as _;
 use anyhow::{Result, bail};
-use codewhale_paths::{CODEWHALE_APP_DIR, LEGACY_APP_DIR};
+use stui_paths::{STUI_APP_DIR, LEGACY_APP_DIR};
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 
-/// Resolve the primary CodeWhale home directory.
+/// Resolve the primary Stui home directory.
 ///
-/// `$CODEWHALE_HOME` takes precedence when set. Otherwise defaults to
-/// `$HOME/.codewhale`. This is the write target for new product state.
-pub fn codewhale_home() -> Result<PathBuf> {
-    codewhale_paths::codewhale_home()
+/// `$STUI_HOME` takes precedence when set. Otherwise defaults to
+/// `$HOME/.stui`. This is the write target for new product state.
+pub fn stui_home() -> Result<PathBuf> {
+    stui_paths::stui_home()
         .map_err(anyhow::Error::new)?
         .context("failed to resolve home directory")
 }
 
-/// Whether `$CODEWHALE_HOME` is set to a non-empty value.
+/// Whether `$STUI_HOME` is set to a non-empty value.
 ///
-/// An explicit CodeWhale home is an isolation boundary: state/config resolvers
+/// An explicit Stui home is an isolation boundary: state/config resolvers
 /// must not fall back to ambient legacy `~/.deepseek` data outside that root.
-pub fn codewhale_home_is_explicit() -> bool {
-    codewhale_paths::codewhale_home_is_explicit()
+pub fn stui_home_is_explicit() -> bool {
+    stui_paths::stui_home_is_explicit()
 }
 
 /// Resolve the legacy DeepSeek home directory (`$HOME/.deepseek`).
 ///
 /// Always returns the legacy path regardless of whether it exists.
 pub fn legacy_deepseek_home() -> Result<PathBuf> {
-    codewhale_paths::legacy_deepseek_home().context("failed to resolve home directory")
+    stui_paths::legacy_deepseek_home().context("failed to resolve home directory")
 }
 
 /// Reject state subdirs that could escape the state root via path injection.
@@ -67,7 +67,7 @@ pub(crate) fn ensure_safe_state_subdir(subdir: &str) -> Result<()> {
     Ok(())
 }
 
-/// Resolve a state subdirectory, preferring the CodeWhale root if
+/// Resolve a state subdirectory, preferring the Stui root if
 /// it already exists, otherwise falling back to the legacy root.
 ///
 /// This is the read-path resolver: it returns the primary path when
@@ -75,9 +75,9 @@ pub(crate) fn ensure_safe_state_subdir(subdir: &str) -> Result<()> {
 /// from the legacy path for users who haven't migrated yet.
 pub fn resolve_state_dir(subdir: &str) -> Result<PathBuf> {
     ensure_safe_state_subdir(subdir)?;
-    let explicit_codewhale_home = codewhale_home_is_explicit();
-    let primary = codewhale_home()?.join(subdir);
-    if explicit_codewhale_home || primary.exists() {
+    let explicit_stui_home = stui_home_is_explicit();
+    let primary = stui_home()?.join(subdir);
+    if explicit_stui_home || primary.exists() {
         return Ok(primary);
     }
     let legacy = legacy_deepseek_home()?.join(subdir);
@@ -88,12 +88,12 @@ pub fn resolve_state_dir(subdir: &str) -> Result<PathBuf> {
     Ok(primary)
 }
 
-/// Ensure a state subdirectory exists under the primary CodeWhale root,
+/// Ensure a state subdirectory exists under the primary Stui root,
 /// creating it if necessary. This is the write-path resolver.
 ///
 /// On the first creation of a real subdirectory (not the root sentinel `"."`),
 /// if a legacy `~/.deepseek/<subdir>` exists but the primary
-/// `~/.codewhale/<subdir>` does not, the legacy directory is relocated into
+/// `~/.stui/<subdir>` does not, the legacy directory is relocated into
 /// the primary location so the user keeps their data and the legacy tree
 /// stops growing (#3240). After migration, [`resolve_state_dir`] finds the
 /// data in the primary location; the read resolver itself is unchanged.
@@ -135,7 +135,7 @@ impl StateMigration {
         };
 
         format!(
-            "Codewhale migrated legacy state ({action}):\n  {} -> {}\nYour data was preserved. Use .codewhale as the canonical state location from now on.\n{legacy_detail}\nIf no other apps use it, you can remove the legacy .deepseek tree after confirming everything looks right.",
+            "Selfactor TUI migrated legacy state ({action}):\n  {} -> {}\nYour data was preserved. Use .stui as the canonical state location from now on.\n{legacy_detail}\nIf no other apps use it, you can remove the legacy .deepseek tree after confirming everything looks right.",
             self.legacy_path.display(),
             self.primary_path.display(),
         )
@@ -147,9 +147,9 @@ impl StateMigration {
 /// tests and future UI surfaces that want to render the notice themselves.
 pub fn ensure_state_dir_with_migration(subdir: &str) -> Result<(PathBuf, Option<StateMigration>)> {
     ensure_safe_state_subdir(subdir)?;
-    let explicit_codewhale_home = codewhale_home_is_explicit();
-    let dir = codewhale_home()?.join(subdir);
-    let migration = if explicit_codewhale_home {
+    let explicit_stui_home = stui_home_is_explicit();
+    let dir = stui_home()?.join(subdir);
+    let migration = if explicit_stui_home {
         None
     } else {
         match migrate_legacy_state_dir(&dir, subdir)? {
@@ -177,7 +177,7 @@ pub(crate) enum LegacyStateMigration {
 }
 
 /// One-time relocation of a legacy `~/.deepseek/<subdir>` state directory into
-/// the primary `~/.codewhale/<subdir>` location (#3240). No-op once the primary
+/// the primary `~/.stui/<subdir>` location (#3240). No-op once the primary
 /// exists, for the root sentinel `"."` (a whole-tree move is owned by the
 /// config-file migration), or when no legacy directory is present.
 pub(crate) fn migrate_legacy_state_dir(
@@ -194,7 +194,7 @@ pub(crate) fn migrate_legacy_state_dir(
     if !legacy.exists() {
         return Ok(LegacyStateMigration::NotNeeded);
     }
-    // The primary's parent (the ~/.codewhale root) must exist for the rename.
+    // The primary's parent (the ~/.stui root) must exist for the rename.
     if let Some(parent) = primary.parent()
         && let Err(err) = std::fs::create_dir_all(parent)
     {
@@ -309,16 +309,16 @@ pub(crate) fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Resolve a project-local state subdirectory, preferring `.codewhale/`
+/// Resolve a project-local state subdirectory, preferring `.stui/`
 /// when it exists, falling back to `.deepseek/` for legacy projects.
 ///
-/// Returns `(true, path)` when the primary `.codewhale/` path is used,
+/// Returns `(true, path)` when the primary `.stui/` path is used,
 /// `(false, path)` for the legacy fallback. The boolean helps callers
 /// emit a deprecation notice on legacy paths.
 pub fn resolve_project_state_dir(workspace: &Path, subdir: &str) -> Result<(bool, PathBuf)> {
     ensure_safe_state_subdir(subdir)?;
     let workspace = normalize_project_workspace(workspace)?;
-    let primary = workspace.join(CODEWHALE_APP_DIR).join(subdir);
+    let primary = workspace.join(STUI_APP_DIR).join(subdir);
     if primary.exists() {
         return Ok((true, primary));
     }
@@ -326,12 +326,12 @@ pub fn resolve_project_state_dir(workspace: &Path, subdir: &str) -> Result<(bool
     Ok((false, legacy))
 }
 
-/// Ensure a project-local state subdirectory exists under `.codewhale/`,
+/// Ensure a project-local state subdirectory exists under `.stui/`,
 /// creating it if necessary. Returns the directory path.
 pub fn ensure_project_state_dir(workspace: &Path, subdir: &str) -> Result<PathBuf> {
     ensure_safe_state_subdir(subdir)?;
     let workspace = normalize_project_workspace(workspace)?;
-    let dir = workspace.join(CODEWHALE_APP_DIR).join(subdir);
+    let dir = workspace.join(STUI_APP_DIR).join(subdir);
     std::fs::create_dir_all(&dir)
         .with_context(|| format!("failed to create {}/", dir.display()))?;
     Ok(dir)
@@ -341,7 +341,7 @@ pub fn resolve_config_path(explicit: Option<PathBuf>) -> Result<PathBuf> {
     if let Some(path) = explicit {
         return normalize_config_file_path(path);
     }
-    if let Some(path) = codewhale_paths::config_path_override().map_err(anyhow::Error::new)? {
+    if let Some(path) = stui_paths::config_path_override().map_err(anyhow::Error::new)? {
         return normalize_config_file_path(path);
     }
     default_config_path()
@@ -358,7 +358,7 @@ pub fn require_explicit_config_exists(explicit: Option<PathBuf>) -> Result<()> {
 }
 
 /// Whether `path` names a workspace-scoped config document —
-/// `<repo>/.codewhale/config.toml` (or the legacy `.deepseek` layout) inside a
+/// `<repo>/.stui/config.toml` (or the legacy `.deepseek` layout) inside a
 /// checkout — rather than a user-global config file.
 ///
 /// Credential writes (api_key values, `auth_mode` markers, oauth/external
@@ -368,23 +368,23 @@ pub fn require_explicit_config_exists(explicit: Option<PathBuf>) -> Result<()> {
 /// #5193).
 ///
 /// A path is classified workspace-scoped only when its parent directory is a
-/// `.codewhale`/`.deepseek` app dir outside the user's home AND the document
+/// `.stui`/`.deepseek` app dir outside the user's home AND the document
 /// belongs to a workspace: it is relative (resolves against the process cwd),
 /// its base directory contains the process cwd, or its base directory is a
-/// checkout (has a `.git` entry). An explicit `$CODEWHALE_HOME` config is
+/// checkout (has a `.git` entry). An explicit `$STUI_HOME` config is
 /// user-global wherever that home points, even when the directory itself
-/// happens to be named `.codewhale`; other custom locations (for example
-/// `CODEWHALE_CONFIG_PATH=~/team.toml` or an isolated test directory) stay
+/// happens to be named `.stui`; other custom locations (for example
+/// `STUI_CONFIG_PATH=~/team.toml` or an isolated test directory) stay
 /// honored as deliberate user-scoped choices.
 #[must_use]
 pub fn config_path_is_workspace_scoped(path: &Path) -> bool {
     config_path_is_workspace_scoped_with_context(
         path,
-        codewhale_paths::codewhale_home_override()
+        stui_paths::stui_home_override()
             .ok()
             .flatten()
             .as_deref(),
-        codewhale_paths::user_home().as_deref(),
+        stui_paths::user_home().as_deref(),
         std::env::current_dir().ok().as_deref(),
     )
 }
@@ -393,11 +393,11 @@ pub fn config_path_is_workspace_scoped(path: &Path) -> bool {
 /// scope classification is testable without mutating process-global state.
 pub(crate) fn config_path_is_workspace_scoped_with_context(
     path: &Path,
-    explicit_codewhale_home: Option<&Path>,
+    explicit_stui_home: Option<&Path>,
     user_home: Option<&Path>,
     current_dir: Option<&Path>,
 ) -> bool {
-    if let Some(home) = explicit_codewhale_home
+    if let Some(home) = explicit_stui_home
         && same_lexical_or_canonical_path(path, &home.join(CONFIG_FILE_NAME))
     {
         return false;
@@ -408,7 +408,7 @@ pub(crate) fn config_path_is_workspace_scoped_with_context(
     let parent_is_app_dir = parent
         .file_name()
         .and_then(OsStr::to_str)
-        .is_some_and(|name| name == CODEWHALE_APP_DIR || name == LEGACY_APP_DIR);
+        .is_some_and(|name| name == STUI_APP_DIR || name == LEGACY_APP_DIR);
     if !parent_is_app_dir {
         return false;
     }
@@ -454,7 +454,7 @@ mod credential_scope_tests {
         let temp = tempfile::tempdir().expect("tempdir");
         let repo = temp.path().join("repo");
         let cwd = repo.join("nested/dir");
-        for app_dir in [".codewhale", ".deepseek"] {
+        for app_dir in [".stui", ".deepseek"] {
             let config = repo.join(app_dir).join("config.toml");
             assert!(
                 config_path_is_workspace_scoped_with_context(
@@ -472,7 +472,7 @@ mod credential_scope_tests {
     #[test]
     fn relative_app_dir_config_is_workspace_scoped() {
         assert!(config_path_is_workspace_scoped_with_context(
-            Path::new(".codewhale/config.toml"),
+            Path::new(".stui/config.toml"),
             None,
             Some(Path::new("/home/user")),
             Some(Path::new("/somewhere/else")),
@@ -484,9 +484,9 @@ mod credential_scope_tests {
         let temp = tempfile::tempdir().expect("tempdir");
         let repo = temp.path().join("repo");
         std::fs::create_dir_all(repo.join(".git")).expect("git marker");
-        std::fs::create_dir_all(repo.join(".codewhale")).expect("app dir");
+        std::fs::create_dir_all(repo.join(".stui")).expect("app dir");
         assert!(config_path_is_workspace_scoped_with_context(
-            &repo.join(".codewhale/config.toml"),
+            &repo.join(".stui/config.toml"),
             None,
             Some(Path::new("/home/user")),
             Some(Path::new("/somewhere/else")),
@@ -498,10 +498,10 @@ mod credential_scope_tests {
         let home = Path::new("/home/user");
         let elsewhere = Some(Path::new("/somewhere/else"));
         for global_config in [
-            "/home/user/.codewhale/config.toml",
+            "/home/user/.stui/config.toml",
             "/home/user/.deepseek/config.toml",
             "/home/user/team-config.toml",
-            "/etc/codewhale/config.toml",
+            "/etc/stui/config.toml",
         ] {
             assert!(
                 !config_path_is_workspace_scoped_with_context(
@@ -518,7 +518,7 @@ mod credential_scope_tests {
         // and deliberate overrides point there.
         let temp = tempfile::tempdir().expect("tempdir");
         assert!(!config_path_is_workspace_scoped_with_context(
-            &temp.path().join(".codewhale/config.toml"),
+            &temp.path().join(".stui/config.toml"),
             None,
             Some(home),
             elsewhere,
@@ -526,11 +526,11 @@ mod credential_scope_tests {
     }
 
     #[test]
-    fn explicit_codewhale_home_config_is_user_global_even_when_dir_is_app_named() {
+    fn explicit_stui_home_config_is_user_global_even_when_dir_is_app_named() {
         let temp = tempfile::tempdir().expect("tempdir");
         let repo = temp.path().join("repo");
-        let explicit = repo.join(".codewhale");
-        // Even with cwd inside the repo, the explicit CODEWHALE_HOME config is
+        let explicit = repo.join(".stui");
+        // Even with cwd inside the repo, the explicit STUI_HOME config is
         // the user-global scope by definition.
         assert!(!config_path_is_workspace_scoped_with_context(
             &explicit.join("config.toml"),
@@ -540,7 +540,7 @@ mod credential_scope_tests {
         ));
         // A different repo-scoped document is still workspace-scoped.
         assert!(config_path_is_workspace_scoped_with_context(
-            &repo.join("other/.codewhale/config.toml"),
+            &repo.join("other/.stui/config.toml"),
             Some(&explicit),
             Some(Path::new("/home/user")),
             Some(&repo.join("other")),

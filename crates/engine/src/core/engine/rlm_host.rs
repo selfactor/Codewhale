@@ -91,7 +91,7 @@ impl CapturedRlmCaller {
             resolve_runtime_route_for_identity(&route.api_config, identity, Some(&route.model))
                 .map_err(ToolError::permission_denied)?;
         let client = engine
-            .codewhale_client
+            .stui_client
             .as_ref()
             .ok_or_else(|| ToolError::not_available("the Core route has no captured client"))?;
         if client.admitted_provider_identity() != identity
@@ -641,7 +641,7 @@ impl EngineHostSetup {
             Self::Rlm(setup) => setup.caller.context.owner_agent_id.clone(),
         }
     }
-    pub(super) fn client(&self) -> &CodewhaleClient {
+    pub(super) fn client(&self) -> &StuiClient {
         match self {
             Self::Child(setup) => &setup.authority.runtime.client,
             Self::Rlm(setup) => &setup.caller.route.client,
@@ -886,7 +886,7 @@ impl CapturedRlmCaller {
         let record = record.clone();
         #[cfg(any(test, feature = "test-support"))]
         let origin = crate::cost_status::test_cost_scope_id();
-        let _ = codewhale_runtime::runtime_control::owner_work(move || {
+        let _ = stui_runtime::runtime_control::owner_work(move || {
             #[cfg(any(test, feature = "test-support"))]
             let _origin = crate::cost_status::bind_test_cost_scope(origin);
             caller.publish_response(&record);
@@ -912,7 +912,7 @@ impl Engine {
     pub(super) async fn rlm_provider_request(
         &mut self,
         client: &SharedModelClient,
-        request: &codewhale_models::MessageRequest,
+        request: &stui_models::MessageRequest,
     ) -> Result<Option<RlmDispatchedRequest>, String> {
         let Some(state) = self.rlm_host.as_mut() else {
             return Ok(None);

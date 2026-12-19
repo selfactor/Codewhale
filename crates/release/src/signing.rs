@@ -1,7 +1,7 @@
 //! Release-manifest signatures.
 //!
-//! A release publishes `codewhale-artifacts-sha256.txt` and
-//! `codewhale-artifacts-sha256.txt.sig`: a base64 Ed25519 signature over
+//! A release publishes `stui-artifacts-sha256.txt` and
+//! `stui-artifacts-sha256.txt.sig`: a base64 Ed25519 signature over
 //! [`manifest_statement`]. The statement binds the exact
 //! manifest bytes to one version, so a mirror or a compromised download host
 //! can serve bytes but cannot make them signed, and an old signed manifest
@@ -19,8 +19,8 @@
 use base64::Engine as _;
 use ring::signature::{ED25519, UnparsedPublicKey};
 
-pub const SIGNATURE_ASSET: &str = "codewhale-artifacts-sha256.txt.sig";
-pub const STATEMENT_PREFIX: &str = "codewhale-release-manifest-v1";
+pub const SIGNATURE_ASSET: &str = "stui-artifacts-sha256.txt.sig";
+pub const STATEMENT_PREFIX: &str = "stui-release-manifest-v1";
 pub const MAX_SIGNATURE_BYTES: usize = 1024;
 
 pub const TRUSTED_RELEASE_KEYS: &[[u8; 32]] = &[[
@@ -59,11 +59,11 @@ pub fn trusted_keys() -> Vec<[u8; 32]> {
             keys.push(key);
         }
     };
-    if let Some(hex) = option_env!("CODEWHALE_RELEASE_PUBLIC_KEY") {
+    if let Some(hex) = option_env!("STUI_RELEASE_PUBLIC_KEY") {
         add(hex);
     }
     if cfg!(debug_assertions)
-        && let Ok(hex) = std::env::var("CODEWHALE_TEST_RELEASE_PUBLIC_KEY")
+        && let Ok(hex) = std::env::var("STUI_TEST_RELEASE_PUBLIC_KEY")
     {
         add(&hex);
     }
@@ -130,7 +130,7 @@ mod tests {
     use super::*;
 
     const MANIFEST: &[u8] =
-        b"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  codewhale-linux-x64\n";
+        b"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  stui-linux-x64\n";
 
     fn pair(seed: u8) -> (Ed25519KeyPair, [u8; 32]) {
         let pair = Ed25519KeyPair::from_seed_unchecked(&[seed; 32]).unwrap();
@@ -170,15 +170,15 @@ mod tests {
 
     #[test]
     fn the_statement_format_is_unchanged() {
-        assert_eq!(STATEMENT_PREFIX, "codewhale-release-manifest-v1");
-        assert_eq!(SIGNATURE_ASSET, "codewhale-artifacts-sha256.txt.sig");
+        assert_eq!(STATEMENT_PREFIX, "stui-release-manifest-v1");
+        assert_eq!(SIGNATURE_ASSET, "stui-artifacts-sha256.txt.sig");
         assert_eq!(
             manifest_statement("v0.10.6", b"manifest bytes\n"),
-            b"codewhale-release-manifest-v1\n0.10.6\nmanifest bytes\n"
+            b"stui-release-manifest-v1\n0.10.6\nmanifest bytes\n"
         );
         assert_eq!(
             manifest_statement(" 0.10.6 ", b""),
-            b"codewhale-release-manifest-v1\n0.10.6\n"
+            b"stui-release-manifest-v1\n0.10.6\n"
         );
     }
 
@@ -193,7 +193,7 @@ mod tests {
         let signature = sign(&signer, "9.9.9", MANIFEST);
         assert_eq!(
             signature,
-            b"vX9KZ7maFenoVCheguRaHu1npjRjKTa09ZCVvF6pbL3Yad5kNHvjWBIGZZbUQM9sO5Mnp86CxWJu82jhKZDADg=="
+            b"WcMT3KhcSwAEP/RRo58CWDoLacPc/QIB/YP76whEifInqyMse71kzKWCKEE8WP0EMis9glnMNfClc17Fk8JYCQ=="
         );
         let verify = |keys: &[[u8; 32]], version: &str, manifest: &[u8], signature: &[u8]| {
             verify_manifest_with(keys, version, manifest, Some(signature))

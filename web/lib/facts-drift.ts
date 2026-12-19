@@ -22,7 +22,7 @@ import { FACTS as BUILD_FACTS } from "./facts.generated";
 import { isPublishedRelease, isRepoFacts, newestPublishedRelease } from "./facts";
 import { fetchLatestPublishedRelease } from "./published-release";
 
-const RAW_ROOT = "https://raw.githubusercontent.com/codewhale-hq/CodeWhale";
+const RAW_ROOT = "https://raw.githubusercontent.com/selfactor/stui";
 const KV_KEY = "facts:current";
 const LOG_KEY = "facts:drift-log";
 
@@ -38,7 +38,7 @@ interface SourceMarker {
 
 async function fetchText(path: string, revision: string): Promise<string | null> {
   try {
-    const r = await fetchBoundedText(`${RAW_ROOT}/${revision}/${path}`, { headers: { "User-Agent": "codewhale-web-drift" } });
+    const r = await fetchBoundedText(`${RAW_ROOT}/${revision}/${path}`, { headers: { "User-Agent": "stui-web-drift" } });
     return r.ok ? r.text : null;
   } catch {
     return null;
@@ -48,10 +48,10 @@ async function fetchText(path: string, revision: string): Promise<string | null>
 async function fetchSourceMarker(ghToken?: string): Promise<SourceMarker | null> {
   try {
     const response = await withPublicFallback(ghToken, (auth) =>
-      fetchBoundedText("https://api.github.com/repos/codewhale-hq/CodeWhale/commits/main", {
+      fetchBoundedText("https://api.github.com/repos/selfactor/stui/commits/main", {
         headers: {
           Accept: "application/vnd.github+json",
-          "User-Agent": "codewhale-web-drift",
+          "User-Agent": "stui-web-drift",
           "X-GitHub-Api-Version": "2022-11-28",
           ...auth,
         },
@@ -140,7 +140,7 @@ export async function deriveFactsFromRemote(ghToken?: string): Promise<RepoFacts
     fetchText("Cargo.toml", source.revision),
     fetchText("crates/config/assets/provider_descriptors.json", source.revision),
     fetchText("crates/sandbox/src/lib.rs", source.revision),
-    fetchText("npm/codewhale/package.json", source.revision),
+    fetchText("npm/stui/package.json", source.revision),
     fetchText("LICENSE", source.revision),
     fetchText("web/lib/facts.generated.ts", source.revision),
     fetchText("crates/config/assets/catalog_corrections.json", source.revision),

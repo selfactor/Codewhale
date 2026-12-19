@@ -20,15 +20,15 @@ registration index.
 | HTTP method | Path |
 | --- | --- |
 | GET | `/` |
-| GET | `/__codewhale/bootstrap/{nonce}` |
-| GET | `/__codewhale/mobile/bootstrap/{nonce}` |
-| GET | `/__codewhale/mobile/pair/{secret}` |
-| POST | `/__codewhale/mobile/session` |
-| POST | `/__codewhale/mobile/stream-ticket` |
-| POST | `/__codewhale/web/stream-ticket` |
-| GET | `/assets/codewhale-192.png` |
-| GET | `/assets/codewhale-web.css` |
-| GET | `/assets/codewhale-web.js` |
+| GET | `/__stui/bootstrap/{nonce}` |
+| GET | `/__stui/mobile/bootstrap/{nonce}` |
+| GET | `/__stui/mobile/pair/{secret}` |
+| POST | `/__stui/mobile/session` |
+| POST | `/__stui/mobile/stream-ticket` |
+| POST | `/__stui/web/stream-ticket` |
+| GET | `/assets/stui-192.png` |
+| GET | `/assets/stui-web.css` |
+| GET | `/assets/stui-web.js` |
 | GET | `/health` |
 | GET | `/mobile` |
 | GET | `/mobile/` |

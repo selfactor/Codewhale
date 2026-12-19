@@ -28,14 +28,14 @@ pub(crate) use crate::commands::session_reset::reset_conversation_state;
 #[cfg(test)]
 use crate::commands::CommandResult;
 use crate::commands::traits::{Command, CommandGroup, ContextualCommand};
-use codewhale_commands::constitution::ConstitutionCmd;
-use codewhale_commands::fleet_lane::{FleetCmd, LaneCmd};
-use codewhale_commands::hooks::HooksCmd;
-use codewhale_commands::model_setup::{
+use stui_commands::constitution::ConstitutionCmd;
+use stui_commands::fleet_lane::{FleetCmd, LaneCmd};
+use stui_commands::hooks::HooksCmd;
+use stui_commands::model_setup::{
     HfCmd, ModelCmd, ModelDbCmd, ModelsCmd, ProfileCmd, ProviderCmd, SetupCmd,
 };
 
-use codewhale_commands::workflow::{AutoCmd, WorkflowCmd, WorkflowsCmd};
+use stui_commands::workflow::{AutoCmd, WorkflowCmd, WorkflowsCmd};
 
 pub struct CoreCommands;
 
@@ -49,7 +49,7 @@ impl CommandGroup for CoreCommands {
             ),
             crate::commands::core_navigation_host::registration::<1>(),
             Box::new(
-                ContextualCommand::from_contract::<codewhale_commands::core_policy::ClearCmd>()
+                ContextualCommand::from_contract::<stui_commands::core_policy::ClearCmd>()
                     .expect("clear registration")
             ),
             crate::commands::core_navigation_host::registration::<2>(),
@@ -58,7 +58,7 @@ impl CommandGroup for CoreCommands {
             ),
             Box::new(ContextualCommand::from_contract::<ModelCmd>().expect("model registration")),
             Box::new(
-                ContextualCommand::from_contract::<codewhale_commands::router::RouterCmd>()
+                ContextualCommand::from_contract::<stui_commands::router::RouterCmd>()
                     .expect("router registration")
             ),
             Box::new(ContextualCommand::from_contract::<ModelsCmd>().expect("models registration")),
@@ -105,7 +105,7 @@ impl CommandGroup for CoreCommands {
             crate::commands::core_navigation_host::registration::<5>(),
             crate::commands::core_navigation_host::registration::<6>(),
             Box::new(
-                ContextualCommand::from_contract::<codewhale_commands::core_policy::FeedbackCmd>()
+                ContextualCommand::from_contract::<stui_commands::core_policy::FeedbackCmd>()
                     .expect("feedback registration")
             ),
             Box::new(ContextualCommand::from_contract::<HfCmd>().expect("hf registration")),
@@ -119,7 +119,7 @@ impl CommandGroup for CoreCommands {
             crate::commands::core_navigation_host::registration::<10>(),
             crate::commands::core_navigation_host::registration::<11>(),
             Box::new(
-                ContextualCommand::from_contract::<codewhale_commands::core_policy::EffortCmd>()
+                ContextualCommand::from_contract::<stui_commands::core_policy::EffortCmd>()
                     .expect("effort registration")
             ),
             crate::commands::core_navigation_host::registration::<12>(),
@@ -131,13 +131,13 @@ impl CommandGroup for CoreCommands {
     }
 }
 
-impl TryFrom<codewhale_command_contract::fleet_lane::FleetAction> for crate::tui::app::AppAction {
+impl TryFrom<stui_command_contract::fleet_lane::FleetAction> for crate::tui::app::AppAction {
     type Error = String;
 
     fn try_from(
-        action: codewhale_command_contract::fleet_lane::FleetAction,
+        action: stui_command_contract::fleet_lane::FleetAction,
     ) -> Result<Self, String> {
-        use codewhale_command_contract::fleet_lane::FleetAction;
+        use stui_command_contract::fleet_lane::FleetAction;
         Ok(match action {
             FleetAction::Coordinate(task) => Self::CoordinateFleet(task),
             FleetAction::EndCoordination => Self::EndFleetCoordination,
@@ -166,9 +166,9 @@ impl TryFrom<codewhale_command_contract::fleet_lane::FleetAction> for crate::tui
     }
 }
 
-impl From<codewhale_command_contract::outcome::CoreAction> for crate::tui::app::AppAction {
-    fn from(action: codewhale_command_contract::outcome::CoreAction) -> Self {
-        use codewhale_command_contract::outcome::CoreAction;
+impl From<stui_command_contract::outcome::CoreAction> for crate::tui::app::AppAction {
+    fn from(action: stui_command_contract::outcome::CoreAction) -> Self {
+        use stui_command_contract::outcome::CoreAction;
         match action {
             CoreAction::ListSubAgents => Self::ListSubAgents,
             CoreAction::AgentProfiles { arguments } => Self::AgentProfiles { arguments },
@@ -203,13 +203,13 @@ mod agent_host_tests {
         let options = TuiOptions {
             ..crate::tui::test_support::test_tui_options(PathBuf::from("."))
         };
-        App::new(options, &codewhale_runtime::config::Config::default())
+        App::new(options, &stui_runtime::config::Config::default())
     }
 
     /// #6747: the /agent brief names only callable tools.
     #[test]
     fn agent_dispatch_brief_names_only_callable_tools() {
-        codewhale_engine::tools::canonical_action_test_support::assert_text_names_only_callable_tools(
+        stui_engine::tools::canonical_action_test_support::assert_text_names_only_callable_tools(
             "/agent brief",
             &super::agent_dispatch_brief("inspect the repo", 1),
         );

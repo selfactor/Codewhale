@@ -12,21 +12,21 @@ use crate::tools::approval_cache::CREATOR_HUMAN_APPROVAL_KEY_PREFIX;
 use crate::tools::spec::{ToolError, ToolResult};
 use crate::tools::subagent::SubAgentRuntime;
 use crate::tools::subagent::engine::ChildAuthority;
-use codewhale_agent_contract::role::FleetRole;
-use codewhale_config::ProviderKind;
-use codewhale_config::descriptors::defaults::DEFAULT_TEXT_MODEL;
-use codewhale_config::extension_host::ExtensionHostRuntime;
-use codewhale_config::hooks::{Hook, HookEvent, HooksConfig};
-use codewhale_execpolicy::{ExecPolicyEngine, PermissionAction, Ruleset, ToolAskRule};
-use codewhale_net::network_policy::{NetworkPolicy, NetworkPolicyDecider};
-use codewhale_plugins::PluginRegistry;
-use codewhale_plugins::activation::TestPolicyGuard;
-use codewhale_plugins::discovery::{DiscoveryConfig, discover_with_config};
-use codewhale_plugins::host_services::{
+use stui_agent_contract::role::FleetRole;
+use stui_config::ProviderKind;
+use stui_config::descriptors::defaults::DEFAULT_TEXT_MODEL;
+use stui_config::extension_host::ExtensionHostRuntime;
+use stui_config::hooks::{Hook, HookEvent, HooksConfig};
+use stui_execpolicy::{ExecPolicyEngine, PermissionAction, Ruleset, ToolAskRule};
+use stui_net::network_policy::{NetworkPolicy, NetworkPolicyDecider};
+use stui_plugins::PluginRegistry;
+use stui_plugins::activation::TestPolicyGuard;
+use stui_plugins::discovery::{DiscoveryConfig, discover_with_config};
+use stui_plugins::host_services::{
     AgentApproval, AgentPosture, PersonVia, PluginApprover, ReviewApproval,
 };
-use codewhale_runtime::config::{AutoReviewConfig, AutoReviewRuleConfig};
-use codewhale_skill_install::bounded_tar::test_archives::archive_from_entries;
+use stui_runtime::config::{AutoReviewConfig, AutoReviewRuleConfig};
+use stui_skill_install::bounded_tar::test_archives::archive_from_entries;
 use std::collections::HashMap;
 use std::io::{Read as _, Write as _};
 use std::net::TcpListener;
@@ -55,7 +55,7 @@ impl GateFixture {
         let temp = tempfile::tempdir().expect("tempdir");
         let workspace = temp.path().join("ws");
         let user_plugins_dir = temp.path().join("user-plugins");
-        let workspace_plugins_dir = workspace.join(".codewhale/plugins");
+        let workspace_plugins_dir = workspace.join(".stui/plugins");
         let builtin_dir = temp.path().join("builtin-plugins");
         let state_path = temp.path().join("state/plugin-state.json");
         fs::create_dir_all(&workspace).expect("workspace");
@@ -1451,9 +1451,9 @@ async fn plan_never_background_subagent_and_nested_calls_refuse_plugin_changes()
         Engine::new_with_model_client(parent_cfg, &config, parent_mock);
     let api = Config::default().with_legacy_root(Some("creator-gate-child".into()), None);
     let client = parent_engine
-        .codewhale_client
+        .stui_client
         .clone()
-        .unwrap_or_else(|| crate::client::CodewhaleClient::new(&api).expect("stub client"));
+        .unwrap_or_else(|| crate::client::StuiClient::new(&api).expect("stub client"));
     let route = TurnRouteContext {
         provider: ProviderKind::Deepseek,
         model: DEFAULT_TEXT_MODEL.into(),
@@ -1525,7 +1525,7 @@ async fn plan_never_background_subagent_and_nested_calls_refuse_plugin_changes()
         child_cfg,
         &api,
         child_authority,
-        codewhale_models::SystemPrompt::Text("child".into()),
+        stui_models::SystemPrompt::Text("child".into()),
         None,
     )
     .expect("child engine");

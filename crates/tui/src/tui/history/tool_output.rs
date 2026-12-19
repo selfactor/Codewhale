@@ -1,14 +1,14 @@
 //! Preserved tool-output rendering and line selection.
 
-use codewhale_app_server::exec_agent::summarize_tool_output;
+use stui_app_server::exec_agent::summarize_tool_output;
 use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use serde_json::Value;
 use unicode_segmentation::UnicodeSegmentation;
 use unicode_width::UnicodeWidthStr;
 
-use codewhale_localization::{Locale, MessageId, tr};
-use codewhale_palette as palette;
+use stui_localization::{Locale, MessageId, tr};
+use stui_palette as palette;
 
 use super::constants::{TOOL_OUTPUT_HEAD_LINES, TOOL_OUTPUT_TAIL_LINES, TRANSCRIPT_RAIL};
 use super::{
@@ -476,7 +476,7 @@ impl OutputRowStream {
 
     fn push(
         &mut self,
-        grapheme: codewhale_tui_kit::ui_text::DisplayGrapheme<'_>,
+        grapheme: stui_tui_kit::ui_text::DisplayGrapheme<'_>,
         styles: &[Style],
         emit: &mut impl FnMut(OutputRow, bool),
     ) {
@@ -608,7 +608,7 @@ impl PathLike {
 }
 
 fn for_each_output_row(output: &str, width: u16, mut emit: impl FnMut(OutputRow, bool)) {
-    use codewhale_tui_kit::ui_text::DisplayNormalizer;
+    use stui_tui_kit::ui_text::DisplayNormalizer;
     let wrap_width = width.saturating_sub(4).max(1) as usize;
     let first_width = usize::from(width)
         .saturating_sub(UnicodeWidthStr::width(TRANSCRIPT_RAIL) + FIRST_ROW_LABEL_COLUMNS)
@@ -623,7 +623,7 @@ fn for_each_output_row(output: &str, width: u16, mut emit: impl FnMut(OutputRow,
         let plain = if requires_strip {
             let mut plain = String::with_capacity(line.len().min(MAX_STYLED_LINE_BYTES));
             let mut bounded = true;
-            codewhale_sanitize::sanitize::visit_ansi_text(line, |part| {
+            stui_sanitize::sanitize::visit_ansi_text(line, |part| {
                 path.push(part);
                 if bounded && plain.len().saturating_add(part.len()) <= MAX_STYLED_LINE_BYTES {
                     plain.push_str(part);
@@ -662,7 +662,7 @@ fn for_each_output_row(output: &str, width: u16, mut emit: impl FnMut(OutputRow,
             emit(row, clipped);
         };
         {
-            let mut emit_grapheme = |grapheme: codewhale_tui_kit::ui_text::DisplayGrapheme<'_>| {
+            let mut emit_grapheme = |grapheme: stui_tui_kit::ui_text::DisplayGrapheme<'_>| {
                 if grapheme.clipped_bytes == 0 {
                     stream.push(grapheme, &styles, &mut emit_row);
                 } else {
@@ -670,7 +670,7 @@ fn for_each_output_row(output: &str, width: u16, mut emit: impl FnMut(OutputRow,
                     for part in grapheme.text.graphemes(true) {
                         let count = part.chars().count();
                         stream.push(
-                            codewhale_tui_kit::ui_text::DisplayGrapheme {
+                            stui_tui_kit::ui_text::DisplayGrapheme {
                                 text: part,
                                 cells: &grapheme.cells[offset..offset + count],
                                 width: UnicodeWidthStr::width(part),
@@ -691,7 +691,7 @@ fn for_each_output_row(output: &str, width: u16, mut emit: impl FnMut(OutputRow,
             } else if let Some(plain) = &plain {
                 normalizer.push(plain, 0, &mut emit_grapheme);
             } else if requires_strip {
-                codewhale_sanitize::sanitize::visit_ansi_text(line, |part| {
+                stui_sanitize::sanitize::visit_ansi_text(line, |part| {
                     normalizer.push(part, 0, &mut emit_grapheme)
                 });
             } else {
@@ -732,7 +732,7 @@ fn styled_segments(line: &str, plain: &str) -> Option<Vec<StyledSegment>> {
         return None;
     }
     let mut kept = String::with_capacity(line.len());
-    codewhale_sanitize::sanitize::strip_ansi_keep_sgr_into(line, &mut kept);
+    stui_sanitize::sanitize::strip_ansi_keep_sgr_into(line, &mut kept);
     let text = kept.into_text().ok()?;
     let mut segments: Vec<StyledSegment> = Vec::new();
     for parsed in text.lines {
@@ -1006,18 +1006,18 @@ mod ansi_colour_tests {
 
     #[test]
     fn plain_line_carries_no_styled_segments() {
-        let rows = output_rows("   Compiling codewhale v0.9.12", 80);
+        let rows = output_rows("   Compiling stui v0.9.12", 80);
         assert_eq!(rows.len(), 1);
-        assert_eq!(rows[0].text, "   Compiling codewhale v0.9.12");
+        assert_eq!(rows[0].text, "   Compiling stui v0.9.12");
         assert!(rows[0].styled.is_none());
     }
 
     #[test]
     fn cargo_style_line_keeps_its_green_bold_verb() {
-        let line = "\x1b[1m\x1b[32m   Compiling\x1b[0m codewhale v0.9.12";
+        let line = "\x1b[1m\x1b[32m   Compiling\x1b[0m stui v0.9.12";
         let rows = output_rows(line, 80);
         assert_eq!(rows.len(), 1);
-        assert_eq!(rows[0].text, "   Compiling codewhale v0.9.12");
+        assert_eq!(rows[0].text, "   Compiling stui v0.9.12");
         let segments = rows[0]
             .styled
             .as_ref()
@@ -1025,7 +1025,7 @@ mod ansi_colour_tests {
         assert_eq!(segments[0].0, "   Compiling");
         assert_eq!(segments[0].1.fg, Some(Color::Green));
         assert!(segments[0].1.add_modifier.contains(Modifier::BOLD));
-        assert_eq!(segments[1].0, " codewhale v0.9.12");
+        assert_eq!(segments[1].0, " stui v0.9.12");
         assert_eq!(segments[1].1, Style::default());
         assert_eq!(styled_text(&rows), vec![rows[0].text.clone()]);
     }

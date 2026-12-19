@@ -11,7 +11,7 @@ impl Engine {
         client: &SharedModelClient,
         inspection_surface: Option<&crate::tool_inspection::ToolSurfaceContext>,
     ) -> PhaseResult<PreparedModelStep> {
-        let _timing = codewhale_runtime::logging::PhaseTimer::start("model_preparation");
+        let _timing = stui_runtime::logging::PhaseTimer::start("model_preparation");
         if self.rlm_host.is_some() {
             return self
                 .prepare_rlm_model_step(turn, client, inspection_surface)
@@ -123,11 +123,11 @@ impl Engine {
                 .deadline
                 .is_some_and(|deadline| Instant::now() >= deadline)
             {
-                job.stop_for_limit(codewhale_protocol::agent_run::AgentLimitKind::WallTime);
+                job.stop_for_limit(stui_protocol::agent_run::AgentLimitKind::WallTime);
                 return PhaseResult::Return((TurnOutcomeStatus::Interrupted, None));
             }
             if turn.at_max_steps() {
-                job.stop_for_limit(codewhale_protocol::agent_run::AgentLimitKind::Step);
+                job.stop_for_limit(stui_protocol::agent_run::AgentLimitKind::Step);
                 turn.latch_terminal_error_source(TurnErrorSource::Runtime);
                 return PhaseResult::Return((
                     TurnOutcomeStatus::Failed,
@@ -324,7 +324,7 @@ impl Engine {
                     effective_reasoning_effort.as_deref(),
                 ),
                 reserved_response_headroom_tokens = budget.output_cap_tokens,
-                safety_headroom_tokens = codewhale_runtime::context_budget::CONTEXT_HEADROOM_TOKENS,
+                safety_headroom_tokens = stui_runtime::context_budget::CONTEXT_HEADROOM_TOKENS,
                 resolved_route_input_limit_tokens = ?route_input_limit,
                 estimated_input_tokens = estimated_input,
                 input_budget_ceiling_tokens = budget.input_budget_ceiling,
@@ -353,14 +353,14 @@ impl Engine {
             && route_window_tokens.is_some_and(|window| {
                 window > 0 && (estimated_input as u64).saturating_mul(100) / window >= 50
             })
-            && tool_policy.allows_tool(codewhale_tools::names::PRUNE_CONTEXT_NAME)
+            && tool_policy.allows_tool(stui_tools::names::PRUNE_CONTEXT_NAME)
             && progress
                 .tool_catalog
                 .iter()
-                .any(|tool| tool.name == codewhale_tools::names::PRUNE_CONTEXT_NAME)
+                .any(|tool| tool.name == stui_tools::names::PRUNE_CONTEXT_NAME)
             && progress
                 .active_tool_names
-                .insert(codewhale_tools::names::PRUNE_CONTEXT_NAME.to_string())
+                .insert(stui_tools::names::PRUNE_CONTEXT_NAME.to_string())
         {
             self.session
                 .pending_prefix_change_reason
@@ -388,17 +388,17 @@ impl Engine {
         let declared_change = self.session.pending_prefix_change_reason.take();
         let mut prefix_check = json!({"outcome": "unavailable"});
         if let Some(pm) = self.session.prefix_stability.as_mut() {
-            let system_text = codewhale_core::prefix_cache::system_prompt_text(
+            let system_text = stui_core::prefix_cache::system_prompt_text(
                 self.session.system_prompt.as_ref(),
             );
-            let tools_ref: Option<&[codewhale_models::Tool]> = active_tools.as_deref();
+            let tools_ref: Option<&[stui_models::Tool]> = active_tools.as_deref();
             let outcome = pm.check(&system_text, tools_ref, declared_change.as_deref());
             prefix_check = match &outcome {
-                codewhale_core::prefix_cache::PrefixCheck::Stable => json!({"outcome": "stable"}),
-                codewhale_core::prefix_cache::PrefixCheck::Repinned { reason, change } => {
+                stui_core::prefix_cache::PrefixCheck::Stable => json!({"outcome": "stable"}),
+                stui_core::prefix_cache::PrefixCheck::Repinned { reason, change } => {
                     json!({"outcome": "repinned", "reason": reason, "system_changed": change.system_changed, "tools_changed": change.tools_changed})
                 }
-                codewhale_core::prefix_cache::PrefixCheck::Drift { change } => {
+                stui_core::prefix_cache::PrefixCheck::Drift { change } => {
                     json!({"outcome": "drift", "component": change.label(), "system_changed": change.system_changed, "tools_changed": change.tools_changed})
                 }
             };
@@ -411,8 +411,8 @@ impl Engine {
             #[cfg(debug_assertions)]
             if pm.check_count() > 1
                 && declared_change.is_none()
-                && let codewhale_core::prefix_cache::PrefixCheck::Drift { change }
-                | codewhale_core::prefix_cache::PrefixCheck::Repinned { change, .. } = &outcome
+                && let stui_core::prefix_cache::PrefixCheck::Drift { change }
+                | stui_core::prefix_cache::PrefixCheck::Repinned { change, .. } = &outcome
             {
                 debug_assert!(
                     false,
@@ -429,7 +429,7 @@ impl Engine {
             let last_miss_reason = pm.last_miss_reason().unwrap_or_default().to_string();
             let context_updates = pm.context_update_count();
             let event = match outcome {
-                codewhale_core::prefix_cache::PrefixCheck::Stable => Event::PrefixCacheChange {
+                stui_core::prefix_cache::PrefixCheck::Stable => Event::PrefixCacheChange {
                     description: String::new(),
                     system_prompt_changed: false,
                     tools_changed: false,
@@ -440,7 +440,7 @@ impl Engine {
                     last_miss_reason,
                     context_updates,
                 },
-                codewhale_core::prefix_cache::PrefixCheck::Repinned { reason, change } => {
+                stui_core::prefix_cache::PrefixCheck::Repinned { reason, change } => {
                     // A declared header change re-pins under a logged
                     // reason: the miss is expected and attributable.
                     tracing::debug!(
@@ -461,7 +461,7 @@ impl Engine {
                         context_updates,
                     }
                 }
-                codewhale_core::prefix_cache::PrefixCheck::Drift { change } => {
+                stui_core::prefix_cache::PrefixCheck::Drift { change } => {
                     // Undeclared drift: the pin is kept so the same prefix
                     // keeps counting as a miss until an explicit op moves
                     // it. This should not happen after the mid-loop
@@ -541,8 +541,8 @@ impl Engine {
         // Drift is logged (tracing::debug!) but not re-emitted —
         // PrefixStabilityManager already reports the change above.
         let system_text =
-            codewhale_core::prefix_cache::system_prompt_text(self.session.system_prompt.as_ref());
-        let current_tools: &[codewhale_models::Tool] = active_tools.as_deref().unwrap_or_default();
+            stui_core::prefix_cache::system_prompt_text(self.session.system_prompt.as_ref());
+        let current_tools: &[stui_models::Tool] = active_tools.as_deref().unwrap_or_default();
 
         match &self.session.frozen_prefix {
             Some(frozen) => {
@@ -596,7 +596,7 @@ impl Engine {
             turn,
             estimated_input,
             route_window_tokens,
-            !zero_tool_turn && tool_policy.allows_tool(codewhale_tools::names::PRUNE_CONTEXT_NAME),
+            !zero_tool_turn && tool_policy.allows_tool(stui_tools::names::PRUNE_CONTEXT_NAME),
         );
         let mut request = prepare_primary_turn_request(PrimaryTurnRequest {
             model: self.session.model.clone(),
@@ -661,15 +661,15 @@ impl Engine {
             &self.session.model,
         );
         if stripped_images > 0 {
-            codewhale_runtime::logging::warn(format!(
+            stui_runtime::logging::warn(format!(
                 "{stripped_images} image block(s) replaced with text: model {} does not accept image input",
                 self.session.model
             ));
             if fresh_images > 0 && !progress.image_omission_notified {
                 progress.image_omission_notified = true;
-                let status = codewhale_localization::tr(
-                    codewhale_localization::resolve_locale(&self.config.locale_tag),
-                    codewhale_localization::MessageId::ImageInputOmitted,
+                let status = stui_localization::tr(
+                    stui_localization::resolve_locale(&self.config.locale_tag),
+                    stui_localization::MessageId::ImageInputOmitted,
                 )
                 .replace("{model}", &self.session.model)
                 .replace("{count}", &fresh_images.to_string());
@@ -678,7 +678,7 @@ impl Engine {
         }
         if let Some(cap) = image_cap {
             let window =
-                codewhale_models::image_window::cap_request_images(&mut request.messages, cap);
+                stui_models::image_window::cap_request_images(&mut request.messages, cap);
             self.note_request_image_window(image_provider, window).await;
         }
         let request_input = crate::compaction::estimate_request_input_tokens(
@@ -751,7 +751,7 @@ impl Engine {
             .await;
         if let Some(mut route) = turn.pending_route.take() {
             if let Some(billing) = route.billing.as_mut() {
-                // Freeze the exact provider-live row at CodeWhale's
+                // Freeze the exact provider-live row at Stui's
                 // pre-permit application-dispatch boundary. This is an
                 // admission contract, not provider invoice-time evidence;
                 // a later cancellation/preparation failure has no usage
@@ -762,7 +762,7 @@ impl Engine {
                     .ok()
                     .and_then(|dispatched_at_unix| {
                         crate::client::main_turn_pricing_quote_at(
-                            self.codewhale_client.as_ref(),
+                            self.stui_client.as_ref(),
                             route.provider,
                             &route.provider_identity,
                             &route.model,
@@ -793,7 +793,7 @@ impl Engine {
         turn: &mut TurnContext,
         progress: &mut TurnLoopProgress,
         client: &SharedModelClient,
-        tools: Option<&[codewhale_models::Tool]>,
+        tools: Option<&[stui_models::Tool]>,
         estimated_input: usize,
         input_budget: usize,
     ) -> PhaseResult<PreparedModelStep> {
@@ -853,7 +853,7 @@ impl Engine {
             );
             super::context::context_does_not_fit_message(
                 self.config.terminal_chrome_enabled,
-                self.api_provider == codewhale_config::ProviderKind::Ollama,
+                self.api_provider == stui_config::ProviderKind::Ollama,
                 &self.session.model,
                 estimated_input,
                 input_budget,
@@ -1030,7 +1030,7 @@ impl Engine {
         if turn.last_compaction_step == Some(turn.step) {
             return None;
         }
-        let rate_limit_pressure = codewhale_runtime::retry_status::recent_rate_limit_pressure();
+        let rate_limit_pressure = stui_runtime::retry_status::recent_rate_limit_pressure();
         if turn.step == 0
             && self.session.total_usage.input_tokens == 0
             && self.session.total_usage.output_tokens == 0
@@ -1068,7 +1068,7 @@ impl Engine {
             (None, None) => None,
         };
 
-        let pricing_usage = codewhale_models::Usage {
+        let pricing_usage = stui_models::Usage {
             input_tokens: u32::try_from(cumulative_input).unwrap_or(u32::MAX),
             output_tokens: u32::try_from(cumulative_output).unwrap_or(u32::MAX),
             prompt_cache_hit_tokens: cumulative_cached
@@ -1126,7 +1126,7 @@ fn is_harness_meter_disabled_value(raw: &str) -> bool {
 }
 
 fn harness_meter_disabled() -> bool {
-    std::env::var("CODEWHALE_HARNESS_METER")
+    std::env::var("STUI_HARNESS_METER")
         .ok()
         .is_some_and(|raw| is_harness_meter_disabled_value(&raw))
 }
@@ -1216,7 +1216,7 @@ fn format_harness_meter_line(input: &HarnessMeterInput) -> String {
 
 fn append_harness_meter_to_messages(messages: &mut Vec<Message>, meter: String) {
     if let Some(last) = messages.last_mut()
-        && last.role == codewhale_models::Role::User
+        && last.role == stui_models::Role::User
         && !last
             .content
             .iter()
@@ -1229,7 +1229,7 @@ fn append_harness_meter_to_messages(messages: &mut Vec<Message>, meter: String) 
         return;
     }
     messages.push(Message {
-        role: codewhale_models::Role::User,
+        role: stui_models::Role::User,
         content: vec![ContentBlock::Text {
             text: meter,
             cache_control: None,
@@ -1290,14 +1290,14 @@ mod harness_meter_tests {
     fn harness_meter_appends_to_trailing_user_message_without_breaking_alternation() {
         let mut messages = vec![
             Message {
-                role: codewhale_models::Role::Assistant,
+                role: stui_models::Role::Assistant,
                 content: vec![ContentBlock::Text {
                     text: "previous reply".to_string(),
                     cache_control: None,
                 }],
             },
             Message {
-                role: codewhale_models::Role::User,
+                role: stui_models::Role::User,
                 content: vec![ContentBlock::Text {
                     text: "follow up".to_string(),
                     cache_control: None,
@@ -1308,7 +1308,7 @@ mod harness_meter_tests {
         append_harness_meter_to_messages(&mut messages, "[harness] step 2/10".to_string());
 
         assert_eq!(messages.len(), 2);
-        assert_eq!(messages[1].role, codewhale_models::Role::User);
+        assert_eq!(messages[1].role, stui_models::Role::User);
         assert_eq!(messages[1].content.len(), 2);
         assert!(matches!(
             &messages[1].content[1],
@@ -1320,14 +1320,14 @@ mod harness_meter_tests {
     fn harness_meter_pushes_separate_user_message_after_tool_result() {
         let mut messages = vec![
             Message {
-                role: codewhale_models::Role::Assistant,
+                role: stui_models::Role::Assistant,
                 content: vec![ContentBlock::Text {
                     text: "running tool".to_string(),
                     cache_control: None,
                 }],
             },
             Message {
-                role: codewhale_models::Role::User,
+                role: stui_models::Role::User,
                 content: vec![ContentBlock::ToolResult {
                     execution: None,
                     tool_use_id: "call_1".to_string(),
@@ -1342,9 +1342,9 @@ mod harness_meter_tests {
         append_harness_meter_to_messages(&mut messages, "[harness] step 2/10".to_string());
 
         assert_eq!(messages.len(), 3);
-        assert_eq!(messages[1].role, codewhale_models::Role::User);
+        assert_eq!(messages[1].role, stui_models::Role::User);
         assert_eq!(messages[1].content.len(), 1);
-        assert_eq!(messages[2].role, codewhale_models::Role::User);
+        assert_eq!(messages[2].role, stui_models::Role::User);
         assert!(matches!(
             &messages[2].content[0],
             ContentBlock::Text { text, .. } if text == "[harness] step 2/10"
@@ -1354,7 +1354,7 @@ mod harness_meter_tests {
     #[test]
     fn harness_meter_pushes_user_message_when_last_role_is_assistant() {
         let mut messages = vec![Message {
-            role: codewhale_models::Role::Assistant,
+            role: stui_models::Role::Assistant,
             content: vec![ContentBlock::Text {
                 text: "done".to_string(),
                 cache_control: None,
@@ -1364,7 +1364,7 @@ mod harness_meter_tests {
         append_harness_meter_to_messages(&mut messages, "[harness] step 2/10".to_string());
 
         assert_eq!(messages.len(), 2);
-        assert_eq!(messages[1].role, codewhale_models::Role::User);
+        assert_eq!(messages[1].role, stui_models::Role::User);
         assert!(matches!(
             &messages[1].content[0],
             ContentBlock::Text { text, .. } if text == "[harness] step 2/10"

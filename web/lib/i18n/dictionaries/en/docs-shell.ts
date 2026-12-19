@@ -8,19 +8,19 @@ import type { DocsShellDict } from "../types";
  * session recording panel.
  */
 export const docsShell: DocsShellDict = {
-  metaTitle: "Docs · Codewhale",
+  metaTitle: "Docs · Selfactor TUI",
   metaDescription:
-    "Install Codewhale, connect a provider, and get work done: modes and approvals, reviewing changes, workflows, sub-agents, MCP tools, hooks, the Runtime API, and troubleshooting.",
-  heroTitle: "Install and use Codewhale",
+    "Install Selfactor TUI, connect a provider, and get work done: modes and approvals, reviewing changes, workflows, sub-agents, MCP tools, hooks, the Runtime API, and troubleshooting.",
+  heroTitle: "Install and use Selfactor TUI",
   heroLead:
     "Find installation steps, model setup, tool configuration and troubleshooting. The guides include commands and examples you can run.",
-  installCta: "Install Codewhale",
+  installCta: "Install Selfactor TUI",
 
   releaseLabel: "Release",
   releasePublished: "Latest release {tag} · {date}",
   releaseDescribes: "These pages describe {tag}, the published release.",
   sourceLead:
-    "This section describes behavior that exists in the project's source and is not in the published release. Check which version you have with `codewhale --version`.",
+    "This section describes behavior that exists in the project's source and is not in the published release. Check which version you have with `stui --version`.",
   releaseChangelog: "Changelog →",
 
   searchLabel: "Search the documentation",
@@ -41,7 +41,7 @@ export const docsShell: DocsShellDict = {
     "Try a different word — searches match English and Chinese — or browse the complete docs directory on GitHub.",
   emptyCta: "GitHub docs directory ↗",
   indexNote:
-    "Web guides open on codewhale.net. Source docs open the full reference in the GitHub repository.",
+    "Web guides open on stui.net. Source docs open the full reference in the GitHub repository.",
 
   sidebarHeading: "Documentation",
   sidebarAria: "Documentation index",

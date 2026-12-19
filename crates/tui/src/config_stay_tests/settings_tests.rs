@@ -1,4 +1,4 @@
-use codewhale_runtime::settings::*;
+use stui_runtime::settings::*;
 
 #[test]
 fn default_settings_resolve_to_the_underwater_theme() {
@@ -7,8 +7,8 @@ fn default_settings_resolve_to_the_underwater_theme() {
     let settings = Settings::default();
     assert_eq!(settings.theme, "underwater");
     let (name, id, theme) =
-        codewhale_palette::resolve_theme_setting(&settings.theme, None).expect("default resolves");
-    assert_eq!(id, codewhale_palette::ThemeId::Underwater);
+        stui_palette::resolve_theme_setting(&settings.theme, None).expect("default resolves");
+    assert_eq!(id, stui_palette::ThemeId::Underwater);
     assert_eq!(name, "underwater");
     assert_eq!(theme.name, "underwater");
     let saved: Settings = toml::from_str("theme = \"shoreline\"\n").expect("saved theme");

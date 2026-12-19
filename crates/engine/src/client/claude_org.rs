@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex as StdMutex, OnceLock};
 
-use codewhale_account_cli::{AccountClient, ClaudeOrgError, ClaudeOrgErrorKind, ClaudeOrgToken};
-use codewhale_config::credentials::CLAUDE_ORG_LINK_COMMAND;
+use stui_account_cli::{AccountClient, ClaudeOrgError, ClaudeOrgErrorKind, ClaudeOrgToken};
+use stui_config::credentials::CLAUDE_ORG_LINK_COMMAND;
 use reqwest::header::{AUTHORIZATION, HeaderMap, HeaderName, HeaderValue};
 use serde_json::{Value, json};
 use tokio::sync::Mutex;
@@ -149,7 +149,7 @@ impl ClaudeOrgAuth {
             .any(|base| base.origin() == destination);
         if !allowed {
             return Err(LlmError::Other(
-                "Refusing to send the Claude organization token: the request left the Anthropic endpoint the Codewhale service bound it to".into(),
+                "Refusing to send the Claude organization token: the request left the Anthropic endpoint the Selfactor TUI service bound it to".into(),
             ));
         }
         let invalid = |what: &str| {
@@ -230,7 +230,7 @@ impl ClaudeOrgAuth {
             return text.to_string();
         };
         issued.iter().fold(text.to_string(), |text, token| {
-            text.replace(token.as_str(), codewhale_config::persistence::REDACTED)
+            text.replace(token.as_str(), stui_config::persistence::REDACTED)
         })
     }
 }
@@ -270,14 +270,14 @@ pub(super) fn relink_hint() -> String {
 mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use codewhale_models::{ContentBlock, Message, MessageRequest, Role};
-    use codewhale_runtime::config::{Config, ProviderConfig, ProvidersConfig};
+    use stui_models::{ContentBlock, Message, MessageRequest, Role};
+    use stui_runtime::config::{Config, ProviderConfig, ProvidersConfig};
     use serde_json::json;
     use wiremock::matchers::{header, method, path};
     use wiremock::{Mock, MockServer, ResponseTemplate};
 
     use super::*;
-    use crate::client::CodewhaleClient;
+    use crate::client::StuiClient;
     use crate::llm_client::LlmClient;
 
     fn claude_org_config() -> Config {
@@ -294,7 +294,7 @@ mod tests {
         config
     }
 
-    fn claude_org_client(server: &MockServer) -> (CodewhaleClient, Arc<AtomicUsize>) {
+    fn claude_org_client(server: &MockServer) -> (StuiClient, Arc<AtomicUsize>) {
         claude_org_client_with(server, None, None)
     }
 
@@ -302,8 +302,8 @@ mod tests {
         server: &MockServer,
         user_profile_id: Option<&str>,
         default_beta: Option<&str>,
-    ) -> (CodewhaleClient, Arc<AtomicUsize>) {
-        let mut client = CodewhaleClient::new(&claude_org_config()).expect("claude-org client");
+    ) -> (StuiClient, Arc<AtomicUsize>) {
+        let mut client = StuiClient::new(&claude_org_config()).expect("claude-org client");
         assert!(client.claude_org.is_some());
         let fetches = Arc::new(AtomicUsize::new(0));
         let counter = Arc::clone(&fetches);
@@ -326,7 +326,7 @@ mod tests {
         (client, fetches)
     }
 
-    fn request(client: &CodewhaleClient) -> MessageRequest {
+    fn request(client: &StuiClient) -> MessageRequest {
         MessageRequest {
             model: client.default_model.clone(),
             messages: vec![Message {
@@ -562,12 +562,12 @@ mod tests {
             identity,
             (
                 endpoint,
-                codewhale_runtime::credentials::Credential::ApiKey {
+                stui_runtime::credentials::Credential::ApiKey {
                     key: "sk-ant-session".to_string(),
                 },
             ),
         );
-        let client = CodewhaleClient::new(&config).expect("session-key client");
+        let client = StuiClient::new(&config).expect("session-key client");
         assert!(client.claude_org.is_none());
         assert_eq!(client.api_key, "sk-ant-session");
     }

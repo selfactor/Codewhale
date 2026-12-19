@@ -27,7 +27,7 @@ let
   );
 in
 rustPlatform.buildRustPackage (finalAttrs: {
-  pname = "codewhale";
+  pname = "stui";
   version = "git-${rev}";
 
   src = ../..;
@@ -63,7 +63,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   cargoBuildFlags = [
     "--package"
-    "codewhale-cli"
+    "stui-cli"
   ];  # single binary — tui crate is a library, not a shipped binary (v0.9.5+)
   cargoTestFlags = finalAttrs.cargoBuildFlags ++ [
     "--lib"
@@ -126,8 +126,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   meta = {
     description = "Provider-neutral coding agent for the terminal";
-    homepage = "https://github.com/codewhale-hq/CodeWhale";
+    homepage = "https://github.com/selfactor/stui";
     license = lib.licenses.mit;
-    mainProgram = "codewhale";
+    mainProgram = "stui";
   };
 })

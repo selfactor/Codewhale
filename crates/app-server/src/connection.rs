@@ -1,5 +1,5 @@
 use crate::{DispatchError, params_or_object, parse_params};
-use codewhale_app_server_protocol::lifecycle::{InitializeParams, InitializeResponse};
+use stui_app_server_protocol::lifecycle::{InitializeParams, InitializeResponse};
 use serde_json::Value;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -65,13 +65,13 @@ impl ConnectionSession {
                 "Requested initialization capability is not implemented",
             ));
         }
-        let home = codewhale_paths::codewhale_home()
+        let home = stui_paths::stui_home()
             .map_err(|error| DispatchError::internal(error.to_string()))?
             .filter(|path| path.is_absolute())
-            .ok_or_else(|| DispatchError::internal("absolute Codewhale home unavailable"))?;
+            .ok_or_else(|| DispatchError::internal("absolute Selfactor TUI home unavailable"))?;
         let response = InitializeResponse {
             user_agent: format!(
-                "Codewhale/{} ({}; {})",
+                "Selfactor TUI/{} ({}; {})",
                 env!("CARGO_PKG_VERSION"),
                 params.client_info.name,
                 params.client_info.version

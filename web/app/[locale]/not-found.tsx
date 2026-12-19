@@ -6,10 +6,10 @@ import { NotFoundRoute } from "@/components/route-state";
 // object replaces — not extends — the inherited home metadata: a 404 must
 // not advertise the home page as its canonical, hreflang, or share target.
 export const metadata: Metadata = {
-  title: "Not found · Codewhale",
+  title: "Not found · Selfactor TUI",
   robots: { index: false, follow: true },
   alternates: {},
-  openGraph: { title: "Not found · Codewhale" },
+  openGraph: { title: "Not found · Selfactor TUI" },
 };
 
 /**

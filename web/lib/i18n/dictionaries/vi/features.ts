@@ -1,8 +1,8 @@
 import type { FeaturesDict } from "../types";
 
 export const features: FeaturesDict = {
-  title: "Xem các khả năng của Codewhale",
-  description: "Duyệt lệnh, công cụ và khả năng Runtime của Codewhale cùng trạng thái hỗ trợ và tài liệu.",
+  title: "Xem các khả năng của Selfactor TUI",
+  description: "Duyệt lệnh, công cụ và khả năng Runtime của Selfactor TUI cùng trạng thái hỗ trợ và tài liệu.",
   notice: "Danh mục gồm {count} mục từ mã nguồn v{version}. Tên và mô tả bằng tiếng Anh; hãy kiểm tra phiên bản đã cài.",
   stable: "Ổn định",
   flagged: "Cần cờ tính năng",

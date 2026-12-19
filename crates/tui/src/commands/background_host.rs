@@ -3,12 +3,12 @@ use std::path::PathBuf;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 
-use codewhale_command_contract::facets::{
+use stui_command_contract::facets::{
     BackgroundCancel, BackgroundJob, BackgroundRequest, CommandBackgroundContext,
 };
-use codewhale_command_contract::handler::CommandCapabilities;
-use codewhale_command_contract::outcome::{BackgroundAction, BackgroundCommandResult};
-use codewhale_localization::{Locale, MessageId, tr};
+use stui_command_contract::handler::CommandCapabilities;
+use stui_command_contract::outcome::{BackgroundAction, BackgroundCommandResult};
+use stui_localization::{Locale, MessageId, tr};
 
 use crate::commands::CommandResult;
 use crate::tui::app::{App, AppAction, DispatchApplyFn};
@@ -269,8 +269,8 @@ mod tests {
     use super::*;
     use std::time::{Duration, Instant};
 
-    use codewhale_engine::core::engine::mock_engine_handle;
-    use codewhale_runtime::config::Config;
+    use stui_engine::core::engine::mock_engine_handle;
+    use stui_runtime::config::Config;
 
     type Mailbox = tokio::sync::mpsc::Receiver<DispatchApplyFn>;
 

@@ -1,10 +1,10 @@
-use codewhale_config::route::RouteLimits;
+use stui_config::route::RouteLimits;
 
 use crate::provider_lake::provider_capability;
 use crate::reasoning_preference::ReasoningEffort;
-use codewhale_config::ProviderKind;
-use codewhale_models::{DEFAULT_COMPACTION_TOKEN_THRESHOLD, context_window_for_model};
-use codewhale_runtime::context_budget::ContextBudget;
+use stui_config::ProviderKind;
+use stui_models::{DEFAULT_COMPACTION_TOKEN_THRESHOLD, context_window_for_model};
+use stui_runtime::context_budget::ContextBudget;
 
 /// Safe ordinary API request cap across provider routes.
 const API_MAX_OUTPUT_TOKENS: u32 = 65_536;
@@ -25,10 +25,10 @@ pub fn known_route_limits(limits: RouteLimits) -> Option<RouteLimits> {
 /// Codex OAuth Responses rejects the field; other supported dialects carry it.
 pub fn route_supports_output_token_limit(
     provider: ProviderKind,
-    protocol: codewhale_config::route::RequestProtocol,
+    protocol: stui_config::route::RequestProtocol,
 ) -> bool {
     !(provider == ProviderKind::OpenaiCodex
-        && protocol == codewhale_config::route::RequestProtocol::Responses)
+        && protocol == stui_config::route::RequestProtocol::Responses)
 }
 
 pub fn effective_max_output_tokens_for_turn(
@@ -117,7 +117,7 @@ const TOOL_OUTPUT_INLINE_OPT_IN_MAX_CHARS: usize = 2 * 1024 * 1024;
 pub fn route_inline_char_budget(window_tokens: Option<u32>) -> usize {
     route_inline_char_budget_with_raise(
         window_tokens,
-        codewhale_runtime::active_workshop::active_tool_result_max_bytes(),
+        stui_runtime::active_workshop::active_tool_result_max_bytes(),
     )
 }
 
@@ -181,7 +181,7 @@ pub fn route_input_limit_tokens(route_limits: Option<RouteLimits>) -> Option<u32
 /// sent.
 #[must_use]
 fn explicit_max_output_tokens_override() -> Option<u32> {
-    match std::env::var("CODEWHALE_MAX_OUTPUT_TOKENS") {
+    match std::env::var("STUI_MAX_OUTPUT_TOKENS") {
         Ok(raw) if !raw.trim().is_empty() => {
             // A non-blank canonical value is authoritative. Invalid/zero
             // values deliberately fall back to the safe automatic default;
@@ -210,7 +210,7 @@ fn effective_max_output_tokens_with_cap(model: &str, automatic_cap: u32) -> u32 
 
     // A documented catalogue value is a capability ceiling, not necessarily a
     // sensible default request size. In particular, DeepSeek V4 advertises a
-    // 384K maximum. Treating that maximum as the default made Codewhale ask a
+    // 384K maximum. Treating that maximum as the default made Selfactor TUI ask a
     // 262K/327K self-hosted route for almost its whole context as output before
     // it had counted a single input token (#5516/#5518). Keep documented
     // ceilings through the normal compatibility intersection, but automatic
@@ -226,7 +226,7 @@ fn effective_max_output_tokens_with_cap(model: &str, automatic_cap: u32) -> u32 
     // - Official DeepSeek API docs publish the output allowance: 64K by
     //   default in thinking mode, 128K at `reasoning_effort: max`, in the
     //   range 1..=393216 (#5373).
-    if let Some(documented) = codewhale_models::max_output_tokens_for_model(model) {
+    if let Some(documented) = stui_models::max_output_tokens_for_model(model) {
         return documented.min(automatic_cap);
     }
 
@@ -304,19 +304,19 @@ impl OutputCeilingSource {
 
 #[must_use]
 fn route_declares_unknown_output_ceiling(provider: ProviderKind, model: &str) -> bool {
-    if codewhale_config::provider::credential_help(provider).acquisition
-        == codewhale_config::provider::CredentialAcquisition::LocalOptional
+    if stui_config::provider::credential_help(provider).acquisition
+        == stui_config::provider::CredentialAcquisition::LocalOptional
     {
         return true;
     }
-    if codewhale_config::route::ProviderDescriptor::for_kind(provider).family() == "moonshot" {
-        let resolved = codewhale_config::route::resolve_model(provider, model, None)
+    if stui_config::route::ProviderDescriptor::for_kind(provider).family() == "moonshot" {
+        let resolved = stui_config::route::resolve_model(provider, model, None)
             .ok()
             .filter(|row| !row.is_auto);
         let wire_id = resolved
             .as_ref()
             .map_or_else(|| model.trim(), |row| row.wire_id.as_str());
-        return codewhale_runtime::config::is_kimi_code_membership_model(wire_id);
+        return stui_runtime::config::is_kimi_code_membership_model(wire_id);
     }
     false
 }
@@ -359,7 +359,7 @@ pub fn route_effective_max_output_tokens(
     route_limits: Option<RouteLimits>,
 ) -> u32 {
     let wire_model =
-        codewhale_config::route::resolve_model(provider, requested_model, Some(base_url))
+        stui_config::route::resolve_model(provider, requested_model, Some(base_url))
             .map_or_else(
                 |_| requested_model.trim().to_string(),
                 |resolved| resolved.wire_id,
@@ -408,7 +408,7 @@ fn effective_max_output_tokens_for_route_with_cap(
     // Explicit requests and documented ceilings retain their existing rules.
     let model_only_cap = if provider == ProviderKind::Custom {
         explicit_max_output_tokens_override().unwrap_or_else(|| {
-            codewhale_models::generation_default_for_model(model)
+            stui_models::generation_default_for_model(model)
                 .unwrap_or(window / 2)
                 .min(automatic_cap)
         })
@@ -419,7 +419,7 @@ fn effective_max_output_tokens_for_route_with_cap(
         .and_then(|limits| limits.context_tokens)
         .is_some_and(|tokens| (1..=u64::from(u32::MAX)).contains(&tokens));
     let requested_cap = if explicit_max_output_tokens_override().is_none()
-        && codewhale_models::max_output_tokens_for_model(model).is_none()
+        && stui_models::max_output_tokens_for_model(model).is_none()
         && route_cap.is_none()
         && matches!(
             compatibility_source,
@@ -476,7 +476,7 @@ fn effective_max_output_tokens_for_route_with_cap(
 /// text, as a percentage.
 ///
 /// A reasoning route shares one `max_tokens` allowance between hidden
-/// reasoning and visible text, and Codewhale has no wire-level separation
+/// reasoning and visible text, and Selfactor TUI has no wire-level separation
 /// (`thinking.budget_tokens` is not plumbed), so "reserving" means two things
 /// together: state the reserve, and cap the reasoning level that may consume
 /// it (`review::bounded_review_reasoning_effort`).
@@ -487,7 +487,7 @@ fn effective_max_output_tokens_for_route_with_cap(
 /// * `Some(false)` — nothing to reserve; the whole allowance is visible text.
 /// * `Some(true)` in the summarized-reasoning families whose reasoning is
 ///   counted as ordinary output tokens
-///   ([`codewhale_models::model_is_openai_reasoning_family`]) — half. These are
+///   ([`stui_models::model_is_openai_reasoning_family`]) — half. These are
 ///   the models observed consuming an entire 64K allowance on reasoning and
 ///   returning zero visible text with stop reason `length` (#6285).
 /// * `Some(true)` otherwise, and `None` (no catalogue row) — a quarter. A
@@ -496,8 +496,8 @@ fn effective_max_output_tokens_for_route_with_cap(
 #[must_use]
 pub fn review_visible_text_reserve_percent(model: &str) -> u32 {
     review_reserve_percent_for(
-        codewhale_models::model_reasoning_capability(model),
-        codewhale_models::model_is_openai_reasoning_family(model),
+        stui_models::model_reasoning_capability(model),
+        stui_models::model_is_openai_reasoning_family(model),
     )
 }
 
@@ -626,7 +626,7 @@ pub fn request_output_cap_for_input_with_window(
     }
     let remaining = u64::from(window)
         .saturating_sub(estimated_input_tokens)
-        .saturating_sub(codewhale_runtime::context_budget::CONTEXT_HEADROOM_TOKENS);
+        .saturating_sub(stui_runtime::context_budget::CONTEXT_HEADROOM_TOKENS);
     u32::try_from(remaining.min(u64::from(ceiling)))
         .ok()
         .filter(|cap| *cap > 0)
@@ -729,10 +729,10 @@ mod tests {
     #[test]
     fn provider_regression_5820_small_unknown_windows_keep_room_for_input() {
         let _lock = crate::test_support::lock_test_env();
-        let _canonical = crate::test_support::EnvVarGuard::remove("CODEWHALE_MAX_OUTPUT_TOKENS");
+        let _canonical = crate::test_support::EnvVarGuard::remove("STUI_MAX_OUTPUT_TOKENS");
         let _legacy = crate::test_support::EnvVarGuard::remove("DEEPSEEK_MAX_OUTPUT_TOKENS");
         let model = "qwen2.5:7b";
-        assert!(codewhale_models::max_output_tokens_for_model(model).is_none());
+        assert!(stui_models::max_output_tokens_for_model(model).is_none());
         for provider in [
             ProviderKind::Ollama,
             ProviderKind::Sglang,
@@ -765,7 +765,7 @@ mod tests {
             }
         }
         let _explicit =
-            crate::test_support::EnvVarGuard::set("CODEWHALE_MAX_OUTPUT_TOKENS", "16384");
+            crate::test_support::EnvVarGuard::set("STUI_MAX_OUTPUT_TOKENS", "16384");
         let limits = RouteLimits {
             context_tokens: Some(32_768),
             ..RouteLimits::default()
@@ -796,10 +796,10 @@ mod tests {
     #[test]
     fn provider_regression_6540_fallback_window_keeps_room_for_input() {
         let _lock = crate::test_support::lock_test_env();
-        let _canonical = crate::test_support::EnvVarGuard::remove("CODEWHALE_MAX_OUTPUT_TOKENS");
+        let _canonical = crate::test_support::EnvVarGuard::remove("STUI_MAX_OUTPUT_TOKENS");
         let _legacy = crate::test_support::EnvVarGuard::remove("DEEPSEEK_MAX_OUTPUT_TOKENS");
         let model = "qwen3:4b";
-        assert!(codewhale_models::max_output_tokens_for_model(model).is_none());
+        assert!(stui_models::max_output_tokens_for_model(model).is_none());
         let window = route_context_window_tokens(ProviderKind::Ollama, model, None);
         assert_eq!(
             window, 8_192,
@@ -831,7 +831,7 @@ mod tests {
     #[test]
     fn uncatalogued_remote_model_keeps_a_conservative_ceiling() {
         let _lock = crate::test_support::lock_test_env();
-        let _canonical = crate::test_support::EnvVarGuard::remove("CODEWHALE_MAX_OUTPUT_TOKENS");
+        let _canonical = crate::test_support::EnvVarGuard::remove("STUI_MAX_OUTPUT_TOKENS");
         let _legacy = crate::test_support::EnvVarGuard::remove("DEEPSEEK_MAX_OUTPUT_TOKENS");
         let source = output_ceiling_source(ProviderKind::Openai, "totally-unknown-alias-v9");
         assert_eq!(
@@ -859,7 +859,7 @@ mod tests {
     #[test]
     fn concrete_route_output_limit_outranks_uncatalogued_guess() {
         let _lock = crate::test_support::lock_test_env();
-        let _codewhale = crate::test_support::EnvVarGuard::remove("CODEWHALE_MAX_OUTPUT_TOKENS");
+        let _stui = crate::test_support::EnvVarGuard::remove("STUI_MAX_OUTPUT_TOKENS");
         let _deepseek = crate::test_support::EnvVarGuard::remove("DEEPSEEK_MAX_OUTPUT_TOKENS");
         let model = "totally-unknown-alias-v9";
 
@@ -1025,14 +1025,14 @@ mod tests {
     /// The assertion values here depend on `explicit_max_output_tokens_override`
     /// seeing no ambient env override, and sibling tests in this binary
     /// (this module, `client`, `vision/tools`, `core/engine`) set
-    /// `CODEWHALE_MAX_OUTPUT_TOKENS`/`DEEPSEEK_MAX_OUTPUT_TOKENS` while holding
+    /// `STUI_MAX_OUTPUT_TOKENS`/`DEEPSEEK_MAX_OUTPUT_TOKENS` while holding
     /// `lock_test_env`. Without the lock and guards this test could read a
     /// concurrent writer's value mid-assertion (process-global env, parallel
     /// threads), which is the order-dependent flake this guards against.
     #[test]
     fn v4_trigger_uses_window_percent_when_it_fits_spendable_input() {
         let _lock = crate::test_support::lock_test_env();
-        let _codewhale = crate::test_support::EnvVarGuard::remove("CODEWHALE_MAX_OUTPUT_TOKENS");
+        let _stui = crate::test_support::EnvVarGuard::remove("STUI_MAX_OUTPUT_TOKENS");
         let _deepseek = crate::test_support::EnvVarGuard::remove("DEEPSEEK_MAX_OUTPUT_TOKENS");
 
         let budget = route_context_budget(ProviderKind::Deepseek, "deepseek-v4-pro", None, 0)
@@ -1097,7 +1097,7 @@ mod tests {
     fn explicit_route_output_limit_beats_unknown_model_name_fallback() {
         let _lock = crate::test_support::lock_test_env();
         let _max_output =
-            crate::test_support::EnvVarGuard::set("CODEWHALE_MAX_OUTPUT_TOKENS", "65536");
+            crate::test_support::EnvVarGuard::set("STUI_MAX_OUTPUT_TOKENS", "65536");
         let limits = RouteLimits {
             context_tokens: Some(262_144),
             output_tokens: Some(24_576),
@@ -1143,7 +1143,7 @@ mod tests {
     #[test]
     fn kimi_membership_unknown_output_cap_does_not_clamp_to_4k() {
         let _lock = crate::test_support::lock_test_env();
-        let _codewhale = crate::test_support::EnvVarGuard::remove("CODEWHALE_MAX_OUTPUT_TOKENS");
+        let _stui = crate::test_support::EnvVarGuard::remove("STUI_MAX_OUTPUT_TOKENS");
         let _deepseek = crate::test_support::EnvVarGuard::remove("DEEPSEEK_MAX_OUTPUT_TOKENS");
 
         for model in ["kimi-for-coding", "kimi-for-coding-highspeed"] {
@@ -1171,7 +1171,7 @@ mod tests {
     #[test]
     fn kimi_membership_route_limit_still_caps_output() {
         let _lock = crate::test_support::lock_test_env();
-        let _codewhale = crate::test_support::EnvVarGuard::remove("CODEWHALE_MAX_OUTPUT_TOKENS");
+        let _stui = crate::test_support::EnvVarGuard::remove("STUI_MAX_OUTPUT_TOKENS");
         let _deepseek = crate::test_support::EnvVarGuard::remove("DEEPSEEK_MAX_OUTPUT_TOKENS");
 
         let limits = RouteLimits {
@@ -1194,7 +1194,7 @@ mod tests {
     #[test]
     fn known_glm_and_minimax_output_caps_remain_authoritative() {
         let _lock = crate::test_support::lock_test_env();
-        let _codewhale = crate::test_support::EnvVarGuard::remove("CODEWHALE_MAX_OUTPUT_TOKENS");
+        let _stui = crate::test_support::EnvVarGuard::remove("STUI_MAX_OUTPUT_TOKENS");
         let _deepseek = crate::test_support::EnvVarGuard::remove("DEEPSEEK_MAX_OUTPUT_TOKENS");
 
         // GLM 5.2: 1M window, documented 131K output. The capability remains
@@ -1218,7 +1218,7 @@ mod tests {
     #[test]
     fn documented_ceiling_is_a_bound_not_an_unbounded_default_request() {
         let _lock = crate::test_support::lock_test_env();
-        let _codewhale = crate::test_support::EnvVarGuard::remove("CODEWHALE_MAX_OUTPUT_TOKENS");
+        let _stui = crate::test_support::EnvVarGuard::remove("STUI_MAX_OUTPUT_TOKENS");
         let _deepseek = crate::test_support::EnvVarGuard::remove("DEEPSEEK_MAX_OUTPUT_TOKENS");
 
         for model in [
@@ -1259,12 +1259,12 @@ mod tests {
     #[test]
     fn route_effective_max_output_tokens_matches_the_dispatch_composition() {
         let _lock = crate::test_support::lock_test_env();
-        let _codewhale = crate::test_support::EnvVarGuard::remove("CODEWHALE_MAX_OUTPUT_TOKENS");
+        let _stui = crate::test_support::EnvVarGuard::remove("STUI_MAX_OUTPUT_TOKENS");
         let _deepseek = crate::test_support::EnvVarGuard::remove("DEEPSEEK_MAX_OUTPUT_TOKENS");
         let provider = ProviderKind::Deepseek;
         let base_url = "https://api.deepseek.com/v1";
         let wire_model =
-            codewhale_config::route::resolve_model(provider, "deepseek-v4-pro", Some(base_url))
+            stui_config::route::resolve_model(provider, "deepseek-v4-pro", Some(base_url))
                 .unwrap()
                 .wire_id;
         let via_wrapper =
@@ -1280,7 +1280,7 @@ mod tests {
         );
         let relay = "https://relay.example/v1";
         let alias = "deepseek-v4flash";
-        let custom_wire = codewhale_config::route::resolve_model(provider, alias, Some(relay))
+        let custom_wire = stui_config::route::resolve_model(provider, alias, Some(relay))
             .unwrap()
             .wire_id;
         assert_eq!(custom_wire, alias);
@@ -1309,7 +1309,7 @@ mod tests {
             64_000
         );
         let _override =
-            crate::test_support::EnvVarGuard::set("CODEWHALE_MAX_OUTPUT_TOKENS", "16384");
+            crate::test_support::EnvVarGuard::set("STUI_MAX_OUTPUT_TOKENS", "16384");
         assert_eq!(
             route_effective_max_output_tokens(provider, base_url, "deepseek-v4-pro", None),
             16_384
@@ -1319,7 +1319,7 @@ mod tests {
     #[test]
     fn uncatalogued_deepseek_variants_require_exact_output_metadata() {
         let _env_lock = crate::test_support::lock_test_env();
-        let _codewhale = crate::test_support::EnvVarGuard::remove("CODEWHALE_MAX_OUTPUT_TOKENS");
+        let _stui = crate::test_support::EnvVarGuard::remove("STUI_MAX_OUTPUT_TOKENS");
         let _deepseek = crate::test_support::EnvVarGuard::remove("DEEPSEEK_MAX_OUTPUT_TOKENS");
 
         for provider in [
@@ -1369,7 +1369,7 @@ mod tests {
             24_576
         );
         assert_eq!(
-            codewhale_models::max_output_tokens_for_model("deepseek-v4.1-flash-expires-on-0910"),
+            stui_models::max_output_tokens_for_model("deepseek-v4.1-flash-expires-on-0910"),
             None
         );
     }
@@ -1377,7 +1377,7 @@ mod tests {
     #[test]
     fn deepseek_v4_explicit_mid_windows_share_one_safe_no_config_budget() {
         let _lock = crate::test_support::lock_test_env();
-        let _codewhale = crate::test_support::EnvVarGuard::remove("CODEWHALE_MAX_OUTPUT_TOKENS");
+        let _stui = crate::test_support::EnvVarGuard::remove("STUI_MAX_OUTPUT_TOKENS");
         let _deepseek = crate::test_support::EnvVarGuard::remove("DEEPSEEK_MAX_OUTPUT_TOKENS");
 
         for window in [262_144, 327_680, 393_216] {
@@ -1418,8 +1418,8 @@ mod tests {
     #[test]
     fn explicit_output_override_is_preserved_and_reserved_on_mid_windows() {
         let _lock = crate::test_support::lock_test_env();
-        let _codewhale =
-            crate::test_support::EnvVarGuard::set("CODEWHALE_MAX_OUTPUT_TOKENS", "100000");
+        let _stui =
+            crate::test_support::EnvVarGuard::set("STUI_MAX_OUTPUT_TOKENS", "100000");
         let _deepseek = crate::test_support::EnvVarGuard::remove("DEEPSEEK_MAX_OUTPUT_TOKENS");
         let limits = RouteLimits {
             context_tokens: Some(327_680),
@@ -1451,7 +1451,7 @@ mod tests {
     fn explicit_uncatalogued_allowance_respects_route_and_context_limits() {
         let _lock = crate::test_support::lock_test_env();
         let _canonical =
-            crate::test_support::EnvVarGuard::set("CODEWHALE_MAX_OUTPUT_TOKENS", "100000");
+            crate::test_support::EnvVarGuard::set("STUI_MAX_OUTPUT_TOKENS", "100000");
         let _legacy = crate::test_support::EnvVarGuard::remove("DEEPSEEK_MAX_OUTPUT_TOKENS");
         let model = "uncatalogued-preview-for-output-test";
         let limits = RouteLimits {
@@ -1488,8 +1488,8 @@ mod tests {
     #[test]
     fn oversized_explicit_override_is_clamped_and_reserved_to_the_route_window() {
         let _lock = crate::test_support::lock_test_env();
-        let _codewhale =
-            crate::test_support::EnvVarGuard::set("CODEWHALE_MAX_OUTPUT_TOKENS", "384000");
+        let _stui =
+            crate::test_support::EnvVarGuard::set("STUI_MAX_OUTPUT_TOKENS", "384000");
         let _deepseek = crate::test_support::EnvVarGuard::remove("DEEPSEEK_MAX_OUTPUT_TOKENS");
         let limits = RouteLimits {
             context_tokens: Some(327_680),
@@ -1515,8 +1515,8 @@ mod tests {
     #[test]
     fn explicit_override_on_large_window_stays_unified() {
         let _lock = crate::test_support::lock_test_env();
-        let _codewhale =
-            crate::test_support::EnvVarGuard::set("CODEWHALE_MAX_OUTPUT_TOKENS", "384000");
+        let _stui =
+            crate::test_support::EnvVarGuard::set("STUI_MAX_OUTPUT_TOKENS", "384000");
         let _deepseek = crate::test_support::EnvVarGuard::remove("DEEPSEEK_MAX_OUTPUT_TOKENS");
         let limits = RouteLimits {
             context_tokens: Some(1_000_000),
@@ -1542,7 +1542,7 @@ mod tests {
     #[test]
     fn automatic_wire_cap_and_reservation_have_no_large_window_cliff() {
         let _lock = crate::test_support::lock_test_env();
-        let _codewhale = crate::test_support::EnvVarGuard::remove("CODEWHALE_MAX_OUTPUT_TOKENS");
+        let _stui = crate::test_support::EnvVarGuard::remove("STUI_MAX_OUTPUT_TOKENS");
         let _deepseek = crate::test_support::EnvVarGuard::remove("DEEPSEEK_MAX_OUTPUT_TOKENS");
 
         for window in [499_999, 500_000, 1_000_000] {
@@ -1565,7 +1565,7 @@ mod tests {
     #[test]
     fn concrete_route_input_limit_clamps_preflight_and_compaction() {
         let _lock = crate::test_support::lock_test_env();
-        let _codewhale = crate::test_support::EnvVarGuard::remove("CODEWHALE_MAX_OUTPUT_TOKENS");
+        let _stui = crate::test_support::EnvVarGuard::remove("STUI_MAX_OUTPUT_TOKENS");
         let _deepseek = crate::test_support::EnvVarGuard::remove("DEEPSEEK_MAX_OUTPUT_TOKENS");
         let limits = RouteLimits {
             context_tokens: Some(1_000_000),
@@ -1594,12 +1594,12 @@ mod tests {
 
         {
             let _canonical =
-                crate::test_support::EnvVarGuard::set("CODEWHALE_MAX_OUTPUT_TOKENS", "   ");
+                crate::test_support::EnvVarGuard::set("STUI_MAX_OUTPUT_TOKENS", "   ");
             assert_eq!(explicit_max_output_tokens_override(), Some(100_000));
         }
         for invalid in ["not-a-number", "0"] {
             let _canonical =
-                crate::test_support::EnvVarGuard::set("CODEWHALE_MAX_OUTPUT_TOKENS", invalid);
+                crate::test_support::EnvVarGuard::set("STUI_MAX_OUTPUT_TOKENS", invalid);
             assert_eq!(explicit_max_output_tokens_override(), None, "{invalid}");
             assert_eq!(
                 effective_max_output_tokens("deepseek-v4-pro"),
@@ -1611,7 +1611,7 @@ mod tests {
     #[test]
     fn mid_window_internal_reservation_stays_on_the_ordinary_request_floor() {
         let _lock = crate::test_support::lock_test_env();
-        let _codewhale = crate::test_support::EnvVarGuard::remove("CODEWHALE_MAX_OUTPUT_TOKENS");
+        let _stui = crate::test_support::EnvVarGuard::remove("STUI_MAX_OUTPUT_TOKENS");
         let _deepseek = crate::test_support::EnvVarGuard::remove("DEEPSEEK_MAX_OUTPUT_TOKENS");
         let reservation =
             route_output_reservation(ProviderKind::Arcee, "trinity-large-thinking", None);

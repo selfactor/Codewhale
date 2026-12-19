@@ -107,15 +107,15 @@ export interface RatatuiCopy {
 }
 
 export const RATATUI_COPY: Record<keyof RatatuiCopy, LocalizedText> = {
-  metaTitle: { en: "Codewhale Ratatui · Terminal components", zh: "Codewhale Ratatui · 终端组件" },
+  metaTitle: { en: "Selfactor TUI Ratatui · Terminal components", zh: "Selfactor TUI Ratatui · 终端组件" },
   metaDescription: {
-    en: "Explore Codewhale’s reusable Ratatui components. Compare terminal themes and widths, inspect real rendered previews, and use the Rust examples in your app.",
-    zh: "探索 Codewhale 的可复用 Ratatui 组件。比较终端主题和宽度，查看真实渲染预览，并将 Rust 示例用于你的应用。",
+    en: "Explore Selfactor TUI’s reusable Ratatui components. Compare terminal themes and widths, inspect real rendered previews, and use the Rust examples in your app.",
+    zh: "探索 Selfactor TUI 的可复用 Ratatui 组件。比较终端主题和宽度，查看真实渲染预览，并将 Rust 示例用于你的应用。",
   },
-  title: { en: "Codewhale Ratatui", zh: "Codewhale Ratatui" },
+  title: { en: "Selfactor TUI Ratatui", zh: "Selfactor TUI Ratatui" },
   intro: {
-    en: "Browse the composer, workbar, ocean, themes and creatures, then use the Rust examples to add Codewhale’s terminal components to your app.",
-    zh: "浏览输入框、工作栏、海洋、主题与海洋生物，再参考 Rust 示例将 Codewhale 的终端组件用于你的应用。",
+    en: "Browse the composer, workbar, ocean, themes and creatures, then use the Rust examples to add Selfactor TUI’s terminal components to your app.",
+    zh: "浏览输入框、工作栏、海洋、主题与海洋生物，再参考 Rust 示例将 Selfactor TUI 的终端组件用于你的应用。",
   },
   searchLabel: { en: "Find a component", zh: "查找组件" },
   searchPlaceholder: { en: "Search components, APIs or themes…", zh: "搜索组件、API 或主题…" },
@@ -193,7 +193,7 @@ export const RATATUI_COPY: Record<keyof RatatuiCopy, LocalizedText> = {
   downloadSvg: { en: "Download SVG", zh: "下载 SVG" },
   previewLoading: { en: "Loading the preview…", zh: "正在加载预览…" },
   componentNavLabel: { en: "Ratatui component collections", zh: "Ratatui 组件集" },
-  websiteNote: { en: "Reusable terminal components from Codewhale for Ratatui applications.", zh: "来自 Codewhale、可在 Ratatui 应用中复用的终端组件。" },
+  websiteNote: { en: "Reusable terminal components from Selfactor TUI for Ratatui applications.", zh: "来自 Selfactor TUI、可在 Ratatui 应用中复用的终端组件。" },
   reducedMotionNote: { en: "Playback is paused for reduced motion. You can step through the frames or choose Play.", zh: "已按减少动态效果的偏好暂停播放。你可以逐帧查看或选择播放。" },
   tasksTitle: { en: "What are you building?", zh: "你想构建什么？" },
   tasksDescription: { en: "Choose a starting point, or browse every component below.", zh: "选择一个起点，或浏览下方的全部组件。" },
@@ -214,8 +214,8 @@ export const RATATUI_COPY: Record<keyof RatatuiCopy, LocalizedText> = {
   paintDescription: { en: "Components paint the facts you supply into your Ratatui frame.", zh: "组件将你提供的数据绘制到 Ratatui 帧中。" },
   actionsTitle: { en: "Handle the action", zh: "处理操作" },
   actionsDescription: { en: "Route input outcomes to your app. Supply elapsed time when motion needs a redraw.", zh: "将输入结果交给应用处理；动画需要重绘时，提供经过的时间。" },
-  heroLabel: { en: "Codewhale terminal, rendered by the library", zh: "由组件库渲染的 Codewhale 终端" },
-  heroAlt: { en: "A Codewhale terminal session: conversation, composer and Tasks workbar over the ocean background", zh: "Codewhale 终端会话：对话、输入框与任务工作栏，背景为海洋" },
+  heroLabel: { en: "Selfactor TUI terminal, rendered by the library", zh: "由组件库渲染的 Selfactor TUI 终端" },
+  heroAlt: { en: "A Selfactor TUI terminal session: conversation, composer and Tasks workbar over the ocean background", zh: "Selfactor TUI 终端会话：对话、输入框与任务工作栏，背景为海洋" },
   heroCaption: { en: "Native conversation, composer and Tasks workbar · Underwater truecolor · {width}×{height}", zh: "原生对话、输入框与任务工作栏 · Underwater 真彩色 · {width}×{height}" },
   heroOpenExplorer: { en: "Open in the explorer", zh: "在组件探索器中打开" },
   heroOpenComponent: { en: "About this composition", zh: "关于此组合" },

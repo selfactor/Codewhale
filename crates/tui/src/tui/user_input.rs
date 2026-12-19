@@ -9,12 +9,12 @@ use ratatui::widgets::{Block, Borders, Padding, Paragraph, Widget};
 
 use crate::tui::pager::PagerRows;
 use crate::tui::views::{ModalKind, ModalView, ViewAction, ViewEvent, render_modal_surface};
-use codewhale_engine::tools::user_input::{
+use stui_engine::tools::user_input::{
     UserInputAnswer, UserInputAnswerKind, UserInputQuestion, UserInputRequest, UserInputResponse,
 };
-use codewhale_localization::{Locale, MessageId, tr};
-use codewhale_palette as palette;
-use codewhale_tui_kit::menu_style;
+use stui_localization::{Locale, MessageId, tr};
+use stui_palette as palette;
+use stui_tui_kit::menu_style;
 
 fn modal_block(title: &str) -> Block<'static> {
     Block::default()
@@ -106,7 +106,7 @@ pub(crate) fn answer_transcript_text(
 
 pub(crate) fn recorded_answer(
     input: serde_json::Value,
-    answers: &[codewhale_protocol::UserInputAnswerEvent],
+    answers: &[stui_protocol::UserInputAnswerEvent],
 ) -> Option<(UserInputRequest, UserInputResponse)> {
     let request: UserInputRequest = serde_json::from_value(input).ok()?;
     request.validate_transport().ok()?;
@@ -150,7 +150,7 @@ fn push_option_lines(
     } else {
         Style::default().fg(palette::TEXT_MUTED)
     };
-    let prefix = codewhale_tui_kit::glyphs::selection_marker(selected);
+    let prefix = stui_tui_kit::glyphs::selection_marker(selected);
     // Multi-select rows get a check-mark gutter when toggled into the pending
     // set, mirroring the affordance used in other multi-option pickers.
     let mark = if ticked { "✔ " } else { "  " };
@@ -880,7 +880,7 @@ impl ModalView for UserInputView {
         let mut visible: Vec<_> = rows.styled.into_iter().take(inner_h).collect();
         if let Some(notice) = notice {
             visible.push(Line::from(Span::styled(
-                codewhale_tui_kit::ui_text::truncate_line_to_width(&notice, usize::from(width)),
+                stui_tui_kit::ui_text::truncate_line_to_width(&notice, usize::from(width)),
                 Style::default().fg(palette::TEXT_MUTED),
             )));
         }
@@ -960,7 +960,7 @@ fn scroll_to_keep_range_visible(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use codewhale_engine::tools::user_input::{
+    use stui_engine::tools::user_input::{
         UserInputOption, UserInputQuestion, UserInputRequest,
     };
 
@@ -1570,7 +1570,7 @@ mod tests {
                 };
                 let focused = format!(
                     "{}  {}) {label}",
-                    codewhale_tui_kit::glyphs::selection_marker(true),
+                    stui_tui_kit::glyphs::selection_marker(true),
                     selected + 1
                 );
                 let rendered = render_view(&view, width, height);

@@ -21,17 +21,17 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::time::{Duration, Instant};
 
-use codewhale_config::AdvisorConfigToml;
+use stui_config::AdvisorConfigToml;
 use tokio::sync::mpsc;
 use tracing::debug;
 
-use crate::client::CodewhaleClient;
+use crate::client::StuiClient;
 use crate::core::events::Event;
 use crate::llm_client::LlmClient;
-use codewhale_models::Role;
-use codewhale_models::{ContentBlock, Message, MessageRequest, SystemPrompt};
-use codewhale_runtime::config::Config;
-use codewhale_util::utils::truncate_with_ellipsis;
+use stui_models::Role;
+use stui_models::{ContentBlock, Message, MessageRequest, SystemPrompt};
+use stui_runtime::config::Config;
+use stui_util::utils::truncate_with_ellipsis;
 
 /// Maximum tokens the advisor may generate. Kept short so the note stays
 /// concise and does not compete with the parent turn's billing budget.
@@ -302,7 +302,7 @@ pub async fn run_advisor_for_turn(
     turn_id: String,
     messages: Vec<Message>,
     config: AdvisorConfig,
-    client: CodewhaleClient,
+    client: StuiClient,
     route_config: Config,
     session_model: String,
     usage_context: AdvisorUsageContext,
@@ -397,11 +397,11 @@ pub async fn run_advisor_for_turn(
         }
     };
 
-    if codewhale_models::is_incomplete_stop_reason(response.stop_reason.as_deref()) {
+    if stui_models::is_incomplete_stop_reason(response.stop_reason.as_deref()) {
         tracing::warn!(
             target: "advisor",
             "advisor response incomplete for turn {turn_id} (stop reason `{}`); dropping partial note",
-            codewhale_models::stop_reason_detail(response.stop_reason.as_deref())
+            stui_models::stop_reason_detail(response.stop_reason.as_deref())
         );
         return;
     }
@@ -450,10 +450,10 @@ pub async fn run_advisor_for_turn(
 
 fn exact_advisor_client(
     config: &Config,
-    parent_client: CodewhaleClient,
+    parent_client: StuiClient,
     session_model: &str,
     requested_model: &str,
-) -> anyhow::Result<(CodewhaleClient, String)> {
+) -> anyhow::Result<(StuiClient, String)> {
     if requested_model
         .trim()
         .eq_ignore_ascii_case(session_model.trim())
@@ -513,7 +513,7 @@ fn hash_str(s: &str) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use codewhale_runtime::config::{ProviderConfig, ProvidersConfig};
+    use stui_runtime::config::{ProviderConfig, ProvidersConfig};
     use std::time::Duration;
     use wiremock::matchers::{method, path};
     use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -866,7 +866,7 @@ mod tests {
                 zai: ProviderConfig {
                     api_key: Some("zai-advisor-test-key".to_string()),
                     model: Some(
-                        codewhale_config::descriptors::defaults::DEFAULT_ZAI_MODEL.to_string(),
+                        stui_config::descriptors::defaults::DEFAULT_ZAI_MODEL.to_string(),
                     ),
                     ..ProviderConfig::default()
                 },
@@ -877,21 +877,21 @@ mod tests {
             __cw_config_init_0_value.providers = __cw_config_init_0_1;
             __cw_config_init_0_value
         };
-        let parent = CodewhaleClient::new(&config).expect("parent client");
+        let parent = StuiClient::new(&config).expect("parent client");
         let (advisor, resolved_model) = exact_advisor_client(
             &config,
             parent,
             "deepseek-chat",
-            codewhale_config::descriptors::defaults::DEFAULT_ZAI_MODEL,
+            stui_config::descriptors::defaults::DEFAULT_ZAI_MODEL,
         )
         .expect("cross-provider advisor route");
         let route = advisor.effective_route_envelope(&resolved_model, chrono::Utc::now());
 
-        assert_eq!(route.provider, codewhale_config::ProviderKind::Zai);
+        assert_eq!(route.provider, stui_config::ProviderKind::Zai);
         assert_eq!(route.provider_identity, "zai");
         assert_eq!(
             route.model,
-            codewhale_config::descriptors::defaults::DEFAULT_ZAI_MODEL
+            stui_config::descriptors::defaults::DEFAULT_ZAI_MODEL
         );
     }
 
@@ -923,7 +923,7 @@ mod tests {
             __cw_config_init_1_value.providers = __cw_config_init_1_1;
             __cw_config_init_1_value
         };
-        let parent = CodewhaleClient::new(&config).expect("parent client");
+        let parent = StuiClient::new(&config).expect("parent client");
         let error =
             match exact_advisor_client(&config, parent, "deepseek-chat", "private-advisor-model") {
                 Ok(_) => panic!("generic custom kind cannot identify the exact foreign route"),
@@ -971,7 +971,7 @@ mod tests {
             __cw_config_init_2_value.providers = __cw_config_init_2_1;
             __cw_config_init_2_value
         };
-        let parent = CodewhaleClient::new(&config).expect("active custom-a client");
+        let parent = StuiClient::new(&config).expect("active custom-a client");
         let error = match exact_advisor_client(&config, parent, "custom-a-model", "custom-b-model")
         {
             Ok(_) => panic!("custom-b must not reuse custom-a's endpoint or credential"),
@@ -1028,7 +1028,7 @@ mod tests {
             __cw_config_init_3_value.providers = __cw_config_init_3_1;
             __cw_config_init_3_value
         };
-        let mut client = CodewhaleClient::new(&route_config).expect("advisor client");
+        let mut client = StuiClient::new(&route_config).expect("advisor client");
         client.set_test_chat_transport_base_url(server.uri());
         let mut emission_guard = EmissionGuard::new();
         if suppress_as_duplicate {

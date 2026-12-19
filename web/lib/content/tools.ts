@@ -15,10 +15,10 @@ export const EAGER_SET_CLAIM = { feature: "present-handoff" } as const;
 const READ_BYTE_LIMIT = { feature: "read-byte-limit" } as const;
 
 export const TOOLS_COPY = {
-  metaTitle: { en: "Built-in tools · Codewhale Docs", zh: "内置工具 · Codewhale 文档" },
+  metaTitle: { en: "Built-in tools · Selfactor TUI Docs", zh: "内置工具 · Selfactor TUI 文档" },
   metaDescription: { en: "Core tools, on-demand discovery, and tool names in saved transcripts.", zh: "核心工具、按需发现，以及已保存会话记录中的工具名称。" },
   title: { en: "Built-in tools", zh: "内置工具" },
-  lead: { en: "In the published release, every session starts with thirteen native tools for reading, editing, running commands, and delegating, plus tool_search. Codewhale loads specialized tools only when a task needs them, and your mode and approval setting still apply to all of them.", zh: "在已发布版本中，每个会话一开始就带着十三个原生工具，用于阅读、修改、运行命令和委派任务，外加 tool_search。专用工具只在任务需要时才加载，而你的模式和审批设置对所有工具都同样有效。" },
+  lead: { en: "In the published release, every session starts with thirteen native tools for reading, editing, running commands, and delegating, plus tool_search. Selfactor TUI loads specialized tools only when a task needs them, and your mode and approval setting still apply to all of them.", zh: "在已发布版本中，每个会话一开始就带着十三个原生工具，用于阅读、修改、运行命令和委派任务，外加 tool_search。专用工具只在任务需要时才加载，而你的模式和审批设置对所有工具都同样有效。" },
   leadSource: { en: "Every session starts with twelve native tools for reading, editing, running commands, and delegating, plus one discovery tool: execute_tools in code mode, or tool_search where code mode is off or not offered.", zh: "每个会话一开始就带着十二个原生工具，用于阅读、修改、运行命令和委派任务，外加一个发现工具：代码模式下是 execute_tools，代码模式关闭或不提供时是 tool_search。" },
   reference: { en: "Tool contract and design rationale", zh: "工具约定与设计说明" },
   rows: [
@@ -42,7 +42,7 @@ export const TOOLS_COPY = {
     { name: "workflow · context_archive_search · Git · Run · tasks · remember · Web · MCP · plugins", detail: { en: "Deferred: discovered inside execute_tools (or loaded by tool_search where offered) only when policy permits. context_archive_search searches and reads compacted history, with credentials masked.", zh: "延迟加载：仅在策略允许时可在 execute_tools 内发现（或在提供 tool_search 的表面上由其加载）。context_archive_search 用于搜索并读取被压缩替换的历史内容，凭据会被遮蔽。" }, capability: EAGER_SET_CLAIM },
     { name: "16 names / 32 KiB", detail: { en: "Conversation toolbox cache; independent per child and revalidated every turn.", zh: "会话工具箱缓存；每个子 Agent 独立，每轮重新校验。" } },
     { name: "Web search/fetch", detail: { en: "Scout and Reviewer children can discover these without gaining mutation or arbitrary network authority.", zh: "侦察与审查子 Agent 可发现这些工具，但不会因此获得写入或任意网络权限。" } },
-    { name: "MCP", detail: { en: "mcp_<server>_<tool> — registered from ~/.codewhale/mcp.json.", zh: "mcp_<server>_<tool>——从 ~/.codewhale/mcp.json 注册。" } },
+    { name: "MCP", detail: { en: "mcp_<server>_<tool> — registered from ~/.stui/mcp.json.", zh: "mcp_<server>_<tool>——从 ~/.stui/mcp.json 注册。" } },
   ],
   compatibilityTitle: { en: "Saved transcripts and protocol clients", zh: "已保存的会话记录与协议客户端" },
   lspTitle: { en: "Read language-server diagnostics", zh: "读取语言服务器诊断" },

@@ -15,12 +15,12 @@ use std::ffi::OsStr;
 use std::path::{Component, Path, PathBuf};
 
 use crate::tools::spec::{ApprovalRequirement, normalize_path};
-use codewhale_agent_contract::worker_profile::ShellPolicy;
-use codewhale_config::AppMode;
-use codewhale_execpolicy::ApprovalMode;
-use codewhale_execpolicy::canonical_action::canonical_action_alias;
-use codewhale_sandbox::SandboxPolicy;
-use codewhale_tools::names::is_tool_search_tool;
+use stui_agent_contract::worker_profile::ShellPolicy;
+use stui_config::AppMode;
+use stui_execpolicy::ApprovalMode;
+use stui_execpolicy::canonical_action::canonical_action_alias;
+use stui_sandbox::SandboxPolicy;
+use stui_tools::names::is_tool_search_tool;
 use serde_json::Value;
 
 use super::ops::UserInputProvenance;
@@ -373,7 +373,7 @@ pub fn agent_approval_mode_for_turn(
 ///
 /// Permission posture and filesystem scope are separate controls, but the
 /// named Full Access posture must have a truthful default: outside Plan it
-/// disables Codewhale's own sandbox, matching the product meaning of the
+/// disables Selfactor TUI's own sandbox, matching the product meaning of the
 /// name. An explicit effective sandbox setting may still *tighten* that
 /// default. It can never loosen Plan, Ask, or Auto-Review.
 #[must_use]
@@ -705,7 +705,7 @@ pub(crate) fn is_auto_review_excluded_or_credential_segment(raw: &str) -> bool {
     }
     if [
         ".git",
-        ".codewhale",
+        ".stui",
         ".ssh",
         ".aws",
         ".gnupg",
@@ -887,10 +887,10 @@ pub(crate) fn auto_review_workspace_is_safe_with_home(
             return false;
         }
     }
-    if codewhale_snapshot::repo::unsafe_workspace_snapshot_reason(workspace, home).is_some() {
+    if stui_snapshot::repo::unsafe_workspace_snapshot_reason(workspace, home).is_some() {
         return false;
     }
-    if codewhale_snapshot::repo::unsafe_workspace_snapshot_reason(&ws_canon, home_canon.as_deref())
+    if stui_snapshot::repo::unsafe_workspace_snapshot_reason(&ws_canon, home_canon.as_deref())
         .is_some()
     {
         return false;
@@ -1031,10 +1031,10 @@ fn carve_out_relative_path_allowed(relative: &Path) -> bool {
 fn is_carve_out_excluded_name(name: &str) -> bool {
     // The shared `.git` rule, so a Windows alias (`.git.`, `GIT~1`) is
     // excluded here exactly as the workspace file routes exclude it.
-    // `.codewhale` holds session state plus MCP/hook configuration — editing
+    // `.stui` holds session state plus MCP/hook configuration — editing
     // it changes what runs, so it keeps the modal.
-    codewhale_util::git_metadata::is_git_metadata_name(OsStr::new(name))
-        || name == ".codewhale"
+    stui_util::git_metadata::is_git_metadata_name(OsStr::new(name))
+        || name == ".stui"
         || is_credential_file_name(name)
 }
 
@@ -1228,7 +1228,7 @@ pub fn get_tool_category(name: &str) -> ToolCategory {
             | "load_skill"
             | "handle_read"
             | "retrieve_tool_result"
-            | codewhale_tools::names::PRUNE_CONTEXT_NAME
+            | stui_tools::names::PRUNE_CONTEXT_NAME
             | "context_archive_search"
             | "session_search"
             | "memory_search"
@@ -1270,11 +1270,11 @@ pub fn get_tool_category_for_call(name: &str, params: &Value) -> ToolCategory {
 }
 
 pub fn permission_label_for(
-    locale: codewhale_localization::Locale,
+    locale: stui_localization::Locale,
     mode: AppMode,
     approval: ApprovalMode,
 ) -> std::borrow::Cow<'static, str> {
-    use codewhale_localization::{MessageId, tr};
+    use stui_localization::{MessageId, tr};
     if mode == AppMode::Plan {
         return tr(locale, MessageId::ChipPermissionReadOnly);
     }
@@ -1468,7 +1468,7 @@ mod tests {
             vec![".ssh/config".to_string()],
             vec!["deploy/id_rsa".to_string()],
             vec!["certs/server.pem".to_string()],
-            vec![".codewhale/mcp.json".to_string()],
+            vec![".stui/mcp.json".to_string()],
             vec!["aws/credentials".to_string()],
             // One bad target poisons the whole call.
             vec!["src/main.rs".to_string(), ".env".to_string()],

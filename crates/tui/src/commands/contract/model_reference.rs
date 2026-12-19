@@ -1,5 +1,5 @@
 use crate::tui::pager::PagerView;
-use codewhale_config::model_reference::ModelReferenceDatabase;
+use stui_config::model_reference::ModelReferenceDatabase;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::Line;
 

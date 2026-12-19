@@ -30,7 +30,7 @@ describe("contributor identity context", () => {
     expect(validateContributorIdentity({ github, contribution: "" })).toBeNull();
   });
   it("accepts a contribution URL without requiring a GitHub identity or a merged-PR threshold", () => {
-    expect(validateContributorIdentity({ github: "", contribution: "https://github.com/codewhale-hq/CodeWhale/issues/1" })).toBeNull();
+    expect(validateContributorIdentity({ github: "", contribution: "https://github.com/selfactor/stui/issues/1" })).toBeNull();
     expect(validateContributorIdentity({ github: "", contribution: "https://example.org/documentation-improvement" })).toBeNull();
   });
   it("requires one identity reference", () => {
@@ -54,8 +54,8 @@ describe("contributor languages and print text", () => {
       const copy = MERCH_COPY[language];
       expect(Object.keys(copy).sort()).toEqual(Object.keys(MERCH_COPY.en).sort());
       expect(Object.values(copy).every((value) => typeof value === "string" ? value.length > 0 : value.length === 3)).toBe(true);
-      expect(copy.phrases[0]).toContain("Codewhale");
-      expect(copy.phrases[2]).toContain("Codewhale");
+      expect(copy.phrases[0]).toContain("Selfactor TUI");
+      expect(copy.phrases[2]).toContain("Selfactor TUI");
       if (language !== "en") expect(copy.title).not.toBe(MERCH_COPY.en.title);
     }
   });

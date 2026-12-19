@@ -23,7 +23,7 @@ describe("Ratatui learning routes", () => {
       expect(guidance.purpose.zh.length).toBeGreaterThan(0);
       expect(guidance.responsibility.en.length).toBeGreaterThan(0);
       expect(guidance.responsibility.zh.length).toBeGreaterThan(0);
-      expect(existsSync(join(process.cwd(), "..", "vendor", "codewhale-ratatui", guidance.example)), guidance.example).toBe(true);
+      expect(existsSync(join(process.cwd(), "..", "vendor", "stui-ratatui", guidance.example)), guidance.example).toBe(true);
     }
   });
 

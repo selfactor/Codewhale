@@ -1,5 +1,5 @@
 /**
- * docs-map.ts — canonical documentation registry for codewhale.net.
+ * docs-map.ts — canonical documentation registry for stui.net.
  *
  * Maps every first-class documentation topic area to its repo source file(s)
  * and website route. This is the single source of truth for the docs hub
@@ -37,7 +37,7 @@ export interface DocTopic {
 /** Sidebar and breadcrumb labels for each docs-map category. */
 export const DOC_CATEGORY_LABELS: Record<DocTopic["category"], { en: string; zh: string }> = {
   "getting-started": { en: "Get started", zh: "开始使用" },
-  "core-concepts": { en: "Work with Codewhale", zh: "日常使用" },
+  "core-concepts": { en: "Work with Selfactor TUI", zh: "日常使用" },
   extending: { en: "Extend and automate", zh: "扩展与自动化" },
   operations: { en: "Get help", zh: "获取帮助" },
   reference: { en: "Reference", zh: "参考" },
@@ -47,14 +47,14 @@ export const DOC_TOPICS: DocTopic[] = [
   {
     id: "first-time",
     slug: "first-time",
-    label: { en: "Use Codewhale for the first time", zh: "第一次使用 Codewhale" },
+    label: { en: "Use Selfactor TUI for the first time", zh: "第一次使用 Selfactor TUI" },
     description: {
       en: DESKTOP
-        ? "Open the desktop app or a terminal, pick the folder Codewhale works in, connect a model and finish a first task."
-        : "Open a terminal, install, pick the folder Codewhale works in, connect a model and finish a first task.",
+        ? "Open the desktop app or a terminal, pick the folder Selfactor TUI works in, connect a model and finish a first task."
+        : "Open a terminal, install, pick the folder Selfactor TUI works in, connect a model and finish a first task.",
       zh: DESKTOP
-        ? "打开桌面应用或终端，选择 Codewhale 工作的文件夹，连接模型并完成第一个任务。"
-        : "打开终端、安装、选择 Codewhale 工作的文件夹、连接模型并完成第一个任务。",
+        ? "打开桌面应用或终端，选择 Selfactor TUI 工作的文件夹，连接模型并完成第一个任务。"
+        : "打开终端、安装、选择 Selfactor TUI 工作的文件夹、连接模型并完成第一个任务。",
     },
     repoSource: ["docs/GUIDE.md", "docs/INSTALL.md", "docs/MODES.md", "docs/SANDBOX.md", "docs/KEYBINDINGS.md"],
     hasPage: true,
@@ -63,7 +63,7 @@ export const DOC_TOPICS: DocTopic[] = [
   {
     id: "install",
     slug: "install",
-    label: { en: "Install Codewhale", zh: "安装 Codewhale" },
+    label: { en: "Install Selfactor TUI", zh: "安装 Selfactor TUI" },
     description: {
       en: DESKTOP
         ? "Download the desktop app, or install the terminal app with the installer, npm, Homebrew tap, Cargo or release binaries."
@@ -83,11 +83,11 @@ export const DOC_TOPICS: DocTopic[] = [
     label: { en: "Start your first task", zh: "开始第一个任务" },
     description: {
       en: DESKTOP
-        ? "Open the desktop app or the terminal app, connect a model, and give Codewhale a task in your project."
-        : "Install, connect a model, and give Codewhale a task in your project.",
+        ? "Open the desktop app or the terminal app, connect a model, and give Selfactor TUI a task in your project."
+        : "Install, connect a model, and give Selfactor TUI a task in your project.",
       zh: DESKTOP
-        ? "打开桌面应用或终端应用，连接模型，然后在你的项目里交给 Codewhale 一项任务。"
-        : "安装、连接模型，然后在你的项目里交给 Codewhale 一项任务。",
+        ? "打开桌面应用或终端应用，连接模型，然后在你的项目里交给 Selfactor TUI 一项任务。"
+        : "安装、连接模型，然后在你的项目里交给 Selfactor TUI 一项任务。",
     },
     repoSource: ["docs/GUIDE.md", "docs/INSTALL.md", "docs/KEYBINDINGS.md"],
     hasPage: true,
@@ -108,7 +108,7 @@ export const DOC_TOPICS: DocTopic[] = [
   {
     id: "account",
     slug: "account",
-    label: { en: "Sign in to Codewhale", zh: "登录 Codewhale" },
+    label: { en: "Sign in to Selfactor TUI", zh: "登录 Selfactor TUI" },
     description: {
       en: "Sign in from the desktop app, recover a shared terminal session, sign out, and find data export and deletion.",
       zh: "在桌面应用登录，恢复终端共享会话，退出登录，以及查找导出和删除数据的入口。",
@@ -147,8 +147,8 @@ export const DOC_TOPICS: DocTopic[] = [
     slug: "modes",
     label: { en: "Set modes and approvals", zh: "设置模式与审批" },
     description: {
-      en: "Choose Plan, Work or Operate, and choose when Codewhale asks for approval.",
-      zh: "选择 Plan、Work 或 Operate，并选择 Codewhale 何时询问审批。",
+      en: "Choose Plan, Work or Operate, and choose when Selfactor TUI asks for approval.",
+      zh: "选择 Plan、Work 或 Operate，并选择 Selfactor TUI 何时询问审批。",
     },
     repoSource: "docs/MODES.md",
     hasPage: true,
@@ -243,8 +243,8 @@ export const DOC_TOPICS: DocTopic[] = [
     slug: "mcp",
     label: { en: "Connect tools with MCP", zh: "用 MCP 连接工具" },
     description: {
-      en: "Add a connector: a local (stdio) or remote (HTTP) MCP server. Sign in with OAuth, serve Codewhale over MCP, and try code mode.",
-      zh: "添加连接器：本地（stdio）或远程（HTTP）MCP 服务器。用 OAuth 登录、把 Codewhale 作为 MCP 服务器运行，并试用代码模式。",
+      en: "Add a connector: a local (stdio) or remote (HTTP) MCP server. Sign in with OAuth, serve Selfactor TUI over MCP, and try code mode.",
+      zh: "添加连接器：本地（stdio）或远程（HTTP）MCP 服务器。用 OAuth 登录、把 Selfactor TUI 作为 MCP 服务器运行，并试用代码模式。",
     },
     repoSource: "docs/MCP.md",
     hasPage: true,
@@ -255,8 +255,8 @@ export const DOC_TOPICS: DocTopic[] = [
     slug: "hooks",
     label: { en: "Run commands on events", zh: "在事件发生时运行命令" },
     description: {
-      en: "Add a hook that runs your own script at session start, before a tool call, at turn end, or when Codewhale waits for you.",
-      zh: "添加钩子，在会话开始、工具调用之前、回合结束或 Codewhale 等你回应时运行你自己的脚本。",
+      en: "Add a hook that runs your own script at session start, before a tool call, at turn end, or when Selfactor TUI waits for you.",
+      zh: "添加钩子，在会话开始、工具调用之前、回合结束或 Selfactor TUI 等你回应时运行你自己的脚本。",
     },
     repoSource: ["docs/HOOKS.md", "docs/CONFIGURATION.md"],
     hasPage: true,
@@ -354,8 +354,8 @@ export const DOC_TOPICS: DocTopic[] = [
     slug: "github-action",
     label: { en: "Review pull requests on GitHub", zh: "在 GitHub 上审查拉取请求" },
     description: {
-      en: "Run codewhale review from a GitHub workflow with a read-only analysis job and a separate publishing job.",
-      zh: "在 GitHub 工作流中运行 codewhale review：只读的分析作业加上独立的发布作业。",
+      en: "Run stui review from a GitHub workflow with a read-only analysis job and a separate publishing job.",
+      zh: "在 GitHub 工作流中运行 stui review：只读的分析作业加上独立的发布作业。",
     },
     repoSource: "docs/GITHUB_ACTION.md",
     hasPage: false,
@@ -366,8 +366,8 @@ export const DOC_TOPICS: DocTopic[] = [
     slug: "cloud-dispatch",
     label: { en: "Dispatch to a cloud computer (preview)", zh: "派发到云端电脑（预览）" },
     description: {
-      en: "Send a task to a computer in your Codewhale account and reopen the same conversation from the terminal or desktop.",
-      zh: "把任务派发到 Codewhale 账户中的电脑，并从终端或桌面重新打开同一个会话。",
+      en: "Send a task to a computer in your Selfactor TUI account and reopen the same conversation from the terminal or desktop.",
+      zh: "把任务派发到 Selfactor TUI 账户中的电脑，并从终端或桌面重新打开同一个会话。",
     },
     repoSource: "docs/CLOUD_DISPATCH.md",
     hasPage: false,
@@ -458,8 +458,8 @@ export const DOC_TOPICS: DocTopic[] = [
     slug: "tools",
     label: { en: "Built-in tools", zh: "内置工具" },
     description: {
-      en: "The small set of tools every session starts with, and how Codewhale finds the rest.",
-      zh: "每个会话默认携带的少量工具，以及 Codewhale 如何按需找到其余工具。",
+      en: "The small set of tools every session starts with, and how Selfactor TUI finds the rest.",
+      zh: "每个会话默认携带的少量工具，以及 Selfactor TUI 如何按需找到其余工具。",
     },
     repoSource: ["docs/TOOL_SURFACE.md", "docs/LSP_PHP_CUSTOM.md"],
     hasPage: true,
@@ -491,10 +491,10 @@ export function docTopicHref(topic: DocTopic, locale: string): string {
   return `${REPO_DOCS_BASE}/${source}`;
 }
 
-/** Whether following a topic leaves codewhale.net for the source document. */
+/** Whether following a topic leaves stui.net for the source document. */
 export function docTopicIsExternal(topic: DocTopic): boolean {
   return !topic.hasPage;
 }
 
 /** Repo source base URL for generating direct links. */
-export const REPO_DOCS_BASE = "https://github.com/codewhale-hq/CodeWhale/blob/main";
+export const REPO_DOCS_BASE = "https://github.com/selfactor/stui/blob/main";

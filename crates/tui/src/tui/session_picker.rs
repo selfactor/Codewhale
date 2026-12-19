@@ -21,15 +21,15 @@ use crate::tui::views::rounded::{
 };
 use crate::tui::views::{ActionHint, action_footer_lines, render_panel_scroll_rail};
 use crate::tui::views::{ModalKind, ModalView, ViewAction, ViewEvent};
-use codewhale_engine::session_manager::{
+use stui_engine::session_manager::{
     MAX_SESSION_TITLE_CHARS, SavedSession, SessionListFilter, SessionManager, SessionMetadata,
     extract_title, extract_user_prompt, strip_thinking_tags,
 };
-use codewhale_engine::session_projection::{MAX_PROJECTED_SESSIONS, SessionQuery, SessionSortMode};
-use codewhale_localization::{Locale, MessageId, tr};
-use codewhale_models::Role;
-use codewhale_palette as palette;
-use codewhale_tui_kit::menu_style;
+use stui_engine::session_projection::{MAX_PROJECTED_SESSIONS, SessionQuery, SessionSortMode};
+use stui_localization::{Locale, MessageId, tr};
+use stui_models::Role;
+use stui_palette as palette;
+use stui_tui_kit::menu_style;
 
 fn section_block(title: &str, active: bool, width: u16) -> Block<'static> {
     rounded_titled_block(title, None, active, palette::COMPOSER_BG, width)
@@ -186,7 +186,7 @@ impl SessionPickerView {
         }
         let cell = Arc::new(Mutex::new(None));
         let slot = Arc::clone(&cell);
-        codewhale_util::utils::spawn_blocking_supervised("session-picker-list", move || {
+        stui_util::utils::spawn_blocking_supervised("session-picker-list", move || {
             let listed = list_session_store();
             if let Ok(mut guard) = slot.lock() {
                 *guard = Some(listed);
@@ -242,7 +242,7 @@ impl SessionPickerView {
     /// Construct a picker scoped to `workspace` over an explicit session list.
     ///
     /// Test seam for acceptance coverage (#5929): production always resolves
-    /// the store via [`Self::new`], but redirecting `CODEWHALE_HOME` to point
+    /// the store via [`Self::new`], but redirecting `STUI_HOME` to point
     /// that resolution at a temp directory is process-global state — a
     /// concurrent test that resolves the store without the env barrier can
     /// observe the redirect mid-test and write sessions into it, so the two
@@ -371,7 +371,7 @@ impl SessionPickerView {
 
     /// The query this picker's current view represents.
     ///
-    /// Built here and handed to [`codewhale_engine::session_projection::select_sessions`]
+    /// Built here and handed to [`stui_engine::session_projection::select_sessions`]
     /// so the picker's list is literally the same selection the rail and
     /// `/v1/sessions` compute — filter, workspace scope, fuzzy search, sort,
     /// and tie-breaks included. The picker used to own private copies of all
@@ -479,7 +479,7 @@ impl SessionPickerView {
         if query.hide_empty_auto_created {
             sessions.retain(|session| {
                 self.recovery_sessions.contains(&session.id)
-                    || !codewhale_engine::session_manager::is_empty_auto_created_session(session)
+                    || !stui_engine::session_manager::is_empty_auto_created_session(session)
             });
             query.hide_empty_auto_created = false;
         }
@@ -496,7 +496,7 @@ impl SessionPickerView {
             }
             sessions = matched;
         }
-        self.filtered = codewhale_engine::session_projection::select_sessions(&sessions, &query)
+        self.filtered = stui_engine::session_projection::select_sessions(&sessions, &query)
             .into_iter()
             .cloned()
             .collect();
@@ -509,17 +509,17 @@ impl SessionPickerView {
         self.refresh_preview();
     }
 
-    /// Apply one [`list_nav`](codewhale_tui_kit::list_nav) motion (#6290), returning
+    /// Apply one [`list_nav`](stui_tui_kit::list_nav) motion (#6290), returning
     /// whether it was consumed. `Prev`/`Next` wrap (existing behavior);
     /// paging and Home/End clamp — a paging key asks to travel, not to
     /// teleport. The horizontal axis has nowhere to go on this surface.
-    fn apply_motion(&mut self, motion: codewhale_tui_kit::list_nav::Motion) -> bool {
+    fn apply_motion(&mut self, motion: stui_tui_kit::list_nav::Motion) -> bool {
         if self.filtered.is_empty() {
             return false;
         }
         let page = self.list_visible_rows.get().max(1);
         let Some(next) =
-            codewhale_tui_kit::list_nav::apply(self.selected, self.filtered.len(), page, motion)
+            stui_tui_kit::list_nav::apply(self.selected, self.filtered.len(), page, motion)
         else {
             return false;
         };
@@ -546,7 +546,7 @@ impl SessionPickerView {
         if let Some(session) = self.selected_session() {
             self.status = Some(tr(self.locale, MessageId::SessionsOpenedHistory).replace(
                 "{id}",
-                codewhale_engine::session_manager::truncate_id(&session.id),
+                stui_engine::session_manager::truncate_id(&session.id),
             ));
         }
         true
@@ -693,7 +693,7 @@ impl SessionPickerView {
         self.refresh_preview();
         self.status = Some(tr(self.locale, MessageId::SessionsDeleted).replace(
             "{id}",
-            codewhale_engine::session_manager::truncate_id(&session.id),
+            stui_engine::session_manager::truncate_id(&session.id),
         ));
         Some(ViewEvent::SessionDeleted {
             session_id: session.id,
@@ -705,7 +705,7 @@ impl SessionPickerView {
         &mut self,
         manager: &SessionManager,
         session: &SessionMetadata,
-    ) -> std::io::Result<Option<codewhale_engine::session_manager::SessionLease>> {
+    ) -> std::io::Result<Option<stui_engine::session_manager::SessionLease>> {
         let lease = if self.current_session_id.as_deref() == Some(session.id.as_str()) {
             None
         } else {
@@ -714,7 +714,7 @@ impl SessionPickerView {
             Some(lease)
         };
         let saved = manager.load_session(&session.id)?;
-        if !codewhale_engine::session_manager::workspace_scope_matches(
+        if !stui_engine::session_manager::workspace_scope_matches(
             &saved.metadata.workspace,
             &session.workspace,
         ) {
@@ -784,7 +784,7 @@ impl SessionPickerView {
         let metadata = match manager.set_session_archived(
             &session.id,
             archived,
-            codewhale_engine::session_manager::SessionMutator::Owner,
+            stui_engine::session_manager::SessionMutator::Owner,
         ) {
             Ok(metadata) => metadata,
             Err(err) => {
@@ -807,7 +807,7 @@ impl SessionPickerView {
         };
         self.status = Some(tr(self.locale, message_id).replace(
             "{id}",
-            codewhale_engine::session_manager::truncate_id(&session.id),
+            stui_engine::session_manager::truncate_id(&session.id),
         ));
         ViewAction::Emit(ViewEvent::SessionArchived {
             metadata: Box::new(metadata),
@@ -866,7 +866,7 @@ impl SessionPickerView {
         let metadata = match manager.rename_session(
             &session.id,
             new_title,
-            codewhale_engine::session_manager::SessionMutator::Owner,
+            stui_engine::session_manager::SessionMutator::Owner,
         ) {
             Ok(metadata) => metadata,
             Err(error) => {
@@ -930,7 +930,7 @@ impl SessionPickerView {
         let slot = Arc::clone(&cell);
         let locale = self.locale;
         let id = session_id.clone();
-        codewhale_util::utils::spawn_blocking_supervised("session-picker-preview", move || {
+        stui_util::utils::spawn_blocking_supervised("session-picker-preview", move || {
             let load = load_preview(&id, &workspace, locale);
             if let Ok(mut guard) = slot.lock() {
                 *guard = Some(load);
@@ -1025,7 +1025,7 @@ fn load_preview(session_id: &str, workspace: &Path, locale: Locale) -> PreviewLo
     };
     match loaded {
         Ok(saved)
-            if codewhale_engine::session_manager::workspace_scope_matches(
+            if stui_engine::session_manager::workspace_scope_matches(
                 &saved.metadata.workspace,
                 workspace,
             ) =>
@@ -1078,10 +1078,10 @@ impl ModalView for SessionPickerView {
         }
         match mouse.kind {
             MouseEventKind::ScrollUp => {
-                self.apply_motion(codewhale_tui_kit::list_nav::Motion::Prev);
+                self.apply_motion(stui_tui_kit::list_nav::Motion::Prev);
             }
             MouseEventKind::ScrollDown => {
-                self.apply_motion(codewhale_tui_kit::list_nav::Motion::Next);
+                self.apply_motion(stui_tui_kit::list_nav::Motion::Next);
             }
             MouseEventKind::Down(MouseButton::Left) => {
                 let clicked = self
@@ -1208,7 +1208,7 @@ impl ModalView for SessionPickerView {
         }
         // Movement keys come from the shared vocabulary (#6290); this match
         // owns only the picker's own verbs.
-        if let Some(motion) = codewhale_tui_kit::list_nav::motion(&key)
+        if let Some(motion) = stui_tui_kit::list_nav::motion(&key)
             && self.apply_motion(motion)
         {
             return ViewAction::None;
@@ -1744,7 +1744,7 @@ fn build_styled_session_row(
     };
     let sep_style = Style::default().fg(palette::BORDER_COLOR);
     let muted = Style::default().fg(palette::TEXT_MUTED);
-    let short_id = codewhale_engine::session_manager::truncate_id(&session.id);
+    let short_id = stui_engine::session_manager::truncate_id(&session.id);
     let raw_title = extract_title(&session.title);
     let title = if raw_title == "Session" {
         truncate(short_id, 32)
@@ -1759,7 +1759,7 @@ fn build_styled_session_row(
     let message_count = format_message_count(session.message_count, locale);
     let age = format_relative_time(&session.updated_at, locale);
     let updated =
-        codewhale_engine::session_manager::format_session_updated_at(&session.updated_at, &age);
+        stui_engine::session_manager::format_session_updated_at(&session.updated_at, &age);
 
     let mut spans = Vec::new();
     if is_interrupted {
@@ -1856,11 +1856,11 @@ fn format_session_line(session: &SessionMetadata, is_current: bool, locale: Loca
     };
     let age = format_relative_time(&session.updated_at, locale);
     let updated =
-        codewhale_engine::session_manager::format_session_updated_at(&session.updated_at, &age);
+        stui_engine::session_manager::format_session_updated_at(&session.updated_at, &age);
     let raw_title = extract_title(&session.title);
     let title = if raw_title == "Session" {
         truncate(
-            codewhale_engine::session_manager::truncate_id(&session.id),
+            stui_engine::session_manager::truncate_id(&session.id),
             32,
         )
     } else {
@@ -1896,7 +1896,7 @@ fn format_session_line(session: &SessionMetadata, is_current: bool, locale: Loca
     }
     format!(
         "{}{sep}{title}{sep}{message_count}{badges}{sep}{mode}{sep}{updated}{tail}",
-        codewhale_engine::session_manager::truncate_id(&session.id),
+        stui_engine::session_manager::truncate_id(&session.id),
     )
 }
 
@@ -1907,7 +1907,7 @@ fn build_preview_lines(session: &SavedSession, locale: Locale) -> Vec<String> {
     // transcript in `history_cells_from_message` and the read-only pane in
     // `session_peek::build_peek`. Showing it here attributed the runtime's own
     // bookkeeping to the person: an Operate session previewed as `USER:`
-    // followed by the whole `<codewhale:runtime_event kind="operate_contract">`
+    // followed by the whole `<stui:runtime_event kind="operate_contract">`
     // envelope.
     //
     // Render the turns first so the header can count exactly what the body
@@ -1922,7 +1922,7 @@ fn build_preview_lines(session: &SavedSession, locale: Locale) -> Vec<String> {
     for message in session
         .messages
         .iter()
-        .filter(|message| !codewhale_engine::runtime_handoff::is_internal_runtime_handoff(message))
+        .filter(|message| !stui_engine::runtime_handoff::is_internal_runtime_handoff(message))
     {
         let text = message_text_for_history(message, locale);
         if text.trim().is_empty() {
@@ -1940,7 +1940,7 @@ fn build_preview_lines(session: &SavedSession, locale: Locale) -> Vec<String> {
         tr(locale, MessageId::SessionsPreviewTitle)
             .replace("{title}", extract_title(&session.metadata.title)),
     ];
-    // The full id is the handle `codewhale exec --session` and `/resume`
+    // The full id is the handle `stui exec --session` and `/resume`
     // need — the list row only has room for the truncated form (#6014).
     out.push(tr(locale, MessageId::SessionsPreviewId).replace("{id}", &session.metadata.id));
     out.push(
@@ -1980,45 +1980,45 @@ fn build_preview_lines(session: &SavedSession, locale: Locale) -> Vec<String> {
     out
 }
 
-fn message_text_for_history(message: &codewhale_models::Message, locale: Locale) -> String {
+fn message_text_for_history(message: &stui_models::Message, locale: Locale) -> String {
     let mut text = String::new();
     for block in &message.content {
         let part = match block {
-            codewhale_models::ContentBlock::Text { text: body, .. } => {
+            stui_models::ContentBlock::Text { text: body, .. } => {
                 if message.role == Role::User {
                     extract_user_prompt(body).to_string()
                 } else {
                     strip_thinking_tags(body)
                 }
             }
-            codewhale_models::ContentBlock::Thinking { .. } => String::new(),
-            codewhale_models::ContentBlock::ToolUse { name, .. } => {
+            stui_models::ContentBlock::Thinking { .. } => String::new(),
+            stui_models::ContentBlock::ToolUse { name, .. } => {
                 tr(locale, MessageId::SessionsToolCall)
                     .replace("{name}", name)
                     .replace("{input}", "")
             }
-            codewhale_models::ContentBlock::ServerToolUse { name, .. } => {
+            stui_models::ContentBlock::ServerToolUse { name, .. } => {
                 tr(locale, MessageId::SessionsServerTool)
                     .replace("{name}", name)
                     .replace("{input}", "")
             }
-            codewhale_models::ContentBlock::ToolResult { .. }
-            | codewhale_models::ContentBlock::ToolSearchToolResult { .. }
-            | codewhale_models::ContentBlock::CodeExecutionToolResult { .. }
-            | codewhale_models::ContentBlock::WebSearchToolResult { .. }
-            | codewhale_models::ContentBlock::WebFetchToolResult { .. } => String::new(),
-            codewhale_models::ContentBlock::WebSearchCall { kind, .. } => {
+            stui_models::ContentBlock::ToolResult { .. }
+            | stui_models::ContentBlock::ToolSearchToolResult { .. }
+            | stui_models::ContentBlock::CodeExecutionToolResult { .. }
+            | stui_models::ContentBlock::WebSearchToolResult { .. }
+            | stui_models::ContentBlock::WebFetchToolResult { .. } => String::new(),
+            stui_models::ContentBlock::WebSearchCall { kind, .. } => {
                 tr(locale, MessageId::SessionsServerTool)
                     .replace("{name}", kind.as_deref().unwrap_or("web_search"))
                     .replace("{input}", "")
             }
-            codewhale_models::ContentBlock::ServerToolCalls { .. } => {
+            stui_models::ContentBlock::ServerToolCalls { .. } => {
                 tr(locale, MessageId::SessionsServerTool)
                     .replace("{name}", "server_tool_calls")
                     .replace("{input}", "")
             }
-            codewhale_models::ContentBlock::File { file_id } => format!("[file: {file_id}]"),
-            codewhale_models::ContentBlock::ImageUrl { .. } => {
+            stui_models::ContentBlock::File { file_id } => format!("[file: {file_id}]"),
+            stui_models::ContentBlock::ImageUrl { .. } => {
                 tr(locale, MessageId::SessionsImage).into_owned()
             }
         };
@@ -2154,7 +2154,7 @@ pub(crate) fn format_relative_time(dt: &DateTime<chrono::Utc>, locale: Locale) -
 }
 
 fn truncate(text: &str, width: u16) -> String {
-    codewhale_tui_kit::ui_text::truncate_line_to_width(text, width.max(1) as usize)
+    stui_tui_kit::ui_text::truncate_line_to_width(text, width.max(1) as usize)
 }
 
 /// Best-effort canonicalisation of a path so two recordings of the same
@@ -2175,7 +2175,7 @@ fn recovery_badge() -> &'static str {
 
 fn read_git_branch(workspace: &Path) -> Option<String> {
     let cancel = std::sync::atomic::AtomicBool::new(false);
-    codewhale_util::git_metadata::read_head(workspace, &cancel)
+    stui_util::git_metadata::read_head(workspace, &cancel)
         .ok()
         .and_then(|head| head.branch)
 }
@@ -2254,7 +2254,7 @@ mod tests {
             exec_route_binding: None,
             workspace: std::path::PathBuf::from("/tmp"),
             mode: Some("agent".to_string()),
-            cost: codewhale_engine::session_manager::SessionCostSnapshot::default(),
+            cost: stui_engine::session_manager::SessionCostSnapshot::default(),
             parent_session_id: None,
             forked_from_message_count: None,
             runtime_store: None,
@@ -2270,18 +2270,18 @@ mod tests {
         s
     }
 
-    fn text_message(role: &str, text: &str) -> codewhale_models::Message {
-        codewhale_models::Message {
+    fn text_message(role: &str, text: &str) -> stui_models::Message {
+        stui_models::Message {
             role: Role::from(role),
-            content: vec![codewhale_models::ContentBlock::Text {
+            content: vec![stui_models::ContentBlock::Text {
                 text: text.to_string(),
                 cache_control: None,
             }],
         }
     }
 
-    fn saved_session_with_messages(messages: Vec<codewhale_models::Message>) -> SavedSession {
-        let mut session = codewhale_engine::session_manager::create_saved_session(
+    fn saved_session_with_messages(messages: Vec<stui_models::Message>) -> SavedSession {
+        let mut session = stui_engine::session_manager::create_saved_session(
             &messages,
             "deepseek-v4-pro",
             std::path::Path::new("/tmp"),
@@ -2338,7 +2338,7 @@ mod tests {
     fn delete_refuses_the_session_open_here() {
         let _lock = crate::test_support::lock_test_env();
         let tmp = tempfile::tempdir().expect("tempdir");
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", tmp.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", tmp.path());
         let manager = SessionManager::default_location().expect("session manager");
         let mut saved = saved_session_with_messages(vec![text_message("user", "hello")]);
         saved.metadata.id = "session-open-here".to_string();
@@ -2359,13 +2359,13 @@ mod tests {
         );
     }
 
-    /// A session another Codewhale window holds open would be written back
+    /// A session another Selfactor TUI window holds open would be written back
     /// by that window's next autosave, so deleting it here is refused.
     #[test]
     fn delete_refuses_a_session_open_in_another_window() {
         let _lock = crate::test_support::lock_test_env();
         let tmp = tempfile::tempdir().expect("tempdir");
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", tmp.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", tmp.path());
         let manager = SessionManager::default_location().expect("session manager");
         let mut saved = saved_session_with_messages(vec![text_message("user", "hello")]);
         saved.metadata.id = "session-open-elsewhere".to_string();
@@ -2412,7 +2412,7 @@ mod tests {
     fn rename_selected_persists_and_emits_saved_metadata() {
         let _lock = crate::test_support::lock_test_env();
         let tmp = tempfile::tempdir().expect("tempdir");
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", tmp.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", tmp.path());
         let manager = SessionManager::default_location().expect("session manager");
         let mut saved = saved_session_with_messages(vec![text_message("user", "hello")]);
         saved.metadata.id = "session-01".to_string();
@@ -2475,7 +2475,7 @@ mod tests {
     fn rename_selected_limits_title_by_characters() {
         let _lock = crate::test_support::lock_test_env();
         let tmp = tempfile::tempdir().expect("tempdir");
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", tmp.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", tmp.path());
         let manager = SessionManager::default_location().expect("session manager");
         let mut saved = saved_session_with_messages(vec![text_message("user", "hello")]);
         saved.metadata.id = "session-cjk".to_string();
@@ -2497,7 +2497,7 @@ mod tests {
     fn archive_toggle_persists_hides_the_row_and_emits_an_archive_receipt() {
         let _lock = crate::test_support::lock_test_env();
         let tmp = tempfile::tempdir().expect("tempdir");
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", tmp.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", tmp.path());
         let manager = SessionManager::default_location().expect("session manager");
         let mut saved = saved_session_with_messages(vec![text_message("user", "hello")]);
         saved.metadata.id = "session-01".to_string();
@@ -2568,7 +2568,7 @@ mod tests {
     fn preselecting_a_row_lands_on_it_without_resuming_anything() {
         let _lock = crate::test_support::lock_test_env();
         let tmp = tempfile::tempdir().expect("tempdir");
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", tmp.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", tmp.path());
         let manager = SessionManager::default_location().expect("session manager");
         let workspace = tmp.path().join("workspace");
         std::fs::create_dir_all(&workspace).expect("workspace");
@@ -2593,7 +2593,7 @@ mod tests {
     fn preselecting_an_archived_row_widens_the_archive_filter_only() {
         let _lock = crate::test_support::lock_test_env();
         let tmp = tempfile::tempdir().expect("tempdir");
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", tmp.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", tmp.path());
         let manager = SessionManager::default_location().expect("session manager");
         let workspace = tmp.path().join("workspace");
         std::fs::create_dir_all(&workspace).expect("workspace");
@@ -2619,7 +2619,7 @@ mod tests {
 
     #[test]
     fn empty_auto_created_sessions_stay_out_of_the_default_view() {
-        let mut empty = test_session(0, codewhale_engine::session_manager::DEFAULT_SESSION_TITLE);
+        let mut empty = test_session(0, stui_engine::session_manager::DEFAULT_SESSION_TITLE);
         empty.message_count = 0;
         let view = SessionPickerView::new_with_sessions(
             std::path::Path::new("/tmp"),
@@ -2638,13 +2638,13 @@ mod tests {
     fn preselecting_an_empty_row_widens_the_empty_filter_only() {
         let _lock = crate::test_support::lock_test_env();
         let tmp = tempfile::tempdir().expect("tempdir");
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", tmp.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", tmp.path());
         let manager = SessionManager::default_location().expect("session manager");
         let workspace = tmp.path().join("workspace");
         std::fs::create_dir_all(&workspace).expect("workspace");
         let mut saved = saved_session_with_messages(vec![]);
         saved.metadata.id = "session-01".to_string();
-        saved.metadata.title = codewhale_engine::session_manager::DEFAULT_SESSION_TITLE.to_string();
+        saved.metadata.title = stui_engine::session_manager::DEFAULT_SESSION_TITLE.to_string();
         saved.metadata.message_count = 0;
         saved.metadata.workspace.clone_from(&workspace);
         manager.save_session(&saved).expect("save session");
@@ -2727,7 +2727,7 @@ mod tests {
     #[test]
     fn preview_hides_internal_runtime_traffic() {
         let saved = saved_session_with_messages(vec![
-            codewhale_engine::runtime_handoff::operate_contract_runtime_message(),
+            stui_engine::runtime_handoff::operate_contract_runtime_message(),
             text_message("user", "ship the release"),
             text_message("assistant", "on it"),
         ]);
@@ -2735,7 +2735,7 @@ mod tests {
         let preview = build_preview_lines(&saved, Locale::En).join("\n");
 
         assert!(
-            !preview.contains("codewhale:runtime_event"),
+            !preview.contains("stui:runtime_event"),
             "internal runtime traffic must not be shown to a person: {preview}"
         );
         assert!(
@@ -2769,9 +2769,9 @@ mod tests {
     /// the same defect the filter was added to remove.
     #[test]
     fn preview_count_excludes_turns_that_render_nothing() {
-        let thinking_only = codewhale_models::Message {
+        let thinking_only = stui_models::Message {
             role: Role::from("assistant"),
-            content: vec![codewhale_models::ContentBlock::Thinking {
+            content: vec![stui_models::ContentBlock::Thinking {
                 thinking: "silent deliberation".to_string(),
                 signature: None,
                 state: None,
@@ -2779,7 +2779,7 @@ mod tests {
             }],
         };
         let saved = saved_session_with_messages(vec![
-            codewhale_engine::runtime_handoff::operate_contract_runtime_message(),
+            stui_engine::runtime_handoff::operate_contract_runtime_message(),
             thinking_only,
             text_message("user", "ship the release"),
             text_message("assistant", "on it"),
@@ -2805,7 +2805,7 @@ mod tests {
 
     #[test]
     fn preview_omits_tool_results_and_tool_call_json() {
-        let tool_use: codewhale_models::Message = serde_json::from_value(serde_json::json!({
+        let tool_use: stui_models::Message = serde_json::from_value(serde_json::json!({
             "role": "assistant",
             "content": [{
                 "type": "tool_use",
@@ -2815,7 +2815,7 @@ mod tests {
             }]
         }))
         .expect("tool use message");
-        let tool_result: codewhale_models::Message = serde_json::from_value(serde_json::json!({
+        let tool_result: stui_models::Message = serde_json::from_value(serde_json::json!({
             "role": "user",
             "content": [{
                 "type": "tool_result",
@@ -3069,7 +3069,7 @@ mod tests {
         view.ensure_selected_visible();
         view.current_preview = vec!["preview".to_string()];
         let selected_id =
-            codewhale_engine::session_manager::truncate_id(&view.filtered[view.selected].id);
+            stui_engine::session_manager::truncate_id(&view.filtered[view.selected].id);
         let area = Rect::new(0, 0, 120, 28);
         let mut buf = Buffer::empty(area);
 
@@ -3123,7 +3123,7 @@ mod tests {
 
             let dump = buffer_text(&buf, area);
             let selected_id =
-                codewhale_engine::session_manager::truncate_id(&view.filtered[view.selected].id);
+                stui_engine::session_manager::truncate_id(&view.filtered[view.selected].id);
             assert!(
                 row_containing(&buf, area, selected_id).is_some(),
                 "{label} should render the selected session row:\n{dump}"
@@ -3139,7 +3139,7 @@ mod tests {
             );
             for (y, idx) in hitboxes.iter() {
                 let row = buffer_row_text(&buf, area, *y);
-                let id = codewhale_engine::session_manager::truncate_id(&view.filtered[*idx].id);
+                let id = stui_engine::session_manager::truncate_id(&view.filtered[*idx].id);
                 assert!(
                     row.contains(id),
                     "{label} hitbox at y={y} should map to session {id}; got {row:?}"
@@ -3605,7 +3605,7 @@ mod tests {
     async fn preview_loads_off_the_event_loop_and_drops_stale_results() {
         let _lock = crate::test_support::lock_test_env();
         let tmp = tempfile::tempdir().expect("tempdir");
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", tmp.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", tmp.path());
         let manager = SessionManager::default_location().expect("session manager");
         let mut first = saved_session_with_messages(vec![text_message("user", "alpha body")]);
         first.metadata.id = "session-alpha".to_string();
@@ -3661,7 +3661,7 @@ mod tests {
     async fn landed_preview_requests_a_redraw_through_the_view_stack() {
         let _lock = crate::test_support::lock_test_env();
         let tmp = tempfile::tempdir().expect("tempdir");
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", tmp.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", tmp.path());
         let manager = SessionManager::default_location().expect("session manager");
         let mut saved = saved_session_with_messages(vec![text_message("user", "gamma body")]);
         saved.metadata.id = "session-gamma".to_string();
@@ -3706,7 +3706,7 @@ mod tests {
         let tmp = tempfile::tempdir().expect("tempdir");
         // A regular file where the store directory belongs cannot be listed.
         std::fs::write(tmp.path().join("sessions"), b"not a directory").expect("file");
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", tmp.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", tmp.path());
         let view = SessionPickerView::new(tmp.path(), Locale::En);
         assert!(view.load_error.is_some(), "the listing failure was dropped");
         let lines = build_list_lines(
@@ -3747,7 +3747,7 @@ mod tests {
         let tmp = tempfile::tempdir().expect("tempdir");
         let blocking_file = tmp.path().join("not-a-directory");
         std::fs::write(&blocking_file, b"x").expect("write blocking file");
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", &blocking_file);
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", &blocking_file);
         let mut view = picker_with(vec![test_session(1, "Saved session")], None);
 
         assert!(view.delete_selected().is_none());
@@ -3762,7 +3762,7 @@ mod tests {
         for width in 4u16..=14 {
             let out = truncate("session 👨‍👩‍👧‍👦 notes", width);
             assert!(
-                codewhale_tui_kit::ui_text::text_display_width(&out) <= usize::from(width),
+                stui_tui_kit::ui_text::text_display_width(&out) <= usize::from(width),
                 "width {width} exceeded: {out:?}"
             );
             assert!(
@@ -3772,7 +3772,7 @@ mod tests {
         }
         let cjk = truncate("作業ディレクトリ一覧", 10);
         assert!(
-            codewhale_tui_kit::ui_text::text_display_width(&cjk) <= 10,
+            stui_tui_kit::ui_text::text_display_width(&cjk) <= 10,
             "CJK width exceeded: {cjk:?}"
         );
         assert!(cjk.ends_with("..."), "{cjk:?}");

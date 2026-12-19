@@ -3,8 +3,8 @@
 use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 
-use codewhale_localization::{Locale, MessageId, tr};
-use codewhale_palette as palette;
+use stui_localization::{Locale, MessageId, tr};
+use stui_palette as palette;
 
 use super::{GenericToolCell, render_tool_header_with_family_and_summary, truncate_text};
 

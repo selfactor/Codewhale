@@ -1,6 +1,6 @@
 /**
  * The words under the homepage whale. Every state reads without motion or
- * colour: a mark and a word (codewhale-design DIRECTION.md, Craft). The
+ * colour: a mark and a word (stui-design DIRECTION.md, Craft). The
  * performance is an illustration of a session's phases, not live telemetry.
  *
  * These are short status phrases shown in every routed locale, so they carry

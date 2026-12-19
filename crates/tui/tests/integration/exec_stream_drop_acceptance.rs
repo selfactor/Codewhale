@@ -1,7 +1,7 @@
 //! Process-level acceptance for mid-stream provider drops.
 //!
 //! An opened stream that drops after partial content has an unknown provider
-//! outcome, so the engine must not replay it: `codewhale exec` surfaces the
+//! outcome, so the engine must not replay it: `stui exec` surfaces the
 //! failure once and exits 1, and an interactive session accepts the next
 //! manual turn.
 //!
@@ -90,7 +90,7 @@ async fn tui_next_manual_turn_completes_after_exhausted_partial_sse_drop() {
     let (base_url, chat_posts, requests, server) =
         start_flaky_server(1, HEALTHY_RESPONSE_DELAY).await;
     let outbox = workspace.home().join("turn-receipts.jsonl");
-    std::fs::write(workspace.home().join(".codewhale/.onboarded"), "").expect("onboarding receipt");
+    std::fs::write(workspace.home().join(".stui/.onboarded"), "").expect("onboarding receipt");
     let config = format!(
         r#"provider = "loopback"
 prompt_suggestion = false
@@ -111,16 +111,16 @@ path = {outbox}
         base_url = json!(base_url),
         outbox = json!(outbox),
     );
-    std::fs::write(workspace.home().join(".codewhale/config.toml"), config)
+    std::fs::write(workspace.home().join(".stui/config.toml"), config)
         .expect("loopback TUI configuration");
     workspace.trust_workspace().expect("workspace trust");
-    let mut tui = Harness::builder(Harness::codewhale_binary())
+    let mut tui = Harness::builder(Harness::stui_binary())
         .cwd(workspace.workspace())
         .clear_env()
         .seal_home(workspace.home())
-        .env("CODEWHALE_DISABLE_MODELS_DEV_FETCH", "1")
-        .env("CODEWHALE_NO_UPDATE_CHECK", "1")
-        .env("CODEWHALE_TELEMETRY", "0")
+        .env("STUI_DISABLE_MODELS_DEV_FETCH", "1")
+        .env("STUI_NO_UPDATE_CHECK", "1")
+        .env("STUI_TELEMETRY", "0")
         .env("NO_ANIMATIONS", "1")
         .args([
             "--workspace",
@@ -207,7 +207,7 @@ path = {outbox}
     let users = final_messages
         .iter()
         .filter(|message| {
-            message["role"] == "user" && !message.to_string().contains("codewhale:runtime_event")
+            message["role"] == "user" && !message.to_string().contains("stui:runtime_event")
         })
         .collect::<Vec<_>>();
     assert_eq!(
@@ -434,14 +434,14 @@ fn sse_chunk(value: Value) -> String {
 }
 
 fn run_exec(workspace: &Path, home: &Path, base_url: &str) -> std::process::Output {
-    std::fs::create_dir_all(home.join(".codewhale")).expect("config directory");
+    std::fs::create_dir_all(home.join(".stui")).expect("config directory");
     std::fs::create_dir_all(home.join(".deepseek")).expect("legacy config directory");
     std::fs::write(
-        home.join(".codewhale/config.toml"),
+        home.join(".stui/config.toml"),
         "allow_shell = true\n\n[retry]\nenabled = false\n",
     )
     .expect("headless test config");
-    let mut command = Command::new(crate::binary::codewhale());
+    let mut command = Command::new(crate::binary::stui());
     preserve_host_env(&mut command);
     command
         .current_dir(workspace)
@@ -461,13 +461,13 @@ fn run_exec(workspace: &Path, home: &Path, base_url: &str) -> std::process::Outp
         .env("XDG_CONFIG_HOME", home.join(".config"))
         .env("XDG_DATA_HOME", home.join(".local/share"))
         .env("XDG_CACHE_HOME", home.join(".cache"))
-        .env("CODEWHALE_CONFIG_PATH", home.join(".codewhale/config.toml"))
+        .env("STUI_CONFIG_PATH", home.join(".stui/config.toml"))
         .env("DEEPSEEK_CONFIG_PATH", home.join(".deepseek/config.toml"))
         .env("DEEPSEEK_API_KEY", "ci-test-key-not-real")
         .env("DEEPSEEK_BASE_URL", base_url)
-        .env("CODEWHALE_BASE_URL", base_url)
+        .env("STUI_BASE_URL", base_url)
         .env("DEEPSEEK_MODEL", MODEL)
-        .env("CODEWHALE_MODEL", MODEL)
+        .env("STUI_MODEL", MODEL)
         .env("RUST_LOG", "warn")
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -496,7 +496,7 @@ fn preserve_host_env(command: &mut Command) {
 }
 
 fn run_with_timeout(mut command: Command, timeout: Duration) -> std::process::Output {
-    let mut child = command.spawn().expect("spawn codewhale exec");
+    let mut child = command.spawn().expect("spawn stui exec");
     let stdout = read_in_background(child.stdout.take().expect("stdout"));
     let stderr = read_in_background(child.stderr.take().expect("stderr"));
     let status = child
@@ -505,7 +505,7 @@ fn run_with_timeout(mut command: Command, timeout: Duration) -> std::process::Ou
         .unwrap_or_else(|| {
             let _ = child.kill();
             let _ = child.wait();
-            panic!("codewhale exec timed out")
+            panic!("stui exec timed out")
         });
     std::process::Output {
         status,

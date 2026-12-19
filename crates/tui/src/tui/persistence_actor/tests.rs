@@ -3,14 +3,14 @@
 use super::*;
 use std::time::{Duration, Instant};
 
-use codewhale_models::Role;
-use codewhale_models::{ContentBlock, Message};
+use stui_models::Role;
+use stui_models::{ContentBlock, Message};
 
-const BACKLOG_RECEIPT_PATH_ENV: &str = "CODEWHALE_TEST_PERSISTENCE_BACKLOG_RECEIPT_PATH";
-const BACKLOG_SOURCE_SHA_ENV: &str = "CODEWHALE_TEST_PERSISTENCE_BACKLOG_SOURCE_SHA";
-const BACKLOG_SOURCE_DIRTY_ENV: &str = "CODEWHALE_TEST_PERSISTENCE_BACKLOG_SOURCE_DIRTY";
-const BACKLOG_RUSTC_VERSION_ENV: &str = "CODEWHALE_TEST_PERSISTENCE_BACKLOG_RUSTC_VERSION";
-const BACKLOG_CARGO_VERSION_ENV: &str = "CODEWHALE_TEST_PERSISTENCE_BACKLOG_CARGO_VERSION";
+const BACKLOG_RECEIPT_PATH_ENV: &str = "STUI_TEST_PERSISTENCE_BACKLOG_RECEIPT_PATH";
+const BACKLOG_SOURCE_SHA_ENV: &str = "STUI_TEST_PERSISTENCE_BACKLOG_SOURCE_SHA";
+const BACKLOG_SOURCE_DIRTY_ENV: &str = "STUI_TEST_PERSISTENCE_BACKLOG_SOURCE_DIRTY";
+const BACKLOG_RUSTC_VERSION_ENV: &str = "STUI_TEST_PERSISTENCE_BACKLOG_RUSTC_VERSION";
+const BACKLOG_CARGO_VERSION_ENV: &str = "STUI_TEST_PERSISTENCE_BACKLOG_CARGO_VERSION";
 const BACKLOG_FIXTURE_ID: &str = "paused-production-channel-session-snapshot-v1";
 const BACKLOG_REQUESTS_ATTEMPTED: usize = 128;
 const BACKLOG_CONTENT_BYTES_PER_REQUEST: usize = 64 * 1024;
@@ -47,7 +47,7 @@ fn persistence_backlog_receipt(
         && observation.rss_during_bytes.is_some()
         && observation.rss_after_bytes.is_some();
     serde_json::json!({
-        "document_kind": "codewhale.persistence_backlog_receipt",
+        "document_kind": "stui.persistence_backlog_receipt",
         "schema_version": 2,
         "source_sha": provenance.source_sha,
         "source_dirty": provenance.source_dirty,
@@ -116,7 +116,7 @@ fn backlog_session(workspace: &std::path::Path, index: usize) -> SavedSession {
             cache_control: None,
         }],
     }];
-    let mut session = codewhale_engine::session_manager::create_saved_session_with_mode(
+    let mut session = stui_engine::session_manager::create_saved_session_with_mode(
         &messages,
         "measurement-model",
         workspace,
@@ -177,14 +177,14 @@ fn measure_paused_persistence_backlog() -> PersistenceBacklogObservation {
     let _env_lock = crate::test_support::lock_test_env();
     let _home = crate::test_support::EnvVarGuard::set("HOME", tmp.path());
     let _userprofile = crate::test_support::EnvVarGuard::set("USERPROFILE", tmp.path());
-    let _codewhale_home =
-        crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", tmp.path().join(".codewhale"));
+    let _stui_home =
+        crate::test_support::EnvVarGuard::set("STUI_HOME", tmp.path().join(".stui"));
 
     let (tx, mut receiver) = persistence_request_channel();
     let handle = PersistActorHandle { tx };
     let manager = SessionManager::default_location().expect("measurement session store");
     let mut source = manager.expect_absent_session(BACKLOG_SESSION_ID).unwrap();
-    let mut journal: Option<codewhale_runtime::session_tree::SessionJournal> = None;
+    let mut journal: Option<stui_runtime::session_tree::SessionJournal> = None;
     let rss_before_bytes = current_process_rss_bytes();
     let mut accepted_requests = 0;
     let mut enqueue_elapsed_ns = 0;
@@ -197,7 +197,7 @@ fn measure_paused_persistence_backlog() -> PersistenceBacklogObservation {
         journal = session.journal.clone();
         session.write_receipt = Some(source);
         source = session
-            .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+            .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
             .unwrap();
         let started = Instant::now();
         let accepted = handle.try_send(PersistRequest::SessionSnapshot(session));
@@ -300,11 +300,11 @@ fn applied_version_follows_production_drain_order_instead_of_numeric_maximum() {
     let mut first = backlog_session(tmp.path(), BACKLOG_EXPECTED_APPLIED_VERSION);
     first.write_receipt = Some(manager.expect_absent_session(BACKLOG_SESSION_ID).unwrap());
     first
-        .capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+        .capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
         .unwrap();
     let mut last = first.clone();
     last.metadata.total_tokens = (BACKLOG_EXPECTED_APPLIED_VERSION - 1) as u64;
-    last.capture_publication(codewhale_engine::session_manager::SessionWriteOwner::control())
+    last.capture_publication(stui_engine::session_manager::SessionWriteOwner::control())
         .unwrap();
     assert!(handle.try_send(PersistRequest::SessionSnapshot(first)));
     assert!(handle.try_send(PersistRequest::SessionSnapshot(last)));

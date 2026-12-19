@@ -1,15 +1,15 @@
 use std::path::PathBuf;
 
-/// Filename under the CodeWhale `catalog` state dir.
+/// Filename under the Stui `catalog` state dir.
 pub const CACHE_FILE: &str = "models-dev-catalog.json";
 
-/// Resolve the on-disk cache path under the CodeWhale `catalog` state dir.
+/// Resolve the on-disk cache path under the Stui `catalog` state dir.
 ///
 /// Under `cfg(test)` this is confined the same way settings and config paths
-/// are: `resolve_state_dir` lives in `codewhale-config`, which is compiled as a
+/// are: `resolve_state_dir` lives in `stui-config`, which is compiled as a
 /// plain dependency here and so has no view of this crate's isolated test root.
 /// Without this shield a test that never asked for the developer's catalog read
-/// their real `~/.codewhale/catalog` and rendered against whatever models they
+/// their real `~/.stui/catalog` and rendered against whatever models they
 /// last fetched (#5359).
 #[must_use]
 pub fn cache_path() -> Option<PathBuf> {
@@ -23,7 +23,7 @@ pub fn cache_path() -> Option<PathBuf> {
             );
         }
     }
-    codewhale_config::resolve_state_dir("catalog")
+    stui_config::resolve_state_dir("catalog")
         .ok()
         .map(|dir| dir.join(CACHE_FILE))
 }

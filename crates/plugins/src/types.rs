@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
-use codewhale_config::{PluginAuthority, PluginId};
+use stui_config::{PluginAuthority, PluginId};
 
 use super::activation::{PluginActivationCapability, PluginActivationPolicy};
 use super::manifest::{
@@ -40,7 +40,7 @@ impl fmt::Display for PluginScope {
 #[serde(rename_all = "snake_case")]
 pub enum PluginOrigin {
     Builtin,
-    CodeWhaleHome,
+    StuiHome,
     Workspace,
 }
 
@@ -48,9 +48,9 @@ impl PluginOrigin {
     #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {
-            Self::Builtin => "codewhale-builtin",
-            Self::CodeWhaleHome => "codewhale-home",
-            Self::Workspace => "workspace-codewhale",
+            Self::Builtin => "stui-builtin",
+            Self::StuiHome => "stui-home",
+            Self::Workspace => "workspace-stui",
         }
     }
 }
@@ -124,8 +124,8 @@ pub struct PluginSkillSnapshot {
     pub legacy_activation_name: Option<String>,
     pub description: String,
     pub localized_descriptions: HashMap<String, String>,
-    pub invocation: codewhale_skill_install::skill_parse::SkillInvocation,
-    pub dependencies: codewhale_skill_install::frontmatter::SkillDependencies,
+    pub invocation: stui_skill_install::skill_parse::SkillInvocation,
+    pub dependencies: stui_skill_install::frontmatter::SkillDependencies,
     pub aliases: Vec<String>,
     pub argument_hint: Option<String>,
     pub body: String,
@@ -148,7 +148,7 @@ pub struct LoadedPlugin {
     pub manifest: PluginManifest,
     pub base_path: PathBuf,
     pub canonical_root: PathBuf,
-    /// Codewhale-owned, content-addressed copy used for active execution.
+    /// Selfactor TUI-owned, content-addressed copy used for active execution.
     /// `None` means the reviewed bundle has not been staged safely and cannot
     /// become active even if an older state file says it was enabled.
     pub staged_root: Option<PathBuf>,

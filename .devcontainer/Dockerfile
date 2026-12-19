@@ -16,14 +16,14 @@ RUN apt-get update \
 # from the image's root user to the non-root development user below.
 ENV PATH=/usr/local/cargo/bin:${PATH}
 RUN printf '%s\n' 'export PATH=/usr/local/cargo/bin:$PATH' \
-    > /etc/profile.d/codewhale-rust.sh
+    > /etc/profile.d/stui-rust.sh
 RUN rustup component add rustfmt
 
-RUN groupadd --gid 1000 codewhale \
-    && useradd --create-home --shell /bin/bash --uid 1000 --gid 1000 codewhale \
-    && install -d -m 0700 -o codewhale -g codewhale /home/codewhale/.codewhale \
-    && install -d -m 0755 -o codewhale -g codewhale /home/codewhale/.cargo \
-    && install -d -m 0755 -o codewhale -g codewhale /home/codewhale/.cargo/target
+RUN groupadd --gid 1000 stui \
+    && useradd --create-home --shell /bin/bash --uid 1000 --gid 1000 stui \
+    && install -d -m 0700 -o stui -g stui /home/stui/.stui \
+    && install -d -m 0755 -o stui -g stui /home/stui/.cargo \
+    && install -d -m 0755 -o stui -g stui /home/stui/.cargo/target
 
-USER codewhale
-WORKDIR /workspaces/CodeWhale
+USER stui
+WORKDIR /workspaces/Stui

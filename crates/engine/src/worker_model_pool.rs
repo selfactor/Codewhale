@@ -3,9 +3,9 @@ use std::io::{self, Read as _};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail, ensure};
-use codewhale_config::catalog::CatalogStatus;
-use codewhale_runtime::config::{Config, ProviderIdentity};
-use codewhale_util::files::WorkspaceFile;
+use stui_config::catalog::CatalogStatus;
+use stui_runtime::config::{Config, ProviderIdentity};
+use stui_util::files::WorkspaceFile;
 use serde::{Deserialize, Serialize};
 
 use crate::model_inventory::{ExactRouteInventory, ExactRouteModel, InventoryEvidence};
@@ -71,7 +71,7 @@ impl PoolFiles {
         config
             .verify_provider_identity(identity)
             .map_err(anyhow::Error::msg)?;
-        let home = codewhale_paths::codewhale_home()?.context("Codewhale home is unavailable")?;
+        let home = stui_paths::stui_home()?.context("Selfactor TUI home is unavailable")?;
         let scope = serde_json::to_string(&(
             config.account_profile.as_deref(),
             identity.persisted_kind(),
@@ -80,7 +80,7 @@ impl PoolFiles {
         ))?;
         let slot = Path::new("worker-model-pool").join(format!(
             "{}.json",
-            codewhale_runtime::hashing::sha256_hex(scope.as_bytes())
+            stui_runtime::hashing::sha256_hex(scope.as_bytes())
         ));
         Ok(Self { home, slot, scope })
     }
@@ -196,7 +196,7 @@ pub fn update(
         update
             .models
             .iter()
-            .all(|model| codewhale_runtime::catalog_cache::valid_catalog_model_id(model)),
+            .all(|model| stui_runtime::catalog_cache::valid_catalog_model_id(model)),
         "Invalid worker model ID"
     );
     let files = PoolFiles::for_connection(config, identity)?;
@@ -238,7 +238,7 @@ pub fn update(
             .iter()
             .filter(|row| eligible(row, &inventory, false))
             .filter(|row| row.readiness == ResolvedProviderReadiness::Ready)
-            .filter(|row| codewhale_runtime::catalog_cache::valid_catalog_model_id(&row.model))
+            .filter(|row| stui_runtime::catalog_cache::valid_catalog_model_id(&row.model))
             .filter(|row| update.mode == WorkerPoolMode::All || update.models.contains(&row.model))
             .take(MAX_MODELS)
             .map(|row| row.model.clone())
@@ -283,7 +283,7 @@ pub fn requires_inventory(config: &Config, identity: &ProviderIdentity) -> Resul
                     &base
                 ),
                 CatalogStatus::Failed {
-                    reason: codewhale_config::catalog::CatalogRefreshError::NotFound
+                    reason: stui_config::catalog::CatalogRefreshError::NotFound
                 }
             )
     }))
@@ -351,7 +351,7 @@ pub(crate) fn admit_worker_with_health(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use codewhale_config::catalog::{
+    use stui_config::catalog::{
         CatalogOffering, ProviderCatalogDelta, base_url_fingerprint, now_unix,
     };
 
@@ -448,7 +448,7 @@ mod tests {
             &config,
             &primary,
             "same-model",
-            codewhale_error_taxonomy::ErrorCategory::Authentication,
+            stui_error_taxonomy::ErrorCategory::Authentication,
             "fixture credential refused",
         );
         assert!(require_worker_with_health(&config, &primary, "same-model", &refused).is_err());
@@ -501,7 +501,7 @@ mod tests {
         assert!(
             models
                 .iter()
-                .all(|id| codewhale_runtime::catalog_cache::valid_catalog_model_id(id))
+                .all(|id| stui_runtime::catalog_cache::valid_catalog_model_id(id))
         );
         let stored = StoredPool {
             mode: WorkerPoolMode::Selected,

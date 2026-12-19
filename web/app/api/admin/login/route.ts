@@ -30,7 +30,7 @@ export async function POST(req: Request) {
   // in a Cloudflare location. An unavailable limiter must not disable the gate.
   try {
     if (!env.ADMIN_LOGIN_LIMITER) throw new Error("Missing login limiter");
-    const { success } = await env.ADMIN_LOGIN_LIMITER.limit({ key: "codewhale-web:admin-login" });
+    const { success } = await env.ADMIN_LOGIN_LIMITER.limit({ key: "stui-web:admin-login" });
     if (!success) {
       return new NextResponse("Too many login attempts", {
         status: 429,

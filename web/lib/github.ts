@@ -5,7 +5,7 @@ import type { RepoStats } from "./types";
 
 const SNAPSHOT: unknown = snapshot;
 
-const REPO = process.env.GITHUB_REPO ?? "codewhale-hq/CodeWhale";
+const REPO = process.env.GITHUB_REPO ?? "selfactor/stui";
 const GH = "https://api.github.com";
 
 function isProductionBuild(): boolean {
@@ -18,7 +18,7 @@ function read(url: string, token: string | undefined, revalidate: number): Promi
       headers: {
         Accept: "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "codewhale-web",
+        "User-Agent": "stui-web",
         ...auth,
       },
       signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS),

@@ -5,7 +5,7 @@ import { buildPageMetadata } from "@/lib/page-meta";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  return buildPageMetadata({ path: "/docs-preview", locale, title: `${pickText(COPY.title, locale)} · Codewhale`, description: pickText(COPY.lead, locale), robots: { index: false, follow: false } });
+  return buildPageMetadata({ path: "/docs-preview", locale, title: `${pickText(COPY.title, locale)} · Selfactor TUI`, description: pickText(COPY.lead, locale), robots: { index: false, follow: false } });
 }
 
 export default async function DocsPreviewHub({ params }: { params: Promise<{ locale: string }> }) {

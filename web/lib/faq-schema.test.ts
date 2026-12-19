@@ -14,18 +14,18 @@ describe("FAQPage structured data", () => {
   it("maps every question to an acceptedAnswer with flattened text", () => {
     const items = [
       {
-        q: "What is Codewhale?",
+        q: "What is Selfactor TUI?",
         a: createElement(
           "p",
           null,
           "A terminal-native agent. Run ",
-          createElement("code", null, "codewhale"),
+          createElement("code", null, "stui"),
           ".",
         ),
       },
       {
         q: "How do I install?",
-        a: ["npm install -g codewhale", createElement("span", null, " or Cargo.")],
+        a: ["npm install -g stui", createElement("span", null, " or Cargo.")],
       },
     ];
     const schema = buildFaqPageJsonLd({
@@ -37,15 +37,15 @@ describe("FAQPage structured data", () => {
     expect(schema).toEqual({
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      url: "https://codewhale.net/en/faq",
+      url: "https://stui.net/en/faq",
       inLanguage: "en",
       mainEntity: [
         {
           "@type": "Question",
-          name: "What is Codewhale?",
+          name: "What is Selfactor TUI?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "A terminal-native agent. Run codewhale .",
+            text: "A terminal-native agent. Run stui .",
           },
         },
         {
@@ -53,7 +53,7 @@ describe("FAQPage structured data", () => {
           name: "How do I install?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "npm install -g codewhale or Cargo.",
+            text: "npm install -g stui or Cargo.",
           },
         },
       ],
@@ -87,13 +87,13 @@ describe("extractText", () => {
       "div",
       null,
       "Hello ",
-      createElement("code", null, "codewhale"),
+      createElement("code", null, "stui"),
       false,
       createElement("span", null, [" ", 2]),
     );
 
-    expect(extractText(node)).toContain("codewhale");
-    expect(flattenExtractedText(node)).toBe("Hello codewhale 2");
+    expect(extractText(node)).toContain("stui");
+    expect(flattenExtractedText(node)).toBe("Hello stui 2");
   });
 
   it("escapes angle brackets so JSON-LD cannot close the script tag", () => {

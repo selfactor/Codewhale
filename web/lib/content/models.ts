@@ -2,21 +2,21 @@ import type { LocalizedText } from "./vocabulary";
 import type { ModelFact, ProviderFact } from "../facts";
 
 export const MODELS_COPY = {
-  metaTitle: { en: "Models and providers · Codewhale", zh: "模型与提供商 · Codewhale" },
+  metaTitle: { en: "Models and providers · Selfactor TUI", zh: "模型与提供商 · Selfactor TUI" },
   metaDescription: { en: "Connect DeepSeek, Anthropic, OpenAI, Google, xAI or any OpenAI-compatible endpoint, then switch provider and model whenever the work changes.", zh: "连接 DeepSeek、Anthropic、OpenAI、Google、xAI 或任何兼容 OpenAI 的端点，工作变化时随时切换提供商和模型。" },
   title: { en: "Models and providers", zh: "模型与提供商" },
-  lead: { en: "Codewhale works with the model providers you already pay for, and you can change the provider or model at any point in a session.", zh: "Codewhale 使用你已有的模型提供商，会话中随时可以更换提供商或模型。" },
+  lead: { en: "Selfactor TUI works with the model providers you already pay for, and you can change the provider or model at any point in a session.", zh: "Selfactor TUI 使用你已有的模型提供商，会话中随时可以更换提供商或模型。" },
   latestTitle: { en: "Recently added", zh: "最近加入" },
-  latestLead: { en: "The latest addition to the catalog from each first-party provider. Dates are when Codewhale added the model, not the maker's release date.", zh: "每家一方提供商最近加入目录的模型。日期为 Codewhale 加入该模型的时间，不是厂商的发布日期。" },
-  latestSince: { en: "In Codewhale since {date}", zh: "{date} 起已加入 Codewhale" },
+  latestLead: { en: "The latest addition to the catalog from each first-party provider. Dates are when Selfactor TUI added the model, not the maker's release date.", zh: "每家一方提供商最近加入目录的模型。日期为 Selfactor TUI 加入该模型的时间，不是厂商的发布日期。" },
+  latestSince: { en: "In Selfactor TUI since {date}", zh: "{date} 起已加入 Selfactor TUI" },
   pickerTitle: { en: "Pick a model by name", zh: "按名称挑选模型" },
   pickerLead: {
     en: "Search the model picker, and the same model appears under every provider that offers it. These views are from the released 0.10.5 terminal and desktop app.",
     zh: "在模型选择器中搜索，同一个模型会出现在每个提供它的提供商下。这些画面来自已发布的 0.10.5 终端版和桌面应用。",
   },
   pickerTerminalLabel: {
-    en: "Codewhale in a terminal. The model picker, searched for step-5, lists step-5 from StepFun as the current model, and below it step-5 from other providers.",
-    zh: "终端中的 Codewhale。在模型选择器中搜索 step-5，把 StepFun 的 step-5 列为当前模型，其下是其他提供商提供的 step-5。",
+    en: "Selfactor TUI in a terminal. The model picker, searched for step-5, lists step-5 from StepFun as the current model, and below it step-5 from other providers.",
+    zh: "终端中的 Selfactor TUI。在模型选择器中搜索 step-5，把 StepFun 的 step-5 列为当前模型，其下是其他提供商提供的 step-5。",
   },
   pickerTerminalCaption: { en: "The terminal model picker.", zh: "终端中的模型选择器。" },
   pickerDesktopAlt: {
@@ -32,7 +32,7 @@ export const MODELS_COPY = {
   steps: [
     {
       title: { en: "Save a key", zh: "保存密钥" },
-      detail: { en: "Run `codewhale auth set --provider deepseek`, or the id of another provider from the table below, and paste the key.", zh: "运行 `codewhale auth set --provider deepseek`（或下表中其他提供商的 ID）并粘贴密钥。" },
+      detail: { en: "Run `stui auth set --provider deepseek`, or the id of another provider from the table below, and paste the key.", zh: "运行 `stui auth set --provider deepseek`（或下表中其他提供商的 ID）并粘贴密钥。" },
     },
     {
       title: { en: "Pick a provider and model", zh: "选择提供商和模型" },
@@ -44,7 +44,7 @@ export const MODELS_COPY = {
     },
   ],
   routeCompatTitle: { en: "Any OpenAI-compatible endpoint", zh: "任何兼容 OpenAI 的端点" },
-  routeCompatBody: { en: "Point Codewhale at any gateway or self-hosted server that speaks the OpenAI Chat Completions API, such as OrcaRouter or llama.cpp.", zh: "让 Codewhale 指向任何支持 OpenAI Chat Completions API 的网关或自托管服务，例如 OrcaRouter 或 llama.cpp。" },
+  routeCompatBody: { en: "Point Selfactor TUI at any gateway or self-hosted server that speaks the OpenAI Chat Completions API, such as OrcaRouter or llama.cpp.", zh: "让 Selfactor TUI 指向任何支持 OpenAI Chat Completions API 的网关或自托管服务，例如 OrcaRouter 或 llama.cpp。" },
   routeCompatConfig: { en: "Add a `[providers.<name>]` table to config.toml with `kind = \"openai-compatible\"` and its `base_url`, then select it with `provider = \"<name>\"`.", zh: "在 config.toml 中添加 `[providers.<name>]` 表，设置 `kind = \"openai-compatible\"` 与 `base_url`，再用 `provider = \"<name>\"` 选中它。" },
   providerDocs: { en: "Provider setup guides", zh: "提供商配置指南" },
   modelsTitle: { en: "Full model catalog", zh: "完整模型目录" },
@@ -53,7 +53,7 @@ export const MODELS_COPY = {
   providerCount: { en: "Show all {count} provider routes", zh: "显示全部 {count} 条提供商路由" },
   colModel: { en: "Model", zh: "模型" },
   colContext: { en: "Context", zh: "上下文" },
-  colAdded: { en: "In Codewhale since", zh: "加入 Codewhale 时间" },
+  colAdded: { en: "In Selfactor TUI since", zh: "加入 Selfactor TUI 时间" },
   colKind: { en: "Type", zh: "类型" },
   reasoning: { en: "reasoning", zh: "推理" },
   listTitle: { en: "Providers and credential settings", zh: "提供商与凭据设置" },

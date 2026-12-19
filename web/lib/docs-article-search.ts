@@ -161,7 +161,7 @@ function getCustomDocSearchSections(locale: string): DocSearchSection[] {
       t(PLUGINS_COPY.connectorsLink),
     ]),
     section("/plugins", "catalog-title", pluginTitle, t(PLUGINS_COPY.catalogTitle), [
-      t(PLUGINS_COPY.catalogLead), ...CATALOG_FEATURED.flatMap(entry => [entry.title, t(entry.detail), `/plugin marketplace install codewhale ${entry.name}`]),
+      t(PLUGINS_COPY.catalogLead), ...CATALOG_FEATURED.flatMap(entry => [entry.title, t(entry.detail), `/plugin marketplace install stui ${entry.name}`]),
     ]),
     section("/plugins", "safe-title", pluginTitle, t(PLUGINS_COPY.safeTitle), [
       t(PLUGINS_COPY.safeLead), ...PLUGINS_COPY.safeSteps.flatMap(step => [t(step.title), step.command, t(step.detail)]),

@@ -31,7 +31,7 @@ function applySecurityHeaders(res: NextResponse): NextResponse {
  * canonical host has to win for assets and API routes too, or a `www` page
  * keeps pulling subresources from `www` after the document moved.
  */
-const CANONICAL_HOST = "codewhale.net";
+const CANONICAL_HOST = "stui.net";
 const SITE_HOSTS = new Set([CANONICAL_HOST, `www.${CANONICAL_HOST}`]);
 
 function canonicalOriginRedirect(req: NextRequest): NextResponse | null {

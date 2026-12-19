@@ -1,50 +1,50 @@
 #!/bin/sh
 set -eu
 
-repo="codewhale-hq/CodeWhale"
-version="${CODEWHALE_VERSION:-latest}"
-release_base="${CODEWHALE_RELEASE_BASE_URL:-${DEEPSEEK_TUI_RELEASE_BASE_URL:-}}"
+repo="selfactor/stui"
+version="${STUI_VERSION:-latest}"
+release_base="${STUI_RELEASE_BASE_URL:-${DEEPSEEK_TUI_RELEASE_BASE_URL:-}}"
 
 usage() {
   cat <<'USAGE'
-Codewhale GitHub release installer for macOS and Linux.
-It also upgrades an earlier Codewhale in the install directory; the old files
-move to ~/.codewhale/recovery and are kept for 30 days.
+Selfactor TUI GitHub release installer for macOS and Linux.
+It also upgrades an earlier Selfactor TUI in the install directory; the old files
+move to ~/.stui/recovery and are kept for 30 days.
 
 Usage:
-  curl -fsSL https://codewhale.net/install.sh | sh
+  curl -fsSL https://stui.net/install.sh | sh
 
 Options:
   --no-modify-path         Do not add the install directory to your shell profile.
                            By default, when the directory is not on PATH, the
                            installer appends a marked three-line block to your
                            shell profile, prints it, and prints the command that
-                           removes it. Also: CODEWHALE_NO_MODIFY_PATH=1
+                           removes it. Also: STUI_NO_MODIFY_PATH=1
   -h, --help               Show this help
 
 Environment:
-  CODEWHALE_INSTALL_DIR    Install directory. Default: $HOME/.local/bin
-  CODEWHALE_VERSION        Release tag for a fresh directory. Default: latest
-  CODEWHALE_FORCE_REINSTALL=1
-                           Also replace a codewhale/codew you own that is not a
-                           Codewhale release binary (moved to recovery, not deleted)
-  CODEWHALE_RELEASE_BASE_URL
+  STUI_INSTALL_DIR    Install directory. Default: $HOME/.local/bin
+  STUI_VERSION        Release tag for a fresh directory. Default: latest
+  STUI_FORCE_REINSTALL=1
+                           Also replace a stui/codew you own that is not a
+                           Selfactor TUI release binary (moved to recovery, not deleted)
+  STUI_RELEASE_BASE_URL
                            Custom release asset base URL ending in /download
-  CODEWHALE_INSTALL_COMPILED_HOST=1
+  STUI_INSTALL_COMPILED_HOST=1
                            Also install a qualified optional Bun image + notices/source
                            Node remains the default; missing eligibility fails loudly
-  CODEWHALE_SKIP_GLIBC_CHECK=1
+  STUI_SKIP_GLIBC_CHECK=1
                            Skip Linux arm64 glibc compatibility preflight
 
 Examples:
-  curl -fsSL https://codewhale.net/install.sh | CODEWHALE_INSTALL_DIR="$HOME/.local/codewhale/bin" sh
-  curl -fsSL https://codewhale.net/install.sh | CODEWHALE_VERSION=vX.Y.Z sh
-  curl -fsSL https://codewhale.net/install.sh | sh -s -- --no-modify-path
+  curl -fsSL https://stui.net/install.sh | STUI_INSTALL_DIR="$HOME/.local/stui/bin" sh
+  curl -fsSL https://stui.net/install.sh | STUI_VERSION=vX.Y.Z sh
+  curl -fsSL https://stui.net/install.sh | sh -s -- --no-modify-path
 USAGE
 }
 
 modify_path=1
-case "${CODEWHALE_NO_MODIFY_PATH:-}" in
+case "${STUI_NO_MODIFY_PATH:-}" in
   1|true|yes) modify_path=0 ;;
 esac
 for arg in "$@"; do
@@ -55,7 +55,7 @@ for arg in "$@"; do
       ;;
     --no-modify-path) modify_path=0 ;;
     *)
-      printf 'codewhale install: unknown option: %s (see --help)\n' "$arg" >&2
+      printf 'stui install: unknown option: %s (see --help)\n' "$arg" >&2
       exit 2
       ;;
   esac
@@ -66,14 +66,14 @@ say() {
 }
 
 fail() {
-  printf 'codewhale install: %s\n' "$*" >&2
+  printf 'stui install: %s\n' "$*" >&2
   exit 1
 }
 
-if [ -n "${CODEWHALE_INSTALL_DIR:-}" ]; then
-  install_dir="$CODEWHALE_INSTALL_DIR"
+if [ -n "${STUI_INSTALL_DIR:-}" ]; then
+  install_dir="$STUI_INSTALL_DIR"
 else
-  [ -n "${HOME:-}" ] || fail "HOME is not set; set CODEWHALE_INSTALL_DIR"
+  [ -n "${HOME:-}" ] || fail "HOME is not set; set STUI_INSTALL_DIR"
   install_dir="$HOME/.local/bin"
 fi
 
@@ -103,7 +103,7 @@ download() {
       fail "Download failed. This is usually a network blip; run the same command again."
     fi
     attempt=$((attempt + 1))
-    sleep "${CODEWHALE_INSTALL_RETRY_DELAY:-1}"
+    sleep "${STUI_INSTALL_RETRY_DELAY:-1}"
   done
 }
 
@@ -207,7 +207,7 @@ check_glibc() {
     return
   fi
 
-  [ "${CODEWHALE_SKIP_GLIBC_CHECK:-}" = "1" ] && return
+  [ "${STUI_SKIP_GLIBC_CHECK:-}" = "1" ] && return
   [ "${DEEPSEEK_TUI_SKIP_GLIBC_CHECK:-}" = "1" ] && return
   [ "${DEEPSEEK_SKIP_GLIBC_CHECK:-}" = "1" ] && return
 
@@ -215,13 +215,13 @@ check_glibc() {
   host="$(glibc_version || true)"
   if [ -z "$host" ] || ! version_at_least "$host" "$required"; then
     cat >&2 <<EOF
-codewhale install: Codewhale $version $target assets require glibc $required or newer.
+stui install: Selfactor TUI $version $target assets require glibc $required or newer.
 This system reports glibc ${host:-unavailable}.
 
 Linux arm64 assets before v0.9.6 were GNU libc builds from Ubuntu 24.04.
 Current v0.9.6+ assets are static musl builds. Build this older release from
 source with Cargo or set
-CODEWHALE_SKIP_GLIBC_CHECK=1 to bypass this check at your own risk.
+STUI_SKIP_GLIBC_CHECK=1 to bypass this check at your own risk.
 EOF
     exit 1
   fi
@@ -232,13 +232,13 @@ detect_platform() {
   arch="$(uname -m)"
 
   if [ -n "${TERMUX_VERSION:-}" ] || [ "$(uname -o 2>/dev/null || true)" = "Android" ]; then
-    fail "Android/Termux needs the Android arm64 preview archive, not a Linux binary. See https://github.com/codewhale-hq/CodeWhale/blob/main/docs/INSTALL.md"
+    fail "Android/Termux needs the Android arm64 preview archive, not a Linux binary. See https://github.com/selfactor/stui/blob/main/docs/INSTALL.md"
   fi
 
   case "$os" in
     Darwin) platform="macos" ;;
     Linux) platform="linux" ;;
-    *) fail "unsupported OS: $os. Use the matching asset at https://github.com/codewhale-hq/CodeWhale/releases/latest; npm and Cargo are secondary options." ;;
+    *) fail "unsupported OS: $os. Use the matching asset at https://github.com/selfactor/stui/releases/latest; npm and Cargo are secondary options." ;;
   esac
 
   case "$arch" in
@@ -261,18 +261,18 @@ fi
 
 target="$(detect_platform)"
 check_glibc
-cli_asset="codewhale-$target"
+cli_asset="stui-$target"
 shim_asset="codew-$target"
-manifest_asset="codewhale-artifacts-sha256.txt"
+manifest_asset="stui-artifacts-sha256.txt"
 
 # Resolve the real directory before applying managed-prefix checks. Never use
 # sudo or allow an install directory symlink to obscure which files will change.
 case "$install_dir" in
   /*) ;;
-  *) fail "CODEWHALE_INSTALL_DIR must be an absolute path" ;;
+  *) fail "STUI_INSTALL_DIR must be an absolute path" ;;
 esac
 case "/$install_dir/" in
-  */./*|*/../*) fail "CODEWHALE_INSTALL_DIR must not contain . or .. path components" ;;
+  */./*|*/../*) fail "STUI_INSTALL_DIR must not contain . or .. path components" ;;
 esac
 while [ "$install_dir" != / ] && [ "${install_dir%/}" != "$install_dir" ]; do install_dir="${install_dir%/}"; done
 [ ! -L "$install_dir" ] || fail "install directory is a symlink: $install_dir; choose a fresh user directory"
@@ -309,11 +309,11 @@ for cargo_receipt in "$(dirname "$install_dir")/.crates.toml" "$(dirname "$insta
       *) [ "$cargo_size" -le 4194304 ] || cargo_owned=1 ;;
     esac
     cargo_grep=0
-    grep -F -q -e '"codewhale"' -e '"codew"' "$cargo_receipt" 2>/dev/null || cargo_grep=$?
+    grep -F -q -e '"stui"' -e '"codew"' "$cargo_receipt" 2>/dev/null || cargo_grep=$?
     [ "$cargo_grep" -eq 1 ] || cargo_owned=1
   fi
   if [ "$cargo_owned" -eq 1 ]; then
-    fail "Cargo installed Codewhale beside this directory, or its record $cargo_receipt cannot be read; manage it with cargo install or cargo uninstall, or use a fresh directory instead"
+    fail "Cargo installed Selfactor TUI beside this directory, or its record $cargo_receipt cannot be read; manage it with cargo install or cargo uninstall, or use a fresh directory instead"
   fi
 done
 
@@ -321,19 +321,19 @@ done
 [ ! -L "$install_dir" ] || fail "install directory changed to a symlink: $install_dir"
 install_dir="$(cd -P "$install_dir" && pwd)"
 
-tmpdir="$(mktemp -d 2>/dev/null || mktemp -d -t codewhale-install)"
+tmpdir="$(mktemp -d 2>/dev/null || mktemp -d -t stui-install)"
 trap 'rm -rf "$tmpdir"' EXIT INT TERM
 
 forced_backups="$tmpdir/.forced-backups"
 : > "$forced_backups"
 
-if [ -n "${CODEWHALE_HOME:-}" ]; then
-  case "$CODEWHALE_HOME" in
-    /*) recovery_root="$CODEWHALE_HOME/recovery" ;;
-    *) recovery_root="${HOME:-}/.codewhale/recovery" ;;
+if [ -n "${STUI_HOME:-}" ]; then
+  case "$STUI_HOME" in
+    /*) recovery_root="$STUI_HOME/recovery" ;;
+    *) recovery_root="${HOME:-}/.stui/recovery" ;;
   esac
 else
-  recovery_root="${HOME:-}/.codewhale/recovery"
+  recovery_root="${HOME:-}/.stui/recovery"
 fi
 recovery_dir=""
 recovery_seq=0
@@ -352,8 +352,8 @@ open_recovery() {
   done
   recovery_dir="$recovery_root/$candidate"
 }
-is_codewhale_binary() {
-  [ -f "$1" ] && [ ! -L "$1" ] && grep -aq -e 'codewhale-updater' -e 'deepseek-tui' "$1" 2>/dev/null
+is_stui_binary() {
+  [ -f "$1" ] && [ ! -L "$1" ] && grep -aq -e 'stui-updater' -e 'deepseek-tui' "$1" 2>/dev/null
 }
 move_to_recovery() {
   file="$1"
@@ -409,29 +409,29 @@ trap on_exit EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-say "Installing Codewhale for $target"
+say "Installing Selfactor TUI for $target"
 say "Release assets: $release_base"
 say "Install dir: $install_dir"
 
 download "$release_base/$manifest_asset" "$tmpdir/$manifest_asset"
-download "$release_base/$cli_asset" "$tmpdir/codewhale"
+download "$release_base/$cli_asset" "$tmpdir/stui"
 cli_digest="$(manifest_digest "$cli_asset" "$tmpdir/$manifest_asset")"
 shim_digest="$(manifest_digest "$shim_asset" "$tmpdir/$manifest_asset")"
 if [ -n "$cli_digest" ] && [ "$cli_digest" = "$shim_digest" ]; then
-  if ! ln "$tmpdir/codewhale" "$tmpdir/codew" 2>/dev/null; then
-    cp "$tmpdir/codewhale" "$tmpdir/codew"
+  if ! ln "$tmpdir/stui" "$tmpdir/codew" 2>/dev/null; then
+    cp "$tmpdir/stui" "$tmpdir/codew"
   fi
 else
   download "$release_base/$shim_asset" "$tmpdir/codew"
 fi
 
-verify_asset "$cli_asset" "$tmpdir/codewhale" "$tmpdir/$manifest_asset"
+verify_asset "$cli_asset" "$tmpdir/stui" "$tmpdir/$manifest_asset"
 verify_asset "$shim_asset" "$tmpdir/codew" "$tmpdir/$manifest_asset"
 say "Checksums verified"
 
-chmod 755 "$tmpdir/codewhale" "$tmpdir/codew"
+chmod 755 "$tmpdir/stui" "$tmpdir/codew"
 if command -v xattr >/dev/null 2>&1; then
-  xattr -d com.apple.quarantine "$tmpdir/codewhale" "$tmpdir/codew" 2>/dev/null || true
+  xattr -d com.apple.quarantine "$tmpdir/stui" "$tmpdir/codew" 2>/dev/null || true
 fi
 
 check_destination() {
@@ -447,10 +447,10 @@ check_destination() {
     upgradable=0
     if [ ! -L "$destination" ] && [ -f "$destination" ] && [ -O "$destination" ]; then
       case "$(basename "$destination")" in
-        codewhale|codew) is_codewhale_binary "$destination" && upgradable=1 ;;
-        .codewhale-install.sha256) upgradable=1 ;;
+        stui|codew) is_stui_binary "$destination" && upgradable=1 ;;
+        .stui-install.sha256) upgradable=1 ;;
       esac
-      [ "${CODEWHALE_FORCE_REINSTALL:-}" != 1 ] || upgradable=1
+      [ "${STUI_FORCE_REINSTALL:-}" != 1 ] || upgradable=1
     fi
     if [ "$upgradable" -eq 1 ]; then
       move_to_recovery "$destination"
@@ -458,12 +458,12 @@ check_destination() {
       return
     fi
     cat >&2 <<EOF
-codewhale install: $destination is not a Codewhale release file this installer can upgrade
+stui install: $destination is not a Selfactor TUI release file this installer can upgrade
 (it is a symlink, belongs to another user, or is a different program). It was not changed.
 To install beside it, choose a fresh directory:
-  curl -fsSL https://codewhale.net/install.sh | CODEWHALE_INSTALL_DIR="\$HOME/.local/codewhale/bin" sh
-To move a regular file you own aside and install anyway (it goes to ~/.codewhale/recovery, not deleted):
-  curl -fsSL https://codewhale.net/install.sh | CODEWHALE_FORCE_REINSTALL=1 sh
+  curl -fsSL https://stui.net/install.sh | STUI_INSTALL_DIR="\$HOME/.local/stui/bin" sh
+To move a regular file you own aside and install anyway (it goes to ~/.stui/recovery, not deleted):
+  curl -fsSL https://stui.net/install.sh | STUI_FORCE_REINSTALL=1 sh
 EOF
     exit 1
   fi
@@ -473,39 +473,39 @@ EOF
 # files are an idempotent install; anything different uses the canonical updater.
 # An enabled companion must exist in this same checksummed release. No
 # installer fetches a Bun runtime or invents Android/musl/cross-arch support.
-if [ "${CODEWHALE_INSTALL_COMPILED_HOST:-}" = 1 ]; then
-  host_asset="codewhale-extension-host-$target"
-  for companion in "$host_asset" "$host_asset-LICENSES.txt" "$host_asset-relink-source.tar.gz" codewhale-extension-hosts.json; do
+if [ "${STUI_INSTALL_COMPILED_HOST:-}" = 1 ]; then
+  host_asset="stui-extension-host-$target"
+  for companion in "$host_asset" "$host_asset-LICENSES.txt" "$host_asset-relink-source.tar.gz" stui-extension-hosts.json; do
     download "$release_base/$companion" "$tmpdir/$companion"
-    verify_asset "$companion" "$tmpdir/$companion" "$tmpdir/codewhale-artifacts-sha256.txt"
+    verify_asset "$companion" "$tmpdir/$companion" "$tmpdir/stui-artifacts-sha256.txt"
   done
-  mv "$tmpdir/$host_asset" "$tmpdir/codewhale-extension-host"
-  mv "$tmpdir/$host_asset-LICENSES.txt" "$tmpdir/codewhale-extension-host.LICENSES.txt"
-  mv "$tmpdir/$host_asset-relink-source.tar.gz" "$tmpdir/codewhale-extension-host.relink-source.tar.gz"
-  mv "$tmpdir/codewhale-extension-hosts.json" "$tmpdir/codewhale-extension-host.release.json"
+  mv "$tmpdir/$host_asset" "$tmpdir/stui-extension-host"
+  mv "$tmpdir/$host_asset-LICENSES.txt" "$tmpdir/stui-extension-host.LICENSES.txt"
+  mv "$tmpdir/$host_asset-relink-source.tar.gz" "$tmpdir/stui-extension-host.relink-source.tar.gz"
+  mv "$tmpdir/stui-extension-hosts.json" "$tmpdir/stui-extension-host.release.json"
   if [ "$target" = linux-x64 ] || [ "$target" = linux-arm64 ]; then
-    required="$(grep -aoE 'GLIBC_[0-9]+\.[0-9]+(\.[0-9]+)?' "$tmpdir/codewhale-extension-host" 2>/dev/null | sed 's/GLIBC_//' | awk -F. '{ code=$1*1000000+$2*1000+$3; if(code>best){best=code; value=$0} } END {print value}' || true)"
+    required="$(grep -aoE 'GLIBC_[0-9]+\.[0-9]+(\.[0-9]+)?' "$tmpdir/stui-extension-host" 2>/dev/null | sed 's/GLIBC_//' | awk -F. '{ code=$1*1000000+$2*1000+$3; if(code>best){best=code; value=$0} } END {print value}' || true)"
     if [ -n "$required" ]; then
       available="$(glibc_version || true)"
       [ -n "$available" ] && version_at_least "$available" "$required" || fail "optional Bun host requires GLIBC_$required; CLI remains static musl. Use Node on this installation."
     fi
   fi
-  for companion in codewhale-extension-host codewhale-extension-host.LICENSES.txt codewhale-extension-host.relink-source.tar.gz codewhale-extension-host.release.json; do
+  for companion in stui-extension-host stui-extension-host.LICENSES.txt stui-extension-host.relink-source.tar.gz stui-extension-host.release.json; do
     mode=644
-    [ "$companion" != codewhale-extension-host ] || mode=755
+    [ "$companion" != stui-extension-host ] || mode=755
     check_destination "$install_dir/$companion" "$tmpdir/$companion" "$mode"
   done
 fi
 
-receipt_name=".codewhale-install.sha256"
-for command_name in codewhale codew; do
+receipt_name=".stui-install.sha256"
+for command_name in stui codew; do
   command_digest="$(sha256_file "$tmpdir/$command_name" | tr '[:upper:]' '[:lower:]')"
   [ "${#command_digest}" -eq 64 ] || fail "invalid command digest for $command_name"
   case "$command_digest" in *[!0-9a-f]*) fail "invalid command digest for $command_name" ;; esac
   printf '%s  %s\n' "$command_digest" "$command_name"
 done > "$tmpdir/$receipt_name"
 check_destination "$install_dir/$receipt_name" "$tmpdir/$receipt_name" 644
-check_destination "$install_dir/codewhale" "$tmpdir/codewhale"
+check_destination "$install_dir/stui" "$tmpdir/stui"
 check_destination "$install_dir/codew" "$tmpdir/codew"
 
 install_binary() {
@@ -518,14 +518,14 @@ install_binary() {
     say "Already installed: $destination"
     return
   fi
-  stage_dir="$(mktemp -d "$install_dir/.codewhale-install.XXXXXX")"
+  stage_dir="$(mktemp -d "$install_dir/.stui-install.XXXXXX")"
   stage="$stage_dir/$(basename "$destination")"
   if [ "$(basename "$destination")" = "codew" ] \
-    && [ ! -L "$install_dir/codewhale" ] \
-    && [ -f "$install_dir/codewhale" ] \
-    && [ -x "$install_dir/codewhale" ] \
-    && cmp -s "$source" "$install_dir/codewhale"; then
-    if ! ln "$install_dir/codewhale" "$stage" 2>/dev/null; then
+    && [ ! -L "$install_dir/stui" ] \
+    && [ -f "$install_dir/stui" ] \
+    && [ -x "$install_dir/stui" ] \
+    && cmp -s "$source" "$install_dir/stui"; then
+    if ! ln "$install_dir/stui" "$stage" 2>/dev/null; then
       rm -f "$stage"
       cp "$source" "$stage"
       chmod "${3:-755}" "$stage"
@@ -545,11 +545,11 @@ install_binary() {
   stage_dir=""
 }
 
-install_binary "$tmpdir/codewhale" "$install_dir/codewhale"
+install_binary "$tmpdir/stui" "$install_dir/stui"
 install_binary "$tmpdir/codew" "$install_dir/codew"
-if [ "${CODEWHALE_INSTALL_COMPILED_HOST:-}" = 1 ]; then
-  install_binary "$tmpdir/codewhale-extension-host" "$install_dir/codewhale-extension-host"
-  for companion in codewhale-extension-host.LICENSES.txt codewhale-extension-host.relink-source.tar.gz codewhale-extension-host.release.json; do
+if [ "${STUI_INSTALL_COMPILED_HOST:-}" = 1 ]; then
+  install_binary "$tmpdir/stui-extension-host" "$install_dir/stui-extension-host"
+  for companion in stui-extension-host.LICENSES.txt stui-extension-host.relink-source.tar.gz stui-extension-host.release.json; do
     install_binary "$tmpdir/$companion" "$install_dir/$companion" 644
   done
   say "Installed qualified opt-in image and its notice/relink-source closure; Node remains default."
@@ -557,39 +557,39 @@ fi
 
 install_binary "$tmpdir/$receipt_name" "$install_dir/$receipt_name" 644
 supports_uninstall=0
-installed_help="$("$install_dir/codewhale" --help </dev/null 2>/dev/null || true)"
+installed_help="$("$install_dir/stui" --help </dev/null 2>/dev/null || true)"
 if printf '%s\n' "$installed_help" | grep -E '^[[:space:]]+uninstall([[:space:]]|$)' >/dev/null; then
   supports_uninstall=1
 fi
 if [ "$supports_uninstall" -eq 1 ]; then
-  say "Uninstall this receipted copy: \"$install_dir/codewhale\" uninstall --yes"
+  say "Uninstall this receipted copy: \"$install_dir/stui\" uninstall --yes"
 else
-  say "Uninstall: this release has no uninstall command. Remove the files: rm \"$install_dir/codewhale\" \"$install_dir/codew\" \"$install_dir/.codewhale-install.sha256\""
-  say "Your data in ~/.codewhale is separate; delete it only if you want it gone."
+  say "Uninstall: this release has no uninstall command. Remove the files: rm \"$install_dir/stui\" \"$install_dir/codew\" \"$install_dir/.stui-install.sha256\""
+  say "Your data in ~/.stui is separate; delete it only if you want it gone."
 fi
 say "Installed checksummed release commands:"
-say "  $install_dir/codewhale"
+say "  $install_dir/stui"
 say "  $install_dir/codew"
 
 if [ -n "$recovery_dir" ]; then
-  say "Previous files are kept in $recovery_dir for 30 days. Undo: \"$install_dir/codewhale\" doctor --restore $(basename "$recovery_dir")"
+  say "Previous files are kept in $recovery_dir for 30 days. Undo: \"$install_dir/stui\" doctor --restore $(basename "$recovery_dir")"
 fi
-CODEWHALE_TELEMETRY=0 CODEWHALE_NO_UPDATE_CHECK=1 "$install_dir/codewhale" doctor --installs --brief </dev/null 2>/dev/null || true
-say "Usage reporting is on by default (counts only, never your code or conversations). Turn it off: \"$install_dir/codewhale\" config set telemetry false"
+STUI_TELEMETRY=0 STUI_NO_UPDATE_CHECK=1 "$install_dir/stui" doctor --installs --brief </dev/null 2>/dev/null || true
+say "Usage reporting is on by default (counts only, never your code or conversations). Turn it off: \"$install_dir/stui\" config set telemetry false"
 
 say ""
-say "Use this installation: \"$install_dir/codewhale\""
-say "Future updates: \"$install_dir/codewhale\" update"
+say "Use this installation: \"$install_dir/stui\""
+say "Future updates: \"$install_dir/stui\" update"
 path_selected=1
-for command_name in codewhale codew; do
+for command_name in stui codew; do
   resolved="$(command -v "$command_name" 2>/dev/null || true)"
   if [ "$resolved" != "$install_dir/$command_name" ]; then
     say "PATH selects ${resolved:-no $command_name command}; this install is $install_dir/$command_name"
     path_selected=0
   fi
 done
-path_marker_start="# >>> codewhale PATH >>>"
-path_marker_end="# <<< codewhale PATH <<<"
+path_marker_start="# >>> stui PATH >>>"
+path_marker_end="# <<< stui PATH <<<"
 
 install_dir_on_path() {
   case ":${PATH:-}:" in
@@ -676,12 +676,12 @@ add_path_block() {
 }
 
 undo_path_block_command() {
-  printf '%s' "cw_tmp=\"\$(mktemp)\" && sed -e '/^# >>> codewhale PATH >>>\$/{\$!N;\$!N;/\\n# <<< codewhale PATH <<<\$/d;}' $profile_shown > \"\$cw_tmp\" && cat \"\$cw_tmp\" > $profile_shown; rm -f \"\$cw_tmp\""
+  printf '%s' "cw_tmp=\"\$(mktemp)\" && sed -e '/^# >>> stui PATH >>>\$/{\$!N;\$!N;/\\n# <<< stui PATH <<<\$/d;}' $profile_shown > \"\$cw_tmp\" && cat \"\$cw_tmp\" > $profile_shown; rm -f \"\$cw_tmp\""
 }
 
 if [ "$path_selected" -eq 1 ]; then
   say ""
-  say "Next: codewhale --version"
+  say "Next: stui --version"
 else
   path_dir="$install_dir"
   if [ -n "${HOME:-}" ] && [ "$install_dir" = "$(cd -P "$HOME/.local/bin" 2>/dev/null && pwd)" ]; then
@@ -701,20 +701,20 @@ else
       ;;
   esac
   say ""
-  if [ -z "$(command -v codewhale 2>/dev/null || true)" ]; then
-    say "codewhale is not on your PATH in this shell yet."
+  if [ -z "$(command -v stui 2>/dev/null || true)" ]; then
+    say "stui is not on your PATH in this shell yet."
   else
-    say "A different codewhale comes first on your PATH in this shell."
+    say "A different stui comes first on your PATH in this shell."
   fi
   case "$shell_name" in
     fish)
       say "This installer does not edit fish's configuration. Put $install_dir first on PATH in future shells (run once):"
       say "  fish_add_path \"$path_dir\""
       say "It takes effect in this fish shell and in new ones (fish 3.2 or newer)."
-      say "PATH help: https://github.com/codewhale-hq/CodeWhale/blob/main/docs/INSTALL.md#put-it-on-your-path"
+      say "PATH help: https://github.com/selfactor/stui/blob/main/docs/INSTALL.md#put-it-on-your-path"
       say ""
       say "Then check it:"
-      say "  codewhale --version"
+      say "  stui --version"
       ;;
     zsh|bash|sh|dash|ksh|mksh|ash)
       pick_profile "$shell_name"
@@ -730,9 +730,9 @@ else
         say "  $persist_line"
       elif add_path_block; then
         if [ "$path_state" = present ]; then
-          say "$profile_shown already has the codewhale PATH block; it was left as is."
+          say "$profile_shown already has the stui PATH block; it was left as is."
         else
-          say "Added to $profile_shown so new shells find codewhale (skip this with --no-modify-path):"
+          say "Added to $profile_shown so new shells find stui (skip this with --no-modify-path):"
           say "  $path_marker_start"
           say "  export PATH=\"$path_dir:\$PATH\""
           say "  $path_marker_end"
@@ -741,30 +741,30 @@ else
         say "To undo, run:"
         say "  $(undo_path_block_command)"
         if [ "$supports_uninstall" -eq 1 ]; then
-          say "The marker lines let codewhale uninstall remove exactly this block; a bare export line is yours and is never touched."
+          say "The marker lines let stui uninstall remove exactly this block; a bare export line is yours and is never touched."
         fi
       else
         say "Did not edit your shell profile: $path_note. To keep it in future shells, run once:"
         say "  $persist_line"
         say "To undo that later, delete the three lines between and including the marker lines."
       fi
-      say "PATH help: https://github.com/codewhale-hq/CodeWhale/blob/main/docs/INSTALL.md#put-it-on-your-path"
+      say "PATH help: https://github.com/selfactor/stui/blob/main/docs/INSTALL.md#put-it-on-your-path"
       say ""
       say "Run this now, in this shell:"
       say "  export PATH=\"$path_dir:\$PATH\"; hash -r"
       say "Then check it:"
-      say "  codewhale --version"
+      say "  stui --version"
       ;;
     unsafe-path)
       say "Add $install_dir first to PATH in your shell's startup file; its name contains shell-special characters, so no command line is printed for it and nothing was edited."
-      say "PATH help: https://github.com/codewhale-hq/CodeWhale/blob/main/docs/INSTALL.md#put-it-on-your-path"
+      say "PATH help: https://github.com/selfactor/stui/blob/main/docs/INSTALL.md#put-it-on-your-path"
       ;;
     *)
       say "Add $install_dir first to PATH in your shell's startup file; this installer has no PATH line for ${shell_name:-an unknown shell} and edited nothing."
-      say "PATH help: https://github.com/codewhale-hq/CodeWhale/blob/main/docs/INSTALL.md#put-it-on-your-path"
+      say "PATH help: https://github.com/selfactor/stui/blob/main/docs/INSTALL.md#put-it-on-your-path"
       say ""
       say "Until then, run it by its full path:"
-      say "  \"$install_dir/codewhale\" --version"
+      say "  \"$install_dir/stui\" --version"
       ;;
   esac
 fi

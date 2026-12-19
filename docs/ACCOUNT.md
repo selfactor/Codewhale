@@ -1,8 +1,8 @@
-# Sign in to a Codewhale account
+# Sign in to a Selfactor TUI account
 
 > 阅读简体中文版：[zh_hans/ACCOUNT.md](zh_hans/ACCOUNT.md)
 
-You do not need an account to use Codewhale. Local use with your own provider
+You do not need an account to use Selfactor TUI. Local use with your own provider
 key or a local model works signed out; see [Providers](PROVIDERS.md). An
 account adds things that live outside one machine: cloud computers, account
 conversations, named agents, saved provider keys and machine tokens for CI.
@@ -12,11 +12,11 @@ service.
 ## Sign in
 
 The 0.10.6 preview restores terminal sign-in for existing accounts. On
-0.10.5, sign in from Settings > Account in Codewhale Desktop instead.
+0.10.5, sign in from Settings > Account in Selfactor TUI Desktop instead.
 
 Desktop and the terminal share a session on the same computer when the
 profile and service match. The terminal uses `--profile` first, then
-`CODEWHALE_PROFILE`, then the legacy `DEEPSEEK_PROFILE`, then `default`.
+`STUI_PROFILE`, then the legacy `DEEPSEEK_PROFILE`, then `default`.
 Signing out on either surface signs out that profile on both.
 
 In the terminal UI:
@@ -28,23 +28,23 @@ In the terminal UI:
 From the shell:
 
 ```sh
-codewhale login
+stui login
 ```
 
-Both open a browser page where you approve the sign-in. `codewhale login
+Both open a browser page where you approve the sign-in. `stui login
 --no-open` prints the address instead of opening a browser, for a remote
 shell. The command waits up to 10 minutes; change that with
 `--timeout-seconds`. In the terminal UI you can cancel the wait.
 
 Signing in keeps your selected model. Use `/connect` to add a model.
-If you run `codewhale login` in an interactive terminal, you may also see
+If you run `stui login` in an interactive terminal, you may also see
 [cloud key choices](#keys-for-cloud-computers). Press Enter to skip this step.
 Signing in alone never uploads a model key.
 
 Check who you are signed in as:
 
 ```sh
-codewhale account status
+stui account status
 ```
 
 ## Sign out
@@ -54,14 +54,14 @@ codewhale account status
 ```
 
 ```sh
-codewhale logout
+stui logout
 ```
 
 Sign-out removes the account session for the current `--profile` and revokes
 it with the service when the service is reachable. Your local model
 connections, settings and conversations stay.
 
-`codewhale logout --all` is different: it removes every saved provider key,
+`stui logout --all` is different: it removes every saved provider key,
 provider sign-in and account session on this machine. It asks first; `--yes`
 skips the question and is required when the command is not run from a
 terminal.
@@ -70,31 +70,31 @@ terminal.
 
 | Item | Where it is |
 | --- | --- |
-| Account session | The private Codewhale secrets file (mode `0600`), scoped to the profile and the account service address. It is not written to `config.toml` and does not use the operating-system keychain. |
+| Account session | The private Selfactor TUI secrets file (mode `0600`), scoped to the profile and the account service address. It is not written to `config.toml` and does not use the operating-system keychain. |
 | Provider keys you set locally | Your local configuration and secret store. Sign-in never uploads them. |
 | Conversations, settings, memory | Local, unless you start a conversation on a cloud computer. |
 
-Nothing is copied to the account automatically. `codewhale account push` is
+Nothing is copied to the account automatically. `stui account push` is
 never automatic and currently requires `--dry-run`, which shows what would be
-pushed without writing it. `codewhale account pull --dry-run` shows the
+pushed without writing it. `stui account pull --dry-run` shows the
 account's copy without writing local files; importing it into local settings
 is not available yet.
 
 ## Keys for cloud computers
 
-When your account supports this feature, run `codewhale login` to choose
+When your account supports this feature, run `stui login` to choose
 which saved API keys or plan keys your cloud computers can use. Check the
 destination account, enter the numbers you want separated by commas, then
 type `save` to confirm. Browser sign-ins and environment variables stay
 on your device. Check the confirmation for each key.
 
-To stop sharing a key, run `codewhale login` again. Choose `remove`, select
+To stop sharing a key, run `stui login` again. Choose `remove`, select
 the key and confirm. **A running computer can still have a copy in memory.**
 For each running computer with a connected conversation, use that conversation
 ID and the built-in provider ID shown after removal. For example, both Step billing routes use `stepfun`.
 
 ```sh
-codewhale dispatch --thread CONVERSATION_ID --clear-key stepfun
+stui dispatch --thread CONVERSATION_ID --clear-key stepfun
 ```
 
 This clears the current provider key for **every session on that computer**,
@@ -105,17 +105,17 @@ To invalidate the original key everywhere, revoke it with the provider.
 ## Provider keys saved in the account
 
 The commands below manage a separate set of keys. They do not list or
-remove the cloud computer connections saved during `codewhale login`.
+remove the cloud computer connections saved during `stui login`.
 
 An account that supports saved provider keys can hold a key so that cloud
-conversations can use it. These are keys Codewhale presents to a model
+conversations can use it. These are keys Selfactor TUI presents to a model
 provider.
 
 ```sh
-codewhale account keys list
-codewhale account keys set deepseek --api-key-stdin
-codewhale account keys set deepseek --from-local
-codewhale account keys remove deepseek
+stui account keys list
+stui account keys set deepseek --api-key-stdin
+stui account keys set deepseek --from-local
+stui account keys remove deepseek
 ```
 
 - `list` shows which providers are configured. It never prints a key.
@@ -128,12 +128,12 @@ codewhale account keys remove deepseek
 ## Machine tokens for CI
 
 A machine token lets a script or CI job act as your account without a browser
-sign-in. These are keys a caller presents to Codewhale.
+sign-in. These are keys a caller presents to Selfactor TUI.
 
 ```sh
-codewhale account api-keys create --name "ci"
-codewhale account api-keys list
-codewhale account api-keys revoke TOKEN_ID
+stui account api-keys create --name "ci"
+stui account api-keys list
+stui account api-keys revoke TOKEN_ID
 ```
 
 `create` prints the secret once; store it in your CI secret manager. Limit it
@@ -141,8 +141,8 @@ with `--expires-in-days` and one or more `--scope` values (`account:read`,
 `agent:run`, `models:infer`; all three when omitted). `list` shows names and
 ids, never the secret.
 
-Set the token as `CODEWHALE_API_KEY` in the job. While it is set it is used
-instead of the browser session, and `codewhale account whoami` reports the
+Set the token as `STUI_API_KEY` in the job. While it is set it is used
+instead of the browser session, and `stui account whoami` reports the
 account it authenticates as. Commands that manage computers, projects, GitHub
 access and agents need an interactive sign-in and refuse a machine token.
 
@@ -153,10 +153,10 @@ The GitHub review workflow uses a machine token; see
 
 | Command | Use |
 | --- | --- |
-| `codewhale account computers` | List, create, pause and manage cloud computers. |
-| `codewhale dispatch`, `codewhale account session` | Start or continue a conversation on a cloud computer. See [Cloud computer dispatch](CLOUD_DISPATCH.md). |
-| `codewhale account agents` | Manage named agents and their saved model. |
-| `codewhale account projects`, `codewhale account github` | List projects and the GitHub repositories the account may use. |
+| `stui account computers` | List, create, pause and manage cloud computers. |
+| `stui dispatch`, `stui account session` | Start or continue a conversation on a cloud computer. See [Cloud computer dispatch](CLOUD_DISPATCH.md). |
+| `stui account agents` | Manage named agents and their saved model. |
+| `stui account projects`, `stui account github` | List projects and the GitHub repositories the account may use. |
 
-`codewhale cloud ...` is an older spelling of `codewhale account ...` and
+`stui cloud ...` is an older spelling of `stui account ...` and
 still works. Run any command with `--help` for its options.

@@ -5,9 +5,9 @@ import type { ChangelogDict } from "../types";
  * Version numbers, tags, dates, and release-note text are content, not copy.
  */
 export const changelog: ChangelogDict = {
-  metaTitle: "更新日志 · Codewhale",
+  metaTitle: "更新日志 · Selfactor TUI",
   metaDescription:
-    "Codewhale 与 Computer Use 插件的发布说明、已发布版本和后续改动。",
+    "Selfactor TUI 与 Computer Use 插件的发布说明、已发布版本和后续改动。",
   kicker: "发布记录",
   title: "改了什么，在哪个版本。",
   lead:
@@ -27,8 +27,8 @@ export const changelog: ChangelogDict = {
   releaseNotesLink: "{version} 完整说明 ↗",
   emptyTitle: "没有解析出发布说明",
   emptyBody: "构建时没有找到可解析的 CHANGELOG.md。GitHub 的发布列表仍然是权威记录。",
-  versionMetaTitle: "Codewhale {version} 发布说明",
-  versionMetaDescription: "Codewhale {version} 的全部改动，按章节列出，取自仓库中的 CHANGELOG.md。",
+  versionMetaTitle: "Selfactor TUI {version} 发布说明",
+  versionMetaDescription: "Selfactor TUI {version} 的全部改动，按章节列出，取自仓库中的 CHANGELOG.md。",
   versionKicker: "发布说明",
   versionLead: "发布于 {date}。以下是该版本的全部条目，取自仓库中的 CHANGELOG.md，条目原文为英文。",
   versionLeadUndated: "以下是该版本的全部条目，取自仓库中的 CHANGELOG.md，条目原文为英文。",

@@ -228,8 +228,8 @@ describe("same-origin forwarder", () => {
 
   it("is inert without the exact canonical ingest configured", async () => {
     expect(ingestUrl({})).toBeNull();
-    expect(ingestUrl({ CODEWHALE_TELEMETRY_INGEST_URL: "https://example.com/v1/telemetry" })).toBeNull();
-    expect(ingestUrl({ CODEWHALE_TELEMETRY_INGEST_URL: CANONICAL_INGEST_URL })).toBe(CANONICAL_INGEST_URL);
+    expect(ingestUrl({ STUI_TELEMETRY_INGEST_URL: "https://example.com/v1/telemetry" })).toBeNull();
+    expect(ingestUrl({ STUI_TELEMETRY_INGEST_URL: CANONICAL_INGEST_URL })).toBe(CANONICAL_INGEST_URL);
     let forwarded = 0;
     const response = await handleProductTelemetry(post(envelope), {
       ingestUrl: null,

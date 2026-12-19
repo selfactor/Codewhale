@@ -657,7 +657,7 @@ begin
     values ('global', 'registry', 'public');
 
   reg_payload := jsonb_build_object(
-    'schema', 'codewhale.registry.v1',
+    'schema', 'stui.registry.v1',
     'revision', 1,
     'content_hash', 'sha256:' || repeat('a', 64),
     'generated_at', public.tst_ts(pub),
@@ -683,7 +683,7 @@ begin
     rejected := true;
   end;
   if not rejected then
-    raise exception 'stable channel accepted a codewhale.registry.v1 payload';
+    raise exception 'stable channel accepted a stui.registry.v1 payload';
   end if;
 
   rejected := false;
@@ -716,7 +716,7 @@ begin
   if rows_seen <> 1 or served_version <> 2 then
     raise exception 'expected registry head v2 for anon, saw % row(s) at %', rows_seen, served_version;
   end if;
-  raise notice 'ok 8: registry channel accepts >512 KiB codewhale.registry.v1 releases and isolates channel schemas';
+  raise notice 'ok 8: registry channel accepts >512 KiB stui.registry.v1 releases and isolates channel schemas';
 end
 $registry_channel$;
 

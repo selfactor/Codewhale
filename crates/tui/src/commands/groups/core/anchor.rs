@@ -5,11 +5,11 @@
 //! preserve invariants like "This API's status field is unreliable" or
 //! ".ssh/ must never be touched".
 
-use codewhale_command_contract::facets::CommandWorkspaceContext;
-use codewhale_command_contract::handler::{CommandCapabilities, CommandContexts, CommandHandler};
-use codewhale_command_contract::metadata::{CommandInfo, RegisterCommand};
-use codewhale_command_contract::navigation::AnchorWriteError;
-use codewhale_command_contract::outcome::CoreNavigationCommandResult as CommandResult;
+use stui_command_contract::facets::CommandWorkspaceContext;
+use stui_command_contract::handler::{CommandCapabilities, CommandContexts, CommandHandler};
+use stui_command_contract::metadata::{CommandInfo, RegisterCommand};
+use stui_command_contract::navigation::AnchorWriteError;
+use stui_command_contract::outcome::CoreNavigationCommandResult as CommandResult;
 
 const USAGE: &str = "/anchor <text> | /anchor list | /anchor remove <n>";
 

@@ -125,7 +125,7 @@ describe("no browser call to GitHub", () => {
     for (const path of clientSources) {
       const source = readFileSync(path, "utf8");
       expect(source, path).not.toContain("api.github.com");
-      expect(source, path).not.toMatch(/\/repos\/codewhale-hq/);
+      expect(source, path).not.toMatch(/\/repos\/selfactor/);
     }
   });
 

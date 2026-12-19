@@ -2,17 +2,17 @@ import type { ComputerUseDict } from "../types";
 
 /**
  * Ukrainian dictionary for `app/[locale]/computer-use/page.tsx` and the
- * Computer Use section of the install page. Product names (Codewhale,
+ * Computer Use section of the install page. Product names (Selfactor TUI,
  * Computer Use), the menu items Pause, Stop and Check for updates stay as
  * the app shows them; the macOS setting and folder names use the Ukrainian
  * system UI names (Доступність, Запис екрана, Програми).
  */
 export const computerUse: ComputerUseDict = {
-  metaTitle: "Computer Use · Попередня версія · Codewhale",
+  metaTitle: "Computer Use · Попередня версія · Selfactor TUI",
   metaDescription: "Нехай агент працює в застосунках macOS і Windows. На Mac ви можете й далі користуватися комп’ютером, поки агент працює. Завантажте помічник Computer Use.",
   title: "Computer Use",
   lead: "Нехай агент працює в застосунках macOS і Windows. На Mac ви можете й далі користуватися комп’ютером, поки агент працює.",
-  publisher: "Від Codewhale",
+  publisher: "Від Selfactor TUI",
   download: "Завантажити для Mac",
   downloadZip: "Архів ZIP (використовується вбудованим оновлювачем)",
   downloadWindows: "Завантажити для Windows (попередній перегляд x64)",
@@ -27,21 +27,21 @@ export const computerUse: ComputerUseDict = {
   receipt: "Дані для перевірки завантаження",
   setup: "Налаштуйте Computer Use",
   steps: [
-    { title: "Установіть застосунок", body: "Відкрийте образ диска й перетягніть Codewhale Computer Use у папку «Програми». Відкрийте його з папки «Програми», а потім виберіть Computer Use у меню з іконкою кита в смузі меню. У Windows розпакуйте ZIP-архів і запустіть Codewhale Computer Use.exe." },
+    { title: "Установіть застосунок", body: "Відкрийте образ диска й перетягніть Selfactor TUI Computer Use у папку «Програми». Відкрийте його з папки «Програми», а потім виберіть Computer Use у меню з іконкою кита в смузі меню. У Windows розпакуйте ZIP-архів і запустіть Selfactor TUI Computer Use.exe." },
     { title: "Перегляньте дозволи", body: "За допомогою кнопок налаштування відкрийте розділи «Доступність» і «Запис екрана» в Системних параметрах. Які дозволи надати — вирішуєте ви. У Windows додаткові дозволи не потрібні." },
     { title: "Підключіть агента", body: "Виконайте наведену нижче команду налаштування MCP для macOS або Windows." },
   ],
   controlsTitle: "Контроль залишається у вас",
   controlsBody: "Після надання дозволів macOS стандартний режим працює без запитів для кожного застосунку. Заблоковані вами застосунки недоступні агенту; Pause призупиняє роботу з комп’ютером, а Stop computer use завершує поточні сеанси. Суворе підтвердження дій можна ввімкнути окремо. Щоб стежити за роботою, попросіть попередній перегляд наживо.",
   updateTitle: "Оновлення — коли вирішите ви",
-  updateBody: "Виберіть у застосунку Check for updates (перевірити оновлення). Перед встановленням оновлення він перевіряє завантажений файл, підпис Codewhale і нотаризацію Apple, а попередню версію застосунку зберігає для відновлення. У Windows завантажте останній ZIP-архів і перевірте його контрольну суму SHA-256.",
+  updateBody: "Виберіть у застосунку Check for updates (перевірити оновлення). Перед встановленням оновлення він перевіряє завантажений файл, підпис Selfactor TUI і нотаризацію Apple, а попередню версію застосунку зберігає для відновлення. У Windows завантажте останній ZIP-архів і перевірте його контрольну суму SHA-256.",
   help: "Налаштування й усунення несправностей",
   notes: "Примітки до випуску",
   demo: "Подивитися фонову перевірку",
   source: "Переглянути на GitHub",
   platforms: "Застосунок для macOS нотаризовано. Попередня версія для Windows 11 x64 не підписана. Linux підтримується експериментально, з вихідного коду або через Docker. У Windows і Linux деякі дії використовують вашу справжню мишу й клавіатуру.",
-  connectTitle: "Підключіть Codewhale",
-  connectVersion: "Codewhale 0.10.2 містить старішу версію плагіна Computer Use. Встановлення запису з каталогу її не оновлює. Підключіть встановлений Mac-помічник безпосередньо через MCP.",
+  connectTitle: "Підключіть Selfactor TUI",
+  connectVersion: "Selfactor TUI 0.10.2 містить старішу версію плагіна Computer Use. Встановлення запису з каталогу її не оновлює. Підключіть встановлений Mac-помічник безпосередньо через MCP.",
   connectLimit: "Пряме підключення MCP додає інструменти без навичок плагіна. Не використовуйте його разом зі старим вбудованим плагіном. Якщо той увімкнений, спочатку виконайте /plugin disable computer-use.",
   connectRuntime: "Node входить до складу застосунку, окремо встановлювати його не потрібно. Якщо застосунок встановлено деінде, задайте APP фактичний шлях до пакета застосунку.",
   connectReload: "У запущеному термінальному сеансі виконайте /mcp reload та попросіть:",

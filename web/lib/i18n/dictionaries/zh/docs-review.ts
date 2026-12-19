@@ -2,7 +2,7 @@ import type { DocsReviewDict } from "../types";
 
 /** 「查看改动」页的简体中文词典；与 `en/docs-review.ts` 逐段对应。 */
 export const docsReview: DocsReviewDict = {
-  metaTitle: "查看改动 · Codewhale 文档",
+  metaTitle: "查看改动 · Selfactor TUI 文档",
   metaDescription:
     "查看已记录的改动、恢复可用的工作区快照，并在推送前进行代码审查。",
   bodyClassName: "text-ink-soft leading-[1.9] tracking-wide",
@@ -15,16 +15,16 @@ export const docsReview: DocsReviewDict = {
       "title": "查看会话做了什么",
       "blocks": [
         {
-          "p": "用 [/preview-request](https://github.com/codewhale-hq/Codewhale/blob/main/docs/PREVIEW_REQUEST.md) 检查下一次主要模型请求，无需发送。"
+          "p": "用 [/preview-request](https://github.com/selfactor/stui/blob/main/docs/PREVIEW_REQUEST.md) 检查下一次主要模型请求，无需发送。"
         },
         {
           "p": "会话回执列出修改的文件、运行的命令以及每一步由谁批准，并在末尾列出它没有记录的内容。回执不显示费用或 token 行：页脚和 `/cost` 会显示费用数字，或显示“未知”。下方的审查回执记录单独的代码审查。"
         },
         {
           "code": "/receipts\n/receipts json",
-          "lang": "Codewhale"
+          "lang": "Selfactor TUI"
         },
-        { code: "codewhale receipts --last --format md", lang: "Terminal" },
+        { code: "stui receipts --last --format md", lang: "Terminal" },
         {
           code: "GET /v1/threads/{id}/receipt\nGET /v1/threads/{id}/turns/{turn_id}/receipt",
           lang: "HTTP"
@@ -42,7 +42,7 @@ export const docsReview: DocsReviewDict = {
       title: "查看改动",
       blocks: [
         { p: "文件工具的修改会以 diff 形式出现在对话记录里。想一起检查可用的会话改动，可以运行：" },
-        { code: "/diff", lang: "Codewhale" },
+        { code: "/diff", lang: "Selfactor TUI" },
         {
           p: "`/diff` 在可用时会使用会话的第一个还原点，因此也可用于没有 git 仓库的文件夹。快照未捕获的路径不在比较范围内；你自己的 `git diff` 与 `git status` 仍使用原仓库。",
         },
@@ -59,10 +59,10 @@ export const docsReview: DocsReviewDict = {
           code: `/restore           # list the 20 most recent snapshots
 /restore list 50   # list more (up to 100)
 /restore 1         # put files back to the newest snapshot`,
-          lang: "Codewhale",
+          lang: "Selfactor TUI",
         },
         {
-          p: "恢复会改动文件，所以需要工作区已被信任（`/trust on`）或处于 Full Access；查看快照列表则不受限制。也可以直接要求 Codewhale 撤销上一次改动。",
+          p: "恢复会改动文件，所以需要工作区已被信任（`/trust on`）或处于 Full Access；查看快照列表则不受限制。也可以直接要求 Selfactor TUI 撤销上一次改动。",
         },
         {
           p: "`/undo` 撤回上一次请求及其记录的文件改动。还原点不可用或文件后来又被修改时，会拒绝恢复文件。`/restore` 用于选择工作区快照。",
@@ -77,13 +77,13 @@ export const docsReview: DocsReviewDict = {
       title: "做一次代码审查",
       blocks: [
         {
-          p: "在会话中，`/review` 可以对一个文件、一段 diff 或一个拉取请求做结构化审查。在 shell 中，`codewhale review` 会审查一段 git diff 并输出发现的问题：",
+          p: "在会话中，`/review` 可以对一个文件、一段 diff 或一个拉取请求做结构化审查。在 shell 中，`stui review` 会审查一段 git diff 并输出发现的问题：",
         },
         {
-          code: `codewhale review                      # unstaged changes in the working tree
-codewhale review --staged             # what you are about to commit
-codewhale review --base origin/main   # everything on this branch
-codewhale review --pr 123             # a GitHub pull request (needs gh)`,
+          code: `stui review                      # unstaged changes in the working tree
+stui review --staged             # what you are about to commit
+stui review --base origin/main   # everything on this branch
+stui review --pr 123             # a GitHub pull request (needs gh)`,
           lang: "终端",
         },
         {
@@ -102,8 +102,8 @@ codewhale review --pr 123             # a GitHub pull request (needs gh)`,
           p: "审查回执记录已审查 diff 的指纹及报告的发现，供你检查之后是否又有变化。它不能证明审查找出了所有缺陷，也不能证明改动安全。",
         },
         {
-          code: `codewhale review --base origin/main --write-receipt
-codewhale review --base origin/main --check-receipt`,
+          code: `stui review --base origin/main --write-receipt
+stui review --base origin/main --check-receipt`,
           lang: "终端",
         },
         {
@@ -123,12 +123,12 @@ codewhale review --base origin/main --check-receipt`,
         {
           code: `/export clipboard                  # a redacted copy of this session
 /export file notes/session.md      # the same, written to a file`,
-          lang: "Codewhale",
+          lang: "Selfactor TUI",
         },
-        { code: "codewhale sessions export <id>", lang: "终端",
+        { code: "stui sessions export <id>", lang: "终端",
         },
         {
-          p: "`codewhale sessions` 会列出已保存的会话及其 id。完整归档包含全部上下文，请像对待源代码一样对待它。",
+          p: "`stui sessions` 会列出已保存的会话及其 id。完整归档包含全部上下文，请像对待源代码一样对待它。",
         },
       ],
     },
@@ -137,7 +137,7 @@ codewhale review --base origin/main --check-receipt`,
     {
       href: "/docs/modes",
       label: "设置模式与审批",
-      note: "决定 Codewhale 修改或运行任何东西之前是否先问你。",
+      note: "决定 Selfactor TUI 修改或运行任何东西之前是否先问你。",
     },
     {
       href: "/docs/fleet",

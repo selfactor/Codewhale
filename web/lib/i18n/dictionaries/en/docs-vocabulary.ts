@@ -6,12 +6,12 @@ import type { DocsVocabularyDict } from "../types";
  * definitions are content and stay in `lib/content/vocabulary.ts`.
  */
 export const docsVocabulary: DocsVocabularyDict = {
-  metaTitle: "Vocabulary · Codewhale Docs",
+  metaTitle: "Vocabulary · Selfactor TUI Docs",
   metaDescription:
     "The exact product nouns: Fleet, Workflow, Lane, Runtime, Advisor, Plan and Work with the permission postures, plus requested→effective reasoning, routing source, and measurement principles.",
   bodyClassName: "text-ink-soft leading-relaxed",
   title: "Vocabulary",
-  lead: "These definitions describe Codewhale's product vocabulary, with the controls of the published release first and source-only controls kept in a labelled section. The execution nouns match the public fact matrix in the repository.",
+  lead: "These definitions describe Selfactor TUI's product vocabulary, with the controls of the published release first and source-only controls kept in a labelled section. The execution nouns match the public fact matrix in the repository.",
   executionHeading: "Execution nouns",
   controlHeading: "Modes and permissions",
   controlLead:

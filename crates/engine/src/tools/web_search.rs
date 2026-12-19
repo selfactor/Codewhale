@@ -9,8 +9,8 @@ use super::spec::{
     ApprovalRequirement, ToolCapability, ToolContext, ToolError, ToolResult, ToolSpec, optional_u64,
 };
 use async_trait::async_trait;
-use codewhale_net::network_policy::{Decision, NetworkPolicyDecider};
-use codewhale_runtime::config::{SearchProvider, tavily_env_key, tavily_key_from};
+use stui_net::network_policy::{Decision, NetworkPolicyDecider};
+use stui_runtime::config::{SearchProvider, tavily_env_key, tavily_key_from};
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -1900,7 +1900,7 @@ fn search_timeout_budgets(
 fn provider_native_timeout_floor(
     client: &crate::client::ProviderNativeSearchClient,
 ) -> Option<Duration> {
-    let k3_formula = codewhale_runtime::config::is_exact_direct_moonshot_k3_route(
+    let k3_formula = stui_runtime::config::is_exact_direct_moonshot_k3_route(
         client.provider(),
         client.base_url(),
         client.model(),
@@ -4065,7 +4065,7 @@ mod tests {
         Recency, SearchQuery, SearchResult,
     };
     use crate::tools::web::scrape::{decode_html_entities, normalize_bing_url};
-    use codewhale_runtime::config::SearchProvider;
+    use stui_runtime::config::SearchProvider;
     use serde_json::json;
     use std::time::{Duration, Instant};
 
@@ -4119,7 +4119,7 @@ mod tests {
 
     #[test]
     fn provider_native_floor_follows_what_the_client_requests() {
-        use codewhale_runtime::config::{Config, ProviderConfig, ProvidersConfig};
+        use stui_runtime::config::{Config, ProviderConfig, ProvidersConfig};
         let config = {
             let __cw_config_init_0_0 = Some("anthropic".to_string());
             let __cw_config_init_0_1 = Some(ProvidersConfig {
@@ -4137,7 +4137,7 @@ mod tests {
             __cw_config_init_0_value
         };
         let client = crate::client::ProviderNativeSearchClient::new(
-            crate::client::CodewhaleClient::new(&config).expect("Anthropic client"),
+            crate::client::StuiClient::new(&config).expect("Anthropic client"),
         )
         .expect("Anthropic native adapter");
         let tokens = client
@@ -4851,7 +4851,7 @@ mod tests {
         let (entries, mode) = WebSearchTool
             .run_firecrawl_search_at(
                 &endpoint,
-                "codewhale",
+                "stui",
                 QueryFilters::default(),
                 5,
                 5_000,
@@ -4862,7 +4862,7 @@ mod tests {
         WebSearchTool
             .run_firecrawl_search_at(
                 &endpoint,
-                "codewhale",
+                "stui",
                 QueryFilters::default(),
                 5,
                 5_000,
@@ -4955,7 +4955,7 @@ mod tests {
     #[tokio::test]
     async fn baidu_provider_without_api_key_surfaces_clear_error_not_silent_fallback() {
         use crate::tools::spec::{ToolContext, ToolSpec};
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
 
         let _env = crate::test_support::lock_test_env();
         let _baidu_key = crate::test_support::EnvVarGuard::remove("BAIDU_SEARCH_API_KEY");
@@ -5013,7 +5013,7 @@ mod tests {
     #[allow(clippy::await_holding_lock)]
     async fn serply_provider_without_api_key_surfaces_clear_error_not_silent_fallback() {
         use crate::tools::spec::{ToolContext, ToolSpec};
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
 
         let _guard = crate::test_support::lock_test_env();
         let prev = std::env::var_os("SERPLY_API_KEY");
@@ -5075,7 +5075,7 @@ mod tests {
     #[allow(clippy::await_holding_lock)]
     async fn searchapi_provider_without_api_key_surfaces_clear_error_not_silent_fallback() {
         use crate::tools::spec::{ToolContext, ToolSpec};
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
 
         let _guard = crate::test_support::lock_test_env();
         let prev = std::env::var_os("SEARCHAPI_API_KEY");
@@ -5106,7 +5106,7 @@ mod tests {
     #[allow(clippy::await_holding_lock)]
     async fn sofya_provider_without_api_key_surfaces_clear_error_not_silent_fallback() {
         use crate::tools::spec::{ToolContext, ToolSpec};
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
 
         let _guard = crate::test_support::lock_test_env();
         let prev = std::env::var_os("SOFYA_API_KEY");
@@ -5137,7 +5137,7 @@ mod tests {
     #[allow(clippy::await_holding_lock)]
     async fn volcengine_provider_without_api_key_lists_supported_env_fallbacks() {
         use crate::tools::spec::{ToolContext, ToolSpec};
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
 
         let _guard = crate::test_support::lock_test_env();
         let prev_volc = std::env::var_os("VOLCENGINE_API_KEY");
@@ -5183,7 +5183,7 @@ mod tests {
     #[allow(clippy::await_holding_lock)]
     async fn metaso_provider_without_api_key_fails_closed_before_fallback() {
         use crate::tools::spec::{ToolContext, ToolSpec};
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
 
         let _guard = crate::test_support::lock_test_env();
         let previous = std::env::var_os("METASO_API_KEY");
@@ -5625,7 +5625,7 @@ mod tests {
 
         let (subpath_url, _) = searxng_search_url(
             Some("https://search.example/searxng?language=en"),
-            "codewhale",
+            "stui",
             QueryFilters::default(),
         )
         .expect("searxng subpath url");
@@ -5642,7 +5642,7 @@ mod tests {
 
         let (search_url, _) = searxng_search_url(
             Some("https://search.example/searxng/search"),
-            "codewhale",
+            "stui",
             QueryFilters::default(),
         )
         .expect("searxng search endpoint");
@@ -5806,7 +5806,7 @@ mod tests {
     #[tokio::test]
     async fn searxng_provider_requires_base_url() {
         use crate::tools::spec::{ToolContext, ToolSpec};
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
 
         let tmp = tempfile::tempdir().expect("tempdir");
         let mut ctx = ToolContext::new(tmp.path().to_path_buf());
@@ -5834,7 +5834,7 @@ mod tests {
     #[allow(clippy::await_holding_lock)]
     async fn missing_provider_key_fails_closed_as_not_configured() {
         use crate::tools::spec::{ToolContext, ToolError, ToolSpec};
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
 
         let _guard = crate::test_support::lock_test_env();
         let prev_tavily = std::env::var_os("TAVILY_API_KEY");
@@ -5889,41 +5889,41 @@ mod tests {
 
         unsafe { std::env::set_var("TAVILY_API_KEY", "tvly-a") };
         assert_eq!(
-            codewhale_runtime::config::tavily_key_from(Some("tvly-b")).as_deref(),
+            stui_runtime::config::tavily_key_from(Some("tvly-b")).as_deref(),
             Some("tvly-a"),
             "the dedicated env wins over the shared generic slot"
         );
         assert_eq!(
-            codewhale_runtime::config::tavily_env_key().as_deref(),
+            stui_runtime::config::tavily_env_key().as_deref(),
             Some("tvly-a")
         );
 
         // A dedicated env key is never prefix-checked.
         unsafe { std::env::set_var("TAVILY_API_KEY", "not-a-tvly-prefix") };
         assert_eq!(
-            codewhale_runtime::config::tavily_key_from(None).as_deref(),
+            stui_runtime::config::tavily_key_from(None).as_deref(),
             Some("not-a-tvly-prefix")
         );
 
         unsafe { std::env::set_var("TAVILY_API_KEY", "   ") };
-        assert_eq!(codewhale_runtime::config::tavily_env_key(), None);
+        assert_eq!(stui_runtime::config::tavily_env_key(), None);
 
         unsafe { std::env::remove_var("TAVILY_API_KEY") };
         assert_eq!(
-            codewhale_runtime::config::tavily_key_from(Some("tvly-b")).as_deref(),
+            stui_runtime::config::tavily_key_from(Some("tvly-b")).as_deref(),
             Some("tvly-b")
         );
         assert_eq!(
-            codewhale_runtime::config::tavily_key_from(Some("doctor-offline-search-sentinel")),
+            stui_runtime::config::tavily_key_from(Some("doctor-offline-search-sentinel")),
             None,
             "a non-`tvly-` generic key must never autodetect Tavily"
         );
         assert_eq!(
-            codewhale_runtime::config::tavily_key_from(Some("   ")),
+            stui_runtime::config::tavily_key_from(Some("   ")),
             None
         );
-        assert!(codewhale_runtime::config::looks_like_tavily_key(" tvly-x "));
-        assert!(!codewhale_runtime::config::looks_like_tavily_key(
+        assert!(stui_runtime::config::looks_like_tavily_key(" tvly-x "));
+        assert!(!stui_runtime::config::looks_like_tavily_key(
             "fc-live-test"
         ));
 
@@ -5936,7 +5936,7 @@ mod tests {
     #[tokio::test]
     async fn searxng_search_returns_json_results() {
         use crate::tools::spec::{ToolContext, ToolSpec};
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
         use wiremock::matchers::{method, path, query_param};
         use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -5989,7 +5989,7 @@ mod tests {
     #[tokio::test]
     async fn searxng_honors_recency_and_locale_and_post_filters_domains() {
         use crate::tools::spec::{ToolContext, ToolSpec};
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
         use wiremock::matchers::{method, path, query_param};
         use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -6218,7 +6218,7 @@ mod tests {
 
         let output = crate::tools::spec::ToolResult::json(&response).expect("json");
         let context = crate::core::engine::compact_tool_result_for_route(
-            codewhale_config::ProviderKind::Deepseek,
+            stui_config::ProviderKind::Deepseek,
             "deepseek-v3.2-128k",
             None,
             "web_search",
@@ -6371,7 +6371,7 @@ mod tests {
     #[tokio::test]
     async fn searxng_empty_results_report_backend() {
         use crate::tools::spec::ToolContext;
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
         use wiremock::matchers::{method, path, query_param};
         use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -6406,7 +6406,7 @@ mod tests {
     #[tokio::test]
     async fn searxng_http_errors_are_actionable() {
         use crate::tools::spec::ToolContext;
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
         use wiremock::matchers::{method, path, query_param};
         use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -6440,7 +6440,7 @@ mod tests {
     #[tokio::test]
     async fn searxng_rate_limit_error_mentions_configured_instance() {
         use crate::tools::spec::ToolContext;
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
         use wiremock::matchers::{method, path, query_param};
         use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -6474,7 +6474,7 @@ mod tests {
     #[tokio::test]
     async fn searxng_invalid_json_is_actionable() {
         use crate::tools::spec::ToolContext;
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
         use wiremock::matchers::{method, path, query_param};
         use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -6508,7 +6508,7 @@ mod tests {
     #[tokio::test]
     async fn custom_duckduckgo_results_report_custom_host_source() {
         use crate::tools::spec::{ToolContext, ToolSpec};
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
         use wiremock::matchers::{method, path, query_param};
         use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -6553,7 +6553,7 @@ mod tests {
     async fn repeated_search_uses_session_cache_and_marks_receipt() {
         use crate::tools::spec::{ToolContext, ToolSpec};
         use crate::tools::web::cache;
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
         use wiremock::matchers::{method, path, query_param};
         use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -6599,7 +6599,7 @@ mod tests {
         assert_eq!(second["receipt"]["latency_ms"], 0);
         assert_eq!(second["results"], first["results"]);
 
-        use codewhale_net::network_policy::{Decision, NetworkPolicy, NetworkPolicyDecider};
+        use stui_net::network_policy::{Decision, NetworkPolicy, NetworkPolicyDecider};
         let denied_host = reqwest::Url::parse(&server.uri())
             .expect("mock server URL")
             .host_str()
@@ -6634,7 +6634,7 @@ mod tests {
     #[tokio::test]
     async fn explicit_bing_does_not_fall_back_to_duckduckgo() {
         use crate::tools::spec::ToolContext;
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
         use wiremock::matchers::{method, path, query_param};
         use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -6675,7 +6675,7 @@ mod tests {
     #[tokio::test]
     async fn custom_duckduckgo_challenge_returns_actionable_error() {
         use crate::tools::spec::{ToolContext, ToolSpec};
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
         use wiremock::matchers::{method, path, query_param};
         use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -6710,7 +6710,7 @@ mod tests {
     #[tokio::test]
     async fn duckduckgo_challenge_to_bing_success_populates_fallback_receipt() {
         use crate::tools::spec::ToolContext;
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
         use std::time::Instant;
         use wiremock::matchers::{method, path, query_param};
         use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -6785,7 +6785,7 @@ mod tests {
     #[tokio::test]
     async fn duckduckgo_unreachable_or_non_2xx_falls_back_to_bing() {
         use crate::tools::spec::ToolContext;
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
         use wiremock::matchers::{method, path, query_param};
         use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -6888,7 +6888,7 @@ mod tests {
     #[tokio::test]
     async fn hanging_duckduckgo_leaves_bing_time_inside_the_total_budget() {
         use crate::tools::spec::ToolContext;
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
         use wiremock::matchers::{method, path};
         use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -6953,7 +6953,7 @@ mod tests {
     #[tokio::test]
     async fn custom_base_url_keeps_full_budget_and_never_reaches_bing() {
         use crate::tools::spec::ToolContext;
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
         use wiremock::matchers::{method, path};
         use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -7019,7 +7019,7 @@ mod tests {
     #[tokio::test]
     async fn search_base_url_with_non_duckduckgo_provider_is_explicit_error() {
         use crate::tools::spec::{ToolContext, ToolSpec};
-        use codewhale_runtime::config::SearchProvider;
+        use stui_runtime::config::SearchProvider;
 
         let tmp = tempfile::tempdir().expect("tempdir");
         let mut ctx = ToolContext::new(tmp.path().to_path_buf());

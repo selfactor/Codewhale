@@ -8,7 +8,7 @@ vi.mock("@/lib/content-watch", () => ({ runLinkCheck: vi.fn(), runSemanticDrift:
 import { GET } from "@/app/api/cron/route";
 
 function request(secret = "wrong", ip = "127.0.0.1") {
-  return new Request("https://codewhale.net/api/cron?task=nope", {
+  return new Request("https://stui.net/api/cron?task=nope", {
     headers: { "x-cron-secret": secret, "CF-Connecting-IP": ip },
   });
 }
@@ -31,7 +31,7 @@ describe("manual cron trigger attempt boundary", () => {
       expect(response.headers.get("Cache-Control")).toBe("no-store");
     }
     expect(mocks.safeEqual).toHaveBeenCalledTimes(5);
-    expect(mocks.limit.mock.calls.map(([options]) => options.key)).toEqual(Array(7).fill("codewhale-web:cron-secret"));
+    expect(mocks.limit.mock.calls.map(([options]) => options.key)).toEqual(Array(7).fill("stui-web:cron-secret"));
   });
   it("does not compare the secret after refusal", async () => {
     mocks.limit.mockResolvedValue({ success: false });

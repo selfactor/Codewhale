@@ -6,9 +6,9 @@ import type { ChangelogDict } from "../types";
  * `lib/facts.generated.ts` and `lib/changelog.generated.ts`, never copy.
  */
 export const changelog: ChangelogDict = {
-  metaTitle: "Changelog · Codewhale",
+  metaTitle: "Changelog · Selfactor TUI",
   metaDescription:
-    "Release notes for Codewhale and its Computer Use plugin, with published versions and upcoming changes.",
+    "Release notes for Selfactor TUI and its Computer Use plugin, with published versions and upcoming changes.",
   kicker: "Release record",
   title: "What changed, and in which version.",
   lead:
@@ -30,9 +30,9 @@ export const changelog: ChangelogDict = {
   emptyTitle: "No release notes were derived",
   emptyBody:
     "The build did not find a parsable CHANGELOG.md. The GitHub release list is still the record.",
-  versionMetaTitle: "Codewhale {version} release notes",
+  versionMetaTitle: "Selfactor TUI {version} release notes",
   versionMetaDescription:
-    "Every change in Codewhale {version}, section by section, drawn from CHANGELOG.md in the repository.",
+    "Every change in Selfactor TUI {version}, section by section, drawn from CHANGELOG.md in the repository.",
   versionKicker: "Release notes",
   versionLead: "Released {date}. Every entry for this version, drawn from the repository's CHANGELOG.md.",
   versionLeadUndated: "Every entry for this version, drawn from the repository's CHANGELOG.md.",

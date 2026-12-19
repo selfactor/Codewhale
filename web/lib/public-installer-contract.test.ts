@@ -56,7 +56,7 @@ function installFixture(
     onPath,
     args = [],
   } = options;
-  const root = mkdtempSync(path.join(tmpdir(), "codewhale-web-installer-"));
+  const root = mkdtempSync(path.join(tmpdir(), "stui-web-installer-"));
   fixtureRoots.push(root);
   const releaseDir = path.join(root, "release");
   const home = path.join(root, "home");
@@ -68,14 +68,14 @@ function installFixture(
   mkdirSync(installDir, { recursive: true, mode: 0o700 });
   mkdirSync(fakeBin, { recursive: true });
 
-  const runtime = executable("codewhale 0.9.5 (fixture)");
+  const runtime = executable("stui 0.9.5 (fixture)");
   const target = `${os === "Darwin" ? "macos" : "linux"}-${arch === "aarch64" ? "arm64" : "x64"}`;
-  const assets = [`codewhale-${target}`, `codew-${target}`];
+  const assets = [`stui-${target}`, `codew-${target}`];
   for (const asset of assets) {
     writeFileSync(path.join(releaseDir, asset), runtime);
   }
   writeFileSync(
-    path.join(releaseDir, "codewhale-artifacts-sha256.txt"),
+    path.join(releaseDir, "stui-artifacts-sha256.txt"),
     assets.map((asset) => `${sha256(runtime)}  ${asset}`).join("\n") + "\n",
   );
 
@@ -128,7 +128,7 @@ function installFixture(
   if (onPath === "shadowed") {
     const shadow = path.join(root, "shadow");
     mkdirSync(shadow, { recursive: true });
-    for (const name of ["codewhale", "codew"]) {
+    for (const name of ["stui", "codew"]) {
       writeFileSync(path.join(shadow, name), executable(`${name} other`));
       chmodSync(path.join(shadow, name), 0o755);
     }
@@ -136,17 +136,17 @@ function installFixture(
   }
   if (onPath) pathPrefix.push(realpathSync(installDir));
 
-  const legacyPath = path.join(installDir, "codewhale-tui");
+  const legacyPath = path.join(installDir, "stui-tui");
   if (withLegacyTui) {
-    writeFileSync(legacyPath, executable("codewhale-tui 0.9.4 (legacy fixture)"));
+    writeFileSync(legacyPath, executable("stui-tui 0.9.4 (legacy fixture)"));
     chmodSync(legacyPath, 0o755);
   }
 
   const env = {
       ...process.env,
-      CODEWHALE_INSTALL_DIR: installDir,
-      CODEWHALE_RELEASE_BASE_URL: "https://fixtures.invalid/download",
-      ...(version ? { CODEWHALE_VERSION: version } : {}),
+      STUI_INSTALL_DIR: installDir,
+      STUI_RELEASE_BASE_URL: "https://fixtures.invalid/download",
+      ...(version ? { STUI_VERSION: version } : {}),
       FAKE_RELEASE_DIR: releaseDir,
       HOME: home,
       SHELL: shell,
@@ -168,21 +168,21 @@ describe.skipIf(process.platform === "win32")("public installer compatibility co
   it("installs beside a leftover legacy TUI command and leaves it untouched", () => {
     const { installDir, legacyPath, runtime } = installFixture(true);
 
-    expect(readFileSync(path.join(installDir, "codewhale"))).toEqual(runtime);
+    expect(readFileSync(path.join(installDir, "stui"))).toEqual(runtime);
     expect(readFileSync(path.join(installDir, "codew"))).toEqual(runtime);
-    expect(readFileSync(legacyPath)).toEqual(executable("codewhale-tui 0.9.4 (legacy fixture)"));
+    expect(readFileSync(legacyPath)).toEqual(executable("stui-tui 0.9.4 (legacy fixture)"));
   });
 
   it("does not create the retired TUI command for a clean v0.9.5 install", () => {
     const { installDir, legacyPath, result, runtime } = installFixture(false);
 
-    expect(readFileSync(path.join(installDir, "codewhale"))).toEqual(runtime);
+    expect(readFileSync(path.join(installDir, "stui"))).toEqual(runtime);
     expect(readFileSync(path.join(installDir, "codew"))).toEqual(runtime);
     expect(existsSync(legacyPath)).toBe(false);
     expect(result.stdout).not.toContain("Refreshed legacy compatibility command:");
   });
 
-  const block = (dir: string) => `# >>> codewhale PATH >>>\nexport PATH="${dir}:$PATH"\n# <<< codewhale PATH <<<\n`;
+  const block = (dir: string) => `# >>> stui PATH >>>\nexport PATH="${dir}:$PATH"\n# <<< stui PATH <<<\n`;
 
   it.each([
     ["/bin/zsh", "Linux", ".zshrc"],
@@ -217,7 +217,7 @@ describe.skipIf(process.platform === "win32")("public installer compatibility co
 
     expect(readdirSync(path.join(installDir, "..", "home"))).toEqual([]);
     expect(result.stdout).toContain("Not editing your shell profile");
-    expect(result.stdout).toContain(`'# <<< codewhale PATH <<<' >> ~/.zshrc`);
+    expect(result.stdout).toContain(`'# <<< stui PATH <<<' >> ~/.zshrc`);
   });
 
   it("never duplicates the block when the installer runs again", () => {
@@ -231,18 +231,18 @@ describe.skipIf(process.platform === "win32")("public installer compatibility co
 
     expect(again.status, again.stderr).toBe(0);
     expect(readFileSync(path.join(home, ".zshrc"), "utf8")).toBe(before);
-    expect(again.stdout).toContain("already has the codewhale PATH block");
+    expect(again.stdout).toContain("already has the stui PATH block");
   });
 
-  it.skipIf(!existsSync("/bin/dash"))("a new dash shell finds codewhale through the added block and the undo command removes it", () => {
+  it.skipIf(!existsSync("/bin/dash"))("a new dash shell finds stui through the added block and the undo command removes it", () => {
     const { installDir, result } = installFixture(false, { shell: "/bin/dash", os: "Linux" });
     const home = path.join(installDir, "..", "home");
-    const found = spawnSync("/bin/dash", ["-c", ". \"$HOME/.profile\"; command -v codewhale"], {
+    const found = spawnSync("/bin/dash", ["-c", ". \"$HOME/.profile\"; command -v stui"], {
       encoding: "utf8",
       env: { ...process.env, HOME: home, PATH: "/usr/bin:/bin" },
     });
     expect(found.status, found.stderr).toBe(0);
-    expect(found.stdout.trim()).toBe(path.join(realpathSync(installDir), "codewhale"));
+    expect(found.stdout.trim()).toBe(path.join(realpathSync(installDir), "stui"));
 
     const undo = result.stdout.split("\n").map((line) => line.trim()).find((line) => line.startsWith("cw_tmp="));
     expect(undo).toBeDefined();
@@ -260,7 +260,7 @@ describe.skipIf(process.platform === "win32")("public installer compatibility co
     const { result } = installFixture(false, { shell, os, installUnderHome: true });
     const lines = result.stdout.split("\n").map((line) => line.trim()).filter(Boolean);
 
-    expect(lines.at(-1)).toBe("codewhale --version");
+    expect(lines.at(-1)).toBe("stui --version");
     if (shell.endsWith("fish")) {
       expect(lines.at(-5)).toContain("fish_add_path");
     } else {
@@ -272,14 +272,14 @@ describe.skipIf(process.platform === "win32")("public installer compatibility co
     const { installDir, result } = installFixture(false, { shell: "/bin/tcsh" });
     const lines = result.stdout.split("\n").map((line) => line.trim()).filter(Boolean);
 
-    expect(lines.at(-1)).toBe(`"${realpathSync(installDir)}/codewhale" --version`);
+    expect(lines.at(-1)).toBe(`"${realpathSync(installDir)}/stui" --version`);
   });
 
   it("ends with the next step when PATH already selects this install", () => {
     const { result } = installFixture(false, { onPath: "first" });
     const lines = result.stdout.split("\n").map((line) => line.trim()).filter(Boolean);
 
-    expect(lines.at(-1)).toBe("Next: codewhale --version");
+    expect(lines.at(-1)).toBe("Next: stui --version");
   });
 
   it("writes the default directory as $HOME/.local/bin in the added block", () => {
@@ -330,7 +330,7 @@ describe.skipIf(process.platform === "win32")("public installer compatibility co
   it("prints the PATH hint when an earlier PATH entry shadows this install", () => {
     const { installDir, result } = installFixture(false, { onPath: "shadowed" });
 
-    expect(result.stdout).toMatch(/PATH selects .*shadow\/codewhale; this install is/);
+    expect(result.stdout).toMatch(/PATH selects .*shadow\/stui; this install is/);
     expect(result.stdout).toContain("is on PATH but not first");
     expect(readdirSync(path.join(installDir, "..", "home"))).toEqual([]);
   });
@@ -345,7 +345,7 @@ describe.skipIf(process.platform === "win32")("public installer compatibility co
         glibc: "2.17",
       });
 
-      expect(existsSync(path.join(installDir, "codewhale"))).toBe(true);
+      expect(existsSync(path.join(installDir, "stui"))).toBe(true);
       expect(existsSync(path.join(installDir, "codew"))).toBe(true);
     },
   );
@@ -360,7 +360,7 @@ describe.skipIf(process.platform === "win32")("public installer compatibility co
     });
 
     expect(result.stderr).toContain(
-      "Codewhale v0.9.5 linux-arm64 assets require glibc 2.39 or newer",
+      "Selfactor TUI v0.9.5 linux-arm64 assets require glibc 2.39 or newer",
     );
     expect(result.stderr).toContain(
       "Current v0.9.6+ assets are static musl builds",

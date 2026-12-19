@@ -2,13 +2,13 @@
 //!
 //! # What this is
 //!
-//! Every sandbox posture Codewhale ships — including `read-only` — grants the
+//! Every sandbox posture Selfactor TUI ships — including `read-only` — grants the
 //! sandboxed process read access to the entire filesystem
 //! (`policy.rs`). #5568 added the *plumbing* for an
 //! opt-in deny-list (Seatbelt last-match-wins `deny file-read*` rules;
 //! bubblewrap masks), but the list shipped empty, so in practice nothing was
 //! denied. This module supplies (a) a curated default set covering the obvious
-//! credential stores and (b) the in-process matcher that Codewhale's own
+//! credential stores and (b) the in-process matcher that Selfactor TUI's own
 //! file-reading tools consult — those tools call `std::fs` directly inside the
 //! harness process and are never wrapped by `sandbox-exec` or `bwrap` at all,
 //! so the OS-level rules alone left the largest hole wide open.
@@ -43,7 +43,7 @@
 //!   a shell command does not.
 //! - **Anything on the network side.** A denied read does not stop exfiltration
 //!   of what *was* read.
-//! - **Reads by MCP servers and other child processes** that Codewhale did not
+//! - **Reads by MCP servers and other child processes** that Selfactor TUI did not
 //!   itself wrap.
 //!
 //! Treat it as a seatbelt, and keep the real controls (least-privilege
@@ -122,7 +122,7 @@ impl ReadDenial {
         format!(
             "{tool} refused to read {}{via}: the sandbox read deny-list blocks {}. \
              This path is treated as a credential store. If it is genuinely needed, \
-             add it to `sandbox_read_denylist_exempt` in your Codewhale config.",
+             add it to `sandbox_read_denylist_exempt` in your Selfactor TUI config.",
             self.requested.display(),
             self.rule.describe(),
         )
@@ -227,7 +227,7 @@ impl ReadDenylist {
     /// only the rules scoped to the process, which excludes a tool's own auth
     /// config.
     #[must_use]
-    pub fn from_config(config: &codewhale_runtime::config::Config) -> Self {
+    pub fn from_config(config: &stui_runtime::config::Config) -> Self {
         Self::build(
             config.sandbox_read_denylist_defaults.unwrap_or(true),
             &config.sandbox_denied_read_paths,
@@ -385,7 +385,7 @@ impl ReadDenylist {
 // ---------------------------------------------------------------------------
 // Process-wide active deny-list
 //
-// Codewhale's file-reading tools (`read_file`, `read`, `read_media`, …) run
+// Selfactor TUI's file-reading tools (`read_file`, `read`, `read_media`, …) run
 // in-process and are never wrapped by `sandbox-exec` or `bwrap`, so they have
 // to consult the deny-list themselves. Threading config through every tool
 // signature would touch dozens of call sites for one read; a process-global
@@ -489,32 +489,32 @@ pub(crate) fn is_env_file(path: &Path) -> bool {
 fn default_denied_subtrees() -> Vec<(PathBuf, &'static str, DenyScope)> {
     use DenyScope::{ModelContext, Process};
     let mut out = machine_wide_denied_subtrees();
-    if let Ok(Some(active)) = codewhale_paths::codewhale_home() {
+    if let Ok(Some(active)) = stui_paths::stui_home() {
         out.push((
             active.join("secrets"),
-            "Codewhale secret store (active home)",
+            "Selfactor TUI secret store (active home)",
             Process,
         ));
         out.push((
             active.join("credentials"),
-            "Codewhale OAuth credentials (active home)",
+            "Selfactor TUI OAuth credentials (active home)",
             Process,
         ));
     }
-    if let Some(legacy) = codewhale_paths::legacy_deepseek_home() {
+    if let Some(legacy) = stui_paths::legacy_deepseek_home() {
         out.push((
             legacy.join("secrets"),
-            "Codewhale secret store (legacy home)",
+            "Selfactor TUI secret store (legacy home)",
             Process,
         ));
         out.push((
             legacy.join("credentials"),
-            "Codewhale OAuth credentials (legacy home)",
+            "Selfactor TUI OAuth credentials (legacy home)",
             Process,
         ));
     }
     out.push((
-        codewhale_runtime::oauth::auth_file_path(),
+        stui_runtime::oauth::auth_file_path(),
         "Codex CLI login (resolved auth file)",
         Process,
     ));
@@ -605,28 +605,28 @@ fn default_denied_subtrees() -> Vec<(PathBuf, &'static str, DenyScope)> {
             "Gradle credentials (~/.gradle/gradle.properties)",
             ModelContext,
         ),
-        // --- Codewhale's own credential stores ---
-        // Duplicated with `tools::file::is_codewhale_credential_path` on
+        // --- Selfactor TUI's own credential stores ---
+        // Duplicated with `tools::file::is_stui_credential_path` on
         // purpose: that guard is scoped to the *active* config, this one is
         // unconditional, and neither should depend on the other still existing.
         (
-            h(".codewhale/secrets"),
-            "Codewhale secret store (~/.codewhale/secrets)",
+            h(".stui/secrets"),
+            "Selfactor TUI secret store (~/.stui/secrets)",
             Process,
         ),
         (
             h(".deepseek/secrets"),
-            "Codewhale secret store (~/.deepseek/secrets)",
+            "Selfactor TUI secret store (~/.deepseek/secrets)",
             Process,
         ),
         (
-            h(".codewhale/credentials"),
-            "Codewhale OAuth credentials (ambient home)",
+            h(".stui/credentials"),
+            "Selfactor TUI OAuth credentials (ambient home)",
             Process,
         ),
         (
             h(".deepseek/credentials"),
-            "Codewhale OAuth credentials (ambient legacy home)",
+            "Selfactor TUI OAuth credentials (ambient legacy home)",
             Process,
         ),
         (h(".kimi/credentials"), "Kimi CLI credentials", Process),
@@ -636,7 +636,7 @@ fn default_denied_subtrees() -> Vec<(PathBuf, &'static str, DenyScope)> {
             Process,
         ),
         (
-            h(".codewhale-cu/recordings"),
+            h(".stui-cu/recordings"),
             "Computer Use recordings and trajectories",
             Process,
         ),
@@ -699,28 +699,28 @@ fn default_denied_subtrees() -> Vec<(PathBuf, &'static str, DenyScope)> {
 }
 
 fn runtime_daemon_socket_dirs() -> Vec<(PathBuf, &'static str, DenyScope)> {
-    use codewhale_paths::daemon_socket::{SocketPathInputs, resolve_socket_path};
+    use stui_paths::daemon_socket::{SocketPathInputs, resolve_socket_path};
     let live = SocketPathInputs::from_environment(None).unwrap_or_else(|_| SocketPathInputs {
         xdg_runtime_dir: std::env::var_os("XDG_RUNTIME_DIR")
             .filter(|value| !value.is_empty())
             .map(PathBuf::from),
-        user_home: codewhale_paths::user_home(),
+        user_home: stui_paths::user_home(),
         macos: cfg!(target_os = "macos"),
         ..SocketPathInputs::default()
     });
     let layouts = [
         live.clone(),
         SocketPathInputs {
-            codewhale_home_override: None,
+            stui_home_override: None,
             ..live.clone()
         },
         SocketPathInputs {
-            codewhale_home_override: None,
+            stui_home_override: None,
             xdg_runtime_dir: None,
             ..live.clone()
         },
         SocketPathInputs {
-            codewhale_home_override: None,
+            stui_home_override: None,
             xdg_runtime_dir: None,
             macos: false,
             ..live
@@ -739,7 +739,7 @@ fn runtime_daemon_socket_dirs() -> Vec<(PathBuf, &'static str, DenyScope)> {
         .map(|dir| {
             (
                 dir,
-                "Codewhale runtime daemon socket and owner receipt",
+                "Selfactor TUI runtime daemon socket and owner receipt",
                 DenyScope::Process,
             )
         })

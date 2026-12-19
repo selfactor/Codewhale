@@ -33,7 +33,7 @@ const row = (id: string, since: string | null, extra: Partial<Feature> = {}): Fe
 });
 
 const baseline = (tag: string, ids: string[], summaries: Record<string, string> = {}): ReleaseBaseline => ({
-  format: "codewhale.release-baseline.v1",
+  format: "stui.release-baseline.v1",
   tag,
   version: tag.slice(1),
   features: ids.map((id) => ({ id, name: `Tagged ${id}`, summary: summaries[id] ?? `Summary ${id}`, status: "stable", since: null })),
@@ -110,7 +110,7 @@ describe("founder holds stay hidden after a tag", () => {
   it("hides cloud computer rows and vendor agents over ACP, whatever the registry says", () => {
     const cloud = row("cloud-computer-dispatch", "0.1.0");
     const acp = row("acp-agents", "0.1.0", { summary: "Drive Claude Code and Codex as agents over ACP." });
-    const acpReverse = row("acp-other", "0.1.0", { summary: "ACP lets Codewhale drive other agents such as Codex." });
+    const acpReverse = row("acp-other", "0.1.0", { summary: "ACP lets Selfactor TUI drive other agents such as Codex." });
     for (const feature of [cloud, acp, acpReverse]) {
       expect(isFounderHeld(feature), feature.id).toBe(true);
       expect(capabilityAvailability(feature, far), feature.id).toBe("hidden");
@@ -119,8 +119,8 @@ describe("founder holds stay hidden after a tag", () => {
     expect(capabilityAvailability(row("acp-client", "0.1.0", { summary: "ACP stdio connects compatible editors." }), far)).toBe("released");
   });
 
-  it("hides rows about Codewhale plans or pricing until plans are published", () => {
-    const plans = row("plan-row", "0.1.0", { summary: "Codewhale plans include a monthly allowance." });
+  it("hides rows about Selfactor TUI plans or pricing until plans are published", () => {
+    const plans = row("plan-row", "0.1.0", { summary: "Selfactor TUI plans include a monthly allowance." });
     expect(capabilityAvailability(plans, far)).toBe("hidden");
     expect(capabilityAvailability(plans, { ...far, switches: { ...FOUNDER_SWITCH_VALUES, plansPublished: true } })).toBe("released");
     expect(capabilityAvailability(row("plan-mode", "0.1.0", { summary: "Plan and Work modes." }), far)).toBe("released");

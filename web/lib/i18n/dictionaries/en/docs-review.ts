@@ -8,7 +8,7 @@ import type { DocsReviewDict } from "../types";
  * crates/tui/src/lib.rs, and docs/RECEIPTS.md.
  */
 export const docsReview: DocsReviewDict = {
-  metaTitle: "Review what changed · Codewhale Docs",
+  metaTitle: "Review what changed · Selfactor TUI Docs",
   metaDescription:
     "Review recorded changes, restore available workspace snapshots and get a code review before pushing.",
   bodyClassName: "text-ink-soft leading-relaxed",
@@ -21,16 +21,16 @@ export const docsReview: DocsReviewDict = {
       "title": "See what a session did",
       "blocks": [
         {
-          "p": "Inspect the next primary model request without sending it: [/preview-request](https://github.com/codewhale-hq/Codewhale/blob/main/docs/PREVIEW_REQUEST.md)."
+          "p": "Inspect the next primary model request without sending it: [/preview-request](https://github.com/selfactor/stui/blob/main/docs/PREVIEW_REQUEST.md)."
         },
         {
           "p": "A session receipt lists the files changed, the commands run and who approved each step, and ends with what it did not record. It shows no cost or token line: the footer and `/cost` show cost as a figure or as \"unknown\". Review receipts below cover a separate code review."
         },
         {
           "code": "/receipts\n/receipts json",
-          "lang": "Codewhale"
+          "lang": "Selfactor TUI"
         },
-        { code: "codewhale receipts --last --format md", lang: "Terminal" },
+        { code: "stui receipts --last --format md", lang: "Terminal" },
         {
           code: "GET /v1/threads/{id}/receipt\nGET /v1/threads/{id}/turns/{turn_id}/receipt",
           lang: "HTTP"
@@ -50,7 +50,7 @@ export const docsReview: DocsReviewDict = {
         {
           p: "File-tool edits appear in the transcript as diffs. To inspect available session changes together, run:",
         },
-        { code: "/diff", lang: "Codewhale" },
+        { code: "/diff", lang: "Selfactor TUI" },
         {
           p: "`/diff` uses the session's first restore point when available, so it can also work in folders without a git repository. Paths that snapshots did not capture remain outside that comparison; your own `git diff` and `git status` continue to use your repository.",
         },
@@ -67,10 +67,10 @@ export const docsReview: DocsReviewDict = {
           code: `/restore           # list the 20 most recent snapshots
 /restore list 50   # list more (up to 100)
 /restore 1         # put files back to the newest snapshot`,
-          lang: "Codewhale",
+          lang: "Selfactor TUI",
         },
         {
-          p: "Restoring changes files, so it needs a trusted workspace (`/trust on`) or Full Access; anyone can list snapshots. You can also ask Codewhale to undo its last change.",
+          p: "Restoring changes files, so it needs a trusted workspace (`/trust on`) or Full Access; anyone can list snapshots. You can also ask Selfactor TUI to undo its last change.",
         },
         {
           p: "`/undo` reverts your last request and its recorded file changes. It refuses file reversal if restore points are unavailable or files changed afterward. `/restore` selects a workspace snapshot.",
@@ -85,13 +85,13 @@ export const docsReview: DocsReviewDict = {
       title: "Get a code review",
       blocks: [
         {
-          p: "Inside a session, `/review` runs a structured review of a file, a diff, or a pull request. From the shell, `codewhale review` reviews a git diff and prints findings:",
+          p: "Inside a session, `/review` runs a structured review of a file, a diff, or a pull request. From the shell, `stui review` reviews a git diff and prints findings:",
         },
         {
-          code: `codewhale review                      # unstaged changes in the working tree
-codewhale review --staged             # what you are about to commit
-codewhale review --base origin/main   # everything on this branch
-codewhale review --pr 123             # a GitHub pull request (needs gh)`,
+          code: `stui review                      # unstaged changes in the working tree
+stui review --staged             # what you are about to commit
+stui review --base origin/main   # everything on this branch
+stui review --pr 123             # a GitHub pull request (needs gh)`,
           lang: "Terminal",
         },
         {
@@ -110,8 +110,8 @@ codewhale review --pr 123             # a GitHub pull request (needs gh)`,
           p: "A review receipt records the reviewed diff fingerprint and reported findings, so you can check whether the diff changed afterward. It does not prove that the review found every defect or that the change is safe.",
         },
         {
-          code: `codewhale review --base origin/main --write-receipt
-codewhale review --base origin/main --check-receipt`,
+          code: `stui review --base origin/main --write-receipt
+stui review --base origin/main --check-receipt`,
           lang: "Terminal",
         },
         {
@@ -133,14 +133,14 @@ codewhale review --base origin/main --check-receipt`,
         {
           code: `/export clipboard                  # a redacted copy of this session
 /export file notes/session.md      # the same, written to a file`,
-          lang: "Codewhale",
+          lang: "Selfactor TUI",
         },
         {
-          code: "codewhale sessions export <id>",
+          code: "stui sessions export <id>",
           lang: "Terminal",
         },
         {
-          p: "`codewhale sessions` lists saved sessions and their ids. The archive holds the complete context, so treat it like source code.",
+          p: "`stui sessions` lists saved sessions and their ids. The archive holds the complete context, so treat it like source code.",
         },
       ],
     },
@@ -149,7 +149,7 @@ codewhale review --base origin/main --check-receipt`,
     {
       href: "/docs/modes",
       label: "Set modes and approvals",
-      note: "Choose whether Codewhale asks before it edits or runs anything.",
+      note: "Choose whether Selfactor TUI asks before it edits or runs anything.",
     },
     {
       href: "/docs/fleet",

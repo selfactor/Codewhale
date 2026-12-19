@@ -2,11 +2,11 @@ import type { ContributeDict } from "../types";
 
 /** Indonesian dictionary for `app/[locale]/contribute/page.tsx`. */
 export const contribute: ContributeDict = {
-  metaTitle: "Kontribusi · Codewhale",
+  metaTitle: "Kontribusi · Selfactor TUI",
   metaDescription:
-    "Semua masukan membantu Codewhale, dengan atau tanpa kode. Temukan ke mana bug, gagasan, terjemahan, penyedia, atau perbaikan sebaiknya dikirim.",
-  kicker: "Membangun Codewhale bersama",
-  title: "Bantu membangun Codewhale",
+    "Semua masukan membantu Selfactor TUI, dengan atau tanpa kode. Temukan ke mana bug, gagasan, terjemahan, penyedia, atau perbaikan sebaiknya dikirim.",
+  kicker: "Membangun Selfactor TUI bersama",
+  title: "Bantu membangun Selfactor TUI",
   lede: "Semua masukan membantu, dengan atau tanpa kode. Bug, gagasan, atau tampilan yang terlihat salah sudah cukup untuk memulai.",
   fileIssue: "Buka issue",
   browsePulls: "Lihat pull request",

@@ -10,7 +10,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({}),
 }));
 
-const BASE = "https://downloads.codewhale.net/desktop";
+const BASE = "https://downloads.stui.net/desktop";
 const SHA = "a".repeat(64);
 const FIXTURE = parseDesktopRelease({
   tag: "v1.2.3",
@@ -19,27 +19,27 @@ const FIXTURE = parseDesktopRelease({
   url: `${BASE}/latest-mac.yml`,
   readAt: "2026-12-13T00:00:00Z",
   assets: [
-    { name: "Codewhale-1.2.3-arm64.dmg", platform: "macos", size: 1, sha256: SHA, signed: true, notarized: true, url: `${BASE}/Codewhale-1.2.3-arm64.dmg` },
-    { name: "Codewhale-1.2.3-x64.dmg", platform: "macos", size: 1, sha256: SHA, signed: true, notarized: true, url: `${BASE}/Codewhale-1.2.3-x64.dmg` },
+    { name: "Selfactor TUI-1.2.3-arm64.dmg", platform: "macos", size: 1, sha256: SHA, signed: true, notarized: true, url: `${BASE}/Selfactor TUI-1.2.3-arm64.dmg` },
+    { name: "Selfactor TUI-1.2.3-x64.dmg", platform: "macos", size: 1, sha256: SHA, signed: true, notarized: true, url: `${BASE}/Selfactor TUI-1.2.3-x64.dmg` },
     {
-      name: "codewhale-desktop_1.2.3_amd64.deb",
+      name: "stui-desktop_1.2.3_amd64.deb",
       platform: "linux",
       kind: "deb",
       arch: "x64",
       size: 1,
       sha256: SHA,
-      url: `${BASE}/apt/pool/main/c/codewhale-desktop/codewhale-desktop_1.2.3_amd64.deb`,
+      url: `${BASE}/apt/pool/main/c/stui-desktop/stui-desktop_1.2.3_amd64.deb`,
       apt: {
         repository: `${BASE}/apt`,
-        keyUrl: `${BASE}/apt/codewhale-archive-keyring.asc`,
+        keyUrl: `${BASE}/apt/stui-archive-keyring.asc`,
         suite: "stable",
         component: "main",
         architecture: "amd64",
-        package: "codewhale-desktop",
+        package: "stui-desktop",
         keyFingerprint: "F".repeat(40),
       },
     },
-    { name: "Codewhale-1.2.3-x86_64.AppImage", platform: "linux", kind: "appimage", arch: "x64", size: 1, sha256: SHA, url: `${BASE}/Codewhale-1.2.3-x86_64.AppImage` },
+    { name: "Selfactor TUI-1.2.3-x86_64.AppImage", platform: "linux", kind: "appimage", arch: "x64", size: 1, sha256: SHA, url: `${BASE}/Selfactor TUI-1.2.3-x86_64.AppImage` },
   ],
 });
 
@@ -60,7 +60,7 @@ function props(overrides: Partial<HeroGetStartedProps> = {}): HeroGetStartedProp
       preferTerminal: "prefer terminal",
       archName: { arm64: "Apple silicon", x64: "Intel" },
     },
-    terminal: { installAria: "Install command", copy: "Copy", copied: "Copied", installNote: "Version 9.9.9", readTheCode: "Read the code", codeUrl: "https://github.com/codewhale-hq/codewhale" },
+    terminal: { installAria: "Install command", copy: "Copy", copied: "Copied", installNote: "Version 9.9.9", readTheCode: "Read the code", codeUrl: "https://github.com/selfactor/stui" },
     ...overrides,
   };
 }
@@ -81,11 +81,11 @@ describe("HeroGetStarted", () => {
   it("server-renders the neutral layout with both disk images, the apt page link and the terminal box", () => {
     const html = renderToStaticMarkup(createElement(HeroGetStarted, props()));
     const links = hrefs(html);
-    expect(links).toContain(`${BASE}/Codewhale-1.2.3-arm64.dmg`);
-    expect(links).toContain(`${BASE}/Codewhale-1.2.3-x64.dmg`);
+    expect(links).toContain(`${BASE}/Selfactor TUI-1.2.3-arm64.dmg`);
+    expect(links).toContain(`${BASE}/Selfactor TUI-1.2.3-x64.dmg`);
     expect(links).toContain("/en/install#desktop-linux");
-    expect(links).not.toContain(`${BASE}/Codewhale-1.2.3-x86_64.AppImage`);
-    expect(links.indexOf(`${BASE}/Codewhale-1.2.3-arm64.dmg`)).toBeLessThan(links.indexOf(`${BASE}/Codewhale-1.2.3-x64.dmg`));
+    expect(links).not.toContain(`${BASE}/Selfactor TUI-1.2.3-x86_64.AppImage`);
+    expect(links.indexOf(`${BASE}/Selfactor TUI-1.2.3-arm64.dmg`)).toBeLessThan(links.indexOf(`${BASE}/Selfactor TUI-1.2.3-x64.dmg`));
     expect(html).toContain('data-platform="neutral"');
     expect(html).toContain('id="get-started"');
     expect(html.indexOf(".dmg")).toBeLessThan(html.indexOf("hero-install"));
@@ -120,7 +120,7 @@ describe("HeroGetStarted", () => {
   it("offers apt first and the AppImage second on Linux x64, and no disk image", () => {
     const links = hrefs(view("linux-x64"));
     expect(links.indexOf("/en/install#desktop-linux")).toBeGreaterThan(-1);
-    expect(links.indexOf("/en/install#desktop-linux")).toBeLessThan(links.indexOf(`${BASE}/Codewhale-1.2.3-x86_64.AppImage`));
+    expect(links.indexOf("/en/install#desktop-linux")).toBeLessThan(links.indexOf(`${BASE}/Selfactor TUI-1.2.3-x86_64.AppImage`));
     expect(links.some((href) => href.endsWith(".dmg"))).toBe(false);
   });
 

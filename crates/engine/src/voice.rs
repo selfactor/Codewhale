@@ -18,7 +18,7 @@ use std::time::Duration;
 
 use regex::Regex;
 
-use codewhale_runtime::config::Config;
+use stui_runtime::config::Config;
 
 /// Transcription model requested from the provider's chat-completions API.
 const ASR_MODEL: &str = "mimo-v2.5-asr";
@@ -41,7 +41,7 @@ struct Recorder {
 
 fn detect_recorder() -> Option<Recorder> {
     let probe = || {
-        if std::env::var_os("CODEWHALE_DISABLE_VOICE").is_some() {
+        if std::env::var_os("STUI_DISABLE_VOICE").is_some() {
             return None;
         }
         let candidates: &[Recorder] = if cfg!(target_os = "macos") {
@@ -283,7 +283,7 @@ async fn post_chat_completions(
     }
     crate::client::apply_openrouter_vendor(&mut body, openrouter_vendor);
     let _inference = crate::client::acquire_remote_control_inference_participant().await;
-    let client = codewhale_release::tls::reqwest_client();
+    let client = stui_release::tls::reqwest_client();
     let resp = client
         .post(chat_completions_url(base_url))
         .header("Content-Type", "application/json")
@@ -486,7 +486,7 @@ fn transcribe_local_whisper_blocking(wav: &[u8]) -> Result<String, String> {
 }
 
 /// Transcribe via Groq Whisper large-v3-turbo (free tier, ~$0.04/hr, fast).
-/// Groq is NOT a full CodeWhale provider yet — this is a direct ASR call
+/// Groq is NOT a full Stui provider yet — this is a direct ASR call
 /// using `GROQ_API_KEY` only (no provider setup needed). Uses the same
 /// chat-completions `input_audio` path as Xiaomi so no `multipart` feature.
 pub async fn transcribe_groq(audio_samples: &[i16]) -> Result<String, String> {
@@ -499,8 +499,8 @@ fn uses_deepseek(config: &Config) -> bool {
     config.active_provider_identity().is_ok_and(|identity| {
         matches!(
             identity.provider,
-            codewhale_config::ProviderKind::Deepseek
-                | codewhale_config::ProviderKind::DeepseekAnthropic
+            stui_config::ProviderKind::Deepseek
+                | stui_config::ProviderKind::DeepseekAnthropic
         )
     })
 }
@@ -513,7 +513,7 @@ fn allows_chat_audio(config: &Config) -> bool {
 
 pub fn resolve_asr_choice(config: &Config) -> (String, String) {
     let read = || {
-        let explicit = std::env::var("CODEWHALE_ASR_MODEL")
+        let explicit = std::env::var("STUI_ASR_MODEL")
             .ok()
             .filter(|value| !value.trim().is_empty());
         let selected = match explicit {
@@ -640,7 +640,7 @@ pub fn asr_choice(config: &Config) -> (String, String) {
 /// One record→transcribe cycle with no UI surface: the HTTP/native-client
 /// equivalent of `commands::voice::capture_and_transcribe`. Recording runs on a blocking
 /// thread; transcription follows the same ASR dispatch as the TUI —
-/// explicit `CODEWHALE_ASR_MODEL` > local whisper > Groq > provider —
+/// explicit `STUI_ASR_MODEL` > local whisper > Groq > provider —
 /// but resolves the provider key lazily so free ASR kinds work without
 /// provider auth.
 pub async fn dictate_once(
@@ -785,7 +785,7 @@ impl std::error::Error for VoiceTtsError {}
 fn active_mimo_tts_ready(config: &Config) -> bool {
     config
         .active_provider_identity()
-        .is_ok_and(|identity| identity.provider == codewhale_config::ProviderKind::XiaomiMimo)
+        .is_ok_and(|identity| identity.provider == stui_config::ProviderKind::XiaomiMimo)
         && config
             .active_route_api_key_read_only()
             .is_ok_and(|value| !value.trim().is_empty())
@@ -1069,7 +1069,7 @@ pub async fn synthesize_voice_tts_with_options(
             .map(str::trim)
             .filter(|value| !value.is_empty())
             .unwrap_or("mimo_default");
-        let client = crate::client::CodewhaleClient::new(config)
+        let client = crate::client::StuiClient::new(config)
             .map_err(|err| VoiceTtsError::SynthesisFailed(err.to_string()))?;
         let response = client
             .synthesize_speech(crate::client::SpeechSynthesisRequest {
@@ -1307,16 +1307,16 @@ mod tests {
         use crate::test_support::{EnvVarGuard, lock_test_env};
         let server = wiremock::MockServer::start().await;
         let _lock = lock_test_env();
-        let _base = EnvVarGuard::remove("CODEWHALE_BASE_URL");
+        let _base = EnvVarGuard::remove("STUI_BASE_URL");
         let _ds_base = EnvVarGuard::remove("DEEPSEEK_BASE_URL");
         let _ds_key = EnvVarGuard::remove("DEEPSEEK_API_KEY");
-        let _cli_key = EnvVarGuard::remove(codewhale_config::CLI_API_KEY_ENV);
+        let _cli_key = EnvVarGuard::remove(stui_config::CLI_API_KEY_ENV);
         let config: Config = toml::from_str(&format!(
             "provider = \"deepseek\"\n[providers.deepseek]\napi_key = \"synthetic\"\nbase_url = \"{}/v1\"\n[providers.openai]\napi_key = \"other\"\nbase_url = \"{}/v1\"\n",
             server.uri(), server.uri()
         )).unwrap();
         for override_name in ["mimo", "unknown-deepseek", "unknown-whisper"] {
-            let _asr = EnvVarGuard::set("CODEWHALE_ASR_MODEL", override_name);
+            let _asr = EnvVarGuard::set("STUI_ASR_MODEL", override_name);
             assert_eq!(resolve_asr_choice(&config).0, "unsupported");
             assert!(!upload_available(&config));
         }
@@ -1327,7 +1327,7 @@ mod tests {
             assert_eq!(error.reason(), "invalid_input");
         }
         assert!(deepseek_endpoint("https://API.DEEPSEEK.COM./v1"));
-        let _asr = EnvVarGuard::set("CODEWHALE_ASR_MODEL", "deepseek");
+        let _asr = EnvVarGuard::set("STUI_ASR_MODEL", "deepseek");
         let error =
             transcribe_uploaded_audio(&config, b"RIFFfake", "audio/wav", DictateMode::Insert, None)
                 .await
@@ -1375,15 +1375,15 @@ mod tests {
             .await;
 
         let _lock = lock_test_env();
-        let _asr_env = EnvVarGuard::remove("CODEWHALE_ASR_MODEL");
+        let _asr_env = EnvVarGuard::remove("STUI_ASR_MODEL");
         let _groq_env = EnvVarGuard::remove("GROQ_API_KEY");
-        let _cli_source = EnvVarGuard::remove(codewhale_config::CLI_API_KEY_SOURCE_ENV);
+        let _cli_source = EnvVarGuard::remove(stui_config::CLI_API_KEY_SOURCE_ENV);
         let _legacy_cli_source =
-            EnvVarGuard::remove(codewhale_config::LEGACY_CLI_API_KEY_SOURCE_ENV);
-        let _cli_key = EnvVarGuard::remove(codewhale_config::CLI_API_KEY_ENV);
+            EnvVarGuard::remove(stui_config::LEGACY_CLI_API_KEY_SOURCE_ENV);
+        let _cli_key = EnvVarGuard::remove(stui_config::CLI_API_KEY_ENV);
         let _ds_key = EnvVarGuard::remove("DEEPSEEK_API_KEY");
         let _ds_base = EnvVarGuard::remove("DEEPSEEK_BASE_URL");
-        let _cw_base = EnvVarGuard::remove("CODEWHALE_BASE_URL");
+        let _cw_base = EnvVarGuard::remove("STUI_BASE_URL");
         let _path = EnvVarGuard::set("PATH", "/nonexistent-voice-path");
 
         let config: Config = toml::from_str(&format!(

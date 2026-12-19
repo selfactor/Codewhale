@@ -9,7 +9,7 @@ import { readDocTopics } from "./docs-sources-lib.mjs";
 const here = dirname(fileURLToPath(import.meta.url));
 export const RELEASE_DOCS_PATH = resolve(here, "..", "data", "agent-docs.release.json");
 export const RELEASE_DOCS_INDEX_PATH = resolve(here, "..", "data", "agent-docs.release-index.json");
-export const RELEASE_DOCS_FORMAT = "codewhale.release-docs.v1";
+export const RELEASE_DOCS_FORMAT = "stui.release-docs.v1";
 
 function gitShow(tag, path) {
   const result = spawnSync("git", ["-C", REPO_ROOT, "show", `${tag}:${path}`], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
@@ -101,7 +101,7 @@ export function checkReleaseDocs(snapshot, release, registry, derived, index, { 
   }
   if (!derived) {
     if (!allowShallow) {
-      problems.push(`tag ${release.tag} is not in this checkout, so data/agent-docs.release.json could not be verified against the tagged documents; fetch tags or pass --allow-shallow / CODEWHALE_ALLOW_SHALLOW_CHECKOUT=1`);
+      problems.push(`tag ${release.tag} is not in this checkout, so data/agent-docs.release.json could not be verified against the tagged documents; fetch tags or pass --allow-shallow / STUI_ALLOW_SHALLOW_CHECKOUT=1`);
     }
   } else if (problems.length === 0 && serializeReleaseDocs(derived) !== serializeReleaseDocs(snapshot)) {
     problems.push(`data/agent-docs.release.json differs from the documents at ${release.tag}; run npm run prebuild`);

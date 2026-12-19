@@ -24,9 +24,9 @@ use ratatui::{
 use unicode_width::UnicodeWidthStr;
 
 use crate::tui::app::{App, SidebarHoverRow, SidebarHoverSection};
-use codewhale_localization::MessageId;
-use codewhale_palette::{ChromeInk, chrome_style};
-use codewhale_tui_kit::ui_text::truncate_line_to_width;
+use stui_localization::MessageId;
+use stui_palette::{ChromeInk, chrome_style};
+use stui_tui_kit::ui_text::truncate_line_to_width;
 
 use super::model::{
     DockTabHitbox, DockTabTarget, RailPanel, WorkHitbox, WorkRow, WorkSurfacePlacement, WorkTone,
@@ -150,7 +150,7 @@ pub(super) fn render_with_ascii(frame: &mut Frame, area: Rect, app: &mut App, as
     // A compact strip keeps its last usable row for content, ahead of headers.
     // Body geometry has one shared owner; Engine still supplies viewport,
     // caller rows, goal/progress truth and the remembered scroll offset.
-    let body_layout = codewhale_ratatui::WorkbarLayout::for_body(
+    let body_layout = stui_ratatui::WorkbarLayout::for_body(
         body_area,
         rows.len(),
         app.work_surface.scroll_offset,
@@ -419,7 +419,7 @@ pub(super) fn render_with_ascii(frame: &mut Frame, area: Rect, app: &mut App, as
                 app.ui_theme.text_muted
             };
             let detail_fg = if selected || hovered {
-                codewhale_palette::enforce_contrast(base_fg, detail_bg, 4.5)
+                stui_palette::enforce_contrast(base_fg, detail_bg, 4.5)
             } else {
                 base_fg
             };
@@ -585,7 +585,7 @@ fn todo_ordinals(rows: &[WorkRow]) -> HashMap<String, usize> {
 
 /// Shared goal/receipt folding rule used by both height and body painting.
 pub(super) fn progress_shares_goal_row(width: u16, has_goal_title: bool) -> bool {
-    codewhale_ratatui::WorkbarLayout::progress_shares_goal_row(width, has_goal_title)
+    stui_ratatui::WorkbarLayout::progress_shares_goal_row(width, has_goal_title)
 }
 
 pub(super) fn top_todo_progress(app: &App, rows: &[WorkRow]) -> Option<String> {
@@ -711,7 +711,7 @@ fn light_workbar_edge(
         return;
     }
     let shades = [0.85, 0.68, 0.48, 0.30, 0.16, 0.06].map(|strength| {
-        codewhale_ratatui::color::contrast_safe_oklab_mix(border, accent, ground, strength, 3.0)
+        stui_ratatui::color::contrast_safe_oklab_mix(border, accent, ground, strength, 3.0)
     });
     let x = area.left();
     let y = area.top();
@@ -746,8 +746,8 @@ fn light_workbar_edge(
 
 // Engine supplies the caller's available panels, exact close semantics and
 // live theme. The kit owns the one fitted paint/hitbox plan.
-fn kit_panel(panel: RailPanel) -> codewhale_ratatui::WorkbarPanel {
-    use codewhale_ratatui::WorkbarPanel as P;
+fn kit_panel(panel: RailPanel) -> stui_ratatui::WorkbarPanel {
+    use stui_ratatui::WorkbarPanel as P;
     match panel {
         RailPanel::Tasks => P::Tasks,
         RailPanel::Agents => P::Fleet,
@@ -761,8 +761,8 @@ fn kit_panel(panel: RailPanel) -> codewhale_ratatui::WorkbarPanel {
     }
 }
 
-fn native_target(target: codewhale_ratatui::DockTabTarget) -> DockTabTarget {
-    use codewhale_ratatui::{DockTabTarget as T, WorkbarPanel as P};
+fn native_target(target: stui_ratatui::DockTabTarget) -> DockTabTarget {
+    use stui_ratatui::{DockTabTarget as T, WorkbarPanel as P};
     match target {
         T::Close => DockTabTarget::Close,
         T::Panel(panel) => DockTabTarget::Panel(match panel {
@@ -790,7 +790,7 @@ fn render_dock_tabs(frame: &mut Frame, area: Rect, app: &mut App) {
 }
 
 fn render_dock_tabs_with_ascii(frame: &mut Frame, area: Rect, app: &mut App, ascii: bool) {
-    use codewhale_ratatui::{DockTabRow, DockTabStyles, DockTabTarget as T, WorkbarTab};
+    use stui_ratatui::{DockTabRow, DockTabStyles, DockTabTarget as T, WorkbarTab};
     let entries = RailPanel::ORDER
         .into_iter()
         .filter_map(|panel| {
@@ -814,7 +814,7 @@ fn render_dock_tabs_with_ascii(frame: &mut Frame, area: Rect, app: &mut App, asc
     } else {
         format!(" {close_mark} ")
     };
-    let active_fg = codewhale_palette::enforce_contrast(
+    let active_fg = stui_palette::enforce_contrast(
         app.ui_theme.accent_primary,
         app.ui_theme.composer_bg,
         4.5,
@@ -944,7 +944,7 @@ fn render_scrollbar(
     app: &App,
 ) {
     let (thumb, track) = if ascii { ("#", "|") } else { ("┃", "│") };
-    codewhale_ratatui::WorkbarScrollbar {
+    stui_ratatui::WorkbarScrollbar {
         offset: app.work_surface.scroll_offset,
         visible,
         total,

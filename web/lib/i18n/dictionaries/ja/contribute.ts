@@ -2,11 +2,11 @@ import type { ContributeDict } from "../types";
 
 /** Japanese dictionary for `app/[locale]/contribute/page.tsx`. */
 export const contribute: ContributeDict = {
-  metaTitle: "貢献する · Codewhale",
+  metaTitle: "貢献する · Selfactor TUI",
   metaDescription:
-    "コードの有無にかかわらず、すべてのフィードバックが Codewhale の助けになります。バグ、アイデア、翻訳、プロバイダー、修正をどこに送ればよいかが分かります。",
-  kicker: "Codewhale を一緒に作る",
-  title: "Codewhale づくりに参加する",
+    "コードの有無にかかわらず、すべてのフィードバックが Selfactor TUI の助けになります。バグ、アイデア、翻訳、プロバイダー、修正をどこに送ればよいかが分かります。",
+  kicker: "Selfactor TUI を一緒に作る",
+  title: "Selfactor TUI づくりに参加する",
   lede: "コードがなくても、すべてのフィードバックが役に立ちます。バグ、アイデア、おかしく見えた画面、どれも始めるきっかけとして十分です。",
   fileIssue: "issue を作成",
   browsePulls: "pull requests を見る",

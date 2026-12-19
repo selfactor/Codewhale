@@ -23,9 +23,9 @@ use crate::tui::history::{
     CellFoldAction, CellFoldActionTarget, HistoryCell, TranscriptActionOwner, TranscriptFold,
     TranscriptRenderOptions,
 };
-use codewhale_localization::{MessageId, tr};
-use codewhale_tui_kit::scrolling::TranscriptLineMeta;
-use codewhale_tui_kit::ui_text::CopyLineSeparator;
+use stui_localization::{MessageId, tr};
+use stui_tui_kit::scrolling::TranscriptLineMeta;
+use stui_tui_kit::ui_text::CopyLineSeparator;
 
 /// Revision-bound render output. Arcs keep cache enumeration O(cells) instead
 /// of deep-cloning every rendered line on ambient frames (issue #78); the
@@ -39,7 +39,7 @@ struct CachedCell {
     /// newlines while allowing copy to remove visual soft-wrap breaks; prefix
     /// widths strip visual rails. All four vectors remain index-aligned.
     lines: Arc<Vec<Line<'static>>>,
-    links: Arc<Vec<Vec<codewhale_tui_kit::osc8::LineLink>>>,
+    links: Arc<Vec<Vec<stui_tui_kit::osc8::LineLink>>>,
     copy_separators: Arc<Vec<CopyLineSeparator>>,
     copy_prefix_widths: Arc<Vec<usize>>,
     /// Empty/blank facts keep spacing decisions independent of rendered text.
@@ -54,7 +54,7 @@ struct CachedCell {
     /// Only the changing Assistant cell carries incremental parser state;
     /// stable lines stay above its replaceable-tail index.
     incremental_markdown:
-        Option<Box<codewhale_tui_kit::markdown_render::IncrementalMarkdownRenderCache>>,
+        Option<Box<stui_tui_kit::markdown_render::IncrementalMarkdownRenderCache>>,
     /// Settled form of the animation-mutated hot tail, restored on append so
     /// the stable prefix is not reparsed.
     hot_tail_original: Option<(usize, Line<'static>)>,
@@ -147,7 +147,7 @@ pub struct TranscriptViewCache {
     /// without touching a single cached render (#6652).
     seen_revisions: Vec<u64>,
     lines: Vec<Line<'static>>,
-    line_links: Vec<Vec<codewhale_tui_kit::osc8::LineLink>>,
+    line_links: Vec<Vec<stui_tui_kit::osc8::LineLink>>,
     line_meta: Vec<TranscriptLineMeta>,
     /// Visual-only prefix widths let selection copy strip rails without glyph guesses.
     rail_prefix_widths: Vec<usize>,
@@ -209,7 +209,7 @@ impl TranscriptViewCache {
     pub(crate) fn streaming_render_work(
         &self,
         cell_index: usize,
-    ) -> Option<codewhale_tui_kit::markdown_render::MarkdownRenderWork> {
+    ) -> Option<stui_tui_kit::markdown_render::MarkdownRenderWork> {
         self.per_cell
             .get(cell_index)?
             .incremental_markdown
@@ -436,17 +436,17 @@ impl TranscriptViewCache {
         let workspace = self.workspace.clone();
         let mut link_memo: HashMap<
             String,
-            Option<codewhale_tui_kit::markdown_render::ResolvedLink>,
+            Option<stui_tui_kit::markdown_render::ResolvedLink>,
         > = HashMap::new();
         let mut workspace_resolver = workspace.as_deref().map(|ws| {
-            move |candidate: &str| -> Option<codewhale_tui_kit::markdown_render::ResolvedLink> {
+            move |candidate: &str| -> Option<stui_tui_kit::markdown_render::ResolvedLink> {
                 if let Some(cached) = link_memo.get(candidate) {
                     return cached.clone();
                 }
                 let resolved = crate::tui::history::parse_workspace_link_candidate(candidate, ws)
                     .and_then(|(target, line)| {
                         crate::tui::history::file_uri_for_path(&target.path).map(|uri| {
-                            codewhale_tui_kit::markdown_render::ResolvedLink { target: uri, line }
+                            stui_tui_kit::markdown_render::ResolvedLink { target: uri, line }
                         })
                     });
                 link_memo.insert(candidate.to_string(), resolved.clone());
@@ -583,7 +583,7 @@ impl TranscriptViewCache {
                 cell_options,
                 fold,
                 workspace_resolver.as_mut().map(|resolver| {
-                    resolver as &mut codewhale_tui_kit::markdown_render::WorkspaceLinkResolver<'_>
+                    resolver as &mut stui_tui_kit::markdown_render::WorkspaceLinkResolver<'_>
                 }),
             );
             if let Some(slot) = self.per_cell.get_mut(idx) {
@@ -742,7 +742,7 @@ impl TranscriptViewCache {
         line_in_cell: usize,
     ) -> (
         Line<'static>,
-        Vec<codewhale_tui_kit::osc8::LineLink>,
+        Vec<stui_tui_kit::osc8::LineLink>,
         usize,
         TranscriptLineMeta,
     ) {
@@ -970,7 +970,7 @@ impl TranscriptViewCache {
     }
 
     #[must_use]
-    pub fn line_links(&self) -> &[Vec<codewhale_tui_kit::osc8::LineLink>] {
+    pub fn line_links(&self) -> &[Vec<stui_tui_kit::osc8::LineLink>] {
         &self.line_links
     }
 
@@ -1050,7 +1050,7 @@ fn render_cached_cell(
     width: u16,
     options: TranscriptRenderOptions,
     fold: Option<TranscriptFold>,
-    link_resolver: Option<&mut codewhale_tui_kit::markdown_render::WorkspaceLinkResolver<'_>>,
+    link_resolver: Option<&mut stui_tui_kit::markdown_render::WorkspaceLinkResolver<'_>>,
 ) -> CachedCell {
     let is_tool_groupable = matches!(cell, HistoryCell::Tool(_));
     let render_width = if is_tool_groupable {
@@ -1268,7 +1268,7 @@ fn line_with_group_rail(
     let mut spans = Vec::with_capacity(rendered.spans.len() + 1);
     spans.push(Span::styled(
         format!("{glyph} "),
-        Style::default().fg(codewhale_palette::TEXT_DIM),
+        Style::default().fg(stui_palette::TEXT_DIM),
     ));
     spans.extend(rendered.spans);
     rendered.spans = truncate_spans_to_width(spans, max_width);
@@ -1276,10 +1276,10 @@ fn line_with_group_rail(
 }
 
 fn links_with_group_rail(
-    links: &[codewhale_tui_kit::osc8::LineLink],
+    links: &[stui_tui_kit::osc8::LineLink],
     rail: Option<crate::tui::widgets::tool_card::CardRail>,
     max_width: usize,
-) -> Vec<codewhale_tui_kit::osc8::LineLink> {
+) -> Vec<stui_tui_kit::osc8::LineLink> {
     let shift = rail
         .map(crate::tui::widgets::tool_card::rail_glyph)
         .filter(|glyph| !glyph.is_empty())
@@ -1370,7 +1370,7 @@ fn truncate_spans_to_width(spans: Vec<Span<'static>>, max_width: usize) -> Vec<S
     }
     let current_width: usize = spans
         .iter()
-        .map(|span| codewhale_tui_kit::ui_text::text_display_width(span.content.as_ref()))
+        .map(|span| stui_tui_kit::ui_text::text_display_width(span.content.as_ref()))
         .sum();
     if current_width <= max_width {
         return spans;
@@ -1388,7 +1388,7 @@ fn truncate_spans_to_width(spans: Vec<Span<'static>>, max_width: usize) -> Vec<S
         for grapheme in
             unicode_segmentation::UnicodeSegmentation::graphemes(span.content.as_ref(), true)
         {
-            let width = codewhale_tui_kit::ui_text::text_display_width(grapheme);
+            let width = stui_tui_kit::ui_text::text_display_width(grapheme);
             if used + width > content_budget {
                 if !content.is_empty() {
                     truncated.push(Span::styled(content, span.style));

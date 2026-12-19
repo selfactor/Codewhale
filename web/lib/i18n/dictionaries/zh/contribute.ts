@@ -2,10 +2,10 @@ import type { ContributeDict } from "../types";
 
 /** Chinese dictionary for `app/[locale]/contribute/page.tsx`. */
 export const contribute: ContributeDict = {
-  metaTitle: "参与贡献 · Codewhale",
-  metaDescription: "所有反馈都在帮助 Codewhale，不论是否包含代码。看看 bug、想法、翻译、提供商或修复应该提交到哪里。",
-  kicker: "一起构建 Codewhale",
-  title: "一起构建 Codewhale",
+  metaTitle: "参与贡献 · Selfactor TUI",
+  metaDescription: "所有反馈都在帮助 Selfactor TUI，不论是否包含代码。看看 bug、想法、翻译、提供商或修复应该提交到哪里。",
+  kicker: "一起构建 Selfactor TUI",
+  title: "一起构建 Selfactor TUI",
   lede: "所有反馈都有帮助，不论是否包含代码。一个 bug、一个想法，或一个看起来不对劲的界面，都足以开始。",
   fileIssue: "提交 issue",
   browsePulls: "查看 pull requests",

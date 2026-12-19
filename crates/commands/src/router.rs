@@ -1,6 +1,6 @@
-use codewhale_command_contract::handler::CommandHandler;
-use codewhale_command_contract::metadata::{CommandInfo, RegisterCommand};
-use codewhale_command_contract::outcome::CommandResult;
+use stui_command_contract::handler::CommandHandler;
+use stui_command_contract::metadata::{CommandInfo, RegisterCommand};
+use stui_command_contract::outcome::CommandResult;
 
 /// A Router setup preset.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

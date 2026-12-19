@@ -1,5 +1,5 @@
 use super::*;
-use codewhale_app_server_protocol::runtime::watch_event::WatchEventReceipt;
+use stui_app_server_protocol::runtime::watch_event::WatchEventReceipt;
 
 pub(crate) mod child_outcome;
 pub(super) mod external_agent;
@@ -41,7 +41,7 @@ async fn external_executor_record(
         let kind: String = requested.kind.chars().take(32).collect();
         return Err(crate::fleet::agents::ExecutorUnavailable::new(
             crate::fleet::agents::ExecutorUnavailable::EXECUTOR_NOT_SUPPORTED,
-            format!("Sessions run by `{kind}` are not supported in this build of Codewhale."),
+            format!("Sessions run by `{kind}` are not supported in this build of Selfactor TUI."),
         )
         .into());
     }
@@ -333,20 +333,20 @@ pub(super) fn agent_mail_token_is_credential(token: &str) -> bool {
     .any(|suffix| normalized_key_ends_with(name, suffix))
 }
 
-async fn runtime_receipt_locale() -> codewhale_localization::Locale {
+async fn runtime_receipt_locale() -> stui_localization::Locale {
     #[cfg(any(test, feature = "test-support"))]
     let ticket = crate::test_support::env_scope_ticket();
     tokio::task::spawn_blocking(move || {
         #[cfg(any(test, feature = "test-support"))]
         let _membership = crate::test_support::join_env_scope(ticket);
-        codewhale_localization::resolve_locale(
-            &codewhale_runtime::settings::Settings::load()
+        stui_localization::resolve_locale(
+            &stui_runtime::settings::Settings::load()
                 .unwrap_or_default()
                 .locale,
         )
     })
     .await
-    .unwrap_or(codewhale_localization::Locale::En)
+    .unwrap_or(stui_localization::Locale::En)
 }
 
 pub(super) fn sanitize_agent_mail_text(raw: &str, max_bytes: usize) -> String {
@@ -558,7 +558,7 @@ pub(super) fn fire_runtime_tool_completion_hooks(
     result: &std::result::Result<crate::tools::spec::ToolResult, crate::tools::spec::ToolError>,
 ) {
     use crate::hooks::HookContext;
-    use codewhale_config::hooks::HookEvent;
+    use stui_config::hooks::HookEvent;
     let wants_after = hooks.has_hooks_for_event(HookEvent::ToolCallAfter);
     let wants_error = hooks.has_hooks_for_event(HookEvent::OnError);
     if !wants_after && !wants_error {
@@ -638,8 +638,8 @@ pub(super) fn projected_user_text(message: &Message) -> Option<String> {
     // carry the runtime provenance line in their `<turn_meta>` envelope;
     // a person's own prompt does not, which is what keeps this recognition
     // from swallowing a real turn.
-    if codewhale_models::turn_classify::is_wire_compaction_checkpoint_message(message)
-        || codewhale_models::turn_classify::is_runtime_owned_user_message(message)
+    if stui_models::turn_classify::is_wire_compaction_checkpoint_message(message)
+        || stui_models::turn_classify::is_runtime_owned_user_message(message)
     {
         return None;
     }
@@ -651,7 +651,7 @@ pub(super) fn projected_user_text(message: &Message) -> Option<String> {
     // identify an exact saved-history boundary"; the envelope is the engine's
     // own fixed rendering, so a message that is exactly one is skipped.
     if let [ContentBlock::Text { text, .. }] = message.content.as_slice()
-        && codewhale_core::prefix_cache::is_context_update_envelope(text)
+        && stui_core::prefix_cache::is_context_update_envelope(text)
     {
         return None;
     }
@@ -1800,7 +1800,7 @@ impl Drop for RuntimeCommandGuard {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct StartReviewRequest {
-    pub review: codewhale_protocol::op::ReviewOperation,
+    pub review: stui_protocol::op::ReviewOperation,
     pub operation_key: String,
     pub account_model_owner: Option<String>,
     pub model: String,
@@ -1851,7 +1851,7 @@ pub struct StartTurnRequest {
     /// Account-authorized data, rendered only by the Engine for this turn.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub profile_constitution:
-        Option<codewhale_config::user_constitution::ProfileConstitutionSnapshot>,
+        Option<stui_config::user_constitution::ProfileConstitutionSnapshot>,
     /// Narrowing assertion captured by an acknowledged selected frontend.
     /// A mismatch refuses; this field never changes a thread's workspace.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1866,7 +1866,7 @@ pub struct StartTurnRequest {
     pub max_output_tokens: Option<std::num::NonZeroU32>,
     pub prompt: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub images: Vec<codewhale_app_server_protocol::runtime::RuntimeImageInput>,
+    pub images: Vec<stui_app_server_protocol::runtime::RuntimeImageInput>,
     /// Optional caller-supplied idempotency key, scoped to this Runtime store
     /// and thread. The raw key is validated but never persisted.
     #[serde(default, alias = "operationKey")]
@@ -2055,7 +2055,7 @@ pub(super) fn runtime_turn_operation_key_fingerprint(
     operation_key: &str,
 ) -> Result<String> {
     validate_runtime_turn_operation_key(operation_key)?;
-    Ok(codewhale_runtime::hashing::sha256_hex(format!(
+    Ok(stui_runtime::hashing::sha256_hex(format!(
         "runtime-turn-operation\u{1f}{owner_id}\u{1f}{thread_id}\u{1f}{operation_key}"
     )))
 }
@@ -2073,7 +2073,7 @@ pub(super) fn runtime_turn_request_fingerprint(
     trust_mode: bool,
     dynamic_tools: &[DynamicToolSpec],
     environment_id: Option<&str>,
-    images: &[codewhale_app_server_protocol::runtime::RuntimeImageInput],
+    images: &[stui_app_server_protocol::runtime::RuntimeImageInput],
     max_output_tokens: Option<std::num::NonZeroU32>,
 ) -> Result<String> {
     let mut payload = json!({
@@ -2103,8 +2103,8 @@ pub(super) fn runtime_turn_request_fingerprint(
     if let Some(max_output_tokens) = max_output_tokens {
         payload["maxOutputTokens"] = json!(max_output_tokens);
     }
-    Ok(codewhale_runtime::hashing::sha256_hex(
-        codewhale_runtime::hashing::canonical_json(&payload),
+    Ok(stui_runtime::hashing::sha256_hex(
+        stui_runtime::hashing::canonical_json(&payload),
     ))
 }
 
@@ -2135,7 +2135,7 @@ pub(super) enum RuntimeTurnInputSource {
     ExternalUser,
     ContinuedFromCheckpoint,
     WatchEvent(Box<WatchEventReceipt>),
-    Review(codewhale_protocol::op::ReviewOperation),
+    Review(stui_protocol::op::ReviewOperation),
     ExtensionCommand {
         reference: crate::extension_host::command::ExtensionCommandRef,
         operation_fingerprint: String,
@@ -2151,7 +2151,7 @@ pub(super) enum RuntimeTurnInputSource {
     /// durable-turn machinery as any other input.
     GoalContinuation {
         continuation_index: u32,
-        expected_goal: Box<codewhale_protocol::ThreadGoal>,
+        expected_goal: Box<stui_protocol::ThreadGoal>,
     },
     Scheduled {
         task_id: String,
@@ -2248,7 +2248,7 @@ impl RuntimeTurnInputSource {
             Self::WatchEvent(receipt) => Some(json!({
                 "input_provenance": "watch_event",
                 "watch_event": receipt,
-                "input_prompt_sha256": codewhale_runtime::hashing::sha256_hex(prompt.as_bytes()),
+                "input_prompt_sha256": stui_runtime::hashing::sha256_hex(prompt.as_bytes()),
                 "runtime_binding": { "store_owner_id": store_owner_id, "thread_id": thread.id, "workspace": thread.workspace },
             })),
             Self::ExtensionCommand {
@@ -2365,7 +2365,7 @@ pub struct PendingApprovalRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub summary: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub approval_kind: Option<codewhale_app_server_protocol::runtime::ApprovalKind>,
+    pub approval_kind: Option<stui_app_server_protocol::runtime::ApprovalKind>,
 }
 
 /// A session approval grant: "allow for this conversation" on one call.
@@ -2466,7 +2466,7 @@ pub struct UsageTotals {
 /// One in-flight or queued turn, for running-work accounting. Served by
 /// `GET /v1/threads/running` so background-capable clients (quit,
 /// backgrounding) can enumerate owned work without inferring it from
-/// per-thread latest-turn status (#6180, codewhale-apps#573).
+/// per-thread latest-turn status (#6180, stui-apps#573).
 #[derive(Debug, Clone, Serialize)]
 pub struct ActiveTurn {
     pub turn_id: String,
@@ -2521,8 +2521,8 @@ pub struct ThreadListFacts {
 }
 
 /// One watchable notice on a thread, projected from engine events so
-/// watch-only clients see what the TUI shows (#6180, codewhale-apps#573).
-/// `kind` is a [`codewhale_config::notifications::NotificationEvent`] name
+/// watch-only clients see what the TUI shows (#6180, stui-apps#573).
+/// `kind` is a [`stui_config::notifications::NotificationEvent`] name
 /// (`subagent-terminal`, `elevation-needed`, `model-notify`); `subject` is
 /// the agent, tool-call, or tool id the notice is about, for targeted
 /// clearing. Notices are in-memory session state, bounded per thread, and
@@ -2764,7 +2764,7 @@ pub(super) fn runtime_usage_bucket_key(
             .map_or(turn.created_at, |route| route.dispatched_at)
             .format("%Y-%m-%d")
             .to_string(),
-        UsageGroupBy::Model => codewhale_runtime::safe_label::sanitize_persisted_route_label(
+        UsageGroupBy::Model => stui_runtime::safe_label::sanitize_persisted_route_label(
             route
                 .map(|route| route.model.as_str())
                 .or_else(|| {
@@ -2774,7 +2774,7 @@ pub(super) fn runtime_usage_bucket_key(
                 })
                 .unwrap_or(&thread.model),
         ),
-        UsageGroupBy::Provider => codewhale_runtime::safe_label::sanitize_persisted_route_label(
+        UsageGroupBy::Provider => stui_runtime::safe_label::sanitize_persisted_route_label(
             route
                 .map(|route| {
                     if route.provider_identity.trim().is_empty() {
@@ -3225,7 +3225,7 @@ pub(super) fn runtime_compaction_config(
     config: &Config,
     provider: ProviderKind,
     model: &str,
-    route_budget: (Option<codewhale_config::route::RouteLimits>, Option<u32>),
+    route_budget: (Option<stui_config::route::RouteLimits>, Option<u32>),
     auto_compact: bool,
     auto_compact_explicit: bool,
     threshold_percent: f64,
@@ -3288,10 +3288,10 @@ impl ClaimedTurnKind {
 /// Shared streamed/terminal projection. Usage is accrued once at terminal
 /// settlement; compact reviewer history is checkpointed at every GoalUpdated.
 pub(super) fn merge_engine_goal_progress(
-    goal: &mut codewhale_protocol::ThreadGoal,
+    goal: &mut stui_protocol::ThreadGoal,
     snapshot: &crate::tools::goal::GoalSnapshot,
 ) {
-    use codewhale_protocol::ThreadGoalStatus as Status;
+    use stui_protocol::ThreadGoalStatus as Status;
     if goal.status != Status::Active
         || snapshot.objective.as_deref() != Some(goal.objective.as_str())
         || snapshot
@@ -3312,8 +3312,8 @@ pub(super) fn merge_engine_goal_progress(
         "complete" => Status::Complete,
         "blocked" => Status::Blocked,
         "paused" => match snapshot.pause_reason {
-            Some(codewhale_protocol::GoalPauseReason::UsageLimit) => Status::UsageLimited,
-            Some(codewhale_protocol::GoalPauseReason::BudgetLimit) => Status::BudgetLimited,
+            Some(stui_protocol::GoalPauseReason::UsageLimit) => Status::UsageLimited,
+            Some(stui_protocol::GoalPauseReason::BudgetLimit) => Status::BudgetLimited,
             _ => Status::Paused,
         },
         _ => Status::Active,
@@ -3417,7 +3417,7 @@ pub struct PreparedThreadFork {
     pub(super) thread: ThreadRecord,
     pub(super) records: Vec<(TurnRecord, Vec<TurnItemRecord>)>,
     pub(super) original_user_text: Option<String>,
-    pub(super) original_images: Vec<codewhale_app_server_protocol::runtime::RuntimeImageInput>,
+    pub(super) original_images: Vec<stui_app_server_protocol::runtime::RuntimeImageInput>,
     pub(super) max_output_tokens: Option<std::num::NonZeroU32>,
     /// The checked full source/goal/lease, retained prefix and covered cloned
     /// turn travel together. The private target document is written only at
@@ -3453,7 +3453,7 @@ pub struct DroppedTurnSnapshots {
     /// not keep tool calls.
     pub may_change_files: bool,
     /// The restore points the engine reported for the turn, in order.
-    pub snapshots: Vec<codewhale_snapshot::WorkspaceSnapshotRef>,
+    pub snapshots: Vec<stui_snapshot::WorkspaceSnapshotRef>,
     /// Paths the turn's file-tool calls (`write_file`, `edit_file`,
     /// `apply_patch`) declared they write, as the calls named them, for every
     /// call that ran (completed, or stopped mid-run). A turn-scoped undo can
@@ -3501,7 +3501,7 @@ pub(super) fn push_runtime_notice(
     detail: String,
 ) -> String {
     debug_assert!(
-        codewhale_config::notifications::NotificationEvent::parse(kind).is_some(),
+        stui_config::notifications::NotificationEvent::parse(kind).is_some(),
         "notice kind must be a NotificationEvent name: {kind}"
     );
     let id = runtime_record_id("notice");
@@ -3624,7 +3624,7 @@ impl RuntimeWorkerEventSink {
         } else {
             format!(
                 "item_{}",
-                codewhale_runtime::hashing::sha256_hex(format!(
+                stui_runtime::hashing::sha256_hex(format!(
                     "{turn_id}\0{agent_id}\0{event_name}"
                 ))
             )
@@ -3775,7 +3775,7 @@ impl RuntimeWorkerEventSink {
                 .await?;
                 self.raise_notice(
                     &thread_id,
-                    codewhale_config::notifications::NotificationEvent::SubagentTerminal.as_str(),
+                    stui_config::notifications::NotificationEvent::SubagentTerminal.as_str(),
                     &turn_id,
                     &id,
                     format!(
@@ -3897,7 +3897,7 @@ pub struct RuntimeThreadManager {
     pub(super) owner_surface_attached: bool,
     pub(super) config: Arc<parking_lot::RwLock<Config>>,
     pub(super) workspace: PathBuf,
-    pub(super) plugin_registry: Option<Arc<codewhale_plugins::PluginRegistry>>,
+    pub(super) plugin_registry: Option<Arc<stui_plugins::PluginRegistry>>,
     pub(super) store: RuntimeThreadStore,
     pub(super) _process_owner_lock: Arc<RuntimeProcessOwnerLock>,
     /// Concurrent turn admissions share a read lease; config reload owns the
@@ -4444,7 +4444,7 @@ impl RuntimeThreadManager {
         &self,
         config: &Config,
         workspace: &Path,
-        plugins: Option<&codewhale_plugins::PluginRegistry>,
+        plugins: Option<&stui_plugins::PluginRegistry>,
     ) -> crate::hooks::HookExecutor {
         let hooks = crate::hooks::config::load_with_project_and_plugins(
             config.hooks_config(),
@@ -4454,7 +4454,7 @@ impl RuntimeThreadManager {
         self.hook_base
             .get_or_init(|| {
                 crate::hooks::HookExecutor::new(
-                    codewhale_config::hooks::HooksConfig::default(),
+                    stui_config::hooks::HooksConfig::default(),
                     workspace.to_path_buf(),
                 )
             })
@@ -4564,7 +4564,7 @@ impl RuntimeThreadManager {
     pub async fn reload_config(
         &self,
         mut new_config: Config,
-    ) -> Result<codewhale_config::WorkshopConfig> {
+    ) -> Result<stui_config::WorkshopConfig> {
         new_config.runtime_thread_inference_unrelated = !new_config.runtime_chat_isolated;
         let _config_admission = self.config_admission.write().await;
         new_config.preserve_runtime_credentials(&self.read_config());
@@ -4631,10 +4631,10 @@ impl RuntimeThreadManager {
         // byte limits are active. Rejected reloads leave the prior limits in
         // place.
         new_config.retain_compatible_session_keys();
-        let workshop_activation = codewhale_runtime::active_workshop::install_active_workshop(
+        let workshop_activation = stui_runtime::active_workshop::install_active_workshop(
             new_config.workshop.as_ref(),
         );
-        codewhale_runtime::config::initialize_cloud_facts(&new_config);
+        stui_runtime::config::initialize_cloud_facts(&new_config);
         crate::provider_catalog_live::maybe_load_persisted_cache_for_config(&new_config);
         let workflow_table = new_config.workflow_config();
         {
@@ -4649,7 +4649,7 @@ impl RuntimeThreadManager {
         let new_plugin_creator_enabled = self
             .read_config()
             .features()
-            .enabled(codewhale_runtime::features::Feature::PluginCreator);
+            .enabled(stui_runtime::features::Feature::PluginCreator);
         let stale_creator_engines: Vec<(String, EngineHandle)> = {
             let mut active = self.active.lock().await;
             let stale_ids: Vec<String> = active
@@ -4679,7 +4679,7 @@ impl RuntimeThreadManager {
             let _ = engine.send(Op::Shutdown).await;
         }
 
-        let settings = codewhale_runtime::settings::Settings::load().unwrap_or_default();
+        let settings = stui_runtime::settings::Settings::load().unwrap_or_default();
         let stream_chunk_timeout_secs = self.read_config().stream_chunk_timeout_secs();
         for (thread_id, engine, route, active_turn_id) in validated {
             if evicted_creator_threads.contains(thread_id.as_str()) {
@@ -4693,7 +4693,7 @@ impl RuntimeThreadManager {
                 &route.model,
                 (route_limits, Some(route.context_window.tokens)),
                 settings.auto_compact,
-                codewhale_runtime::settings::Settings::auto_compact_explicitly_configured(),
+                stui_runtime::settings::Settings::auto_compact_explicitly_configured(),
                 settings.auto_compact_threshold_percent,
             );
             engine_compaction.runtime_cost_owner = active_turn_id;
@@ -4713,7 +4713,7 @@ impl RuntimeThreadManager {
                     enabled: route_config.subagents_enabled_for_provider(&route.identity),
                     max_subagents: route_config
                         .max_subagents_for_provider(&route.identity)
-                        .clamp(1, codewhale_runtime::config::MAX_SUBAGENTS),
+                        .clamp(1, stui_runtime::config::MAX_SUBAGENTS),
                     launch_concurrency: route_config
                         .launch_concurrency_for_provider(&route.identity),
                     max_spawn_depth: route_config
@@ -4755,7 +4755,7 @@ impl RuntimeThreadManager {
         config: Config,
         workspace: PathBuf,
         manager_cfg: RuntimeThreadManagerConfig,
-        plugin_registry: Arc<codewhale_plugins::PluginRegistry>,
+        plugin_registry: Arc<stui_plugins::PluginRegistry>,
     ) -> Result<Self> {
         Self::open_inner(
             config,
@@ -4773,7 +4773,7 @@ impl RuntimeThreadManager {
         config: Config,
         workspace: PathBuf,
         mut manager_cfg: RuntimeThreadManagerConfig,
-        plugin_registry: Arc<codewhale_plugins::PluginRegistry>,
+        plugin_registry: Arc<stui_plugins::PluginRegistry>,
         binding: Option<&RuntimeStoreBinding>,
     ) -> Result<Self> {
         if let Some(binding) = binding {
@@ -4824,7 +4824,7 @@ impl RuntimeThreadManager {
         config: Config,
         workspace: PathBuf,
         mut manager_cfg: RuntimeThreadManagerConfig,
-        plugin_registry: Arc<codewhale_plugins::PluginRegistry>,
+        plugin_registry: Arc<stui_plugins::PluginRegistry>,
         binding: &RuntimeStoreBinding,
     ) -> Result<Self> {
         if let Some(override_dir) = runtime_dir_override() {
@@ -4853,7 +4853,7 @@ impl RuntimeThreadManager {
         config: Config,
         workspace: PathBuf,
         manager_cfg: RuntimeThreadManagerConfig,
-        plugin_registry: Arc<codewhale_plugins::PluginRegistry>,
+        plugin_registry: Arc<stui_plugins::PluginRegistry>,
     ) -> Result<Self> {
         let root = checked_existing_runtime_store_dir(&manager_cfg.data_dir)?;
         let owner: RuntimeStoreOwner =
@@ -4873,7 +4873,7 @@ impl RuntimeThreadManager {
         config: Config,
         workspace: PathBuf,
         manager_cfg: RuntimeThreadManagerConfig,
-        plugins: Arc<codewhale_plugins::PluginRegistry>,
+        plugins: Arc<stui_plugins::PluginRegistry>,
         host_profile: crate::core::engine::EngineHostProfile,
         preheld_lock: Option<RuntimeProcessOwnerLock>,
         binding: Option<&RuntimeStoreBinding>,
@@ -4894,7 +4894,7 @@ impl RuntimeThreadManager {
         config: Config,
         workspace: PathBuf,
         manager_cfg: RuntimeThreadManagerConfig,
-        plugins: Arc<codewhale_plugins::PluginRegistry>,
+        plugins: Arc<stui_plugins::PluginRegistry>,
         preheld_lock: Option<RuntimeProcessOwnerLock>,
         binding: Option<&RuntimeStoreBinding>,
     ) -> Result<Self> {
@@ -4921,7 +4921,7 @@ impl RuntimeThreadManager {
         mut config: Config,
         workspace: PathBuf,
         mut manager_cfg: RuntimeThreadManagerConfig,
-        plugin_registry: Option<Arc<codewhale_plugins::PluginRegistry>>,
+        plugin_registry: Option<Arc<stui_plugins::PluginRegistry>>,
         binding: Option<&RuntimeStoreBinding>,
         host_profile: crate::core::engine::EngineHostProfile,
         owner_surface_attached: bool,
@@ -4959,7 +4959,7 @@ impl RuntimeThreadManager {
             binding.validate_existing_store()?;
         }
         let store = RuntimeThreadStore::open(manager_cfg.data_dir.clone())?;
-        codewhale_runtime::config::initialize_cloud_facts(&config);
+        stui_runtime::config::initialize_cloud_facts(&config);
         let (event_tx, _event_rx) = broadcast::channel(EVENT_CHANNEL_CAPACITY);
         let grants = crate::core::authority::grants::GrantStore::open(&manager_cfg.data_dir);
         if let Some(reason) = grants.degraded_reason() {
@@ -5551,7 +5551,7 @@ impl RuntimeThreadManager {
             None if entry.sender.is_none() => Ok(None),
             _ => Ok(Some(
                 entry.request.approval_kind
-                    == Some(codewhale_app_server_protocol::runtime::ApprovalKind::ThirdPartySearch),
+                    == Some(stui_app_server_protocol::runtime::ApprovalKind::ThirdPartySearch),
             )),
         }
     }
@@ -5562,12 +5562,12 @@ impl RuntimeThreadManager {
         receipt_id: &str,
     ) -> Option<(
         String,
-        Option<codewhale_app_server_protocol::runtime::ApprovalKind>,
+        Option<stui_app_server_protocol::runtime::ApprovalKind>,
     )> {
         let consent = crate::tools::web::consent::consent_gated_call_id(receipt_id);
         let call_id = consent.unwrap_or(receipt_id);
         let kind =
-            consent.map(|_| codewhale_app_server_protocol::runtime::ApprovalKind::ThirdPartySearch);
+            consent.map(|_| stui_app_server_protocol::runtime::ApprovalKind::ThirdPartySearch);
         self.pending_approvals
             .lock()
             .iter()
@@ -6570,7 +6570,7 @@ impl RuntimeThreadManager {
             thread.permission_posture.as_deref(),
             thread.auto_approve,
         );
-        if policy.permission != codewhale_execpolicy::ApprovalMode::Auto {
+        if policy.permission != stui_execpolicy::ApprovalMode::Auto {
             return Err(crate::core::engine::AutoReviewRetryApprovalError::NotInAutoReview.into());
         }
         let engine = {
@@ -6612,7 +6612,7 @@ impl RuntimeThreadManager {
     pub async fn emit_goal_updated_event(
         &self,
         thread_id: &str,
-        goal: codewhale_protocol::ThreadGoal,
+        goal: stui_protocol::ThreadGoal,
     ) -> Result<Option<RuntimeEventRecord>> {
         let thread_id = thread_id.to_string();
         self.with_goal_publication(move |manager| {
@@ -6650,7 +6650,7 @@ impl RuntimeThreadManager {
     pub(super) fn emit_goal_event_under_lock(
         &self,
         thread_id: &str,
-        goal: Option<&codewhale_protocol::ThreadGoal>,
+        goal: Option<&stui_protocol::ThreadGoal>,
     ) -> Result<RuntimeEventRecord> {
         let (event, payload) = match goal {
             Some(goal) => (
@@ -6678,7 +6678,7 @@ impl RuntimeThreadManager {
     pub async fn get_goal(
         &self,
         thread_id: &str,
-    ) -> Result<Option<codewhale_protocol::ThreadGoal>> {
+    ) -> Result<Option<stui_protocol::ThreadGoal>> {
         let requested_id = thread_id.to_string();
         let store = self.store.clone();
         let mut goal = tokio::task::spawn_blocking(move || store.load_goal(&requested_id))
@@ -6715,7 +6715,7 @@ impl RuntimeThreadManager {
 
     /// Every readable goal record across threads, with live usage projected.
     /// Unreadable records are skipped so one corrupt file cannot hide the rest.
-    pub async fn list_goals(&self) -> Result<Vec<codewhale_protocol::ThreadGoal>> {
+    pub async fn list_goals(&self) -> Result<Vec<stui_protocol::ThreadGoal>> {
         let store = self.store.clone();
         let ids = tokio::task::spawn_blocking(move || store.list_goal_thread_ids())
             .await
@@ -6738,7 +6738,7 @@ impl RuntimeThreadManager {
     }
 
     /// Persist (create or replace) and publish the goal for a thread.
-    pub async fn save_goal(&self, goal: codewhale_protocol::ThreadGoal) -> Result<()> {
+    pub async fn save_goal(&self, goal: stui_protocol::ThreadGoal) -> Result<()> {
         self.with_goal_publication(move |manager| {
             manager.store.save_goal_under_lock(&goal)?;
             manager.emit_goal_event_under_lock(&goal.thread_id, Some(&goal))?;
@@ -6770,9 +6770,9 @@ impl RuntimeThreadManager {
         &self,
         thread_id: &str,
         expected_goal_id: &str,
-        expected_status: codewhale_protocol::ThreadGoalStatus,
-        status: codewhale_protocol::ThreadGoalStatus,
-    ) -> Result<Option<codewhale_protocol::ThreadGoal>> {
+        expected_status: stui_protocol::ThreadGoalStatus,
+        status: stui_protocol::ThreadGoalStatus,
+    ) -> Result<Option<stui_protocol::ThreadGoal>> {
         let thread_id = thread_id.to_string();
         let expected_goal_id = expected_goal_id.to_string();
         self.with_goal_publication(move |manager| {
@@ -6801,7 +6801,7 @@ impl RuntimeThreadManager {
         let Some(goal) = self.store.load_goal(thread_id)? else {
             return Ok(());
         };
-        if !matches!(goal.status, codewhale_protocol::ThreadGoalStatus::Active) {
+        if !matches!(goal.status, stui_protocol::ThreadGoalStatus::Active) {
             return Ok(());
         }
         {
@@ -6846,7 +6846,7 @@ impl RuntimeThreadManager {
         thread_id: &str,
         prompt: String,
         continuation_index: u32,
-        expected_goal: codewhale_protocol::ThreadGoal,
+        expected_goal: stui_protocol::ThreadGoal,
     ) -> Result<TurnRecord> {
         let req = StartTurnRequest {
             account_model_owner: None,
@@ -6903,7 +6903,7 @@ impl RuntimeThreadManager {
         turn: &TurnRecord,
         engine_goal: Option<crate::tools::goal::GoalSnapshot>,
         admitted_goal_id: Option<&str>,
-        turn_tool_catalog: Option<&[codewhale_core::request::Tool]>,
+        turn_tool_catalog: Option<&[stui_core::request::Tool]>,
     ) {
         let Some(admitted_goal_id) = admitted_goal_id else {
             return;
@@ -6933,7 +6933,7 @@ impl RuntimeThreadManager {
         // interrupted passes leave the goal Active for an explicit resume
         // (PUT, or the next user turn).
         if turn.status == RuntimeTurnStatus::Completed
-            && matches!(goal.status, codewhale_protocol::ThreadGoalStatus::Active)
+            && matches!(goal.status, stui_protocol::ThreadGoalStatus::Active)
         {
             let max_continuations = i64::from(self.read_config().goal_max_continuations());
             // The engine stops its own intra-turn loop at this cap with only
@@ -6961,14 +6961,14 @@ impl RuntimeThreadManager {
                     "goal for {thread_id} reached the continuation cap ({}); stopping",
                     goal.continuation_count
                 );
-                goal.status = codewhale_protocol::ThreadGoalStatus::Paused;
+                goal.status = stui_protocol::ThreadGoalStatus::Paused;
                 goal.updated_at = chrono::Utc::now().timestamp();
             } else if engine_hit_cap {
                 tracing::info!(
                     "goal for {thread_id} hit the engine continuation cap ({}); pausing",
                     goal.continuation_count
                 );
-                goal.status = codewhale_protocol::ThreadGoalStatus::Paused;
+                goal.status = stui_protocol::ThreadGoalStatus::Paused;
                 goal.updated_at = chrono::Utc::now().timestamp();
             } else if self.read_config().goal_enforce_token_budget()
                 && goal
@@ -6982,8 +6982,8 @@ impl RuntimeThreadManager {
                     "goal for {thread_id} reached its enforced token budget ({}); pausing",
                     goal.tokens_used
                 );
-                goal.status = codewhale_protocol::ThreadGoalStatus::Paused;
-                goal.pause_reason = Some(codewhale_protocol::GoalPauseReason::BudgetLimit);
+                goal.status = stui_protocol::ThreadGoalStatus::Paused;
+                goal.pause_reason = Some(stui_protocol::GoalPauseReason::BudgetLimit);
                 goal.updated_at = chrono::Utc::now().timestamp();
             } else if !update_goal_available {
                 tracing::info!(
@@ -7053,7 +7053,7 @@ impl RuntimeThreadManager {
         let Some(goal) = self.store.load_goal(thread_id)? else {
             return Ok(());
         };
-        if !matches!(goal.status, codewhale_protocol::ThreadGoalStatus::Active) {
+        if !matches!(goal.status, stui_protocol::ThreadGoalStatus::Active) {
             return Ok(());
         }
         {
@@ -7109,10 +7109,10 @@ impl RuntimeThreadManager {
         run_id: String,
         after: u64,
         limit: usize,
-    ) -> Result<Vec<codewhale_protocol::agent_mail::MissionMailEvent>> {
+    ) -> Result<Vec<stui_protocol::agent_mail::MissionMailEvent>> {
         anyhow::ensure!(limit <= 101, "Mission Agent Mail page exceeds maximum size");
         let store = self.store.clone();
-        codewhale_runtime::runtime_control::owner_work(move || {
+        stui_runtime::runtime_control::owner_work(move || {
             let scope = format!("{}:{run_id}", agent_mail_workspace_id(&workspace)?);
             store
                 .mail_store
@@ -7132,13 +7132,13 @@ impl RuntimeThreadManager {
         request.summary = sanitize_agent_mail_text(&request.summary, MAX_AGENT_MAIL_SUMMARY_BYTES);
         request.sender.display_label = sanitize_agent_mail_text(
             &request.sender.display_label,
-            codewhale_protocol::agent_mail::MAX_AGENT_MAIL_DISPLAY_LABEL_BYTES,
+            stui_protocol::agent_mail::MAX_AGENT_MAIL_DISPLAY_LABEL_BYTES,
         );
         for evidence in &mut request.evidence {
             if let Some(label) = evidence.label.as_mut() {
                 *label = sanitize_agent_mail_text(
                     label,
-                    codewhale_protocol::agent_mail::MAX_AGENT_MAIL_EVIDENCE_LABEL_BYTES,
+                    stui_protocol::agent_mail::MAX_AGENT_MAIL_EVIDENCE_LABEL_BYTES,
                 );
             }
         }
@@ -9228,7 +9228,7 @@ impl RuntimeThreadManager {
                 let plugin_creator_enabled = self
                     .read_config()
                     .features()
-                    .enabled(codewhale_runtime::features::Feature::PluginCreator);
+                    .enabled(stui_runtime::features::Feature::PluginCreator);
                 let selection = crate::conversation_modes::select(
                     id,
                     self.extension_host_options(),
@@ -9258,7 +9258,7 @@ impl RuntimeThreadManager {
                 {
                     return Err(external_agent::refuse(
                         crate::external_agents::acp::refusal::UNSUPPORTED_CONTROL,
-                        "Set another agent's model through executor.config.model; Codewhale provider controls are unavailable.",
+                        "Set another agent's model through executor.config.model; Selfactor TUI provider controls are unavailable.",
                     ));
                 }
                 if req.allowed_tools.is_some() || req.system_prompt.is_some() {
@@ -9478,7 +9478,7 @@ impl RuntimeThreadManager {
                 fingerprint_body["route_selection"] = json!(selection);
             }
             let request_fingerprint =
-                codewhale_runtime::hashing::sha256_hex(serde_json::to_vec(&fingerprint_body)?);
+                stui_runtime::hashing::sha256_hex(serde_json::to_vec(&fingerprint_body)?);
             let _emit_order = self.event_emit.lock().await;
             let store = self.store.clone();
             let route_config = Arc::clone(&self.config);
@@ -9587,7 +9587,7 @@ impl RuntimeThreadManager {
         if let Some(selection) = route_selection {
             let store = self.store.clone();
             let route_config = Arc::clone(&self.config);
-            thread = codewhale_runtime::runtime_control::owner_work(move || {
+            thread = stui_runtime::runtime_control::owner_work(move || {
                 let config = route_config.read();
                 admit_exact_thread_create_route(&config, &mut thread, &selection)?;
                 store.save_thread(&thread)?;
@@ -9983,7 +9983,7 @@ impl RuntimeThreadManager {
     }
 
     /// Raise a watchable notice on a thread (#6180). Kind names must stay in
-    /// the [`codewhale_config::notifications::NotificationEvent`] vocabulary
+    /// the [`stui_config::notifications::NotificationEvent`] vocabulary
     /// so clients and `[notifications.events]` gates agree. Oldest-first
     /// eviction past [`MAX_NOTICES_PER_THREAD`] keeps the list bounded.
     pub fn raise_notice(
@@ -10338,7 +10338,7 @@ impl RuntimeThreadManager {
         let store = self.store.clone();
         let thread_id = id.to_string();
         let mut cost = original.clone();
-        codewhale_runtime::runtime_control::owner_work(move || {
+        stui_runtime::runtime_control::owner_work(move || {
             let _thread_mutation = store.thread_mutation.lock();
             let _mutation = store.turn_mutation.lock();
             let thread = store.load_thread(&thread_id)?;
@@ -10568,14 +10568,14 @@ impl RuntimeThreadManager {
             if turn.thread_id != thread_id {
                 return Ok(None);
             }
-            let recorded = |kind: codewhale_snapshot::WorkspaceSnapshotKind| {
+            let recorded = |kind: stui_snapshot::WorkspaceSnapshotKind| {
                 turn.workspace_snapshots.iter().rfind(|receipt| {
                     receipt.kind == kind
                         && receipt.tool_call_id.as_deref() == Some(tool_call_id.as_str())
                 })
             };
-            let pre = recorded(codewhale_snapshot::WorkspaceSnapshotKind::Tool);
-            let post = recorded(codewhale_snapshot::WorkspaceSnapshotKind::PostTool);
+            let pre = recorded(stui_snapshot::WorkspaceSnapshotKind::Tool);
+            let post = recorded(stui_snapshot::WorkspaceSnapshotKind::PostTool);
             let item = manager.item_for_call(&turn, &tool_call_id)?;
             // A call the turn recorded no item for is a call this turn never
             // ran: the caller asked about the wrong turn. A call with an item
@@ -10672,7 +10672,7 @@ impl RuntimeThreadManager {
         let store = self.store.clone();
         let fingerprint =
             runtime_turn_operation_key_fingerprint(&store.owner_id, ":thread-create:", operation)?;
-        codewhale_runtime::runtime_control::owner_work(move || {
+        stui_runtime::runtime_control::owner_work(move || {
             let path = store.thread_create_operation_path(&fingerprint)?;
             let raw = match read_store_file(&path) {
                 Ok(raw) => raw,
@@ -10706,7 +10706,7 @@ impl RuntimeThreadManager {
         let fingerprint =
             runtime_turn_operation_key_fingerprint(&store.owner_id, ":thread-create:", operation)?;
         let _emit_order = self.event_emit.lock().await;
-        let recovered = codewhale_runtime::runtime_control::owner_work(move || {
+        let recovered = stui_runtime::runtime_control::owner_work(move || {
             store.with_turn_operation_claim(Some(&fingerprint), || {
                 let path = store.thread_create_operation_path(&fingerprint)?;
                 let raw = match read_store_file(&path) {
@@ -10913,7 +10913,7 @@ impl RuntimeThreadManager {
                 let plugin_creator_enabled = self
                     .read_config()
                     .features()
-                    .enabled(codewhale_runtime::features::Feature::PluginCreator);
+                    .enabled(stui_runtime::features::Feature::PluginCreator);
                 Some(
                     crate::conversation_modes::select(
                         preset_id,
@@ -10939,7 +10939,7 @@ impl RuntimeThreadManager {
                 })
         }) {
             Some(whale_id) => {
-                let whale = codewhale_runtime::runtime_control::owner_work(move || {
+                let whale = stui_runtime::runtime_control::owner_work(move || {
                     crate::saved_whales::get(&whale_id)
                 })
                 .await
@@ -11439,7 +11439,7 @@ impl RuntimeThreadManager {
                     .map_or(previous_policy.permission, |policy| policy.permission);
                 let ceiling = RuntimePolicyProjection::from_request("agent", Some(saved), None)?;
                 let child_posture = Some(
-                    codewhale_runtime::runtime_policy::approval_wire(
+                    stui_runtime::runtime_policy::approval_wire(
                         ceiling.permission.capped_at(parent),
                     )
                     .to_string(),
@@ -11853,17 +11853,17 @@ impl RuntimeThreadManager {
             crate::core::authority::permission_label_for(locale, policy.mode, policy.permission)
                 .into_owned()
         };
-        let english_from = label(codewhale_localization::Locale::En, from);
-        let english_to = label(codewhale_localization::Locale::En, to);
+        let english_from = label(stui_localization::Locale::En, from);
+        let english_to = label(stui_localization::Locale::En, to);
         if english_from == english_to {
             return Ok(());
         }
         let receipt_locale = runtime_receipt_locale().await;
         let localized_to = label(receipt_locale, to);
         let (from, to) = (english_from, english_to);
-        let message = codewhale_localization::tr(
+        let message = stui_localization::tr(
             receipt_locale,
-            codewhale_localization::MessageId::PermissionsChangedReceipt,
+            stui_localization::MessageId::PermissionsChangedReceipt,
         )
         .replace("{label}", &localized_to);
         if let Some(turn_id) = thread.latest_turn_id.as_deref() {
@@ -11934,8 +11934,8 @@ impl RuntimeThreadManager {
         validate_runtime_turn_operation_key(key)?;
         validate_sha256_fingerprint(request_digest, "history request digest")?;
         validate_sha256_fingerprint(history_digest, "history digest")?;
-        let fingerprint = codewhale_runtime::hashing::sha256_hex(
-            format!("codewhale:history-operation:v1\0{key}").as_bytes(),
+        let fingerprint = stui_runtime::hashing::sha256_hex(
+            format!("stui:history-operation:v1\0{key}").as_bytes(),
         );
         self.store
             .with_turn_operation_claim(Some(&fingerprint), || {
@@ -11974,7 +11974,7 @@ impl RuntimeThreadManager {
                     goal_target_digest: None,
                     session_goal_source_digest: None,
                     session_goal_target_digest: None,
-                    receipt: codewhale_protocol::CanonicalThreadReceipt {
+                    receipt: stui_protocol::CanonicalThreadReceipt {
                         version: 1,
                         data_dir: binding.data_dir,
                         execution_scope: binding.execution_scope,
@@ -12024,8 +12024,8 @@ impl RuntimeThreadManager {
         key: &str,
     ) -> Result<Option<RuntimeHistoryOperation>> {
         validate_runtime_turn_operation_key(key)?;
-        let fingerprint = codewhale_runtime::hashing::sha256_hex(
-            format!("codewhale:history-operation:v1\0{key}").as_bytes(),
+        let fingerprint = stui_runtime::hashing::sha256_hex(
+            format!("stui:history-operation:v1\0{key}").as_bytes(),
         );
         let operation = self.store.load_history_operation(&fingerprint)?;
         if let Some(operation) = operation.as_ref() {
@@ -12044,7 +12044,7 @@ impl RuntimeThreadManager {
         &self,
         operation: RuntimeHistoryOperation,
         witness: RuntimeHistoryWitness,
-        association: codewhale_protocol::CanonicalThreadOperationAssociation,
+        association: stui_protocol::CanonicalThreadOperationAssociation,
     ) -> Result<RuntimeHistoryOperation> {
         let fingerprint = operation.key_fingerprint.clone();
         self.store
@@ -12215,7 +12215,7 @@ impl RuntimeThreadManager {
         &self,
         operation: &RuntimeHistoryOperation,
         source_thread_id: &str,
-        source: Option<codewhale_protocol::ThreadGoal>,
+        source: Option<stui_protocol::ThreadGoal>,
     ) -> Result<()> {
         let Some(source) = source else {
             return Ok(());
@@ -12234,20 +12234,20 @@ impl RuntimeThreadManager {
             "invalid imported goal source"
         );
         source.validate_stall_state().map_err(anyhow::Error::msg)?;
-        let source_digest = codewhale_runtime::hashing::sha256_hex(
-            codewhale_runtime::hashing::canonical_json(&serde_json::to_value(&source)?).as_bytes(),
+        let source_digest = stui_runtime::hashing::sha256_hex(
+            stui_runtime::hashing::canonical_json(&serde_json::to_value(&source)?).as_bytes(),
         );
         let mut target = source;
         target
             .thread_id
             .clone_from(&operation.receipt.runtime_thread_id);
-        if matches!(target.status, codewhale_protocol::ThreadGoalStatus::Active) {
-            target.status = codewhale_protocol::ThreadGoalStatus::Paused;
+        if matches!(target.status, stui_protocol::ThreadGoalStatus::Active) {
+            target.status = stui_protocol::ThreadGoalStatus::Paused;
             target.pause_reason = None;
         }
         target.normalize_restored_stall_state();
-        let target_digest = codewhale_runtime::hashing::sha256_hex(
-            codewhale_runtime::hashing::canonical_json(&serde_json::to_value(&target)?).as_bytes(),
+        let target_digest = stui_runtime::hashing::sha256_hex(
+            stui_runtime::hashing::canonical_json(&serde_json::to_value(&target)?).as_bytes(),
         );
         let fingerprint = operation.key_fingerprint.clone();
         self.store
@@ -12295,7 +12295,7 @@ impl RuntimeThreadManager {
     pub fn commit_history_operation(
         &self,
         operation: RuntimeHistoryOperation,
-    ) -> Result<codewhale_protocol::CanonicalThreadReceipt> {
+    ) -> Result<stui_protocol::CanonicalThreadReceipt> {
         let fingerprint = operation.key_fingerprint.clone();
         self.store
             .with_turn_operation_claim(Some(&fingerprint), || {
@@ -12386,7 +12386,7 @@ impl RuntimeThreadManager {
     pub fn thread_workspace_snapshots(
         &self,
         thread_id: &str,
-    ) -> Result<Vec<codewhale_snapshot::WorkspaceSnapshotRef>> {
+    ) -> Result<Vec<stui_snapshot::WorkspaceSnapshotRef>> {
         Ok(self
             .store
             .list_turns_for_thread(thread_id)?
@@ -12457,9 +12457,9 @@ impl RuntimeThreadManager {
         source: crate::session_manager::SessionWriteReceipt,
     ) -> Result<crate::session_manager::SessionWriteReceipt> {
         validate_runtime_turn_operation_key(&operation.receipt.operation_key)?;
-        let fingerprint = codewhale_runtime::hashing::sha256_hex(
+        let fingerprint = stui_runtime::hashing::sha256_hex(
             format!(
-                "codewhale:history-operation:v1\0{}",
+                "stui:history-operation:v1\0{}",
                 operation.receipt.operation_key
             )
             .as_bytes(),
@@ -12497,9 +12497,9 @@ impl RuntimeThreadManager {
         session: &crate::session_manager::SavedSession,
     ) -> Result<()> {
         validate_runtime_turn_operation_key(&operation.receipt.operation_key)?;
-        let fingerprint = codewhale_runtime::hashing::sha256_hex(
+        let fingerprint = stui_runtime::hashing::sha256_hex(
             format!(
-                "codewhale:history-operation:v1\0{}",
+                "stui:history-operation:v1\0{}",
                 operation.receipt.operation_key
             )
             .as_bytes(),
@@ -12932,7 +12932,7 @@ impl RuntimeThreadManager {
                 let lease = manager.reserve_session_for_external_write(id)?;
                 let session = manager.load_session_snapshot_bounded(
                     id,
-                    codewhale_protocol::MAX_CANONICAL_HISTORY_BYTES,
+                    stui_protocol::MAX_CANONICAL_HISTORY_BYTES,
                 )?;
                 anyhow::ensure!(
                     session.metadata.workspace == source.workspace
@@ -12997,7 +12997,7 @@ impl RuntimeThreadManager {
             if let Some(source) = captured.session.as_ref() {
                 let current = manager.load_session_snapshot_bounded(
                     &source.metadata.id,
-                    codewhale_protocol::MAX_CANONICAL_HISTORY_BYTES,
+                    stui_protocol::MAX_CANONICAL_HISTORY_BYTES,
                 )?;
                 anyhow::ensure!(
                     history::saved_document_digest(&current)?
@@ -13067,11 +13067,11 @@ impl RuntimeThreadManager {
                 .as_ref()
                 .ok_or_else(|| anyhow!("native repaired graph missing"))?;
             anyhow::ensure!(
-                journal.entries.len() <= codewhale_protocol::MAX_CANONICAL_HISTORY_ENTRIES,
+                journal.entries.len() <= stui_protocol::MAX_CANONICAL_HISTORY_ENTRIES,
                 "native fork full graph exceeds entry bound; source retained"
             );
             crate::session_manager::SavedSession::import_foreign(
-                codewhale_runtime::session_tree::SessionImportContainer::new(
+                stui_runtime::session_tree::SessionImportContainer::new(
                     "native-fork-validation".into(),
                     journal,
                     None,
@@ -13312,7 +13312,7 @@ impl RuntimeThreadManager {
     ) -> Result<(
         ThreadRecord,
         Option<String>,
-        Vec<codewhale_app_server_protocol::runtime::RuntimeImageInput>,
+        Vec<stui_app_server_protocol::runtime::RuntimeImageInput>,
         Option<std::num::NonZeroU32>,
     )> {
         self.fork_at_user_message_in_sessions_dir(id, depth, self.sessions_dir())
@@ -13327,7 +13327,7 @@ impl RuntimeThreadManager {
     ) -> Result<(
         ThreadRecord,
         Option<String>,
-        Vec<codewhale_app_server_protocol::runtime::RuntimeImageInput>,
+        Vec<stui_app_server_protocol::runtime::RuntimeImageInput>,
         Option<std::num::NonZeroU32>,
     )> {
         let (admission, _) = self.thread_restore_guard(id).await?;
@@ -13376,7 +13376,7 @@ impl RuntimeThreadManager {
     ) -> Result<(
         ThreadRecord,
         Option<String>,
-        Vec<codewhale_app_server_protocol::runtime::RuntimeImageInput>,
+        Vec<stui_app_server_protocol::runtime::RuntimeImageInput>,
         Option<std::num::NonZeroU32>,
     )> {
         self.fork_at_user_turn_in_sessions_dir(id, turn_id, self.sessions_dir())
@@ -13391,7 +13391,7 @@ impl RuntimeThreadManager {
     ) -> Result<(
         ThreadRecord,
         Option<String>,
-        Vec<codewhale_app_server_protocol::runtime::RuntimeImageInput>,
+        Vec<stui_app_server_protocol::runtime::RuntimeImageInput>,
         Option<std::num::NonZeroU32>,
     )> {
         let (admission, _) = self.thread_restore_guard(id).await?;
@@ -13420,7 +13420,7 @@ impl RuntimeThreadManager {
     ) -> Result<(
         ThreadRecord,
         Option<String>,
-        Vec<codewhale_app_server_protocol::runtime::RuntimeImageInput>,
+        Vec<stui_app_server_protocol::runtime::RuntimeImageInput>,
         Option<std::num::NonZeroU32>,
     )> {
         let (admission, _) = self.thread_restore_guard(id).await?;
@@ -14049,7 +14049,7 @@ impl RuntimeThreadManager {
     ) -> Result<(
         ThreadRecord,
         Option<String>,
-        Vec<codewhale_app_server_protocol::runtime::RuntimeImageInput>,
+        Vec<stui_app_server_protocol::runtime::RuntimeImageInput>,
         Option<std::num::NonZeroU32>,
     )> {
         let (captured_source, prefix, covered_turn_id) = prepared.own_session;
@@ -14096,7 +14096,7 @@ impl RuntimeThreadManager {
     ) -> Result<(
         ThreadRecord,
         Option<String>,
-        Vec<codewhale_app_server_protocol::runtime::RuntimeImageInput>,
+        Vec<stui_app_server_protocol::runtime::RuntimeImageInput>,
         Option<std::num::NonZeroU32>,
     )> {
         let (captured_source, prefix, covered_turn_id) = prepared.own_session;
@@ -14645,7 +14645,7 @@ impl RuntimeThreadManager {
         for turn_seed in turns {
             let turn_at = next_seed_stamp();
             let turn_id = runtime_record_id("turn");
-            let summary = codewhale_util::utils::truncate_with_ellipsis(
+            let summary = stui_util::utils::truncate_with_ellipsis(
                 &turn_seed.user_text,
                 SUMMARY_LIMIT,
                 "...",
@@ -14685,7 +14685,7 @@ impl RuntimeThreadManager {
                 match seed_item {
                     SeedItem::Text(text) => {
                         let asst_summary = if text.len() > SUMMARY_LIMIT {
-                            codewhale_util::utils::truncate_with_ellipsis(
+                            stui_util::utils::truncate_with_ellipsis(
                                 text,
                                 SUMMARY_LIMIT,
                                 "...",
@@ -14710,7 +14710,7 @@ impl RuntimeThreadManager {
                     }
                     SeedItem::Thinking(thinking) => {
                         let thinking_summary = if thinking.len() > SUMMARY_LIMIT {
-                            codewhale_util::utils::truncate_with_ellipsis(
+                            stui_util::utils::truncate_with_ellipsis(
                                 thinking,
                                 SUMMARY_LIMIT,
                                 "...",
@@ -14746,7 +14746,7 @@ impl RuntimeThreadManager {
                         let tool_summary = format!("{name}({})", {
                             let s = &input_str;
                             if s.len() > 80 {
-                                codewhale_util::utils::truncate_with_ellipsis(s, 80, "...")
+                                stui_util::utils::truncate_with_ellipsis(s, 80, "...")
                             } else {
                                 s.clone()
                             }
@@ -14790,7 +14790,7 @@ impl RuntimeThreadManager {
                         content_blocks,
                     } => {
                         let result_summary = if content.len() > SUMMARY_LIMIT {
-                            codewhale_util::utils::truncate_with_ellipsis(
+                            stui_util::utils::truncate_with_ellipsis(
                                 content,
                                 SUMMARY_LIMIT,
                                 "...",
@@ -15178,8 +15178,8 @@ impl RuntimeThreadManager {
         anyhow::ensure!(
             receipt.input_provenance == "watch_event"
                 && expected_digest
-                    == codewhale_runtime::hashing::sha256_hex(
-                        codewhale_runtime::hashing::canonical_json(&serde_json::to_value(
+                    == stui_runtime::hashing::sha256_hex(
+                        stui_runtime::hashing::canonical_json(&serde_json::to_value(
                             &receipt
                         )?)
                         .as_bytes()
@@ -15188,7 +15188,7 @@ impl RuntimeThreadManager {
                 && receipt.runtime_binding.thread_id == turn.thread_id
                 && receipt.runtime_binding.workspace.is_absolute()
                 && receipt.input_prompt_sha256
-                    == codewhale_runtime::hashing::sha256_hex(
+                    == stui_runtime::hashing::sha256_hex(
                         item.detail
                             .context("Watch input prompt is missing")?
                             .as_bytes()
@@ -16022,7 +16022,7 @@ impl RuntimeThreadManager {
     ) -> Result<Vec<crate::extension_host::command::ExtensionCommandEntry>> {
         let _admission = self.config_admission.read().await;
         let thread = self.get_thread(thread_id).await?;
-        if !codewhale_plugins::activation::extension_host_policy_enabled() {
+        if !stui_plugins::activation::extension_host_policy_enabled() {
             return Ok(Vec::new());
         }
         self.ensure_engine_loaded(&thread).await?;
@@ -16238,8 +16238,8 @@ impl RuntimeThreadManager {
             thread_id,
             &request.operation_key,
         )?;
-        let request_fingerprint = codewhale_runtime::hashing::sha256_hex(
-            codewhale_runtime::hashing::canonical_json(&json!({
+        let request_fingerprint = stui_runtime::hashing::sha256_hex(
+            stui_runtime::hashing::canonical_json(&json!({
                 "name": request.name, "args": request.args, "registration_id": request.registration_id,
                 "expected_workspace": request.expected_workspace,
             })),
@@ -16530,7 +16530,7 @@ impl RuntimeThreadManager {
     #[must_use]
     pub fn provider_last_check(
         &self,
-        identity: &codewhale_runtime::config::ProviderIdentity,
+        identity: &stui_runtime::config::ProviderIdentity,
     ) -> Option<crate::provider_readiness::LastProviderCheck> {
         self.provider_health
             .lock()
@@ -16796,7 +16796,7 @@ impl RuntimeThreadManager {
         }
         if let RuntimeTurnInputSource::GoalContinuation { expected_goal, .. } = &input_source {
             anyhow::ensure!(
-                expected_goal.status == codewhale_protocol::ThreadGoalStatus::Active
+                expected_goal.status == stui_protocol::ThreadGoalStatus::Active
                     && self.store.load_goal(thread_id)?.as_ref() == Some(expected_goal.as_ref()),
                 "Goal changed before its automatic turn could start"
             );
@@ -16826,7 +16826,7 @@ impl RuntimeThreadManager {
         if let Some(binding) = assignment.clone() {
             let workspace = self.workspace.clone();
             let worker = thread.clone();
-            codewhale_runtime::runtime_control::owner_work(move || {
+            stui_runtime::runtime_control::owner_work(move || {
                 binding.validate_with_mode(&workspace, &worker, allow_completed_lease)
             })
             .await?;
@@ -16911,8 +16911,8 @@ impl RuntimeThreadManager {
         };
         if req.account_model_owner.is_some() {
             let identity = self.provider_identity_for_thread(&cfg_snapshot, &route_thread)?;
-            anyhow::ensure!(identity.provider == ProviderKind::Codewhale && identity.key.as_str() == "codewhale"
-                && requested_model.split_once('/').is_some_and(|(provider, model)| !provider.is_empty() && !provider.eq_ignore_ascii_case("codewhale") && !model.is_empty())
+            anyhow::ensure!(identity.provider == ProviderKind::Stui && identity.key.as_str() == "stui"
+                && requested_model.split_once('/').is_some_and(|(provider, model)| !provider.is_empty() && !provider.eq_ignore_ascii_case("stui") && !model.is_empty())
                 && !requested_model.chars().any(|c| c.is_whitespace() || c.is_control()),
                 "The agent model requires an exact account provider and model");
         }
@@ -16982,44 +16982,44 @@ impl RuntimeThreadManager {
                 req.max_output_tokens,
             )?;
             let request_fingerprint = if let Some(workspace) = expected_workspace.as_ref() {
-                codewhale_runtime::hashing::sha256_hex(codewhale_runtime::hashing::canonical_json(&json!({
-                    "domain": "codewhale:selected-workspace-turn:v1",
+                stui_runtime::hashing::sha256_hex(stui_runtime::hashing::canonical_json(&json!({
+                    "domain": "stui:selected-workspace-turn:v1",
                     "historical_fingerprint": request_fingerprint,
                     "expected_workspace": workspace,
                 })).as_bytes())
             } else { request_fingerprint };
             let request_fingerprint = if let Some(snapshot) = &req.profile_constitution {
-                codewhale_runtime::hashing::sha256_hex(codewhale_runtime::hashing::canonical_json(&json!({
-                    "domain": "codewhale:profile-constitution-turn:v1",
+                stui_runtime::hashing::sha256_hex(stui_runtime::hashing::canonical_json(&json!({
+                    "domain": "stui:profile-constitution-turn:v1",
                     "historical_fingerprint": request_fingerprint,
                     "profile_constitution": snapshot,
                 })).as_bytes())
             } else { request_fingerprint };
             let request_fingerprint = if let Some(owner) = &req.account_model_owner {
-                codewhale_runtime::hashing::sha256_hex(codewhale_runtime::hashing::canonical_json(&json!({
-                    "domain": "codewhale:account-model-owner-turn:v1",
+                stui_runtime::hashing::sha256_hex(stui_runtime::hashing::canonical_json(&json!({
+                    "domain": "stui:account-model-owner-turn:v1",
                     "historical_fingerprint": request_fingerprint,
                     "account_model_owner": owner,
                 })).as_bytes())
             } else { request_fingerprint };
             let request_fingerprint = if let RuntimeTurnInputSource::Review(review) = &input_source {
-                codewhale_runtime::hashing::sha256_hex(serde_json::to_vec(&(
-                    "codewhale.runtime.review-turn.v1",
+                stui_runtime::hashing::sha256_hex(serde_json::to_vec(&(
+                    "stui.runtime.review-turn.v1",
                     request_fingerprint,
                     crate::core::engine::review::fingerprint(review)?,
                 ))?)
             } else { request_fingerprint };
             let request_fingerprint=narrowing.request_fingerprint(request_fingerprint);
             let request_fingerprint = if matches!(&input_source, RuntimeTurnInputSource::ExtensionCommand { .. }) {
-                codewhale_runtime::hashing::sha256_hex(codewhale_runtime::hashing::canonical_json(&json!({
-                    "domain": "codewhale:extension-command-turn:v1",
+                stui_runtime::hashing::sha256_hex(stui_runtime::hashing::canonical_json(&json!({
+                    "domain": "stui:extension-command-turn:v1",
                     "historical_fingerprint": request_fingerprint,
                     "input_metadata": input_metadata,
                 })).as_bytes())
             } else { request_fingerprint };
             let request_fingerprint = if matches!(&input_source, RuntimeTurnInputSource::WatchEvent(_)) {
-                codewhale_runtime::hashing::sha256_hex(codewhale_runtime::hashing::canonical_json(&json!({
-                    "domain": "codewhale:watch-event-turn:v1",
+                stui_runtime::hashing::sha256_hex(stui_runtime::hashing::canonical_json(&json!({
+                    "domain": "stui:watch-event-turn:v1",
                     "historical_fingerprint": request_fingerprint,
                     "input_metadata": input_metadata,
                 })).as_bytes())
@@ -17033,7 +17033,7 @@ impl RuntimeThreadManager {
             if matches!(&input_source, RuntimeTurnInputSource::WatchEvent(_))
                 && let Some(operation) = prepared.as_mut()
             {
-                operation.binding.watch_input_sha256 = input_metadata.as_ref().map(|value| codewhale_runtime::hashing::sha256_hex(codewhale_runtime::hashing::canonical_json(value).as_bytes()));
+                operation.binding.watch_input_sha256 = input_metadata.as_ref().map(|value| stui_runtime::hashing::sha256_hex(stui_runtime::hashing::canonical_json(value).as_bytes()));
             }
             prepared
         } else {
@@ -17045,7 +17045,7 @@ impl RuntimeThreadManager {
                 let thread_id = thread_id.to_string();
                 let binding = operation.binding.clone();
                 let metadata = input_metadata.clone();
-                codewhale_runtime::runtime_control::owner_work(move || Ok(manager.lookup_turn_operation_projection(&thread_id,
+                stui_runtime::runtime_control::owner_work(move || Ok(manager.lookup_turn_operation_projection(&thread_id,
                     &binding.operation_key_fingerprint, Some(&binding.request_fingerprint), metadata.as_ref())))
                     .await.map_err(|_| anyhow!(RuntimeTurnOperationLookupError::Unavailable))??.map(|receipt| receipt.turn)
             } else {
@@ -17059,12 +17059,12 @@ impl RuntimeThreadManager {
             allowed_tools = Some(narrow_to_command_tools(command_tools, allowed_tools));
         }
         if let Some(owner) = &req.account_model_owner {
-            cfg_snapshot = crate::client::CodewhaleClient::bind_account_model_owner(cfg_snapshot, owner).await?;
+            cfg_snapshot = crate::client::StuiClient::bind_account_model_owner(cfg_snapshot, owner).await?;
         }
         if !image_blocks.is_empty() || req.max_output_tokens.is_some() {
             let identity = self.provider_identity_for_thread(&cfg_snapshot, &route_thread)?;
             let route = resolve_runtime_thread_route_for_identity(&cfg_snapshot, &identity, Some(&requested_model))?;
-            if !image_blocks.is_empty() && route.candidate.capabilities().image_input != codewhale_config::route::CapabilityState::Supported {
+            if !image_blocks.is_empty() && route.candidate.capabilities().image_input != stui_config::route::CapabilityState::Supported {
                 bail!("image inputs require a model with explicitly supported image input");
             }
             if req.max_output_tokens.is_some() && !crate::route_budget::route_supports_output_token_limit(route.identity.provider, route.candidate.protocol()) {
@@ -17108,7 +17108,7 @@ impl RuntimeThreadManager {
             let reservation_turn = turn_id.clone();
             let reservation_source = classifier_source_fingerprint.clone();
             let reservation_operation = operation.take();
-            let (reserved_operation, replay) = codewhale_runtime::runtime_control::owner_work(move || reservation_manager.reserve_auto_turn_operation(reservation_operation, &reservation_thread, &reservation_turn, &reservation_source)).await.map_err(|error| anyhow!("classifier admission worker failed: {error}"))?;
+            let (reserved_operation, replay) = stui_runtime::runtime_control::owner_work(move || reservation_manager.reserve_auto_turn_operation(reservation_operation, &reservation_thread, &reservation_turn, &reservation_source)).await.map_err(|error| anyhow!("classifier admission worker failed: {error}"))?;
             operation = reserved_operation;
             if let Some(replay) = replay { return Ok((replay, true)); }
             let classifier_cost_scope = crate::cost_status::scope_token();
@@ -17258,14 +17258,14 @@ impl RuntimeThreadManager {
                 reasoning_effort.as_deref(),
             ))
         });
-        let settings = codewhale_runtime::settings::Settings::load().unwrap_or_default();
+        let settings = stui_runtime::settings::Settings::load().unwrap_or_default();
         let mut compaction = runtime_compaction_config(
             &route.config,
             provider,
             &model,
             (route_limits, Some(route.context_window.tokens)),
             settings.auto_compact,
-            codewhale_runtime::settings::Settings::auto_compact_explicitly_configured(),
+            stui_runtime::settings::Settings::auto_compact_explicitly_configured(),
             settings.auto_compact_threshold_percent,
         );
         let now = Utc::now();
@@ -17304,14 +17304,14 @@ source_usage_records: Default::default(),
             effective_provider: Some(provider_identity.persisted_kind().to_string()),
             effective_provider_id: provider_identity
                 .persisted_id()
-                .map(codewhale_runtime::safe_label::sanitize_persisted_route_label),
+                .map(stui_runtime::safe_label::sanitize_persisted_route_label),
             effective_openrouter_vendor: None,
             effective_billing_surface: None,
             effective_endpoint_fingerprint: None,
             effective_provider_live_pricing: None,
             effective_billing_mode: None,
             effective_dispatched_at: None,
-            effective_model: Some(codewhale_runtime::safe_label::sanitize_persisted_route_label(&model)),
+            effective_model: Some(stui_runtime::safe_label::sanitize_persisted_route_label(&model)),
             routed_usage: Vec::new(),
             routed_usage_drop_records: Vec::new(),
             routed_usage_source_ids: Vec::new(),
@@ -17411,7 +17411,7 @@ source_usage_records: Default::default(),
         {
             crate::core::ops::TurnInputAuthorship::Person(prompt.clone())
         } else if let RuntimeTurnInputSource::ExtensionCommand { reference, .. } = &input_source
-            && codewhale_plugins::builtin::is_bundled_agent_teams_id(
+            && stui_plugins::builtin::is_bundled_agent_teams_id(
                 &reference.plugin_id,
                 reference.origin.strip_prefix("extension:").unwrap_or_default(),
             )
@@ -17981,14 +17981,14 @@ source_usage_records: Default::default(),
         let route_identity = route.identity.clone();
         let route_model = route.model.clone();
         let route_limits = known_route_limits(route.candidate.limits());
-        let settings = codewhale_runtime::settings::Settings::load().unwrap_or_default();
+        let settings = stui_runtime::settings::Settings::load().unwrap_or_default();
         let mut compaction = runtime_compaction_config(
             &route.config,
             route_provider,
             &route_model,
             (route_limits, Some(route.context_window.tokens)),
             settings.auto_compact,
-            codewhale_runtime::settings::Settings::auto_compact_explicitly_configured(),
+            stui_runtime::settings::Settings::auto_compact_explicitly_configured(),
             settings.auto_compact_threshold_percent,
         );
 
@@ -18034,7 +18034,7 @@ source_usage_records: Default::default(),
             effective_provider: Some(route_identity.persisted_kind().to_string()),
             effective_provider_id: route_identity
                 .persisted_id()
-                .map(codewhale_runtime::safe_label::sanitize_persisted_route_label),
+                .map(stui_runtime::safe_label::sanitize_persisted_route_label),
             effective_openrouter_vendor: None,
             effective_billing_surface: None,
             effective_endpoint_fingerprint: None,
@@ -18042,7 +18042,7 @@ source_usage_records: Default::default(),
             effective_billing_mode: None,
             effective_dispatched_at: None,
             effective_model: Some(
-                codewhale_runtime::safe_label::sanitize_persisted_route_label(&route_model),
+                stui_runtime::safe_label::sanitize_persisted_route_label(&route_model),
             ),
             routed_usage: Vec::new(),
             routed_usage_drop_records: Vec::new(),
@@ -18233,7 +18233,7 @@ source_usage_records: Default::default(),
         let plugin_creator_enabled = self
             .read_config()
             .features()
-            .enabled(codewhale_runtime::features::Feature::PluginCreator);
+            .enabled(stui_runtime::features::Feature::PluginCreator);
         let stale_engine = {
             let mut active = self.active.lock().await;
             self.ensure_accepting_execution()?;
@@ -18272,7 +18272,7 @@ source_usage_records: Default::default(),
         }
         if let Some(executor) = thread_hint.executor.as_ref() {
             bail!(
-                "Session {} runs on the agent `{}`; this needs Codewhale's own agent",
+                "Session {} runs on the agent `{}`; this needs Selfactor TUI's own agent",
                 thread_hint.id,
                 executor.agent_id
             );
@@ -18316,14 +18316,14 @@ source_usage_records: Default::default(),
 
             // Resolve the provider-route-aware auto-compaction default unless the
             // user persisted an explicit preference.
-            let settings = codewhale_runtime::settings::Settings::load().unwrap_or_default();
+            let settings = stui_runtime::settings::Settings::load().unwrap_or_default();
             let compaction = runtime_compaction_config(
                 &cfg,
                 provider,
                 &route_model,
                 (route_limits, Some(context_window.tokens)),
                 settings.auto_compact,
-                codewhale_runtime::settings::Settings::auto_compact_explicitly_configured(),
+                stui_runtime::settings::Settings::auto_compact_explicitly_configured(),
                 settings.auto_compact_threshold_percent,
             );
             let network_policy =
@@ -18331,14 +18331,14 @@ source_usage_records: Default::default(),
                     .then(|| cfg.network.clone())
                     .flatten()
                     .map(|toml_cfg| {
-                        codewhale_net::network_policy::NetworkPolicyDecider::with_default_audit(
-                            codewhale_net::network_policy::NetworkPolicy::from(toml_cfg),
+                        stui_net::network_policy::NetworkPolicyDecider::with_default_audit(
+                            stui_net::network_policy::NetworkPolicy::from(toml_cfg),
                         )
                     });
             let lsp_config = (!isolated_chat)
                 .then(|| cfg.lsp.clone())
                 .flatten()
-                .map(codewhale_lsp::LspConfig::from);
+                .map(stui_lsp::LspConfig::from);
             let max_subagents = cfg
                 .max_subagents_for_provider(&route_identity)
                 .clamp(1, MAX_SUBAGENTS);
@@ -18415,7 +18415,7 @@ source_usage_records: Default::default(),
             };
             let features = cfg.features();
             let plugin_creator_enabled =
-                features.enabled(codewhale_runtime::features::Feature::PluginCreator);
+                features.enabled(stui_runtime::features::Feature::PluginCreator);
             let assignment = self.native_assignment(&thread).await?;
             let engine_cfg = EngineConfig {
                 user_input_responder: true,
@@ -18440,8 +18440,8 @@ source_usage_records: Default::default(),
                 session_id: Some(thread.id.clone()),
                 subagent_state_root: None,
                 child_posture: thread.child_posture.as_deref().map(|value| {
-                    codewhale_execpolicy::ApprovalMode::from_config_value(value)
-                        .unwrap_or(codewhale_execpolicy::ApprovalMode::Never)
+                    stui_execpolicy::ApprovalMode::from_config_value(value)
+                        .unwrap_or(stui_execpolicy::ApprovalMode::Never)
                 }),
                 plugin_registry: thread_plugin_registry.clone(),
                 allow_shell: thread.allow_shell,
@@ -18574,7 +18574,7 @@ source_usage_records: Default::default(),
                     hook_executor: Some(Arc::clone(&thread_hooks)),
                     handle_store: crate::tools::handle::new_shared_handle_store(),
                     rlm_sessions: crate::rlm::session::new_shared_rlm_session_store(),
-                    media_originals_dir: codewhale_runtime::media_originals::default_store_dir(),
+                    media_originals_dir: stui_runtime::media_originals::default_store_dir(),
                 },
                 subagent_model_overrides: if isolated_chat {
                     HashMap::new()
@@ -18606,11 +18606,11 @@ source_usage_records: Default::default(),
                 ),
                 prefer_bwrap: cfg.prefers_bwrap(),
                 tool_launcher: cfg.tool_launcher.clone(),
-                bwrap_extensions: codewhale_sandbox::BwrapMountExtensions {
+                bwrap_extensions: stui_sandbox::BwrapMountExtensions {
                     read_only_roots: cfg.bwrap_ro_roots.clone(),
                     device_roots: cfg.bwrap_dev_roots.clone(),
                 },
-                read_denylist: codewhale_sandbox::read_guard::ReadDenylist::from_config(&cfg),
+                read_denylist: stui_sandbox::read_guard::ReadDenylist::from_config(&cfg),
                 memory_enabled: !isolated_chat && cfg.memory_enabled(),
                 memory_path: cfg.memory_path(),
                 speech_output_dir: cfg.speech_output_dir(),
@@ -18636,7 +18636,7 @@ source_usage_records: Default::default(),
                     .as_ref()
                     .and_then(|binding| binding.runtime.max_tool_calls),
                 hook_executor: Some(Arc::clone(&thread_hooks)),
-                locale_tag: codewhale_localization::resolve_locale(&settings.locale)
+                locale_tag: stui_localization::resolve_locale(&settings.locale)
                     .tag()
                     .to_string(),
                 workshop: cfg.workshop.clone(),
@@ -19197,11 +19197,11 @@ source_usage_records: Default::default(),
             (
                 cfg.prefers_bwrap(),
                 cfg.tool_launcher.clone(),
-                codewhale_sandbox::BwrapMountExtensions {
+                stui_sandbox::BwrapMountExtensions {
                     read_only_roots: cfg.bwrap_ro_roots.clone(),
                     device_roots: cfg.bwrap_dev_roots.clone(),
                 },
-                codewhale_sandbox::read_guard::ReadDenylist::from_config(&cfg).subtree_paths(),
+                stui_sandbox::read_guard::ReadDenylist::from_config(&cfg).subtree_paths(),
             )
         };
         let mut active = self.active.lock().await;
@@ -19253,7 +19253,7 @@ source_usage_records: Default::default(),
         config_path: Option<&Path>,
         config_profile: Option<&str>,
     ) -> Result<()> {
-        use codewhale_runtime::config::ShellAccessControl;
+        use stui_runtime::config::ShellAccessControl;
         let config = self.read_config().clone();
         let workspace = workspace.to_path_buf();
         let config_path = config_path.map(Path::to_path_buf);
@@ -19290,7 +19290,7 @@ source_usage_records: Default::default(),
     pub async fn thread_job_sandbox_policy(
         &self,
         thread: &ThreadRecord,
-    ) -> codewhale_sandbox::SandboxPolicy {
+    ) -> stui_sandbox::SandboxPolicy {
         let policy = RuntimePolicyProjection::from_persisted(
             &thread.mode,
             thread.permission_posture.as_deref(),
@@ -20063,7 +20063,7 @@ source_usage_records: Default::default(),
         // Tool definitions of the finished turn's request surface, from the
         // final TurnComplete receipt. Goal settlement uses it to mirror the
         // engine's own `update_goal` precondition for continuation.
-        let mut turn_tool_catalog: Option<Vec<codewhale_core::request::Tool>> = None;
+        let mut turn_tool_catalog: Option<Vec<stui_core::request::Tool>> = None;
         // Every file path in a tool receipt is confined to the thread
         // workspace.
         let recorded_workspace = self
@@ -20076,7 +20076,7 @@ source_usage_records: Default::default(),
             .unwrap_or_else(|| self.workspace.clone());
         let mcp_workspace_identity = tokio::task::spawn_blocking(move || {
             let (root, directory) =
-                codewhale_util::workspace_dir::open_workspace_directory(&recorded_workspace?)
+                stui_util::workspace_dir::open_workspace_directory(&recorded_workspace?)
                     .ok()?;
             WorkspaceMcpToolEstimate::workspace_identity(&root, &directory).ok()
         })
@@ -20496,7 +20496,7 @@ source_usage_records: Default::default(),
                             }
                             // Tool discovery is engine plumbing, not work the
                             // user asked for: clients collapse it by default.
-                            if codewhale_tools::names::is_tool_search_tool(&name) {
+                            if stui_tools::names::is_tool_search_tool(&name) {
                                 meta["visibility"] = json!(INTERNAL_ITEM_VISIBILITY);
                             }
                             if name.eq_ignore_ascii_case(REQUEST_USER_INPUT_TOOL_NAME)
@@ -20557,7 +20557,7 @@ source_usage_records: Default::default(),
                         activity.observed_at = now;
                         let (name, mut payload) = match operation {
                             EngineEvent::OperationActivityStarted { span_id, activity_kind, action_id } => {
-                                let span_id = format!("operation:{}", codewhale_runtime::hashing::sha256_hex(span_id));
+                                let span_id = format!("operation:{}", stui_runtime::hashing::sha256_hex(span_id));
                                 let action_id = action_id.filter(|id| !id.is_empty() && id.len() <= 256 && !id.chars().any(char::is_control));
                                 if !activity.active.iter().any(|span| span.span_id == span_id) {
                                     if activity.active.len() < 256 {
@@ -20571,7 +20571,7 @@ source_usage_records: Default::default(),
                                 ("operation.activity_started", json!({"span_id":span_id,"activity_kind":activity_kind,"action_id":action_id,"observed_at":now}))
                             }
                             EngineEvent::OperationActivityCompleted { span_id, activity_kind, action_id, outcome } => {
-                                let span_id = format!("operation:{}", codewhale_runtime::hashing::sha256_hex(span_id));
+                                let span_id = format!("operation:{}", stui_runtime::hashing::sha256_hex(span_id));
                                 let action_id = action_id.filter(|id| !id.is_empty() && id.len() <= 256 && !id.chars().any(char::is_control));
                                 activity.active.retain(|span| span.span_id != span_id);
                                 activity.last_completed = Some(RuntimeOperationCompletion {
@@ -20670,7 +20670,7 @@ source_usage_records: Default::default(),
                     if name == "notify" {
                         self.raise_notice(
                             &thread_id,
-                            codewhale_config::notifications::NotificationEvent::ModelNotify
+                            stui_config::notifications::NotificationEvent::ModelNotify
                                 .as_str(),
                             &turn_id,
                             &id,
@@ -21122,7 +21122,7 @@ source_usage_records: Default::default(),
                     let approval_kind =
                         crate::tools::web::consent::is_consent_approval_key(&approval_key)
                             .then_some(
-                            codewhale_app_server_protocol::runtime::ApprovalKind::ThirdPartySearch,
+                            stui_app_server_protocol::runtime::ApprovalKind::ThirdPartySearch,
                         );
                     if approval_kind.is_none() {
                         crate::tools::web::consent::strip_consent_marker(&mut input);
@@ -21165,10 +21165,10 @@ source_usage_records: Default::default(),
                         crate::core::authority::grants::GrantPosture::FullAccess
                     } else {
                         match approval_mode {
-                            codewhale_execpolicy::ApprovalMode::Auto => {
+                            stui_execpolicy::ApprovalMode::Auto => {
                                 crate::core::authority::grants::GrantPosture::AutoReview
                             }
-                            codewhale_execpolicy::ApprovalMode::Never => {
+                            stui_execpolicy::ApprovalMode::Never => {
                                 crate::core::authority::grants::GrantPosture::Never
                             }
                             _ => crate::core::authority::grants::GrantPosture::Ask,
@@ -21202,7 +21202,7 @@ source_usage_records: Default::default(),
                     // This resolver reads the exact live approval posture only;
                     // Core already owns mode and shell admission for this call.
                     let approval_authority = TurnAuthority::from_effective_fields(
-                        codewhale_config::AppMode::Agent,
+                        stui_config::AppMode::Agent,
                         true,
                         trust_mode,
                         auto_approve,
@@ -21542,7 +21542,7 @@ source_usage_records: Default::default(),
                     .await?;
                     self.raise_notice(
                         &thread_id,
-                        codewhale_config::notifications::NotificationEvent::ElevationNeeded
+                        stui_config::notifications::NotificationEvent::ElevationNeeded
                             .as_str(),
                         &turn_id,
                         &tool_id,
@@ -21563,7 +21563,7 @@ source_usage_records: Default::default(),
                             let _ = engine
                                 .retry_tool_with_policy_by(
                                     tool_id,
-                                    codewhale_sandbox::SandboxPolicy::DangerFullAccess,
+                                    stui_sandbox::SandboxPolicy::DangerFullAccess,
                                     crate::approval_log::ApprovalDecider::Posture,
                                 )
                                 .await;
@@ -21867,7 +21867,7 @@ source_usage_records: Default::default(),
                         // originating task's durable event stream. It describes
                         // prepared tools, never proves provider delivery, and
                         // does not add conversation input or transcript noise.
-                        let snapshot = codewhale_config::persistence::redact_json_secrets(
+                        let snapshot = stui_config::persistence::redact_json_secrets(
                             &serde_json::to_value(snapshot)?,
                         );
                         self.emit_event(
@@ -21905,7 +21905,7 @@ source_usage_records: Default::default(),
                             "workspace snapshot receipt was not recorded; this turn has no such restore point: {err:#}"
                         );
                     } else {
-                        if snapshot.kind == codewhale_snapshot::WorkspaceSnapshotKind::Tool
+                        if snapshot.kind == stui_snapshot::WorkspaceSnapshotKind::Tool
                             && let Some(call_id) = snapshot.tool_call_id.as_ref()
                         {
                             tool_restore_points.insert(call_id.clone(), snapshot.tree_id.clone());
@@ -22024,11 +22024,11 @@ source_usage_records: Default::default(),
                     approval_mode,
                 } => {
                     let posture = match approval_mode {
-                        codewhale_execpolicy::ApprovalMode::Suggest => "ask",
-                        codewhale_execpolicy::ApprovalMode::AcceptEdits => "accept_edits",
-                        codewhale_execpolicy::ApprovalMode::Bypass => "full_access",
-                        codewhale_execpolicy::ApprovalMode::Auto => "auto_review",
-                        codewhale_execpolicy::ApprovalMode::Never => "never",
+                        stui_execpolicy::ApprovalMode::Suggest => "ask",
+                        stui_execpolicy::ApprovalMode::AcceptEdits => "accept_edits",
+                        stui_execpolicy::ApprovalMode::Bypass => "full_access",
+                        stui_execpolicy::ApprovalMode::Auto => "auto_review",
+                        stui_execpolicy::ApprovalMode::Never => "never",
                     };
                     let updated_thread = {
                         let _thread_mutation = self.store.thread_mutation.lock();
@@ -22089,13 +22089,13 @@ source_usage_records: Default::default(),
                     tools_added,
                     tools_removed,
                 } => {
-                    let mut message = codewhale_localization::tr(
+                    let mut message = stui_localization::tr(
                         runtime_receipt_locale().await,
                         match decided_by.as_deref().filter(|value| !value.is_empty()) {
                             Some(_) => {
-                                codewhale_localization::MessageId::PluginChangedWithDeciderReceipt
+                                stui_localization::MessageId::PluginChangedWithDeciderReceipt
                             }
-                            None => codewhale_localization::MessageId::PluginChangedReceipt,
+                            None => stui_localization::MessageId::PluginChangedReceipt,
                         },
                     )
                     .replace("{plugin}", &plugin)
@@ -22529,14 +22529,14 @@ source_usage_records: Default::default(),
     pub(super) fn initial_turn_workspace(
         &self,
         thread_id: &str,
-        snapshots: &[codewhale_snapshot::WorkspaceSnapshotRef],
+        snapshots: &[stui_snapshot::WorkspaceSnapshotRef],
     ) -> TurnWorkspaceArtifacts {
         if let Some(pair) = turn_snapshot_pair(snapshots) {
             return TurnWorkspaceArtifacts::pending(pair.pre.tree_id);
         }
         let pre = snapshots
             .iter()
-            .find(|snapshot| snapshot.kind == codewhale_snapshot::WorkspaceSnapshotKind::PreTurn);
+            .find(|snapshot| snapshot.kind == stui_snapshot::WorkspaceSnapshotKind::PreTurn);
         let gated = || -> Option<TurnWorkspaceReason> {
             if !self.config.read().snapshots_config().enabled {
                 return Some(TurnWorkspaceReason::SnapshotsDisabled);
@@ -23027,7 +23027,7 @@ source_usage_records: Default::default(),
                 client_preflight_required: false,
                 plugin_creator_enabled: config
                     .features()
-                    .enabled(codewhale_runtime::features::Feature::PluginCreator),
+                    .enabled(stui_runtime::features::Feature::PluginCreator),
             },
         );
         touch_lru(&mut active.lru, thread_id);
@@ -23054,7 +23054,7 @@ source_usage_records: Default::default(),
                 .map(|state| state.engine.clone())
         };
         if let Some(engine) = engine {
-            engine.set_auto_review_authority_for_test(codewhale_execpolicy::ApprovalMode::Auto);
+            engine.set_auto_review_authority_for_test(stui_execpolicy::ApprovalMode::Auto);
             let receipt_id = engine.record_auto_review_block_for_test(
                 "tool-test-1",
                 tool_name,
@@ -23362,7 +23362,7 @@ pub(super) fn runtime_policy_with_overrides(
     auto_approve: Option<bool>,
 ) -> Result<RuntimePolicyProjection> {
     let requested_mode = mode.unwrap_or(&thread.mode);
-    let legacy_bypass_mode = mode.is_some_and(codewhale_config::AppMode::is_legacy_bypass_alias);
+    let legacy_bypass_mode = mode.is_some_and(stui_config::AppMode::is_legacy_bypass_alias);
     let inherited = RuntimePolicyProjection::from_persisted(
         &thread.mode,
         thread.permission_posture.as_deref(),
@@ -23439,13 +23439,13 @@ impl crate::tools::subagent::SubAgentThreadHost for RuntimeThreadSubagentHost {
 
 /// Compatibility parser retained for focused Runtime tests.
 #[cfg(test)]
-pub(super) fn parse_mode_opt(mode: &str) -> Option<codewhale_config::AppMode> {
-    codewhale_runtime::runtime_policy::parse_runtime_mode(mode)
+pub(super) fn parse_mode_opt(mode: &str) -> Option<stui_config::AppMode> {
+    stui_runtime::runtime_policy::parse_runtime_mode(mode)
 }
 
 #[cfg(test)]
-pub(super) fn parse_mode(mode: &str) -> codewhale_config::AppMode {
-    parse_mode_opt(mode).unwrap_or(codewhale_config::AppMode::Agent)
+pub(super) fn parse_mode(mode: &str) -> stui_config::AppMode {
+    parse_mode_opt(mode).unwrap_or(stui_config::AppMode::Agent)
 }
 
 /// `metadata.visibility` value for runtime items that are engine plumbing
@@ -23525,16 +23525,16 @@ pub struct TurnArtifactsView {
 /// The pre-turn and post-turn restore points recorded on one turn: the
 /// pair its workspace delta is diffed from.
 pub(super) struct TurnSnapshotPair {
-    pre: codewhale_snapshot::WorkspaceSnapshotRef,
-    post: codewhale_snapshot::WorkspaceSnapshotRef,
+    pre: stui_snapshot::WorkspaceSnapshotRef,
+    post: stui_snapshot::WorkspaceSnapshotRef,
 }
 
 /// The turn's first `pre_turn` and last `post_turn` receipts, when both were
 /// recorded.
 pub(super) fn turn_snapshot_pair(
-    snapshots: &[codewhale_snapshot::WorkspaceSnapshotRef],
+    snapshots: &[stui_snapshot::WorkspaceSnapshotRef],
 ) -> Option<TurnSnapshotPair> {
-    use codewhale_snapshot::WorkspaceSnapshotKind;
+    use stui_snapshot::WorkspaceSnapshotKind;
     let pre = snapshots
         .iter()
         .find(|snapshot| snapshot.kind == WorkspaceSnapshotKind::PreTurn)?;
@@ -23555,11 +23555,11 @@ pub(super) fn workspace_delta(
     pre: &str,
     post: &str,
     item_paths: &[String],
-) -> Result<(codewhale_snapshot::SnapshotDelta, HashSet<String>)> {
-    let repo = codewhale_snapshot::SnapshotRepo::open_existing(workspace)?
+) -> Result<(stui_snapshot::SnapshotDelta, HashSet<String>)> {
+    let repo = stui_snapshot::SnapshotRepo::open_existing(workspace)?
         .context("workspace snapshot repo is missing")?;
-    let pre = codewhale_snapshot::SnapshotId::parse(pre)?;
-    let post = codewhale_snapshot::SnapshotId::parse(post)?;
+    let pre = stui_snapshot::SnapshotId::parse(pre)?;
+    let post = stui_snapshot::SnapshotId::parse(post)?;
     let delta = repo.diff_snapshots(&pre, &post, turn_artifacts::MAX_TURN_ARTIFACTS)?;
     let mut tracked = repo.tracked_paths(&pre, item_paths)?;
     tracked.extend(repo.tracked_paths(&post, item_paths)?);
@@ -23587,7 +23587,7 @@ mod dynamic_tool_admission_tests {
     use super::*;
 
     fn open_manager() -> Result<RuntimeThreadManager> {
-        let data_dir = crate::test_support::test_scratch_dir("codewhale-dynamic-tool-admission");
+        let data_dir = crate::test_support::test_scratch_dir("stui-dynamic-tool-admission");
         RuntimeThreadManager::open(
             Config::default(),
             PathBuf::from("."),

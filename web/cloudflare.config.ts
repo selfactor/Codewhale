@@ -2,7 +2,7 @@ import { bindings, defineConfig, exports, triggers } from "cf/config";
 
 export default defineConfig({
 	worker: {
-		name: "codewhale-web",
+		name: "stui-web",
 		compatibilityDate: "2025-04-01",
 		compatibilityFlags: [
 			"nodejs_compat",
@@ -13,8 +13,8 @@ export default defineConfig({
 			enabled: true,
 		},
 		domains: [
-			"codewhale.net",
-			"www.codewhale.net",
+			"stui.net",
+			"www.stui.net",
 		],
 		triggers: [
 			triggers.scheduled({
@@ -25,9 +25,9 @@ export default defineConfig({
 			}),
 		],
 		env: {
-			GITHUB_REPO: bindings.text("codewhale-hq/CodeWhale"),
+			GITHUB_REPO: bindings.text("selfactor/stui"),
 			DEEPSEEK_MODEL: bindings.text("deepseek-flash"),
-			DEEPSEEK_BASE_URL: bindings.text("https://gateway.ai.cloudflare.com/v1/cf50f793171d7cb3b2ce23368b69cdcb/codewhale-web/deepseek"),
+			DEEPSEEK_BASE_URL: bindings.text("https://gateway.ai.cloudflare.com/v1/cf50f793171d7cb3b2ce23368b69cdcb/stui-web/deepseek"),
 			SUPABASE_URL: bindings.text("https://mungbvkvpkxbkjzspehg.supabase.co"),
 			CURATED_KV: bindings.kv({
 				id: "abaa6a753c9d45bfa5c0afaf26dc67b3",
@@ -36,10 +36,10 @@ export default defineConfig({
 				id: "a2e6f324db9b4b03bbc940a4ba246985",
 			}),
 			WORKER_SELF_REFERENCE: bindings.worker({
-				worker: "codewhale-web",
+				worker: "stui-web",
 			}),
 			DRAFT_CLAIM_LOCK: bindings.durableObject({
-				worker: "codewhale-web",
+				worker: "stui-web",
 				exportName: "DraftClaimLock",
 			}),
 			ADMIN_LOGIN_LIMITER: bindings.rateLimit({

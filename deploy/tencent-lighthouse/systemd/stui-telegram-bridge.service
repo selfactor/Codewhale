@@ -1,0 +1,23 @@
+[Unit]
+Description=Stui Telegram Phone Bridge
+Wants=network-online.target stui-runtime.service
+After=network-online.target stui-runtime.service
+
+[Service]
+Type=simple
+User=stui
+Group=stui
+WorkingDirectory=/opt/stui/telegram-bridge
+# Legacy /etc/deepseek is loaded first for old installs; /etc/stui wins.
+EnvironmentFile=-/etc/deepseek/telegram-bridge.env
+EnvironmentFile=-/etc/stui/telegram-bridge.env
+ExecStart=/usr/bin/node /opt/stui/telegram-bridge/src/index.mjs
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/var/lib/stui-telegram-bridge
+
+[Install]
+WantedBy=multi-user.target

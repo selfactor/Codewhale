@@ -7,22 +7,22 @@ import type { DocsWebDict } from "../types";
  * crates/tui/src/commands/groups/session/remote_control.rs.
  */
 export const docsWeb: DocsWebDict = {
-  metaTitle: "Open the browser client · Codewhale Docs",
+  metaTitle: "Open the browser client · Selfactor TUI Docs",
   metaDescription:
-    "Work with Codewhale in a browser tab on your own machine, or continue a running terminal session from the Codewhale web app with /rc.",
+    "Work with Selfactor TUI in a browser tab on your own machine, or continue a running terminal session from the Selfactor TUI web app with /rc.",
   bodyClassName: "text-ink-soft leading-relaxed",
   title: "Open the browser client",
   lede:
-    "Prefer a browser window to a terminal? Codewhale can serve its own client on your machine. It is another view of the same local session — same approvals, same sandbox, no account.",
+    "Prefer a browser window to a terminal? Selfactor TUI can serve its own client on your machine. It is another view of the same local session — same approvals, same sandbox, no account.",
   sections: [
     {
       id: "start",
       title: "Start it",
       blocks: [
-        { p: "Run this from the folder you want Codewhale to work in:" },
-        { code: "codewhale web\ncodewhale web --port 8788   # if 7878 is taken", lang: "Terminal" },
+        { p: "Run this from the folder you want Selfactor TUI to work in:" },
+        { code: "stui web\nstui web --port 8788   # if 7878 is taken", lang: "Terminal" },
         {
-          p: "Codewhale starts a local server at `http://127.0.0.1:7878`, prints a one-time link, and opens it in your default browser. If the browser does not open, use the printed link within ten minutes. Press Ctrl+C in the terminal to stop; the browser session ends with it.",
+          p: "Selfactor TUI starts a local server at `http://127.0.0.1:7878`, prints a one-time link, and opens it in your default browser. If the browser does not open, use the printed link within ten minutes. Press Ctrl+C in the terminal to stop; the browser session ends with it.",
         },
       ],
     },
@@ -31,7 +31,7 @@ export const docsWeb: DocsWebDict = {
       title: "Work in the browser",
       blocks: [
         {
-          p: "The browser client lists and searches your threads, shows the transcript with each tool's result, and has a composer. You can start, steer, or interrupt a turn, answer approvals, and rename or archive threads. Your provider keys stay in Codewhale; nothing is copied into browser storage.",
+          p: "The browser client lists and searches your threads, shows the transcript with each tool's result, and has a composer. You can start, steer, or interrupt a turn, answer approvals, and rename or archive threads. Your provider keys stay in Selfactor TUI; nothing is copied into browser storage.",
         },
       ],
     },
@@ -53,17 +53,17 @@ export const docsWeb: DocsWebDict = {
       title: "Continue a session from the web app",
       blocks: [
         {
-          p: "This is different: it hands a session already running in your terminal to the signed-in Codewhale web app, so you can keep going from another device. It needs a [Codewhale account](/docs/auth#account).",
+          p: "This is different: it hands a session already running in your terminal to the signed-in Selfactor TUI web app, so you can keep going from another device. It needs a [Selfactor TUI account](/docs/auth#account).",
         },
         {
           code: `/rc          # in the running session; approve the one-time code in your browser
 /rc status   # who controls the session now
 /rc link     # print the session link
 /rc stop     # hand control back to the terminal`,
-          lang: "Codewhale",
+          lang: "Selfactor TUI",
         },
         {
-          p: "While the web app holds the session, new prompts and approvals come from the browser, and the terminal stays readable. Either side can interrupt. You can also start a session this way with `codewhale rc`.",
+          p: "While the web app holds the session, new prompts and approvals come from the browser, and the terminal stays readable. Either side can interrupt. You can also start a session this way with `stui rc`.",
         },
       ],
     },
@@ -75,8 +75,8 @@ export const docsWeb: DocsWebDict = {
           rows: [
             ["Port in use", "Pass a free port with `--port`."],
             ["Browser did not open", "Copy the printed link into a browser on the same machine within ten minutes."],
-            ["Link expired or already used", "That is expected. Run `codewhale web` again for a new one."],
-            ["No model answers", "The web command does not set up providers. Check `codewhale doctor` and `/provider`."],
+            ["Link expired or already used", "That is expected. Run `stui web` again for a new one."],
+            ["No model answers", "The web command does not set up providers. Check `stui doctor` and `/provider`."],
           ],
         },
       ],

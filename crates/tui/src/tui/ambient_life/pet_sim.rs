@@ -1,4 +1,4 @@
-//! pet_sim.rs — the Codewhale pet core, Rust port.
+//! pet_sim.rs — the Selfactor TUI pet core, Rust port.
 //!
 //! A faithful, dependency-free port of PetSim.ts (which ports grammar.js's
 //! consort engine). Same 980-point body from whale-points.tsv, same

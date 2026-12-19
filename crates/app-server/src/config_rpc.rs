@@ -7,8 +7,8 @@ use anyhow::Context as _;
 #[cfg(not(test))]
 use anyhow::bail;
 use anyhow::{Result, anyhow};
-use codewhale_config::ConfigStore;
-use codewhale_protocol::{AppRequest, AppResponse};
+use stui_config::ConfigStore;
+use stui_protocol::{AppRequest, AppResponse};
 use serde_json::json;
 use std::time::Duration;
 
@@ -25,7 +25,7 @@ pub(crate) async fn process_app_request(
                 "interactive_execution": false,
                 "goal_execution": false,
                 "tool_free_turns": true,
-                "full_api_entrypoint": "codewhale app-server --http",
+                "full_api_entrypoint": "stui app-server --http",
                 "config": ["get", "set", "unset", "list", "reload"],
                 "events": ["response_start", "response_delta", "response_end"],
                 "transport": "stdio+http",
@@ -59,7 +59,7 @@ pub(crate) async fn process_app_request(
             let value = if ok {
                 value
             } else {
-                codewhale_config::persistence::redact_secrets(&value)
+                stui_config::persistence::redact_secrets(&value)
             };
             AppResponse {
                 ok,
@@ -72,7 +72,7 @@ pub(crate) async fn process_app_request(
                 let key = key.clone();
                 update_config_store(state, move |store| {
                     let nested = key.starts_with("stream.")
-                        || codewhale_config::notifications::in_namespace(&key)
+                        || stui_config::notifications::in_namespace(&key)
                         || key.starts_with("providers.")
                         || key == "hook_sinks.unix_socket_path"
                         || store.config.root_alias_key(&key).is_some();
@@ -234,7 +234,7 @@ pub(crate) const CONFIG_SAVE_ERROR: &str = "failed to save config";
 /// Apply `mutate` to the config on disk, then propagate the saved result.
 ///
 /// The mutation runs against a freshly loaded store, not the in-memory
-/// snapshot, so edits another process (TUI, `codewhale login`) saved since
+/// snapshot, so edits another process (TUI, `stui login`) saved since
 /// startup survive. With no explicit `--config` the store resolves the same
 /// default path the runtime child reads, so the change reaches turns and
 /// survives a restart. Any load, mutation, or save failure is returned and
@@ -246,7 +246,7 @@ pub(crate) const CONFIG_SAVE_ERROR: &str = "failed to save config";
 /// `state.config`, the live runtime, and the cached bridge.
 pub(crate) async fn persist_config_mutation(
     state: &AppState,
-    mutate: impl FnOnce(&mut codewhale_config::ConfigToml) -> Result<()> + Send + 'static,
+    mutate: impl FnOnce(&mut stui_config::ConfigToml) -> Result<()> + Send + 'static,
 ) -> Result<()> {
     update_config_store(state, move |store| {
         mutate(&mut store.config)?;

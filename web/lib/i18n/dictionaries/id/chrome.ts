@@ -24,7 +24,7 @@ export const chrome: ChromeDict = {
   skipToContent: "Lewati ke konten utama",
 
   navPrimaryAria: "Navigasi utama",
-  navHomeAria: "Beranda Codewhale",
+  navHomeAria: "Beranda Selfactor TUI",
 
   installCta: "Instal →",
 
@@ -82,7 +82,7 @@ export const chrome: ChromeDict = {
   downloadSigned: "Ditandatangani dan dinotarisasi",
   downloadLinux: "Linux",
   downloadAptTitle: "Instal dengan apt",
-  downloadAptTrust: "Repositori apt ditandatangani dengan kunci Codewhale, dan pembaruan dipasang lewat apt.",
+  downloadAptTrust: "Repositori apt ditandatangani dengan kunci Selfactor TUI, dan pembaruan dipasang lewat apt.",
   downloadAppImage: "Unduh AppImage",
   downloadAppImageTrust: "Periksa AppImage dengan checksum SHA-256 yang ditampilkan. AppImage belum memperbarui dirinya sendiri.",
   downloadAptFingerprint: "Sidik jari kunci penandatanganan seharusnya {fingerprint}. Bandingkan dengan kunci yang Anda unduh.",

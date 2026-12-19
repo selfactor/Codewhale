@@ -6,7 +6,7 @@
 //! registered by the normal runtime tool registry.
 
 use crate::tools::execution_envelope::{holds_bounded_verification, tool_call_denied_for};
-use codewhale_tools::names::{
+use stui_tools::names::{
     PRUNE_CONTEXT_NAME, TERMINAL_CANCEL_NAME, TERMINAL_RESET_NAME, TERMINAL_RUN_NAME,
     TERMINAL_SEND_NAME, TERMINAL_WAIT_NAME, TOOL_SEARCH_NAME, is_tool_search_tool,
 };
@@ -22,14 +22,14 @@ use crate::model_profile::ToolSurfaceBudget;
 use crate::tools::spec::{
     ToolContext, ToolError, ToolResult, optional_bool, optional_str, optional_u64, required_str,
 };
-use codewhale_config::AppMode;
-use codewhale_execpolicy::tool_rules::{tool_denied, tool_matches_any_rule};
-use codewhale_models::Tool;
+use stui_config::AppMode;
+use stui_execpolicy::tool_rules::{tool_denied, tool_matches_any_rule};
+use stui_models::Tool;
 
 use crate::core::session::ToolActivationCache;
-use codewhale_dependencies::ExternalTool;
-use codewhale_runtime::features::{Feature, Features};
-use codewhale_runtime::regex_cache::compile_user_regex_case_insensitive;
+use stui_dependencies::ExternalTool;
+use stui_runtime::features::{Feature, Features};
+use stui_runtime::regex_cache::compile_user_regex_case_insensitive;
 pub const CODE_EXECUTION_TOOL_NAME: &str = "code_execution";
 const CODE_EXECUTION_TOOL_TYPE: &str = "code_execution_20250825";
 const CODE_EXECUTION_DESCRIPTION: &str = "Execute Python code with the local Python interpreter using this call's execution policy and return stdout/stderr/return_code as JSON.";
@@ -234,7 +234,7 @@ pub(super) fn build_model_tool_catalog_with_surface(
 // A second Registry authority used to live here: it appended a "call
 // registry_sync before this tool" paragraph to a model-visible `exec_shell`
 // description. The model-visible shell tool is `bash` — `exec_shell` is only a
-// canonical *action* name (see `codewhale_execpolicy::canonical_action`) — so the hook never
+// canonical *action* name (see `stui_execpolicy::canonical_action`) — so the hook never
 // fired on a live catalog, and its own test pinned that it must not touch
 // `bash`. The Registry instruction in `Engine::new` is the single prompt
 // authority for this decision; a per-tool copy of it is not revived here.
@@ -326,11 +326,11 @@ pub fn ensure_advanced_tooling(
     // `python3` isn't on PATH — the model treated the tool as reliable
     // once it appeared in the catalog. We now probe at catalog-build
     // time and only advertise when an interpreter resolves. See
-    // `codewhale_dependencies::resolve_python_interpreter` for the probe.
+    // `stui_dependencies::resolve_python_interpreter` for the probe.
     if mode != AppMode::Plan
         && !catalog.iter().any(|t| t.name == CODE_EXECUTION_TOOL_NAME)
-        && codewhale_dependencies::host_tool_available(CODE_EXECUTION_TOOL_NAME, || {
-            codewhale_dependencies::resolve_python_interpreter().is_some()
+        && stui_dependencies::host_tool_available(CODE_EXECUTION_TOOL_NAME, || {
+            stui_dependencies::resolve_python_interpreter().is_some()
         })
     {
         catalog.push(Tool {
@@ -1091,8 +1091,8 @@ pub fn measure_deferred_tools(
         let tool_choice = tools
             .as_ref()
             .map(|_| default_tool_choice(strict_tool_mode));
-        codewhale_core::request::prepare_primary_turn_request(
-            codewhale_core::request::PrimaryTurnRequest {
+        stui_core::request::prepare_primary_turn_request(
+            stui_core::request::PrimaryTurnRequest {
                 model: model.to_string(),
                 messages: Vec::new(),
                 max_tokens: client.effective_max_output_tokens(model),
@@ -1648,7 +1648,7 @@ pub(crate) fn suggest_tools_for_codemode(
             && (candidate.starts_with(&requested_lower) || requested_lower.starts_with(&candidate));
         let contains_match = min_substr
             && (candidate.contains(&requested_lower) || requested_lower.contains(&candidate));
-        let distance = codewhale_config::suggest::edit_distance(&candidate, &requested_lower);
+        let distance = stui_config::suggest::edit_distance(&candidate, &requested_lower);
         let max_len = requested_lower.len().max(candidate.len());
         let close_typo = distance <= 3 && distance.saturating_mul(2) <= max_len;
         let enough_token_overlap = if only_generic {
@@ -1723,7 +1723,7 @@ fn suggest_tool_names(catalog: &[Tool], requested: &str, limit: usize) -> Vec<St
         let candidate = tool.name.to_ascii_lowercase();
         let prefix_match = candidate.starts_with(&requested) || requested.starts_with(&candidate);
         let contains_match = candidate.contains(&requested) || requested.contains(&candidate);
-        let distance = codewhale_config::suggest::edit_distance(&candidate, &requested);
+        let distance = stui_config::suggest::edit_distance(&candidate, &requested);
         let close_typo = distance <= 3;
 
         if !(prefix_match || contains_match || close_typo) {
@@ -3023,10 +3023,10 @@ pub(super) async fn execute_code_execution_tool(
     context: &ToolContext,
 ) -> Result<ToolResult, ToolError> {
     let code = required_str(input, "code")?;
-    let interpreter = codewhale_dependencies::Python::resolve().ok_or_else(|| {
+    let interpreter = stui_dependencies::Python::resolve().ok_or_else(|| {
         ToolError::execution_failed("code_execution: Python interpreter became unavailable")
     })?;
-    let (program, mut args) = codewhale_dependencies::split_interpreter_spec(&interpreter);
+    let (program, mut args) = stui_dependencies::split_interpreter_spec(&interpreter);
     args.push("-".to_string());
     let budget = Duration::from_secs(120);
     let mut cmd =
@@ -3035,7 +3035,7 @@ pub(super) async fn execute_code_execution_tool(
     cmd.env("PYTHONIOENCODING", "utf-8");
     let output = tokio::time::timeout(
         budget,
-        codewhale_runtime::process_tree::contained_output_with_input(
+        stui_runtime::process_tree::contained_output_with_input(
             &mut cmd,
             code.as_bytes().to_vec(),
         ),
@@ -3074,7 +3074,7 @@ pub(super) async fn execute_code_execution_tool(
 pub fn prepare_tools_for_strict_mode(tools: &mut [Tool]) -> bool {
     let mut all_strict = true;
     for tool in tools {
-        if codewhale_models::schema_sanitize::strict_schema_supported(&tool.input_schema) {
+        if stui_models::schema_sanitize::strict_schema_supported(&tool.input_schema) {
             tool.strict = Some(true);
         } else {
             tool.strict = None;

@@ -15,7 +15,7 @@ const VALID_GENERATED_FACTS =
 
 function installGitHubFixture(
   toolCountSource: string | null,
-  releaseHtmlUrl = "https://github.com/codewhale-hq/CodeWhale/releases/tag/v0.9.0",
+  releaseHtmlUrl = "https://github.com/selfactor/stui/releases/tag/v0.9.0",
   sourceOverrides: Record<string, string> = {},
 ): void {
   vi.stubGlobal(
@@ -59,7 +59,7 @@ function installGitHubFixture(
             "bubblewrap (Linux, opt-in when installed)",
           ];
         `,
-        "npm/codewhale/package.json": JSON.stringify({ engines: { node: ">=18" } }),
+        "npm/stui/package.json": JSON.stringify({ engines: { node: ">=18" } }),
         LICENSE: "MIT License\n",
         ...sourceOverrides,
       };
@@ -139,13 +139,13 @@ describe("deriveFactsFromRemote", () => {
   it("stores a canonical release URL when GitHub answers with the repo's other casing", async () => {
     installGitHubFixture(
       VALID_GENERATED_FACTS,
-      "https://github.com/codewhale-hq/Codewhale/releases/tag/v0.9.0",
+      "https://github.com/selfactor/stui/releases/tag/v0.9.0",
     );
 
     const facts = await deriveFactsFromRemote();
 
     expect(facts?.latestPublishedRelease?.url).toBe(
-      "https://github.com/codewhale-hq/CodeWhale/releases/tag/v0.9.0",
+      "https://github.com/selfactor/stui/releases/tag/v0.9.0",
     );
     expect(isRepoFacts(facts)).toBe(true);
   });
@@ -155,7 +155,7 @@ describe("runFactsDrift", () => {
   it("writes a KV snapshot that getFacts() accepts", async () => {
     installGitHubFixture(
       VALID_GENERATED_FACTS,
-      "https://github.com/codewhale-hq/Codewhale/releases/tag/v0.9.0",
+      "https://github.com/selfactor/stui/releases/tag/v0.9.0",
     );
     const store = new Map<string, string>();
     const kv = {
@@ -195,7 +195,7 @@ describe("runFactsDrift", () => {
   it("warns and writes nothing when the derived facts fail validation", async () => {
     installGitHubFixture(VALID_GENERATED_FACTS, undefined, {
       // A non-string engines.node survives derivation but fails isRepoFacts.
-      "npm/codewhale/package.json": JSON.stringify({ engines: { node: 18 } }),
+      "npm/stui/package.json": JSON.stringify({ engines: { node: 18 } }),
     });
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const store = new Map<string, string>();

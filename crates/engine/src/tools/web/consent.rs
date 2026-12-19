@@ -1,7 +1,7 @@
 use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use codewhale_runtime::config::{SearchProvider, SearchProviderOption};
+use stui_runtime::config::{SearchProvider, SearchProviderOption};
 use serde_json::{Value, json};
 
 use crate::tools::spec::ToolContext;

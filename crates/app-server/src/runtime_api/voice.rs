@@ -5,8 +5,8 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use super::{ApiError, RuntimeApiState};
-use codewhale_engine::deepseek_media::DEEPSEEK_TTS_MAX_CHARS;
-use codewhale_engine::voice as voice_core;
+use stui_engine::deepseek_media::DEEPSEEK_TTS_MAX_CHARS;
+use stui_engine::voice as voice_core;
 use voice_core::{DictateError, DictateMode, UPLOAD_AUDIO_MAX_BYTES};
 
 static DICTATE_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());

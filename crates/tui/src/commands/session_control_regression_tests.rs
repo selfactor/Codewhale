@@ -2,7 +2,7 @@
 //!
 //! These tests dispatch through the public command seam. They deliberately
 //! stay outside `groups/session`, which FEAT-043 moves to
-//! `codewhale-commands`, while pinning persistence, sanitization, Git-target,
+//! `stui-commands`, while pinning persistence, sanitization, Git-target,
 //! localization, and first-snapshot behavior against the real TUI adapter.
 
 use std::path::Path;
@@ -14,14 +14,14 @@ use crate::commands::groups::session::MAX_TITLE_LEN;
 use crate::commands::{CommandResult, execute};
 use crate::test_support::{EnvVarGuard, TestEnvLock};
 use crate::tui::app::{App, AppAction, TuiOptions};
-use codewhale_config::AppMode;
-use codewhale_config::ProviderKind;
-use codewhale_engine::session_manager::{SessionManager, create_saved_session_with_mode};
-use codewhale_localization::{Locale, MessageId, tr};
-use codewhale_models::{ContentBlock, Message, Role, SystemPrompt};
-use codewhale_runtime::config::Config;
+use stui_config::AppMode;
+use stui_config::ProviderKind;
+use stui_engine::session_manager::{SessionManager, create_saved_session_with_mode};
+use stui_localization::{Locale, MessageId, tr};
+use stui_models::{ContentBlock, Message, Role, SystemPrompt};
+use stui_runtime::config::Config;
 
-/// Owns the global environment lock for as long as its CODEWHALE_HOME guard.
+/// Owns the global environment lock for as long as its STUI_HOME guard.
 /// Fields are ordered so the guard restores the environment before the lock
 /// is released and before the temporary directory is removed.
 struct ControlHarness {
@@ -36,7 +36,7 @@ impl ControlHarness {
     fn new() -> Self {
         let env_lock = crate::test_support::lock_test_env();
         let temp = TempDir::new().expect("tempdir");
-        let home = EnvVarGuard::set("CODEWHALE_HOME", temp.path().join("home"));
+        let home = EnvVarGuard::set("STUI_HOME", temp.path().join("home"));
         let options = TuiOptions {
             skills_dir: temp.path().join("skills"),
             memory_path: temp.path().join("memory.md"),
@@ -137,7 +137,7 @@ fn rename_persists_all_live_metadata_through_public_dispatch() {
     harness.app.system_prompt = None;
     harness.app.todos.try_lock().expect("todos lock").add(
         "live rename state".to_string(),
-        codewhale_engine::tools::todo::TodoStatus::InProgress,
+        stui_engine::tools::todo::TodoStatus::InProgress,
     );
     let expected_work_state = harness.app.work_state_snapshot().expect("work snapshot");
 
@@ -447,7 +447,7 @@ fn remote_env_open_encodes_branch_and_never_echoes_credentials() {
     let secret = "top-secret-token";
     init_repo(
         harness.temp.path(),
-        &format!("https://hunter:{secret}@github.com/codewhale-hq/CodeWhale.git"),
+        &format!("https://hunter:{secret}@github.com/selfactor/stui.git"),
         "feature/mobile&cloud-{url}",
     );
 
@@ -456,7 +456,7 @@ fn remote_env_open_encodes_branch_and_never_echoes_credentials() {
     assert!(!result.is_error, "{result:?}");
     assert_eq!(
         external_url(&result),
-        "https://app.codewhale.net/work?repo=codewhale-hq%2FCodeWhale&branch=feature%2Fmobile%26cloud-%7Burl%7D"
+        "https://app.stui.net/work?repo=selfactor%2FStui&branch=feature%2Fmobile%26cloud-%7Burl%7D"
     );
     assert!(result_text(&result).contains("feature/mobile&cloud-{url}"));
     assert!(!external_url(&result).contains(secret));
@@ -467,27 +467,27 @@ fn remote_env_open_encodes_branch_and_never_echoes_credentials() {
 fn remote_env_supported_https_ssh_and_cnb_origins_remain_accepted() {
     for (origin, expected) in [
         (
-            "https://github.com/codewhale-hq/CodeWhale.git",
-            "codewhale-hq%2FCodeWhale",
+            "https://github.com/selfactor/stui.git",
+            "selfactor%2FStui",
         ),
         (
-            "https://user:token@github.com/codewhale-hq/CodeWhale",
-            "codewhale-hq%2FCodeWhale",
+            "https://user:token@github.com/selfactor/stui",
+            "selfactor%2FStui",
         ),
         (
-            "ssh://git@github.com/codewhale-hq/CodeWhale.git",
-            "codewhale-hq%2FCodeWhale",
+            "ssh://git@github.com/selfactor/stui.git",
+            "selfactor%2FStui",
         ),
         (
-            "git@github.com:codewhale-hq/CodeWhale.git",
-            "codewhale-hq%2FCodeWhale",
+            "git@github.com:selfactor/stui.git",
+            "selfactor%2FStui",
         ),
-        ("https://cnb.cool/whale/codewhale.git", "whale%2Fcodewhale"),
+        ("https://cnb.cool/whale/stui.git", "whale%2Fstui"),
         (
-            "ssh://git@cnb.cool:2222/whale/codewhale.git",
-            "whale%2Fcodewhale",
+            "ssh://git@cnb.cool:2222/whale/stui.git",
+            "whale%2Fstui",
         ),
-        ("git@cnb.cool:whale/codewhale.git", "whale%2Fcodewhale"),
+        ("git@cnb.cool:whale/stui.git", "whale%2Fstui"),
     ] {
         let mut harness = ControlHarness::new();
         init_repo(harness.temp.path(), origin, "main");
@@ -553,8 +553,8 @@ fn remote_env_open_requires_a_symbolic_branch() {
         "main",
     );
     for args in [
-        ["config", "user.name", "Codewhale Test"],
-        ["config", "user.email", "test@codewhale.invalid"],
+        ["config", "user.name", "Selfactor TUI Test"],
+        ["config", "user.email", "test@stui.invalid"],
     ] {
         let status = Command::new("git")
             .arg("-C")

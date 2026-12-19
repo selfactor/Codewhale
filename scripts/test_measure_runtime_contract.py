@@ -53,7 +53,7 @@ class RuntimeContractMeasurementTests(unittest.TestCase):
                 "test",
                 "--locked",
                 "-p",
-                "codewhale-engine",
+                "stui-engine",
                 "--lib",
                 exact_name,
                 "--",

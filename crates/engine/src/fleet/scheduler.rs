@@ -9,7 +9,7 @@ use std::time::Duration;
 use anyhow::anyhow;
 use anyhow::{Context, Result};
 use chrono::{DateTime, SecondsFormat, Utc};
-use codewhale_protocol::fleet::*;
+use stui_protocol::fleet::*;
 #[cfg(test)]
 use serde_json::Value;
 
@@ -464,7 +464,7 @@ impl FleetScheduler {
     ) -> Option<(
         String,
         FleetTaskState,
-        codewhale_protocol::placement::PlacementDecision,
+        stui_protocol::placement::PlacementDecision,
     )> {
         let active_workers: BTreeSet<_> = active_tasks_for_run(state, &run.id)
             .into_iter()

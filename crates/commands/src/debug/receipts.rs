@@ -3,9 +3,9 @@
 
 use super::CommandResult;
 use crate::diagnostics_reports::receipts::{render_json_block, render_markdown};
-use codewhale_command_contract::facets::DebugReceiptError;
-use codewhale_command_contract::handler::{CommandCapabilities, CommandContexts, CommandHandler};
-use codewhale_command_contract::metadata::{CommandInfo, RegisterCommand};
+use stui_command_contract::facets::DebugReceiptError;
+use stui_command_contract::handler::{CommandCapabilities, CommandContexts, CommandHandler};
+use stui_command_contract::metadata::{CommandInfo, RegisterCommand};
 
 pub struct ReceiptsCmd;
 impl RegisterCommand<CommandResult> for ReceiptsCmd {

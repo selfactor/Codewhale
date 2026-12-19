@@ -63,8 +63,8 @@ class ReqwestBuilderTests(unittest.TestCase):
             victim.write_text(
                 "// `reqwest::Client::builder()` panics under `rustls-no-provider`.\n"
                 "let a = crate::tls::reqwest_client_builder();\n"
-                "let b = codewhale_release::tls::reqwest_client();\n"
-                "let c = codewhale_release::platform_blocking_http_client_builder();\n"
+                "let b = stui_release::tls::reqwest_client();\n"
+                "let c = stui_release::platform_blocking_http_client_builder();\n"
                 "let d = FixedSummaryClient::default();\n",
                 encoding="utf-8",
             )

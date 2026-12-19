@@ -11,8 +11,8 @@ pub use context_reference::{
     media_attachment_references,
 };
 
-use codewhale_config::{ConfigToml, ProviderKind};
-use codewhale_state::StateStore;
+use stui_config::{ConfigToml, ProviderKind};
+use stui_state::StateStore;
 
 /// Compatibility configuration.
 ///
@@ -85,7 +85,7 @@ mod tests {
 
     fn temp_core_state(name: &str) -> StateStore {
         let dir =
-            std::env::temp_dir().join(format!("codewhale-core-{name}-{}", Uuid::new_v4().simple()));
+            std::env::temp_dir().join(format!("stui-core-{name}-{}", Uuid::new_v4().simple()));
         std::fs::create_dir_all(&dir).expect("create temp state dir");
         StateStore::open(Some(dir.join("state.db"))).expect("open state store")
     }

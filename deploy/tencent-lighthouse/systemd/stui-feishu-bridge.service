@@ -1,0 +1,23 @@
+[Unit]
+Description=Stui Feishu/Lark Phone Bridge
+Wants=network-online.target stui-runtime.service
+After=network-online.target stui-runtime.service
+
+[Service]
+Type=simple
+User=stui
+Group=stui
+WorkingDirectory=/opt/stui/bridge
+# Legacy /etc/deepseek is loaded first for old installs; /etc/stui wins.
+EnvironmentFile=-/etc/deepseek/feishu-bridge.env
+EnvironmentFile=-/etc/stui/feishu-bridge.env
+ExecStart=/usr/bin/node /opt/stui/bridge/src/index.mjs
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/var/lib/stui-feishu-bridge
+
+[Install]
+WantedBy=multi-user.target

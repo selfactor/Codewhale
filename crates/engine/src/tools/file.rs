@@ -14,7 +14,7 @@ use super::spec::{
 };
 use super::syntax_check::guard_edit;
 use async_trait::async_trait;
-use codewhale_tools::param_alias::{PATH_ALIASES, ParamAlias, alias, apply_param_aliases};
+use stui_tools::param_alias::{PATH_ALIASES, ParamAlias, alias, apply_param_aliases};
 use serde_json::{Value, json};
 use std::borrow::Cow;
 use std::collections::HashMap;
@@ -38,7 +38,7 @@ use unicode_normalization::UnicodeNormalization;
 /// truncation, or rendering, so the value `read` reports is the value `write`,
 /// `edit`, and `patch` verify.
 pub fn content_hash(bytes: &[u8]) -> String {
-    format!("sha256:{}", codewhale_runtime::hashing::sha256_hex(bytes))
+    format!("sha256:{}", stui_runtime::hashing::sha256_hex(bytes))
 }
 
 /// Hash a file's bytes without holding the whole file in memory.
@@ -61,7 +61,7 @@ fn hash_reader_streaming(reader: &mut impl std::io::Read) -> std::io::Result<Str
     }
     Ok(format!(
         "sha256:{}",
-        codewhale_runtime::hashing::hex_bytes(hasher.finalize())
+        stui_runtime::hashing::hex_bytes(hasher.finalize())
     ))
 }
 
@@ -150,7 +150,7 @@ const EDIT_ALIASES: &[ParamAlias] = &[
 ];
 
 /// Read-window spellings. `offset`/`limit` and `line_offset`/`n_lines` both
-/// name the same two numbers as CodeWhale's `start_line`/`max_lines` in widely
+/// name the same two numbers as Stui's `start_line`/`max_lines` in widely
 /// trained-on tool surfaces. A wrong guess here used to be ignored outright,
 /// silently returning the head of the file instead of the window the model
 /// asked for — a wrong answer shaped like a right one.
@@ -378,7 +378,7 @@ fn config_backup_path_for_credential_guard(config_path: &Path) -> PathBuf {
     let mut file_name = config_path
         .file_name()
         .map(std::ffi::OsString::from)
-        .unwrap_or_else(|| std::ffi::OsString::from(codewhale_config::CONFIG_FILE_NAME));
+        .unwrap_or_else(|| std::ffi::OsString::from(stui_config::CONFIG_FILE_NAME));
     file_name.push(".bak");
     config_path
         .parent()
@@ -390,8 +390,8 @@ fn is_config_or_backup(candidate: &Path, config_path: &Path) -> bool {
     let config_path = canonical_path_for_credential_guard(config_path);
     let backup_path =
         canonical_path_for_credential_guard(&config_backup_path_for_credential_guard(&config_path));
-    codewhale_sandbox::read_guard::paths_match(candidate, &config_path)
-        || codewhale_sandbox::read_guard::paths_match(candidate, &backup_path)
+    stui_sandbox::read_guard::paths_match(candidate, &config_path)
+        || stui_sandbox::read_guard::paths_match(candidate, &backup_path)
 }
 
 /// Resolve a model-supplied path for an in-process read, applying every read
@@ -427,9 +427,9 @@ fn guard_read_path(
     enforce_read_denylist(raw_path, tool)?;
     if !raw_path.is_absolute() && super::spec::resolve_home_path(raw)?.is_none() {
         let workspace_candidate = context.workspace.join(raw_path);
-        if is_codewhale_credential_path(&workspace_candidate) {
+        if is_stui_credential_path(&workspace_candidate) {
             return Err(ToolError::permission_denied(format!(
-                "{tool} cannot expose Codewhale configuration or credential-store files; use `codewhale config list` or `codewhale auth status` for safe inspection"
+                "{tool} cannot expose Selfactor TUI configuration or credential-store files; use `stui config list` or `stui auth status` for safe inspection"
             )));
         }
         enforce_read_denylist_with_display(&workspace_candidate, raw_path, tool)?;
@@ -439,9 +439,9 @@ fn guard_read_path(
     } else {
         resolve(context, raw)?
     };
-    if is_codewhale_credential_path(&path) {
+    if is_stui_credential_path(&path) {
         return Err(ToolError::permission_denied(format!(
-            "{tool} cannot expose Codewhale configuration or credential-store files; use `codewhale config list` or `codewhale auth status` for safe inspection"
+            "{tool} cannot expose Selfactor TUI configuration or credential-store files; use `stui config list` or `stui auth status` for safe inspection"
         )));
     }
     enforce_read_denylist_with_display(&path, raw_path, tool)?;
@@ -478,9 +478,9 @@ pub async fn user_attached_image_read_path(
     let Some(path) = admitted else {
         return Ok(None);
     };
-    if is_codewhale_credential_path(&path) {
+    if is_stui_credential_path(&path) {
         return Err(ToolError::permission_denied(format!(
-            "{tool} cannot expose Codewhale configuration or credential-store files; use `codewhale config list` or `codewhale auth status` for safe inspection"
+            "{tool} cannot expose Selfactor TUI configuration or credential-store files; use `stui config list` or `stui auth status` for safe inspection"
         )));
     }
     enforce_read_denylist(&path, tool)?;
@@ -511,20 +511,20 @@ fn enforce_read_denylist_with_display(
         .flatten();
     if home_path
         .as_deref()
-        .is_some_and(is_codewhale_credential_path)
+        .is_some_and(is_stui_credential_path)
     {
         return Err(ToolError::permission_denied(format!(
-            "{tool} cannot expose Codewhale configuration or credential-store files; use `codewhale config list` or `codewhale auth status` for safe inspection"
+            "{tool} cannot expose Selfactor TUI configuration or credential-store files; use `stui config list` or `stui auth status` for safe inspection"
         )));
     }
-    match codewhale_sandbox::read_guard::active().check(home_path.as_deref().unwrap_or(check_path))
+    match stui_sandbox::read_guard::active().check(home_path.as_deref().unwrap_or(check_path))
     {
         Ok(()) => Ok(()),
         Err(mut denial) => {
             denial.requested = display_path.to_path_buf();
             let message = denial.message(tool);
             tracing::warn!(
-                target: "codewhale::sandbox::read_guard",
+                target: "stui::sandbox::read_guard",
                 requested = %denial.requested.display(),
                 via_symlink = denial.via_symlink,
                 tool = tool,
@@ -539,43 +539,43 @@ pub fn working_set_read_allowed(path: &Path) -> bool {
     enforce_read_denylist(path, "working_set").is_ok()
 }
 
-/// Return whether `read_file` must refuse a CodeWhale-owned credential file.
+/// Return whether `read_file` must refuse a Stui-owned credential file.
 ///
 /// This is deliberately scoped to the active config, the two conventional
-/// config locations (including one-time backups), and CodeWhale's file-backed
+/// config locations (including one-time backups), and Stui's file-backed
 /// secret-store directories. Other dotfiles remain readable. Model-bound
 /// redaction is still required because shell tools can read these files and
 /// arbitrary commands can print credentials without reading a file at all.
-pub fn is_codewhale_credential_path(path: &Path) -> bool {
+pub fn is_stui_credential_path(path: &Path) -> bool {
     let candidate = canonical_path_for_credential_guard(path);
 
-    if let Ok(active_config) = codewhale_config::resolve_config_path(None)
+    if let Ok(active_config) = stui_config::resolve_config_path(None)
         && is_config_or_backup(&candidate, &active_config)
     {
         return true;
     }
 
-    // `CODEWHALE_HOME` relocates the *runtime* home; it is not a licence to read
-    // the user's real `~/.codewhale/config.toml`. `codewhale_home()` returns the
+    // `STUI_HOME` relocates the *runtime* home; it is not a licence to read
+    // the user's real `~/.stui/config.toml`. `stui_home()` returns the
     // override when one is set, so relying on it alone left the ambient store
     // unguarded whenever that variable pointed elsewhere. Keep the ambient root
     // in the set alongside the override, mirroring the deliberately
-    // unconditional `~/.codewhale/secrets` entry in `sandbox::read_guard`
+    // unconditional `~/.stui/secrets` entry in `sandbox::read_guard`
     // (read_guard.rs:481-487). `legacy_deepseek_home()` is already ambient by
     // construction (paths/src/lib.rs:183-185), so it needs no counterpart.
     let mut roots: Vec<PathBuf> = Vec::with_capacity(3);
-    roots.extend(codewhale_config::codewhale_home().ok());
-    roots.extend(codewhale_config::legacy_deepseek_home().ok());
+    roots.extend(stui_config::stui_home().ok());
+    roots.extend(stui_config::legacy_deepseek_home().ok());
     roots.extend(
-        codewhale_paths::user_home().map(|home| home.join(codewhale_config::CODEWHALE_APP_DIR)),
+        stui_paths::user_home().map(|home| home.join(stui_config::STUI_APP_DIR)),
     );
     for root in roots {
-        if is_config_or_backup(&candidate, &root.join(codewhale_config::CONFIG_FILE_NAME)) {
+        if is_config_or_backup(&candidate, &root.join(stui_config::CONFIG_FILE_NAME)) {
             return true;
         }
 
         let secrets_dir = canonical_path_for_credential_guard(&root.join("secrets"));
-        if codewhale_sandbox::read_guard::path_is_within(&candidate, &secrets_dir) {
+        if stui_sandbox::read_guard::path_is_within(&candidate, &secrets_dir) {
             return true;
         }
     }
@@ -664,7 +664,7 @@ fn map_contract_open_error(
     };
     if !is_eloop
         && fs::symlink_metadata(display_path).is_ok_and(|meta| {
-            meta.is_dir() && !codewhale_util::path_identity::metadata_is_link_or_reparse(&meta)
+            meta.is_dir() && !stui_util::path_identity::metadata_is_link_or_reparse(&meta)
         })
     {
         return if writable {
@@ -729,7 +729,7 @@ async fn load_contract_source(
                         ))
                     });
                 }
-                let ws = match codewhale_util::files::WorkspaceFile::open_shared(
+                let ws = match stui_util::files::WorkspaceFile::open_shared(
                     workspace_canonical,
                     relative,
                     false,
@@ -791,7 +791,7 @@ async fn load_contract_source(
 /// `[READ_DEFAULT_MAX_BYTES, READ_RESULT_ABSOLUTE_MAX_BYTES]` (2 MiB), or
 /// [`READ_DEFAULT_MAX_BYTES`] when unset.
 fn effective_read_max_bytes() -> usize {
-    codewhale_runtime::active_workshop::active_read_result_max_bytes()
+    stui_runtime::active_workshop::active_read_result_max_bytes()
         .map_or(READ_DEFAULT_MAX_BYTES, |configured| {
             configured.clamp(READ_DEFAULT_MAX_BYTES, READ_RESULT_ABSOLUTE_MAX_BYTES)
         })
@@ -845,7 +845,7 @@ pub(super) async fn run_blocking_write_atomic(
 ) -> Result<(), ToolError> {
     let path = path.to_path_buf();
     tokio::task::spawn_blocking(move || {
-        codewhale_util::utils::write_atomic_workspace(&path, &contents).map_err(|e| {
+        stui_util::utils::write_atomic_workspace(&path, &contents).map_err(|e| {
             ToolError::execution_failed(format!("Failed to write {}: {e}", path.display()))
         })
     })
@@ -876,7 +876,7 @@ fn confined_file_id(file: &fs::File) -> std::io::Result<ConfinedFileId> {
     }
     #[cfg(windows)]
     {
-        let identity = codewhale_util::path_identity::windows_file_identity(file)?;
+        let identity = stui_util::path_identity::windows_file_identity(file)?;
         Ok(ConfinedFileId::Windows {
             volume: identity.volume,
             index: identity.index,
@@ -990,7 +990,7 @@ async fn load_confined_prior_file(
         use std::io::Read as _;
         check_contract_cancelled(cancel.as_ref())?;
         let ws =
-            match codewhale_util::files::WorkspaceFile::open_shared(&workspace, &relative, false) {
+            match stui_util::files::WorkspaceFile::open_shared(&workspace, &relative, false) {
                 Ok(ws) => ws,
                 Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
                     return Ok(ConfinedPrior::Missing);
@@ -1047,7 +1047,7 @@ async fn commit_confined_write(
     let display = display_path.to_path_buf();
     tokio::task::spawn_blocking(move || {
         let create = expected_id.is_none();
-        let ws = codewhale_util::files::WorkspaceFile::open_shared(&workspace, &relative, create)
+        let ws = stui_util::files::WorkspaceFile::open_shared(&workspace, &relative, create)
             .map_err(|error| map_confined_io_error(error, &display, "write"))?;
         match expected_id {
             None => ws
@@ -1088,7 +1088,7 @@ pub fn mutation_file_entry(path: &str, outcome: &str, written: Option<&[u8]>) ->
     let mut entry = json!({ "path": path, "outcome": outcome });
     if let Some(bytes) = written {
         entry["size"] = json!(bytes.len());
-        entry["sha256"] = json!(codewhale_runtime::hashing::sha256_hex(bytes));
+        entry["sha256"] = json!(stui_runtime::hashing::sha256_hex(bytes));
     }
     entry
 }
@@ -1232,7 +1232,7 @@ fn contract_dry_run_result(
         "diff": diff,
         "content_hash": hash,
         "size": written.len(),
-        "sha256": codewhale_runtime::hashing::sha256_hex(written)
+        "sha256": stui_runtime::hashing::sha256_hex(written)
     }))
 }
 
@@ -1262,7 +1262,7 @@ fn contract_nonnegative_int(input: &Value, key: &str) -> Result<Option<usize>, T
     let Some(value) = input.get(key) else {
         return Ok(None);
     };
-    let number = codewhale_tools::json_nonnegative_integer(value)
+    let number = stui_tools::json_nonnegative_integer(value)
         .ok_or_else(|| ToolError::invalid_input(format!("{key} must be a non-negative integer")))?;
     usize::try_from(number)
         .map(Some)
@@ -1568,15 +1568,15 @@ fn verify_opened_read_file(
         ))
     })?;
     for candidate in opened_path_candidates(fd_path.clone()) {
-        if is_codewhale_credential_path(&candidate) {
+        if is_stui_credential_path(&candidate) {
             return Err(ToolError::permission_denied(format!(
-                "{} cannot expose Codewhale configuration or credential-store files; use `codewhale config list` or `codewhale auth status` for safe inspection",
+                "{} cannot expose Selfactor TUI configuration or credential-store files; use `stui config list` or `stui auth status` for safe inspection",
                 boundary.tool
             )));
         }
         enforce_read_denylist_with_display(&candidate, &boundary.raw_spelling, boundary.tool)?;
         let within_workspace = !boundary.workspace_canonical.as_os_str().is_empty()
-            && codewhale_sandbox::read_guard::path_is_within(
+            && stui_sandbox::read_guard::path_is_within(
                 &candidate,
                 &boundary.workspace_canonical,
             );
@@ -1584,11 +1584,11 @@ fn verify_opened_read_file(
             && boundary
                 .allowed_roots
                 .iter()
-                .any(|root| codewhale_sandbox::read_guard::path_is_within(&candidate, root));
+                .any(|root| stui_sandbox::read_guard::path_is_within(&candidate, root));
         let matches_exact_allowed = boundary
             .exact_allowed_file
             .as_deref()
-            .is_some_and(|allowed| codewhale_sandbox::read_guard::paths_match(&candidate, allowed));
+            .is_some_and(|allowed| stui_sandbox::read_guard::paths_match(&candidate, allowed));
         let trust_allowed = !boundary.strict_workspace_confinement && boundary.trust_mode;
         if !(within_workspace || within_allowed_root || matches_exact_allowed || trust_allowed) {
             return Err(ToolError::permission_denied(format!(
@@ -1623,7 +1623,7 @@ pub(super) struct ReadOpenPlan {
 fn build_read_open_target(workspace_canonical: &Path, file_path: &Path) -> ReadOpenTarget {
     if !workspace_canonical.as_os_str().is_empty()
         && let Ok(relative) = file_path.strip_prefix(workspace_canonical)
-        && (relative.as_os_str().is_empty() || codewhale_util::files::path_is_confined(relative))
+        && (relative.as_os_str().is_empty() || stui_util::files::path_is_confined(relative))
     {
         ReadOpenTarget::Workspace {
             workspace_canonical: workspace_canonical.to_path_buf(),
@@ -1649,9 +1649,9 @@ pub(super) async fn resolve_read_open_plan(
         let (workspace_canonical, relative) =
             resolve_confined_target_async(context, raw, false).await?;
         let file_path = workspace_canonical.join(&relative);
-        if is_codewhale_credential_path(&file_path) {
+        if is_stui_credential_path(&file_path) {
             return Err(ToolError::permission_denied(format!(
-                "{tool} cannot expose Codewhale configuration or credential-store files; use `codewhale config list` or `codewhale auth status` for safe inspection"
+                "{tool} cannot expose Selfactor TUI configuration or credential-store files; use `stui config list` or `stui auth status` for safe inspection"
             )));
         }
         enforce_read_denylist_with_display(&file_path, Path::new(raw), tool)?;
@@ -1725,9 +1725,9 @@ pub(super) fn resolve_read_open_plan_sync(
         enforce_read_denylist(Path::new(raw), tool)?;
         let (workspace_canonical, relative) = resolve_confined_target_sync(context, raw, false)?;
         let file_path = workspace_canonical.join(&relative);
-        if is_codewhale_credential_path(&file_path) {
+        if is_stui_credential_path(&file_path) {
             return Err(ToolError::permission_denied(format!(
-                "{tool} cannot expose Codewhale configuration or credential-store files; use `codewhale config list` or `codewhale auth status` for safe inspection"
+                "{tool} cannot expose Selfactor TUI configuration or credential-store files; use `stui config list` or `stui auth status` for safe inspection"
             )));
         }
         enforce_read_denylist_with_display(&file_path, Path::new(raw), tool)?;
@@ -1783,9 +1783,9 @@ async fn resolve_write_preread_plan(
         let (workspace_canonical, relative) =
             resolve_confined_target_async(context, raw, false).await?;
         let file_path = workspace_canonical.join(&relative);
-        if is_codewhale_credential_path(&file_path) {
+        if is_stui_credential_path(&file_path) {
             return Err(ToolError::permission_denied(format!(
-                "{tool} cannot expose Codewhale configuration or credential-store files; use `codewhale config list` or `codewhale auth status` for safe inspection"
+                "{tool} cannot expose Selfactor TUI configuration or credential-store files; use `stui config list` or `stui auth status` for safe inspection"
             )));
         }
         let boundary = OpenedReadBoundary::from_context(
@@ -1811,16 +1811,16 @@ async fn resolve_write_preread_plan(
     let raw_path = Path::new(raw);
     if !raw_path.is_absolute() && super::spec::resolve_home_path(raw)?.is_none() {
         let workspace_candidate = context.workspace.join(raw_path);
-        if is_codewhale_credential_path(&workspace_candidate) {
+        if is_stui_credential_path(&workspace_candidate) {
             return Err(ToolError::permission_denied(format!(
-                "{tool} cannot expose Codewhale configuration or credential-store files; use `codewhale config list` or `codewhale auth status` for safe inspection"
+                "{tool} cannot expose Selfactor TUI configuration or credential-store files; use `stui config list` or `stui auth status` for safe inspection"
             )));
         }
     }
     let file_path = context.resolve_path(raw)?;
-    if is_codewhale_credential_path(&file_path) {
+    if is_stui_credential_path(&file_path) {
         return Err(ToolError::permission_denied(format!(
-            "{tool} cannot expose Codewhale configuration or credential-store files; use `codewhale config list` or `codewhale auth status` for safe inspection"
+            "{tool} cannot expose Selfactor TUI configuration or credential-store files; use `stui config list` or `stui auth status` for safe inspection"
         )));
     }
     let exact_allowed_file = context.follow_symlinks.then(|| file_path.clone());
@@ -1852,9 +1852,9 @@ pub(super) fn resolve_write_preread_plan_sync(
     if context.strict_workspace_confinement {
         let (workspace_canonical, relative) = resolve_confined_target_sync(context, raw, false)?;
         let file_path = workspace_canonical.join(&relative);
-        if is_codewhale_credential_path(&file_path) {
+        if is_stui_credential_path(&file_path) {
             return Err(ToolError::permission_denied(format!(
-                "{tool} cannot expose Codewhale configuration or credential-store files; use `codewhale config list` or `codewhale auth status` for safe inspection"
+                "{tool} cannot expose Selfactor TUI configuration or credential-store files; use `stui config list` or `stui auth status` for safe inspection"
             )));
         }
         let boundary = OpenedReadBoundary::from_context_sync(
@@ -1879,16 +1879,16 @@ pub(super) fn resolve_write_preread_plan_sync(
     let raw_path = Path::new(raw);
     if !raw_path.is_absolute() && super::spec::resolve_home_path(raw)?.is_none() {
         let workspace_candidate = context.workspace.join(raw_path);
-        if is_codewhale_credential_path(&workspace_candidate) {
+        if is_stui_credential_path(&workspace_candidate) {
             return Err(ToolError::permission_denied(format!(
-                "{tool} cannot expose Codewhale configuration or credential-store files; use `codewhale config list` or `codewhale auth status` for safe inspection"
+                "{tool} cannot expose Selfactor TUI configuration or credential-store files; use `stui config list` or `stui auth status` for safe inspection"
             )));
         }
     }
     let file_path = context.resolve_path(raw)?;
-    if is_codewhale_credential_path(&file_path) {
+    if is_stui_credential_path(&file_path) {
         return Err(ToolError::permission_denied(format!(
-            "{tool} cannot expose Codewhale configuration or credential-store files; use `codewhale config list` or `codewhale auth status` for safe inspection"
+            "{tool} cannot expose Selfactor TUI configuration or credential-store files; use `stui config list` or `stui auth status` for safe inspection"
         )));
     }
     let exact_allowed_file = context.follow_symlinks.then(|| file_path.clone());
@@ -1921,9 +1921,9 @@ pub(super) async fn resolve_guarded_search_root(
         let (workspace_canonical, relative) =
             resolve_confined_target_async(context, raw, true).await?;
         let search_path = workspace_canonical.join(&relative);
-        if is_codewhale_credential_path(&search_path) {
+        if is_stui_credential_path(&search_path) {
             return Err(ToolError::permission_denied(format!(
-                "{tool} cannot expose Codewhale configuration or credential-store files; use `codewhale config list` or `codewhale auth status` for safe inspection"
+                "{tool} cannot expose Selfactor TUI configuration or credential-store files; use `stui config list` or `stui auth status` for safe inspection"
             )));
         }
         enforce_read_denylist_with_display(&search_path, Path::new(raw), tool)?;
@@ -1950,7 +1950,7 @@ pub(super) async fn resolve_read_open_plan_for_media(
             .media_originals_dir
             .as_deref()
             .and_then(|dir| {
-                codewhale_runtime::media_originals::resolve_stored_original(
+                stui_runtime::media_originals::resolve_stored_original(
                     raw,
                     &context.workspace,
                     dir,
@@ -1963,9 +1963,9 @@ pub(super) async fn resolve_read_open_plan_for_media(
         match resolve_confined_target_async(context, raw, false).await {
             Ok((workspace_canonical, relative)) => {
                 let file_path = workspace_canonical.join(&relative);
-                if is_codewhale_credential_path(&file_path) {
+                if is_stui_credential_path(&file_path) {
                     return Err(ToolError::permission_denied(
-                        "read_media cannot read Codewhale configuration or credential-store files; use `codewhale config list` or `codewhale auth status` for safe inspection",
+                        "read_media cannot read Selfactor TUI configuration or credential-store files; use `stui config list` or `stui auth status` for safe inspection",
                     ));
                 }
                 enforce_read_denylist_with_display(&file_path, Path::new(raw), "read_media")?;
@@ -1992,9 +1992,9 @@ pub(super) async fn resolve_read_open_plan_for_media(
                 let Some(stored) = resolve_stored() else {
                     return Err(primary_err);
                 };
-                if is_codewhale_credential_path(&stored) {
+                if is_stui_credential_path(&stored) {
                     return Err(ToolError::permission_denied(
-                        "read_media cannot read Codewhale configuration or credential-store files; use `codewhale config list` or `codewhale auth status` for safe inspection",
+                        "read_media cannot read Selfactor TUI configuration or credential-store files; use `stui config list` or `stui auth status` for safe inspection",
                     ));
                 }
                 enforce_read_denylist_with_display(&stored, Path::new(raw), "read_media")?;
@@ -2040,9 +2040,9 @@ pub(super) async fn resolve_read_open_plan_for_media(
             None => return Err(primary_err),
         },
     };
-    if is_codewhale_credential_path(&file_path) {
+    if is_stui_credential_path(&file_path) {
         return Err(ToolError::permission_denied(
-            "read_media cannot read Codewhale configuration or credential-store files; use `codewhale config list` or `codewhale auth status` for safe inspection",
+            "read_media cannot read Selfactor TUI configuration or credential-store files; use `stui config list` or `stui auth status` for safe inspection",
         ));
     }
     enforce_read_denylist_with_display(&file_path, Path::new(raw), "read_media")?;
@@ -2092,7 +2092,7 @@ fn open_outside_regular_file_with_write(
     }
     let file = options.open(path)?;
     let metadata = file.metadata()?;
-    if !metadata.is_file() || codewhale_util::path_identity::metadata_is_link_or_reparse(&metadata)
+    if !metadata.is_file() || stui_util::path_identity::metadata_is_link_or_reparse(&metadata)
     {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidData,
@@ -2112,7 +2112,7 @@ fn open_outside_regular_file_with_write(
         }
         #[cfg(windows)]
         {
-            if codewhale_util::path_identity::windows_file_identity(&file)?.links != 1 {
+            if stui_util::path_identity::windows_file_identity(&file)?.links != 1 {
                 return Err(std::io::Error::new(
                     std::io::ErrorKind::InvalidData,
                     "target must be a regular, non-hard-linked file",
@@ -2192,7 +2192,7 @@ pub(super) fn open_verified_read_handle(
                     ))
                 });
             }
-            let ws = match codewhale_util::files::WorkspaceFile::open_shared(
+            let ws = match stui_util::files::WorkspaceFile::open_shared(
                 workspace_canonical,
                 relative,
                 false,
@@ -2283,7 +2283,7 @@ pub(super) fn open_verified_search_file(
         if !boundary.workspace_canonical.as_os_str().is_empty()
             && let Ok(relative) = path.strip_prefix(&boundary.workspace_canonical)
         {
-            if relative.as_os_str().is_empty() || !codewhale_util::files::path_is_confined(relative)
+            if relative.as_os_str().is_empty() || !stui_util::files::path_is_confined(relative)
             {
                 return Err(ToolError::permission_denied(format!(
                     "{} refused confined path constraint for {}",
@@ -2291,7 +2291,7 @@ pub(super) fn open_verified_search_file(
                     path.display()
                 )));
             }
-            let ws = codewhale_util::files::WorkspaceFile::open_shared(
+            let ws = stui_util::files::WorkspaceFile::open_shared(
                 &boundary.workspace_canonical,
                 relative,
                 false,
@@ -2328,9 +2328,9 @@ pub(super) fn open_verified_search_file(
 
     let target =
         fs::canonicalize(path).map_err(|error| map_read_open_error(error, path, false, false))?;
-    if is_codewhale_credential_path(&target) {
+    if is_stui_credential_path(&target) {
         return Err(ToolError::permission_denied(format!(
-            "{} cannot expose Codewhale configuration or credential-store files; use `codewhale config list` or `codewhale auth status` for safe inspection",
+            "{} cannot expose Selfactor TUI configuration or credential-store files; use `stui config list` or `stui auth status` for safe inspection",
             boundary.tool
         )));
     }
@@ -2448,7 +2448,7 @@ impl ReadFileTool {
         check_file_operation_cancelled(context)?;
         if let Some(mime_type) = primitive_image_mime(&bytes) {
             if context.route_capabilities.image_input
-                == codewhale_config::route::CapabilityState::Unsupported
+                == stui_config::route::CapabilityState::Unsupported
             {
                 return Err(ToolError::execution_failed(
                     "read: the active model route does not support image input. Switch to a route marked vision-capable with /model, or configure the route's image_input capability, then try again.",
@@ -2661,7 +2661,7 @@ impl ToolSpec for ReadFileTool {
     }
 
     fn description(&self) -> &'static str {
-        "Read a UTF-8 file from the workspace. Compared with `cat`, `head`, `tail`, or `sed -n '..p'` in `bash`, it is faster, sandbox-aware, and needs no approval prompt. Plain text is returned as-is and records the file snapshot required before `edit` will make a narrow in-place edit. Text reads report the whole file's `content_hash=\"sha256:…\"`; pass that value back as `expected_hash` on a later `write`, `edit`, or `patch` to have the write refused if the file changed in between. Codewhale config files and file-backed credential stores cannot be read with this tool; use `codewhale config list` or `codewhale auth status` for safe inspection. PDFs are text-extracted when the optional `pdftotext` executable (Poppler) is installed. Image screenshots are OCR-extracted when local OCR is available. Cannot read other non-PDF binaries.\n\nFor large files, use `start_line` and `max_lines` to read in chunks. By default, returns up to 500 lines or 16KB, whichever comes first. If `truncated=\"true\"` and `next_start_line` is present, continue reading from there; a byte-limited window instead shows head + tail with a `[CONTENT TRUNCATED]` marker and its note says how to narrow the range. For PDFs, use `pages` instead — `start_line`/`max_lines` only apply to text files."
+        "Read a UTF-8 file from the workspace. Compared with `cat`, `head`, `tail`, or `sed -n '..p'` in `bash`, it is faster, sandbox-aware, and needs no approval prompt. Plain text is returned as-is and records the file snapshot required before `edit` will make a narrow in-place edit. Text reads report the whole file's `content_hash=\"sha256:…\"`; pass that value back as `expected_hash` on a later `write`, `edit`, or `patch` to have the write refused if the file changed in between. Selfactor TUI config files and file-backed credential stores cannot be read with this tool; use `stui config list` or `stui auth status` for safe inspection. PDFs are text-extracted when the optional `pdftotext` executable (Poppler) is installed. Image screenshots are OCR-extracted when local OCR is available. Cannot read other non-PDF binaries.\n\nFor large files, use `start_line` and `max_lines` to read in chunks. By default, returns up to 500 lines or 16KB, whichever comes first. If `truncated=\"true\"` and `next_start_line` is present, continue reading from there; a byte-limited window instead shows head + tail with a `[CONTENT TRUNCATED]` marker and its note says how to narrow the range. For PDFs, use `pages` instead — `start_line`/`max_lines` only apply to text files."
     }
 
     fn input_schema(&self) -> Value {
@@ -3036,7 +3036,7 @@ fn render_line_window(
     // short head (budget/5) plus the matching tail so the model sees both
     // ends of a long range. The full file already lives at `path_str` — the
     // recovery note names that absolute/workspace path for a re-read.
-    let visible_bytes = codewhale_runtime::active_workshop::active_read_result_max_bytes()
+    let visible_bytes = stui_runtime::active_workshop::active_read_result_max_bytes()
         .map(|n| n.clamp(MAX_VISIBLE_BYTES, READ_RESULT_ABSOLUTE_MAX_BYTES))
         .unwrap_or(MAX_VISIBLE_BYTES);
     let truncated_by_bytes = numbered.len() > visible_bytes;
@@ -3256,9 +3256,9 @@ impl WriteFileTool {
         let (file_path, non_strict_plan) = match confined_target.as_ref() {
             Some((workspace_canonical, relative)) => {
                 let path = workspace_canonical.join(relative);
-                if is_codewhale_credential_path(&path) {
+                if is_stui_credential_path(&path) {
                     return Err(ToolError::permission_denied(
-                        "write cannot expose Codewhale configuration or credential-store files; use `codewhale config list` or `codewhale auth status` for safe inspection",
+                        "write cannot expose Selfactor TUI configuration or credential-store files; use `stui config list` or `stui auth status` for safe inspection",
                     ));
                 }
                 if expected_hash.is_some() {
@@ -3492,9 +3492,9 @@ impl ToolSpec for WriteFileTool {
         let (file_path, non_strict_plan) = match confined_target.as_ref() {
             Some((workspace_canonical, relative)) => {
                 let path = workspace_canonical.join(relative);
-                if is_codewhale_credential_path(&path) {
+                if is_stui_credential_path(&path) {
                     return Err(ToolError::permission_denied(
-                        "write_file cannot expose Codewhale configuration or credential-store files; use `codewhale config list` or `codewhale auth status` for safe inspection",
+                        "write_file cannot expose Selfactor TUI configuration or credential-store files; use `stui config list` or `stui auth status` for safe inspection",
                     ));
                 }
                 if expected_hash.is_some() {
@@ -3758,7 +3758,7 @@ fn decode_bytes_losslessly(
     }
     let refuse = || {
         ToolError::execution_failed(format!(
-            "Could not edit file {path}: it is not valid UTF-8 and uses characters Codewhale needs to keep its raw bytes intact. The file was not changed; use `apply_patch` or a shell tool for this file."
+            "Could not edit file {path}: it is not valid UTF-8 and uses characters Selfactor TUI needs to keep its raw bytes intact. The file was not changed; use `apply_patch` or a shell tool for this file."
         ))
     };
     if edits.iter().any(|edit| {
@@ -5649,7 +5649,7 @@ async fn resolve_dir_open_plan(
     let target = if !context.follow_symlinks
         && !workspace_canonical.as_os_str().is_empty()
         && let Ok(relative) = dir_path.strip_prefix(&workspace_canonical)
-        && (relative.as_os_str().is_empty() || codewhale_util::files::path_is_confined(relative))
+        && (relative.as_os_str().is_empty() || stui_util::files::path_is_confined(relative))
     {
         DirOpenTarget::Workspace {
             workspace_canonical: workspace_canonical.clone(),
@@ -5706,7 +5706,7 @@ fn open_outside_dir(path: &Path) -> std::io::Result<fs::File> {
         }
     };
     let metadata = file.metadata()?;
-    if codewhale_util::path_identity::metadata_is_link_or_reparse(&metadata) {
+    if stui_util::path_identity::metadata_is_link_or_reparse(&metadata) {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidData,
             "target must not be a symlink or reparse point",
@@ -5749,9 +5749,9 @@ fn list_outside_dir_entries(
     verified_path: &Path,
     plan: &DirOpenPlan,
     cancel_token: Option<&CancellationToken>,
-) -> Result<codewhale_util::files::ConfinedDirListing, ToolError> {
+) -> Result<stui_util::files::ConfinedDirListing, ToolError> {
     let _ = verified_path;
-    codewhale_util::files::read_dir_from_fd(dir_file, LIST_DIR_MAX_ENTRIES, || {
+    stui_util::files::read_dir_from_fd(dir_file, LIST_DIR_MAX_ENTRIES, || {
         cancel_token.is_some_and(CancellationToken::is_cancelled)
     })
     .map_err(|error| {
@@ -5770,13 +5770,13 @@ fn list_outside_dir_entries(
     verified_path: &Path,
     plan: &DirOpenPlan,
     cancel_token: Option<&CancellationToken>,
-) -> Result<codewhale_util::files::ConfinedDirListing, ToolError> {
-    let fence = codewhale_util::files::WindowsDirectory::open(verified_path)
+) -> Result<stui_util::files::ConfinedDirListing, ToolError> {
+    let fence = stui_util::files::WindowsDirectory::open(verified_path)
         .map_err(|error| map_list_dir_open_error(error, &plan.display_path))?;
     let fence_handle = fence
         .acl_handle()
         .map_err(|error| map_list_dir_open_error(error, &plan.display_path))?;
-    if !codewhale_util::files::same_handle(dir_file, fence_handle)
+    if !stui_util::files::same_handle(dir_file, fence_handle)
         .map_err(|error| map_list_dir_open_error(error, &plan.display_path))?
     {
         return Err(ToolError::permission_denied(format!(
@@ -5804,15 +5804,15 @@ fn list_outside_dir_entries(
             .map_err(|e| ToolError::execution_failed(e.to_string()))?;
         let is_reparse = file_type.is_symlink()
             || fs::symlink_metadata(entry.path()).ok().is_some_and(|meta| {
-                codewhale_util::path_identity::metadata_is_link_or_reparse(&meta)
+                stui_util::path_identity::metadata_is_link_or_reparse(&meta)
             });
-        entries.push(codewhale_util::files::ConfinedDirEntry {
+        entries.push(stui_util::files::ConfinedDirEntry {
             name: entry.file_name().to_string_lossy().into_owned(),
             is_dir: file_type.is_dir() && !is_reparse,
         });
     }
     let _keep_fence = fence;
-    Ok(codewhale_util::files::ConfinedDirListing {
+    Ok(stui_util::files::ConfinedDirListing {
         entries,
         total_entries,
     })
@@ -5824,7 +5824,7 @@ fn list_outside_dir_entries(
     _verified_path: &Path,
     plan: &DirOpenPlan,
     _cancel_token: Option<&CancellationToken>,
-) -> Result<codewhale_util::files::ConfinedDirListing, ToolError> {
+) -> Result<stui_util::files::ConfinedDirListing, ToolError> {
     Err(ToolError::execution_failed(format!(
         "Failed to read directory {}: unsupported platform",
         plan.display_path.display()
@@ -5843,7 +5843,7 @@ fn list_dir_from_plan(
             display_path,
         } => {
             let rel = (!relative.as_os_str().is_empty()).then_some(relative.as_path());
-            codewhale_util::files::read_confined_dir(workspace_canonical, rel, LIST_DIR_MAX_ENTRIES)
+            stui_util::files::read_confined_dir(workspace_canonical, rel, LIST_DIR_MAX_ENTRIES)
                 .map_err(|error| map_list_dir_open_error(error, display_path))?
         }
         DirOpenTarget::Outside { path } => {

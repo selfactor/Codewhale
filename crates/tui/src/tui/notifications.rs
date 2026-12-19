@@ -13,7 +13,7 @@
 //!
 //! Every mechanism is fed a [`NotificationPayload`] — a typed, bounded,
 //! redaction-aware value — rather than a free-form `String` (#4834). See
-//! [`codewhale_notify::payload`] for the per-kind disclosure
+//! [`stui_notify::payload`] for the per-kind disclosure
 //! policy.
 //!
 //! Delivery is governed by one [`NotificationGate`] (#5041):
@@ -27,13 +27,13 @@ use std::sync::atomic::{AtomicU8, AtomicU64};
 use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 
-use codewhale_notify::delivery::notify_with_sinks;
+use stui_notify::delivery::notify_with_sinks;
 #[cfg(test)]
-use codewhale_notify::delivery::resolve_method;
+use stui_notify::delivery::resolve_method;
 #[cfg(test)]
-use codewhale_notify::payload::NotificationKind;
-pub use codewhale_notify::payload::NotificationPayload;
-use codewhale_notify::{
+use stui_notify::payload::NotificationKind;
+pub use stui_notify::payload::NotificationPayload;
+use stui_notify::{
     AttentionCondition, DeliveryOutcome, Method, NotificationGate, attention_delivery_allowed_at,
     settings_projection,
 };
@@ -147,7 +147,7 @@ pub fn notify_done_to<W: Write>(
     gate: NotificationGate,
     sink: &mut W,
 ) -> DeliveryOutcome {
-    let mut policy = codewhale_notify::sound_policy::EventSoundPolicy::default();
+    let mut policy = stui_notify::sound_policy::EventSoundPolicy::default();
     notify_with_sinks(
         method,
         in_tmux,
@@ -159,12 +159,12 @@ pub fn notify_done_to<W: Write>(
         sink,
         &mut |kind, bell| {
             policy.decide(
-                codewhale_notify::sound_policy::event_for_kind(kind),
+                stui_notify::sound_policy::event_for_kind(kind),
                 0,
                 bell,
             )
         },
-        &mut codewhale_notify::audio::emit_terminal,
+        &mut stui_notify::audio::emit_terminal,
         &mut |_| DeliveryOutcome::UnsupportedTransport,
     )
 }
@@ -174,7 +174,7 @@ pub fn notify_done_to<W: Write>(
 /// With `method = Auto`, selects the best protocol for the current terminal
 /// (OSC 9, Kitty OSC 99, Ghostty OSC 777, or macOS). Unknown terminals
 /// remain unsupported; explicit method Off suppresses audio and banners.
-/// See [`codewhale_notify::delivery::resolve_method`] for the canonical resolution table. Pass
+/// See [`stui_notify::delivery::resolve_method`] for the canonical resolution table. Pass
 /// `in_tmux = true` (i.e. `$TMUX` is non-empty at runtime) to wrap OSC
 /// sequences in a DCS passthrough.
 pub fn notify_done(
@@ -195,28 +195,28 @@ pub fn notify_done(
         attention_delivery_allowed(),
         &mut io::stdout(),
         &mut |kind, bell| {
-            let now_ms = codewhale_notify::sound_policy::epoch_millis_now();
-            let decision = codewhale_notify::sound_policy::decide(kind, now_ms, bell);
+            let now_ms = stui_notify::sound_policy::epoch_millis_now();
+            let decision = stui_notify::sound_policy::decide(kind, now_ms, bell);
             if matches!(
                 decision,
-                codewhale_notify::sound_policy::SoundDecision::Play(_)
+                stui_notify::sound_policy::SoundDecision::Play(_)
             ) {
                 reserved.set(Some((kind, now_ms)));
             }
             decision
         },
         &mut |cue, sink| {
-            let outcome = codewhale_notify::audio::dispatch(cue, sink);
+            let outcome = stui_notify::audio::dispatch(cue, sink);
             // A cue that never played must not spend the category's repeat
             // window: the next notification may try again (U06-m3).
             if matches!(
                 outcome,
-                codewhale_notify::audio::AudioOutcome::Busy
-                    | codewhale_notify::audio::AudioOutcome::Unsupported
-                    | codewhale_notify::audio::AudioOutcome::Failed
+                stui_notify::audio::AudioOutcome::Busy
+                    | stui_notify::audio::AudioOutcome::Unsupported
+                    | stui_notify::audio::AudioOutcome::Failed
             ) && let Some((kind, reserved_ms)) = reserved.take()
             {
-                codewhale_notify::sound_policy::release(kind, reserved_ms);
+                stui_notify::sound_policy::release(kind, reserved_ms);
             }
             outcome
         },
@@ -272,7 +272,7 @@ const MAX_TERMINAL_TITLE_CHARS: usize = 160;
 /// before the title is embedded in a terminal escape sequence.
 #[must_use]
 fn terminal_title_sequence(title: &str) -> String {
-    let safe: String = codewhale_engine::session_manager::sanitize_session_title(title)
+    let safe: String = stui_engine::session_manager::sanitize_session_title(title)
         .chars()
         .take(MAX_TERMINAL_TITLE_CHARS)
         .collect();
@@ -364,7 +364,7 @@ pub fn set_title_prefix(prefix: Option<&str>) {
     if TITLE_ANIMATION_RUNNING.load(Ordering::SeqCst) {
         let base = title_animation_base()
             .lock()
-            .map_or_else(|_| "codewhale".to_string(), |base| base.clone());
+            .map_or_else(|_| "stui".to_string(), |base| base.clone());
         let motion = TITLE_MOTION_ENABLED.load(Ordering::SeqCst);
         set_terminal_title(&title_activity_label(
             &base,
@@ -387,7 +387,7 @@ fn resting_title_body() -> &'static str {
     if COMPLETION_MARKER_SHOWN.load(Ordering::SeqCst) {
         "✓ done"
     } else {
-        "codewhale"
+        "stui"
     }
 }
 
@@ -411,7 +411,7 @@ const TITLE_FRAME_HOLD: Duration = Duration::from_millis(800);
 const TITLE_WHALE_FRAMES: &[&str] = &["🐳", "🐋", "🐳", "🐋"];
 
 fn title_animation_base() -> &'static Mutex<String> {
-    TITLE_ANIMATION_BASE.get_or_init(|| Mutex::new("codewhale".to_string()))
+    TITLE_ANIMATION_BASE.get_or_init(|| Mutex::new("stui".to_string()))
 }
 
 fn title_activity_verb() -> &'static Mutex<String> {
@@ -444,7 +444,7 @@ pub fn set_title_activity_verb(verb: &str) {
     }
     let base = title_animation_base()
         .lock()
-        .map_or_else(|_| "codewhale".to_string(), |base| base.clone());
+        .map_or_else(|_| "stui".to_string(), |base| base.clone());
     set_terminal_title(&title_activity_label(
         &base,
         Duration::ZERO,
@@ -576,7 +576,7 @@ pub fn set_terminal_focused(focused: bool) {
     }
     let base = title_animation_base()
         .lock()
-        .map_or_else(|_| "codewhale".to_string(), |base| base.clone());
+        .map_or_else(|_| "stui".to_string(), |base| base.clone());
     let motion = TITLE_MOTION_ENABLED.load(Ordering::SeqCst);
     set_terminal_title(&title_activity_label(
         &base,
@@ -612,7 +612,7 @@ pub fn stop_title_animation_quietly() {
     TITLE_ANIMATION_RUNNING.store(false, Ordering::SeqCst);
     TITLE_ANIMATION_GENERATION.fetch_add(1, Ordering::SeqCst);
     COMPLETION_MARKER_SHOWN.store(false, Ordering::SeqCst);
-    set_terminal_title(&decorate_title("codewhale"));
+    set_terminal_title(&decorate_title("stui"));
 }
 
 /// Clear the completion marker from the title when the user interacts.
@@ -621,7 +621,7 @@ pub fn stop_title_animation_quietly() {
 /// marker doesn't persist once the user is back at the terminal.
 pub fn reset_title_on_interaction() {
     if COMPLETION_MARKER_SHOWN.swap(false, Ordering::SeqCst) {
-        set_terminal_title(&decorate_title("codewhale"));
+        set_terminal_title(&decorate_title("stui"));
     }
 }
 
@@ -630,7 +630,7 @@ pub fn reset_title_on_interaction() {
 /// Runs on a dedicated background thread so the caller is not blocked.
 ///
 /// The notification includes:
-/// - **Title**: "Codewhale"
+/// - **Title**: "Selfactor TUI"
 /// - **Subtitle**: [`NotificationPayload::headline`] (≤ 80 chars)
 /// - **Body**: [`NotificationPayload::body`] (≤ 322 chars: a ≤ 120-char
 ///   detail, a separator, and a ≤ 200-char preview)
@@ -660,7 +660,7 @@ pub fn reset_title_on_interaction() {
 /// swallowed.
 #[cfg(target_os = "macos")]
 const MACOS_DISPLAY_NOTIFICATION_SCRIPT: &str =
-    "display notification theBody with title \"Codewhale\" subtitle theSubtitle";
+    "display notification theBody with title \"Selfactor TUI\" subtitle theSubtitle";
 
 #[cfg(all(target_os = "macos", not(test)))]
 fn macos_display_notification(payload: &NotificationPayload) -> DeliveryOutcome {
@@ -741,24 +741,24 @@ fn macos_notification_parts(payload: &NotificationPayload) -> (String, String) {
 // `notify_done`; everything in this block sits in front of it.
 
 use crate::tui::app::App;
-use codewhale_engine::tools::subagent::SubAgentStatus;
-use codewhale_localization::{Locale, MessageId, tr};
-use codewhale_models::{ContentBlock, Message};
+use stui_engine::tools::subagent::SubAgentStatus;
+use stui_localization::{Locale, MessageId, tr};
+use stui_models::{ContentBlock, Message};
 
-pub fn settings(config: &codewhale_runtime::config::Config) -> Option<(Method, Duration, bool)> {
+pub fn settings(config: &stui_runtime::config::Config) -> Option<(Method, Duration, bool)> {
     apply_settings(&config.notifications_config())
 }
 
 /// Install the process-wide method, gate, sound policy and attention
 /// condition from `[notifications]`; returns the resolved projection.
 pub(crate) fn apply_settings(
-    notif: &codewhale_config::notifications::NotificationsConfig,
+    notif: &stui_config::notifications::NotificationsConfig,
 ) -> Option<(Method, Duration, bool)> {
     // Install the category/quiet gate (#5041) so `notify_done` honors
     // `[notifications].quiet` and `[notifications.events]`.
     install_notification_gate(NotificationGate::from_config(notif));
-    codewhale_notify::sound_policy::reconfigure(
-        codewhale_notify::sound_policy::EventSoundPolicy::from_config(notif),
+    stui_notify::sound_policy::reconfigure(
+        stui_notify::sound_policy::EventSoundPolicy::from_config(notif),
     );
     let projection = settings_projection(notif);
     let method = projection.map_or(Method::Off, |(method, _, _)| method);
@@ -766,15 +766,15 @@ pub(crate) fn apply_settings(
 
     let condition = notif
         .condition
-        .unwrap_or(codewhale_config::notifications::NotificationCondition::Unfocused);
+        .unwrap_or(stui_config::notifications::NotificationCondition::Unfocused);
     match condition {
-        codewhale_config::notifications::NotificationCondition::Always => {
+        stui_config::notifications::NotificationCondition::Always => {
             install_attention_condition(AttentionCondition::Always);
         }
-        codewhale_config::notifications::NotificationCondition::Unfocused => {
+        stui_config::notifications::NotificationCondition::Unfocused => {
             install_attention_condition(AttentionCondition::Unfocused);
         }
-        codewhale_config::notifications::NotificationCondition::Never => {
+        stui_config::notifications::NotificationCondition::Never => {
             install_attention_condition(AttentionCondition::Never);
         }
     }
@@ -795,7 +795,7 @@ pub fn completed_turn_payload(
     current_streaming_text: &str,
     include_summary: bool,
     turn_elapsed: Duration,
-    turn_cost: Option<codewhale_engine::pricing::CostEstimate>,
+    turn_cost: Option<stui_engine::pricing::CostEstimate>,
 ) -> NotificationPayload {
     let headline = completion_status(
         &tr(app.ui_locale, MessageId::NotificationTurnComplete),
@@ -864,7 +864,7 @@ pub(crate) fn completion_status(
         return label.to_string();
     }
 
-    let human = codewhale_command_contract::elapsed::format_elapsed_secs(elapsed.as_secs());
+    let human = stui_command_contract::elapsed::format_elapsed_secs(elapsed.as_secs());
     match cost {
         Some(cost) => format!("{label} ({human}, {cost})"),
         None => format!("{label} ({human})"),
@@ -881,7 +881,7 @@ pub fn latest_assistant_text(messages: &[Message]) -> Option<String> {
         .rev()
         .find(|message| {
             message.role == "assistant"
-                || message.role == codewhale_models::INTERRUPTED_ASSISTANT_ROLE
+                || message.role == stui_models::INTERRUPTED_ASSISTANT_ROLE
         })
         .and_then(|message| {
             let text = message
@@ -914,7 +914,7 @@ pub fn latest_assistant_text(messages: &[Message]) -> Option<String> {
 pub fn text_summary(text: &str) -> Option<String> {
     const MAX_CHARS: usize = 360;
 
-    let sanitized = codewhale_sanitize::sanitize::sanitize_stream_chunk(text);
+    let sanitized = stui_sanitize::sanitize::sanitize_stream_chunk(text);
     let collapsed = sanitized
         .lines()
         .map(str::trim)
@@ -940,7 +940,7 @@ pub fn text_summary(text: &str) -> Option<String> {
 mod tests {
 
     use super::*;
-    use codewhale_notify::DEFAULT_UNFOCUSED_GRACE;
+    use stui_notify::DEFAULT_UNFOCUSED_GRACE;
 
     /// Moved from `tools::notify`: the `notify` tool's emission chain, where
     /// the installed method decides suppression before any sink write.
@@ -982,7 +982,7 @@ mod tests {
         let previous_condition = current_attention_condition();
         // `condition = "always"` so the attention policy (checked first) lets
         // the call reach the method check whatever the test runner's focus.
-        let off: codewhale_runtime::config::Config = toml::from_str(
+        let off: stui_runtime::config::Config = toml::from_str(
             r#"
             [notifications]
             method = "off"
@@ -1005,19 +1005,19 @@ mod tests {
             "in the current…".clone_into(&mut *verb);
         }
         assert_eq!(
-            title_activity_label("codewhale", Duration::ZERO, true, true),
+            title_activity_label("stui", Duration::ZERO, true, true),
             "🐳 in the current…"
         );
         assert_eq!(
-            title_activity_label("codewhale", Duration::ZERO, false, false),
+            title_activity_label("stui", Duration::ZERO, false, false),
             "🐳 in the current…"
         );
         assert_eq!(
-            title_activity_label("codewhale", Duration::ZERO, false, true),
+            title_activity_label("stui", Duration::ZERO, false, true),
             "🐳 in the current…"
         );
         assert_eq!(
-            title_activity_label("codewhale", Duration::from_millis(800), false, true),
+            title_activity_label("stui", Duration::from_millis(800), false, true),
             "🐋 in the current…"
         );
     }
@@ -1042,16 +1042,16 @@ mod tests {
             "reasoning…".clone_into(&mut *verb);
         }
         assert_eq!(
-            title_activity_label("codewhale", Duration::ZERO, true, true),
+            title_activity_label("stui", Duration::ZERO, true, true),
             "[task-7] 🐳 reasoning…"
         );
         assert_eq!(
-            title_activity_label("codewhale", Duration::ZERO, false, true),
+            title_activity_label("stui", Duration::ZERO, false, true),
             "[task-7] 🐳 reasoning…"
         );
         set_title_prefix(None);
         assert_eq!(
-            title_activity_label("codewhale", Duration::ZERO, true, true),
+            title_activity_label("stui", Duration::ZERO, true, true),
             "🐳 reasoning…"
         );
     }
@@ -1060,14 +1060,14 @@ mod tests {
     fn title_prefix_decorates_rest_and_completion_titles() {
         let _guard = prefix_lock();
         set_title_prefix(Some("feature/x"));
-        assert_eq!(decorate_title("codewhale"), "[feature/x] codewhale");
+        assert_eq!(decorate_title("stui"), "[feature/x] stui");
         assert_eq!(decorate_title("✓ done"), "[feature/x] ✓ done");
         set_title_prefix(None);
-        assert_eq!(decorate_title("codewhale"), "codewhale");
+        assert_eq!(decorate_title("stui"), "stui");
         assert_eq!(decorate_title("✓ done"), "✓ done");
         // Empty/whitespace prefixes behave exactly like `None`.
         set_title_prefix(Some("   "));
-        assert_eq!(decorate_title("codewhale"), "codewhale");
+        assert_eq!(decorate_title("stui"), "stui");
         set_title_prefix(None);
     }
 
@@ -1094,7 +1094,7 @@ mod tests {
         // whole render loop. Exercise the exact path: prefix change while
         // the animation worker is running.
         let _guard = prefix_lock();
-        start_title_animation("codewhale");
+        start_title_animation("stui");
         assert!(TITLE_ANIMATION_RUNNING.load(Ordering::SeqCst));
         set_title_prefix(Some("task-7"));
         assert_eq!(title_prefix_slot().lock().unwrap().as_str(), "task-7");
@@ -1371,7 +1371,7 @@ mod tests {
     fn settings_installs_gate_from_config() {
         let _lock = env_lock();
         let _gate_restore = NotificationGateRestore::capture();
-        let config: codewhale_runtime::config::Config = toml::from_str(
+        let config: stui_runtime::config::Config = toml::from_str(
             r#"
             [notifications]
             quiet = true
@@ -1412,7 +1412,7 @@ mod tests {
     fn settings_installs_configured_method_from_config() {
         let _lock = env_lock();
         let _method_restore = ConfiguredMethodRestore::capture();
-        let off: codewhale_runtime::config::Config = toml::from_str(
+        let off: stui_runtime::config::Config = toml::from_str(
             r#"
             [notifications]
             method = "off"
@@ -1422,7 +1422,7 @@ mod tests {
         let _ = settings(&off);
         assert_eq!(configured_method(), Method::Off);
 
-        let osc9: codewhale_runtime::config::Config = toml::from_str(
+        let osc9: stui_runtime::config::Config = toml::from_str(
             r#"
             [notifications]
             method = "osc9"
@@ -1482,7 +1482,7 @@ mod tests {
         for &locale in Locale::shipped_complete() {
             let mut app = App::new(
                 crate::tui::test_support::test_tui_options(std::path::PathBuf::from(".")),
-                &codewhale_runtime::config::Config::default(),
+                &stui_runtime::config::Config::default(),
             );
             app.ui_locale = locale;
             let tool = "failed";
@@ -1518,7 +1518,7 @@ mod tests {
                     facts.right,
                     Some((
                         payload.headline().into(),
-                        codewhale_palette::ChromeInk::Attention
+                        stui_palette::ChromeInk::Attention
                     ))
                 );
             }
@@ -1527,8 +1527,8 @@ mod tests {
 
     #[test]
     fn osc9_body_format() {
-        let out = capture(Method::Osc9, false, "codewhale: done", 0, 1);
-        assert_eq!(out, b"\x1b]9;codewhale: done\x07");
+        let out = capture(Method::Osc9, false, "stui: done", 0, 1);
+        assert_eq!(out, b"\x1b]9;stui: done\x07");
     }
 
     #[test]
@@ -1598,12 +1598,12 @@ mod tests {
         TITLE_ANIMATION_RUNNING.store(false, Ordering::SeqCst);
         COMPLETION_MARKER_SHOWN.store(false, Ordering::SeqCst);
         set_title_prefix(Some("Alpha"));
-        assert_eq!(decorate_title(resting_title_body()), "[Alpha] codewhale");
+        assert_eq!(decorate_title(resting_title_body()), "[Alpha] stui");
         COMPLETION_MARKER_SHOWN.store(true, Ordering::SeqCst);
         assert_eq!(decorate_title(resting_title_body()), "[Alpha] ✓ done");
         COMPLETION_MARKER_SHOWN.store(false, Ordering::SeqCst);
         set_title_prefix(None);
-        assert_eq!(decorate_title(resting_title_body()), "codewhale");
+        assert_eq!(decorate_title(resting_title_body()), "stui");
     }
 
     #[test]
@@ -1620,7 +1620,7 @@ mod tests {
         let out = capture(Method::Ghostty, false, "done", 0, 1);
         let s = String::from_utf8(out).unwrap();
         assert!(
-            s.contains("777;notify;codewhale;done"),
+            s.contains("777;notify;stui;done"),
             "should have ghostty seq"
         );
     }
@@ -1676,7 +1676,7 @@ mod tests {
         assert!(!MACOS_DISPLAY_NOTIFICATION_SCRIPT.contains("sound name"));
         assert_eq!(
             MACOS_DISPLAY_NOTIFICATION_SCRIPT,
-            "display notification theBody with title \"Codewhale\" subtitle theSubtitle"
+            "display notification theBody with title \"Selfactor TUI\" subtitle theSubtitle"
         );
     }
 
@@ -1696,7 +1696,7 @@ mod tests {
         assert!(body.ends_with("..."));
         assert_eq!(
             body.chars().count(),
-            codewhale_notify::payload::PREVIEW_MAX_CHARS
+            stui_notify::payload::PREVIEW_MAX_CHARS
         );
     }
 
@@ -2039,7 +2039,7 @@ use ratatui::{
 use unicode_width::UnicodeWidthStr;
 
 #[cfg(test)]
-use codewhale_palette::{ChromeInk, UiTheme, chrome_style};
+use stui_palette::{ChromeInk, UiTheme, chrome_style};
 
 /// One attention record: a typed projection of a status toast / sticky
 /// status / desktop payload. `at` is an injected clock string so renders
@@ -2128,13 +2128,13 @@ impl<'a> TidelineInbox<'a> {
         if !self.ascii_safe {
             return glyph.to_string();
         }
-        if let Some(fb) = codewhale_tui_kit::glyphs::ascii_fallback(glyph) {
+        if let Some(fb) = stui_tui_kit::glyphs::ascii_fallback(glyph) {
             return fb.to_string();
         }
         glyph
             .chars()
             .map(|c| {
-                codewhale_tui_kit::glyphs::ascii_fallback(&c.to_string())
+                stui_tui_kit::glyphs::ascii_fallback(&c.to_string())
                     .map(str::to_string)
                     .unwrap_or_else(|| c.to_string())
             })
@@ -2294,11 +2294,11 @@ mod tideline_tests;
 #[cfg(test)]
 mod unified_audio_tests {
     use super::*;
-    use codewhale_config::notifications::{
+    use stui_config::notifications::{
         CompletionSound, NotificationConfigUpdate, NotificationsConfig,
     };
-    use codewhale_notify::audio::AudioOutcome;
-    use codewhale_notify::sound_policy::{self, EventSoundPolicy, SoundCue, SoundDecision};
+    use stui_notify::audio::AudioOutcome;
+    use stui_notify::sound_policy::{self, EventSoundPolicy, SoundCue, SoundDecision};
 
     fn payloads() -> [NotificationPayload; 6] {
         [

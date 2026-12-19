@@ -161,10 +161,10 @@ describe("shared getting-started path", () => {
     const install = GETTING_STARTED_STEPS.find((s) => s.id === "install")!;
     expect(install.commands[0]).toBe(matrix.install.recommended);
     expect(repoText("docs/INSTALL.md")).toContain(install.commands[0]);
-    expect(guide).toContain("codewhale doctor");
+    expect(guide).toContain("stui doctor");
     const provider = GETTING_STARTED_STEPS.find((s) => s.id === "connect-provider")!;
-    expect(provider.commands).toContain("codewhale auth set --provider deepseek");
-    expect(guide).toContain("codewhale auth set --provider deepseek");
+    expect(provider.commands).toContain("stui auth set --provider deepseek");
+    expect(guide).toContain("stui auth set --provider deepseek");
     const fleet = GETTING_STARTED_STEPS.find((s) => s.id === "fleet-workflow")!;
     for (const command of fleet.commands) {
       expect(`${fleetDoc}\n${guide}`, command).toContain(command);
@@ -184,7 +184,7 @@ describe("shared getting-started path", () => {
       const text = `${step.desktop!.en}\n${step.desktop!.zh}`;
       expect(step.desktop!.zh.trim().length, step.id).toBeGreaterThan(0);
       expect(text, step.id).not.toMatch(BANNED_COPY);
-      expect(text, step.id).not.toMatch(/codewhale\s+-|codewhale\s+[a-z]|(^|\s)\/[a-z]/m);
+      expect(text, step.id).not.toMatch(/stui\s+-|stui\s+[a-z]|(^|\s)\/[a-z]/m);
       expect(text, step.id).not.toMatch(/\d+\.\d+\.\d+/);
     }
     for (const label of Object.values(GUIDE_TRACK_LABELS)) {
@@ -196,7 +196,7 @@ describe("shared getting-started path", () => {
   it("keeps a terminal-only first-time page and guide lede for when no desktop download exists", () => {
     const blockText = (block: DocsBlock) =>
       "p" in block ? block.p : "code" in block ? block.code : "rows" in block ? block.rows.flat().join(" ") : "steps" in block ? block.steps.join(" ") : "list" in block ? block.list.join(" ") : block.note;
-    const desktopWords = /desktop app|Codewhale Desktop|桌面应用|#desktop|macOS 13/i;
+    const desktopWords = /desktop app|Selfactor TUI Desktop|桌面应用|#desktop|macOS 13/i;
     for (const [desktop, terminal] of [[enFirstTime, enFirstTimeTerminal], [zhFirstTime, zhFirstTimeTerminal]] as const) {
       expect(desktop.sections.map((section) => section.id)).toEqual(expect.arrayContaining(["desktop-app", "terminal-app"]));
       const kept = desktop.sections.filter((section) => !["desktop-app", "terminal-app"].includes(section.id)).map((section) => section.id);

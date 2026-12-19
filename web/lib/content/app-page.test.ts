@@ -14,7 +14,7 @@ describe("/app copy", () => {
   const text = strings([APP_COPY, AVAILABILITY_ROWS.filter((row) => row.id === "desktop")]).join("\n");
 
   it("offers no download and never links the hosted app", () => {
-    expect(text).not.toMatch(/downloads\.codewhale\.net|app\.codewhale\.net/);
+    expect(text).not.toMatch(/downloads\.stui\.net|app\.stui\.net/);
     expect(text).not.toMatch(/\.dmg|\.exe|\.msi|waitlist/i);
   });
 
@@ -24,7 +24,7 @@ describe("/app copy", () => {
   });
 
   it("pairs every capture with alt text, under one caption and a scope that names the build and the model", () => {
-    const captured = /Codewhale Desktop (\d+\.\d+\.\d+) for macOS, the published build/.exec(desktopMedia.capture.surface)?.[1];
+    const captured = /Selfactor TUI Desktop (\d+\.\d+\.\d+) for macOS, the published build/.exec(desktopMedia.capture.surface)?.[1];
     expect(captured).toBeTruthy();
     expect(APP_COPY.shotsScope.en).toContain(`released ${captured} desktop app`);
     expect(APP_COPY.shotsScope.zh).toContain(captured);

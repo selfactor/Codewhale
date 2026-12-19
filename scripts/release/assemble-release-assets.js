@@ -11,9 +11,9 @@ const {
   CHECKSUM_MANIFEST,
   CHECKSUM_SIGNATURE,
   checksummedReleaseAssetNames,
-} = require("../../npm/codewhale/scripts/artifacts");
+} = require("../../npm/stui/scripts/artifacts");
 
-const compiledHosts = require("../../npm/codewhale/scripts/compiled-hosts");
+const compiledHosts = require("../../npm/stui/scripts/compiled-hosts");
 
 async function readHostCatalog(directory) {
   const file = path.join(directory, compiledHosts.HOST_CATALOG);
@@ -27,7 +27,7 @@ async function readHostCatalog(directory) {
   }
 }
 
-const WINDOWS_LAUNCHER = "codewhale.bat";
+const WINDOWS_LAUNCHER = "stui.bat";
 
 function usage() {
   return [
@@ -125,24 +125,24 @@ function windowsLauncherContents() {
     "where wt >nul 2>nul",
     "set NO_ANIMATIONS=1",
     'if "%ERRORLEVEL%"=="0" (',
-    '    wt --title Codewhale cmd /k "%~dp0codewhale-windows-x64.exe"',
+    '    wt --title Selfactor TUI cmd /k "%~dp0stui-windows-x64.exe"',
     ") else (",
-    '    "%~dp0codewhale-windows-x64.exe"',
+    '    "%~dp0stui-windows-x64.exe"',
     ")",
     "",
   ].join("\r\n");
 }
 
 function intermediateArtifactPath(inputDirectory, name, catalog) {
-  if (compiledHosts.assets(catalog).includes(name)) return path.join(inputDirectory, "codewhale-compiled-hosts", name);
+  if (compiledHosts.assets(catalog).includes(name)) return path.join(inputDirectory, "stui-compiled-hosts", name);
   if (name === BUNDLE_CHECKSUM_MANIFEST || BUNDLE_ASSET_NAMES.includes(name)) {
-    return path.join(inputDirectory, "codewhale-bundles", name);
+    return path.join(inputDirectory, "stui-bundles", name);
   }
   return path.join(inputDirectory, name, name);
 }
 
 async function assemble(inputDirectory, outputDirectory) {
-  const catalog = await readHostCatalog(path.join(inputDirectory, "codewhale-compiled-hosts"));
+  const catalog = await readHostCatalog(path.join(inputDirectory, "stui-compiled-hosts"));
   const expected = allReleaseAssetNames(catalog);
   const generated = new Set([WINDOWS_LAUNCHER, CHECKSUM_MANIFEST]);
   const copiedNames = expected.filter((name) => !generated.has(name));

@@ -9,7 +9,7 @@ const STRONG_TOKEN = "local-fixture-token-0123456789-abcdefghij";
 const LONE_SURROGATES = Array.from({ length: 16 }, (_, index) => String.fromCharCode(0xd800 + index)).join("").repeat(2);
 
 function request(token = "wrong", ip = "127.0.0.1") {
-  return new Request("https://codewhale.net/api/admin/login?locale=en", {
+  return new Request("https://stui.net/api/admin/login?locale=en", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded", "CF-Connecting-IP": ip },
     body: new URLSearchParams({ token }),
@@ -34,7 +34,7 @@ describe("admin login attempt boundary", () => {
     }
     expect(mocks.safeEqual).toHaveBeenCalledTimes(5);
     expect(mocks.createSession).not.toHaveBeenCalled();
-    expect(mocks.limit.mock.calls.map(([options]) => options.key)).toEqual(Array(7).fill("codewhale-web:admin-login"));
+    expect(mocks.limit.mock.calls.map(([options]) => options.key)).toEqual(Array(7).fill("stui-web:admin-login"));
   });
   it("does not parse or compare credentials after refusal", async () => {
     mocks.limit.mockResolvedValue({ success: false });
@@ -88,7 +88,7 @@ describe("admin login attempt boundary", () => {
     mocks.safeEqual.mockResolvedValue(true);
     const response = await POST(request(STRONG_TOKEN));
     expect(response.status).toBe(303);
-    expect(response.headers.get("Location")).toBe("https://codewhale.net/en/admin");
+    expect(response.headers.get("Location")).toBe("https://stui.net/en/admin");
     const cookie = response.headers.get("Set-Cookie");
     expect(cookie).toContain("mt_sid=session-id");
     expect(cookie).toContain("HttpOnly");

@@ -235,7 +235,7 @@ fn final_sse() -> String {
 }
 
 fn report_directory(home: &Path) -> Option<(String, PathBuf)> {
-    std::fs::read_dir(home.join(".codewhale/sessions"))
+    std::fs::read_dir(home.join(".stui/sessions"))
         .ok()?
         .filter_map(Result::ok)
         .find_map(|entry| {
@@ -251,13 +251,13 @@ fn run_exec(
     server: &MockServer,
     resume: Option<&str>,
 ) -> std::process::Output {
-    std::fs::create_dir_all(home.join(".codewhale")).unwrap();
+    std::fs::create_dir_all(home.join(".stui")).unwrap();
     std::fs::write(
-        home.join(".codewhale/config.toml"),
+        home.join(".stui/config.toml"),
         "allow_shell = false\ntelemetry = false\n\n[retry]\nenabled = false\n",
     )
     .unwrap();
-    let mut command = Command::new(crate::binary::codewhale());
+    let mut command = Command::new(crate::binary::stui());
     command.env_clear();
     for key in [
         "PATH",
@@ -293,17 +293,17 @@ fn run_exec(
         ])
         .env("HOME", home)
         .env("USERPROFILE", home)
-        .env("CODEWHALE_HOME", home.join(".codewhale"))
-        .env("CODEWHALE_CONFIG_PATH", home.join(".codewhale/config.toml"))
+        .env("STUI_HOME", home.join(".stui"))
+        .env("STUI_CONFIG_PATH", home.join(".stui/config.toml"))
         .env("DEEPSEEK_API_KEY", "fixture-key-not-real")
         .env("DEEPSEEK_BASE_URL", server.uri())
-        .env("CODEWHALE_BASE_URL", server.uri())
+        .env("STUI_BASE_URL", server.uri())
         .env("DEEPSEEK_MODEL", MODEL)
-        .env("CODEWHALE_MODEL", MODEL)
-        .env("CODEWHALE_TELEMETRY", "0")
+        .env("STUI_MODEL", MODEL)
+        .env("STUI_TELEMETRY", "0")
         // Any accidental use of the existing gh adapter must fail. No real gh
         // credentials or binary is reachable through this test override.
-        .env("CODEWHALE_GH_BIN", home.join("missing-gh-fixture"))
+        .env("STUI_GH_BIN", home.join("missing-gh-fixture"))
         .env("RUST_LOG", "warn")
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());

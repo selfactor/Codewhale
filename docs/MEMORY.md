@@ -30,7 +30,7 @@ export DEEPSEEK_MEMORY=on
 Accepted truthy values are `1`, `on`, `true`, `yes`, `y`, and
 `enabled`.
 
-…or add to `~/.codewhale/config.toml`:
+…or add to `~/.stui/config.toml`:
 
 ```toml
 [memory]
@@ -42,11 +42,11 @@ Restart the TUI after toggling. Disabling is the same in reverse.
 ## Layout
 
 The store lives under a `memory/` directory next to where the legacy
-`memory_path` anchor points — by default `memory_path = "~/.codewhale/memory.md"`
-re-roots to `~/.codewhale/memory/`:
+`memory_path` anchor points — by default `memory_path = "~/.stui/memory.md"`
+re-roots to `~/.stui/memory/`:
 
 ```text
-~/.codewhale/memory/
+~/.stui/memory/
 └── store.sqlite3           # authoritative structured database
 ```
 
@@ -54,11 +54,11 @@ The database is authoritative (`NativeMemoryStore::index_path` in
 `crates/runtime/src/native_memory.rs`). Do not edit it as text or delete it
 as a cache; `/memory reindex` rebuilds only its derived search indexes.
 `global/MEMORY.md` and `workspace/<id>/MEMORY.md` appear as the source label
-of an entry's scope; Codewhale does not write those files. A configured
+of an entry's scope; Selfactor TUI does not write those files. A configured
 `memory_path` is an **anchor only**: the filename is discarded and the store
 lives in a `memory/` directory beside it. The shipped example keeps
-`~/.codewhale/memory.md` so the store lands at
-`~/.codewhale/memory/store.sqlite3`.
+`~/.stui/memory.md` so the store lands at
+`~/.stui/memory/store.sqlite3`.
 
 ## What gets injected
 
@@ -166,7 +166,7 @@ Memory is for **durable** signal. Things that should NOT live there:
 - **Transient task state** — "I'm currently working on the parser"
   changes every session; it doesn't belong in cross-session memory.
 - **Conversation snippets** — quote-style notes belong in `/note`
-  (`.codewhale/notes.md`), not memory.
+  (`.stui/notes.md`), not memory.
 - **Long instructions** — anything over a few sentences should live
   in `AGENTS.md` (project-level) or in a skill.
 
@@ -194,13 +194,13 @@ its failure rather than silently send notes to another backend.
 A future first-class backend must cover capture, search, correction, deletion,
 scope and error reporting across every memory entry point. It must also keep
 volatile recall in append-only history under the cache contract above. That
-complete migration is tracked in [#6050](https://github.com/codewhale-hq/CodeWhale/issues/6050);
-Codewhale does not claim that migration or a commercial memory integration.
+complete migration is tracked in [#6050](https://github.com/selfactor/stui/issues/6050);
+Selfactor TUI does not claim that migration or a commercial memory integration.
 
 ## Configuration reference
 
 ```toml
-# ~/.codewhale/config.toml
+# ~/.stui/config.toml
 [memory]
 enabled = true                    # default false; or set DEEPSEEK_MEMORY=on
 # Optional explicit backend selection:
@@ -211,12 +211,12 @@ enabled = true                    # default false; or set DEEPSEEK_MEMORY=on
 |-----------------------|-------------------------------|---------------------------------------|
 | Memory enabled        | `false`                       | `[memory] enabled = true` or `DEEPSEEK_MEMORY=on` |
 | Backend               | `off`                         | `[memory] backend = "native"`         |
-| Store root            | `~/.codewhale/memory/`        | derived from `memory_path`            |
+| Store root            | `~/.stui/memory/`        | derived from `memory_path`            |
 
 ## Related
 
 - `docs/SUBAGENTS.md` — sub-agents inherit memory and can use the
   `remember` tool too.
 - `docs/CONFIGURATION.md` — full config reference.
-- Issue [#489](https://github.com/codewhale-hq/CodeWhale/issues/489)
+- Issue [#489](https://github.com/selfactor/stui/issues/489)
   — phase-1 EPIC tracking the work.

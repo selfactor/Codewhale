@@ -189,21 +189,21 @@ describe("public surface contracts", () => {
 
   it("backs product and install claims with package and documentation content", () => {
     const readme = text("README.md");
-    const npmReadme = text("npm/codewhale/README.md");
+    const npmReadme = text("npm/stui/README.md");
     const install = text("docs/INSTALL.md");
     const changelog = text("CHANGELOG.md");
     const license = text("LICENSE");
-    const npmArtifacts = text("npm/codewhale/scripts/artifacts.js");
-    const npmPackage = JSON.parse(text("npm/codewhale/package.json")) as {
+    const npmArtifacts = text("npm/stui/scripts/artifacts.js");
+    const npmPackage = JSON.parse(text("npm/stui/package.json")) as {
       description: string;
       bin: Record<string, string>;
     };
 
-    expect(matrix.product.name).toBe("Codewhale");
+    expect(matrix.product.name).toBe("Selfactor TUI");
     expect(matrix.product.license).toBe("MIT");
     expect(matrix.product.description).toBe(npmPackage.description);
     expect(license).toContain("MIT License");
-    expect(matrix.install.recommended).toBe("curl -fsSL https://codewhale.net/install.sh | sh");
+    expect(matrix.install.recommended).toBe("curl -fsSL https://stui.net/install.sh | sh");
     expect(readme).toContain(matrix.install.recommended);
     expect(Object.keys(npmPackage.bin)).toEqual(matrix.install.binaries);
     expect(matrix.install.channels).toEqual({
@@ -224,13 +224,13 @@ describe("public surface contracts", () => {
     expect(install).toContain("unpublished source candidate");
     const androidRow = install.split("\n").find((line) => line.startsWith("| Android / Termux |"));
     expect(androidRow).toContain("arm64 (aarch64)");
-    expect(androidRow).toContain("`codewhale-android-arm64.tar.gz`");
+    expect(androidRow).toContain("`stui-android-arm64.tar.gz`");
     expect(androidRow).toContain("⚠️⁴ preview");
     expect(install).not.toContain(`wrapper is published at\nv${FACTS.version}`);
     expect(npmReadme).toMatch(/^- Android arm64 \/ Termux \(preview;/m);
     expect(npmReadme).toContain("requires matching Android assets");
     expect(npmArtifacts).toContain("android: {");
-    for (const binary of ["codewhale-android-arm64", "codew-android-arm64"]) {
+    for (const binary of ["stui-android-arm64", "codew-android-arm64"]) {
       expect(npmArtifacts).toContain(binary);
     }
     // Matched by string prefix rather than by building a RegExp from
@@ -251,7 +251,7 @@ describe("public surface contracts", () => {
     } else {
       // Dated release: intro names the version, and the version's compare
       // link points at a tag range (Unreleased may still use ...HEAD).
-      expect(changelog).toContain(`Codewhale v${FACTS.version}`);
+      expect(changelog).toContain(`Selfactor TUI v${FACTS.version}`);
       const versionCompare = changelog
         .split("\n")
         .find((line) => line.startsWith(`[${FACTS.version}]: `));
@@ -264,22 +264,22 @@ describe("public surface contracts", () => {
   it("keeps one runtime and channel-specific command names exact", () => {
     const installDoc = text("docs/INSTALL.md");
     const installPage = text("web/app/[locale]/install/page.tsx");
-    const npmReadme = text("npm/codewhale/README.md");
+    const npmReadme = text("npm/stui/README.md");
     const cliCargo = text("crates/cli/Cargo.toml");
     const cargoBinaryNames = Array.from(
       cliCargo.matchAll(/\[\[bin\]\]\s+name = "([^"]+)"/g),
       (match) => match[1],
     );
 
-    expect(matrix.install.binaries).toEqual(["codewhale", "codew"]);
-    expect(cargoBinaryNames).toEqual(["codewhale"]);
+    expect(matrix.install.binaries).toEqual(["stui", "codew"]);
+    expect(cargoBinaryNames).toEqual(["stui"]);
     expect(installDoc).toContain("One Cargo package is required");
-    expect(installDoc).toContain("`codewhale-cli` installs the `codewhale` command");
+    expect(installDoc).toContain("`stui-cli` installs the `stui` command");
     expect(installDoc).toContain("Cargo does\nnot create that alias");
     expect(INSTALL_GUIDE.chunks.some((chunk) => chunk.kind === "code" && chunk.text.includes("cargo install --path crates/cli --locked"))).toBe(true);
-    expect(installPage).not.toContain("codewhale-tui");
-    expect(npmReadme).toContain("installs `codewhale` plus the `codew` convenience name");
-    expect(npmReadme).not.toContain("codewhale-tui");
+    expect(installPage).not.toContain("stui-tui");
+    expect(npmReadme).toContain("installs `stui` plus the `codew` convenience name");
+    expect(npmReadme).not.toContain("stui-tui");
     for (const platform of [
       "macos-arm64",
       "macos-x64",
@@ -290,21 +290,21 @@ describe("public surface contracts", () => {
       expect(SNIPPETS[platform], platform).toContain(
         `sudo mv codew-${platform} /usr/local/bin/codew`,
       );
-      expect(SNIPPETS[platform], platform).not.toContain("codewhale-tui");
-      expect(VERIFY[platform], platform).not.toContain("codewhale-tui");
+      expect(SNIPPETS[platform], platform).not.toContain("stui-tui");
+      expect(VERIFY[platform], platform).not.toContain("stui-tui");
     }
     for (const arch of ["x64", "arm64"] as const) {
       expect(SNIPPETS[`windows-${arch}`], arch).toContain(`codew-windows-${arch}.exe`);
       expect(SNIPPETS[`windows-${arch}`], arch).toContain(
         'Get-FileHash "$dest\\codew.exe"',
       );
-      expect(SNIPPETS[`windows-${arch}`], arch).not.toContain("codewhale-tui");
-      expect(VERIFY[`windows-${arch}`], arch).not.toContain("codewhale-tui");
+      expect(SNIPPETS[`windows-${arch}`], arch).not.toContain("stui-tui");
+      expect(VERIFY[`windows-${arch}`], arch).not.toContain("stui-tui");
     }
   });
 
   it("checks Unix release assets under their manifest filenames before renaming", () => {
-    const scratch = mkdtempSync(join(tmpdir(), "codewhale-install-checksum-"));
+    const scratch = mkdtempSync(join(tmpdir(), "stui-install-checksum-"));
     const mockBin = join(scratch, "bin");
     const curlPath = join(mockBin, "curl");
     const checksumPath = join(mockBin, "checksum");
@@ -326,9 +326,9 @@ while [ "$#" -gt 0 ]; do
   shift
 done
 [ -n "$output" ] || output=$(basename "$url")
-if [ "$output" = codewhale-artifacts-sha256.txt ]; then
+if [ "$output" = stui-artifacts-sha256.txt ]; then
   for platform in macos-arm64 macos-x64 linux-arm64 linux-x64; do
-    for binary in codewhale codew; do
+    for binary in stui codew; do
       printf 'fixture-hash  %s-%s\\n' "$binary" "$platform"
     done
   done > "$output"
@@ -384,7 +384,7 @@ done
     const installPage = text("web/app/[locale]/install/page.tsx");
 
     expect(matrix.trust.audit).toContain("best-effort");
-    expect(matrix.trust.audit).toContain("$CODEWHALE_HOME");
+    expect(matrix.trust.audit).toContain("$STUI_HOME");
     expect(installPage).not.toContain(
       "audit.log        credential / approval / elevation audit trail",
     );
@@ -510,10 +510,10 @@ done
     // The source candidate counts by default and says so. Disclosure alone
     // is never acceptance, every opt-out stays authoritative, and the
     // published release's earlier opt-in behavior is named, not blurred.
-    expect(matrix.trust.telemetry).toContain(`Codewhale ${matrix.sourceCandidate.version} counts anonymous usage by default`);
+    expect(matrix.trust.telemetry).toContain(`Selfactor TUI ${matrix.sourceCandidate.version} counts anonymous usage by default`);
     expect(matrix.trust.telemetry).toContain("discloses it at first launch");
     expect(matrix.trust.telemetry).toContain("policy notice version 6");
-    expect(matrix.trust.telemetry).toContain("Codewhale as the sole first-party collector");
+    expect(matrix.trust.telemetry).toContain("Selfactor TUI as the sole first-party collector");
     expect(matrix.trust.telemetry).not.toMatch(/PostHog/i);
     expect(matrix.trust.telemetry).toContain("earlier 0.9.11 release asked first");
     expect(matrix.trust.telemetry).toContain("never records any acceptance");
@@ -524,7 +524,7 @@ done
     // The destination is now named, and named exactly — a trust claim that says
     // "an endpoint" without saying which one is not a trust claim.
     expect(matrix.trust.telemetry).toContain(
-      "https://telemetry.codewhale.net/v1/telemetry",
+      "https://telemetry.stui.net/v1/telemetry",
     );
     expect(matrix.trust.telemetry).toContain("no IP, country, or geo column");
     expect(matrix.trust.telemetry).toContain("three-month retention");
@@ -571,17 +571,17 @@ done
     // English and Chinese editions — same guarantee, one source.
     expect(footerProjectLinks("en", getChrome("en")).at(-1)).toEqual({
       label: "MIT license",
-      href: "https://github.com/codewhale-hq/CodeWhale/blob/main/LICENSE",
+      href: "https://github.com/selfactor/stui/blob/main/LICENSE",
     });
     expect(footerProjectLinks("zh", getChrome("zh")).at(-1)).toEqual({
       label: "MIT 许可证",
-      href: "https://github.com/codewhale-hq/CodeWhale/blob/main/LICENSE",
+      href: "https://github.com/selfactor/stui/blob/main/LICENSE",
     });
     expect(text("web/lib/i18n/links.ts")).toContain(
       'export const REPO_RELEASES_URL = `${REPO_URL}/releases`',
     );
     expect(text("web/lib/i18n/links.ts")).toContain(
-      'export const REPO_URL = "https://github.com/codewhale-hq/CodeWhale"',
+      'export const REPO_URL = "https://github.com/selfactor/stui"',
     );
     // Mirrors are listed on /install#mirrors, not in the footer.
     expect(footer).not.toMatch(/gitee|cnb\.cool|npmmirror/i);

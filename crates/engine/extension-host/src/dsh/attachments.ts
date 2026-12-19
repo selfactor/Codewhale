@@ -373,6 +373,6 @@ export const attachmentsAdapter: DshAdapter = {
 function notAvailable(method: string): never {
   throw new RpcError(
     ErrorCode.NotAvailable,
-    `attachments.${method} is not available: Codewhale brokers conversation images only and exposes no generic file store`,
+    `attachments.${method} is not available: Selfactor TUI brokers conversation images only and exposes no generic file store`,
   )
 }

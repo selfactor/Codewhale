@@ -1,12 +1,12 @@
 //! `/links` command.
 
-use codewhale_command_contract::facets::CommandPresentationContext;
-use codewhale_command_contract::handler::{CommandCapabilities, CommandContexts, CommandHandler};
-use codewhale_command_contract::metadata::{CommandInfo, RegisterCommand};
-use codewhale_command_contract::navigation::{
+use stui_command_contract::facets::CommandPresentationContext;
+use stui_command_contract::handler::{CommandCapabilities, CommandContexts, CommandHandler};
+use stui_command_contract::metadata::{CommandInfo, RegisterCommand};
+use stui_command_contract::navigation::{
     NavigationLinks, NavigationProviderKind, public_site_locale_segment,
 };
-use codewhale_command_contract::outcome::CoreNavigationCommandResult as CommandResult;
+use stui_command_contract::outcome::CoreNavigationCommandResult as CommandResult;
 use std::fmt::Write;
 
 pub const COMMAND_INFO: CommandInfo = CommandInfo {
@@ -55,22 +55,22 @@ fn render_links(
     );
     let _ = writeln!(
         message,
-        "{} `https://codewhale.net/{site_locale}/docs`",
+        "{} `https://stui.net/{site_locale}/docs`",
         label("links_documentation")?
     );
     let _ = writeln!(
         message,
-        "{} `https://codewhale.net/{site_locale}/community`",
+        "{} `https://stui.net/{site_locale}/community`",
         label("links_community")?
     );
     let _ = writeln!(
         message,
-        "{} `https://github.com/codewhale-hq/CodeWhale`",
+        "{} `https://github.com/selfactor/stui`",
         label("links_git_hub")?
     );
     let _ = writeln!(
         message,
-        "{} `https://app.codewhale.net`",
+        "{} `https://app.stui.net`",
         label("links_managed_app")?
     );
     let _ = writeln!(message, "{}", label("links_managed_app_note")?);

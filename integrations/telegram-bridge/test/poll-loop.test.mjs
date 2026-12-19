@@ -62,8 +62,8 @@ test("an update whose reply is permanently refused does not block later updates"
       TELEGRAM_CHAT_ALLOWLIST: "111",
       TELEGRAM_THREAD_MAP_PATH: path.join(stateDir, "thread-map.json"),
       TELEGRAM_POLL_TIMEOUT_SECONDS: "1",
-      CODEWHALE_RUNTIME_URL: "http://127.0.0.1:9",
-      CODEWHALE_RUNTIME_TOKEN: "test"
+      STUI_RUNTIME_URL: "http://127.0.0.1:9",
+      STUI_RUNTIME_TOKEN: "test"
     },
     stdio: "ignore"
   });
@@ -123,8 +123,8 @@ test("a 200 sendMessage response without ok=true is not treated as delivered", a
       TELEGRAM_CHAT_ALLOWLIST: "111",
       TELEGRAM_THREAD_MAP_PATH: path.join(stateDir, "thread-map.json"),
       TELEGRAM_POLL_TIMEOUT_SECONDS: "1",
-      CODEWHALE_RUNTIME_URL: "http://127.0.0.1:9",
-      CODEWHALE_RUNTIME_TOKEN: "test"
+      STUI_RUNTIME_URL: "http://127.0.0.1:9",
+      STUI_RUNTIME_TOKEN: "test"
     },
     stdio: "ignore"
   });

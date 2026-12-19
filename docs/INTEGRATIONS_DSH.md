@@ -1,8 +1,8 @@
-# DeepSeek Harness connected through Codewhale
+# DeepSeek Harness connected through Selfactor TUI
 
-`codewhale integrations dsh …` connects a user's **existing** official DeepSeek
-Harness installation (`dsh`, npm `@deepseek-ai/dsh`) to their Codewhale setup.
-DSH stays an integrated harness surface. Codewhale remains the owner of Fleet
+`stui integrations dsh …` connects a user's **existing** official DeepSeek
+Harness installation (`dsh`, npm `@deepseek-ai/dsh`) to their Selfactor TUI setup.
+DSH stays an integrated harness surface. Selfactor TUI remains the owner of Fleet
 configuration, provider/model selection, permissions, credentials, and
 lifecycle authority; DSH is not a second Fleet scheduler and never an
 authority bypass.
@@ -28,32 +28,32 @@ semver version at all (for example `nightly` or `0.1`) is reported as
 `offline`, which is refused.
 
 This is an external-launcher integration: it runs the user's installed `dsh`
-with a Codewhale-written overlay. It is not [`/plugin import dsh`](PLUGIN_AUTHORING.md#deepseek-harness-dsh),
+with a Selfactor TUI-written overlay. It is not [`/plugin import dsh`](PLUGIN_AUTHORING.md#deepseek-harness-dsh),
 which statically converts the MCP and skill rows of a DSH bundle package into a
-native Codewhale plugin without running DSH or any plugin code. It is also not
+native Selfactor TUI plugin without running DSH or any plugin code. It is also not
 the experimental TypeScript plugin host ([EXTENSIONS.md](EXTENSIONS.md),
 [design](design/TS_EXTENSION_HOST.md)), which runs DSH TypeScript plugin code
 for tools behind the off-by-default `extension_host` feature.
 
 ## What is (and is not) connected
 
-Codewhale uses only DSH's documented seams:
+Selfactor TUI uses only DSH's documented seams:
 
-| Seam | How Codewhale uses it |
+| Seam | How Selfactor TUI uses it |
 | --- | --- |
 | `dsh --version` / `dsh --help` | read-only detection (never initializes a profile) |
 | `$DSH_HOME` (or `~/.dsh`) | read-only inventory: profile names, `settings.yaml` top-level namespaces, whether `.credentials.yaml` exists and is `0600`. Values are never read. |
-| `--patch <file>` overlay | Codewhale writes **one** overlay under its own home and passes it at launch |
-| `DSH_PERMISSION_MODE` env | mirrors the Codewhale permission posture |
+| `--patch <file>` overlay | Selfactor TUI writes **one** overlay under its own home and passes it at launch |
+| `DSH_PERMISSION_MODE` env | mirrors the Selfactor TUI permission posture |
 | `--profile web` / `--profile headless` | the two shipped DSH profiles; DSH initializes them itself on first launch (its own documented behavior) |
 
-Codewhale writes **only** under `$CODEWHALE_HOME/integrations/dsh/` (plus,
+Selfactor TUI writes **only** under `$STUI_HOME/integrations/dsh/` (plus,
 with the opt-in plugin path below, whatever `dsh plugin` itself writes into
-the dedicated `codewhale` DSH profile):
+the dedicated `stui` DSH profile):
 
-- `codewhale.patch.yml` — the overlay. Identity only: provider route, model,
+- `stui.patch.yml` — the overlay. Identity only: provider route, model,
   base URL, and (native DeepSeek route) `reasoningEffort`. For every
-  non-native route it declares a `codewhale-<provider>` route on DSH's
+  non-native route it declares a `stui-<provider>` route on DSH's
   `llm-pi-ai` adapter, naming that route's own wire dialect under `api:`
   (`openai-completions`, `openai-responses`, or `anthropic-messages`) and
   `apiKeyEnv` naming the provider's canonical environment variable — the
@@ -63,22 +63,22 @@ the dedicated `codewhale` DSH profile):
   of `connect` / `update` / `disable` / `enable` / `remove` events with the
   overlay SHA-256, dsh version, `$DSH_HOME`, mapped identity, permission mode,
   and timestamps (see `docs/RECEIPTS.md`). Every event is also appended to
-  `$CODEWHALE_HOME/audit.log`.
-- `bundle/` — only after `install-bundle`; see below. The Codewhale palette
+  `$STUI_HOME/audit.log`.
+- `bundle/` — only after `install-bundle`; see below. The Selfactor TUI palette
   (skin) and the ambient ocean scene live here, in the bundle's client half —
   no stylesheet is exported.
 
-Codewhale **never**:
+Selfactor TUI **never**:
 
 - copies, prints, or embeds API keys, OAuth documents, environment secrets,
-  prompts, or filesystem contents (a `--api-key`/keyring credential Codewhale
+  prompts, or filesystem contents (a `--api-key`/keyring credential Selfactor TUI
   itself materialized into the process is stripped from the launched child;
   a key the user exported in their own shell is left alone);
 - writes to `$DSH_HOME` (settings, credentials, profiles, sessions);
 - edits installed `@deepseek-ai/dsh` package files;
-- switches to a cloud model or broadens permissions silently. Codewhale
+- switches to a cloud model or broadens permissions silently. Selfactor TUI
   `read-only` → DSH `read-only`; anything else → `workspace-write`;
-  `danger-full-access` only with `--allow-full-access` **and** a Codewhale
+  `danger-full-access` only with `--allow-full-access` **and** a Selfactor TUI
   full-access posture (`sandbox_mode = "danger-full-access"` / yolo).
 
 ## States
@@ -88,35 +88,35 @@ Codewhale **never**:
 | `not-installed` | `dsh` not on `PATH` | refused |
 | `offline` | `dsh` exists but `--version` failed or printed text that is not a semver version | refused |
 | `incompatible` | older than 0.1.0-rc.6 or no `--patch` | refused |
-| `detected` | usable dsh, no Codewhale overlay | refused (`connect` first) |
-| `connected` | overlay matches the current Codewhale route | allowed |
-| `stale-config` | route changed, overlay edited outside Codewhale, or missing | refused (`update`) |
+| `detected` | usable dsh, no Selfactor TUI overlay | refused (`connect` first) |
+| `connected` | overlay matches the current Selfactor TUI route | allowed |
+| `stale-config` | route changed, overlay edited outside Selfactor TUI, or missing | refused (`update`) |
 | `stale-version` | connected, but dsh is newer than verified | allowed, unverified |
 | `disabled` | overlay kept, launches refused | refused (`enable`) |
 
-`status`, `plan`, `/setup tools` (Tools and MCP step) and `codewhale doctor`
+`status`, `plan`, `/setup tools` (Tools and MCP step) and `stui doctor`
 are side-effect free.
 
 ## Commands
 
 ```bash
-codewhale integrations dsh status [--json]
-codewhale integrations dsh plan [--profile web|headless] [--allow-full-access] [--skin] [--json]
-codewhale integrations dsh connect [--profile web|headless] [--allow-full-access] [--skin] [--yes]
-codewhale integrations dsh update  [--profile …] [--allow-full-access] [--skin true|false] [--ocean true|false] [--yes]
-codewhale integrations dsh launch  [--profile web|headless] [--dry-run] [-- <dsh app args>]
-codewhale integrations dsh disable
-codewhale integrations dsh enable
-codewhale integrations dsh remove [--yes]
-codewhale integrations dsh install-bundle [--app web|headless] [--yes]
-codewhale integrations dsh remove-bundle [--yes]
+stui integrations dsh status [--json]
+stui integrations dsh plan [--profile web|headless] [--allow-full-access] [--skin] [--json]
+stui integrations dsh connect [--profile web|headless] [--allow-full-access] [--skin] [--yes]
+stui integrations dsh update  [--profile …] [--allow-full-access] [--skin true|false] [--ocean true|false] [--yes]
+stui integrations dsh launch  [--profile web|headless] [--dry-run] [-- <dsh app args>]
+stui integrations dsh disable
+stui integrations dsh enable
+stui integrations dsh remove [--yes]
+stui integrations dsh install-bundle [--app web|headless] [--yes]
+stui integrations dsh remove-bundle [--yes]
 ```
 
 `connect`, `update`, and `remove` print the exact plan (files, identity,
 permission mode, disclosures, and the overlay text) and require confirmation
 (`--yes` when stdin is not a terminal). `launch` runs
 `DSH_PERMISSION_MODE=<mode> dsh --profile <p> --patch <overlay> …` in the
-Codewhale workspace with the user's own `$DSH_HOME`, so their credentials,
+Selfactor TUI workspace with the user's own `$DSH_HOME`, so their credentials,
 sessions, and profiles remain theirs.
 
 ### Disclosures the plan makes
@@ -139,7 +139,7 @@ sessions, and profiles remain theirs.
   exactly `openai-completions | openai-responses | anthropic-messages` for
   `api:`. So DeepSeek chat routes ride the native adapter (with reasoning
   tiers), and every other dialect — including DeepSeek's own
-  Responses-dialect models — rides a hand-declared `codewhale-*` pi-ai
+  Responses-dialect models — rides a hand-declared `stui-*` pi-ai
   route in its own dialect.
 - What is refused: base URLs that embed credentials (userinfo or
   query/fragment material) are never copied into the overlay; `plan` fails
@@ -148,12 +148,12 @@ sessions, and profiles remain theirs.
 
 ## The DSH plugin path (`install-bundle`)
 
-`--patch` is Codewhale's default because it needs nothing but the launcher.
+`--patch` is Selfactor TUI's default because it needs nothing but the launcher.
 The **documented DSH plugin mechanism** is available as an explicit opt-in:
 
 ```bash
-codewhale integrations dsh install-bundle [--app web|headless] [--yes]
-codewhale integrations dsh remove-bundle [--yes]
+stui integrations dsh install-bundle [--app web|headless] [--yes]
+stui integrations dsh remove-bundle [--yes]
 ```
 
 `install-bundle` requires an existing connection and `pnpm` on `PATH` (dsh
@@ -161,19 +161,19 @@ shells out to it); without pnpm the status reads
 `plugin path: not available: pnpm missing …` and the command refuses. It:
 
 1. materializes an npm-shaped bundle package under
-   `$CODEWHALE_HOME/integrations/dsh/bundle/` — `package.json`
-   (`codewhale-dsh-bundle`, private, MIT, version
-   `<codewhale version>+dsh.<patch sha12>`, `"dsh": {"bundle": {"patch":
+   `$STUI_HOME/integrations/dsh/bundle/` — `package.json`
+   (`stui-dsh-bundle`, private, MIT, version
+   `<stui version>+dsh.<patch sha12>`, `"dsh": {"bundle": {"patch":
    "./cordis.patch.yml"}}`), `cordis.patch.yml` (the identity overlay,
    plus one trailing skin insert row when the skin is on — see below),
    `README.md`, `NOTICE.md` (DSH MIT notice retained), and, with the skin
    on, `lib/index.js` + `lib/client.js` (the palette plugin, with the ocean
    scene spliced in unless `--ocean false`);
-2. runs the documented `dsh plugin --profile codewhale add <path>` twice: first
+2. runs the documented `dsh plugin --profile stui add <path>` twice: first
    for DSH's own shipped app bundle (`@deepseek-ai/dsh-web-app` or
    `dsh-headless`, linked from the installed launcher so the profile can boot;
-   no network), then for the Codewhale bundle so its rows patch last. DSH
-   creates the **dedicated** profile `$DSH_HOME/profiles/codewhale`
+   no network), then for the Selfactor TUI bundle so its rows patch last. DSH
+   creates the **dedicated** profile `$DSH_HOME/profiles/stui`
    (`package.json` with `link:` dependencies, `pnpm-lock.yaml`,
    `node_modules` links). The user's `web`/`headless` profiles are never
    touched;
@@ -181,20 +181,20 @@ shells out to it); without pnpm the status reads
    version, patch SHA-256, app bundle source, pnpm version, SHA-256 digest of
    the `dsh plugin` output — the output text itself is not stored).
 
-Afterwards `dsh --profile codewhale` alone carries the identity (verified with
-`dsh --profile codewhale --dump-config`), and `launch` prefers that profile
+Afterwards `dsh --profile stui` alone carries the identity (verified with
+`dsh --profile stui --dump-config`), and `launch` prefers that profile
 without `--patch`; `launch --profile web|headless` still uses the overlay.
-Because the profile dependency is a `link:` to the Codewhale-owned directory,
+Because the profile dependency is a `link:` to the Selfactor TUI-owned directory,
 `update` regenerates `cordis.patch.yml` (and the skin files) in place — no
 pnpm run. Stale detection covers the bundle: a modified or missing bundle
 patch, a bundle that no longer matches the overlay, a `lib/client.js` that
 is missing, modified, present while the receipt says the skin is off, or
 carrying/lacking the ocean scene against the receipt's `ocean` decision, or
-a profile manifest that stopped listing `codewhale-dsh-bundle` all report
+a profile manifest that stopped listing `stui-dsh-bundle` all report
 `stale-config`.
 
-`remove-bundle` runs `dsh plugin --profile codewhale remove
-codewhale-dsh-bundle` and deletes only the Codewhale-owned bundle files. The
+`remove-bundle` runs `dsh plugin --profile stui remove
+stui-dsh-bundle` and deletes only the Selfactor TUI-owned bundle files. The
 profile directory itself (and the app bundle link dsh recorded there) is
 DSH-owned and is left in place; the receipt says so. `remove` refuses while a
 bundle is installed.
@@ -205,8 +205,8 @@ DSH 0.1.0-rc.6 has one documented token-level theming seam:
 `ThemeService.overrideTokens(source, tokens)` in
 `@deepseek-ai/dsh-client-ui-theme`, which stacks a partial `--dsw-alias-*`
 layer over the active theme (per-token, later layers win) and returns a
-disposer. That is the mechanism the Codewhale skin uses. It is **applied only
-through the bundle profile** (`dsh --profile codewhale`); the `--patch`
+disposer. That is the mechanism the Selfactor TUI skin uses. It is **applied only
+through the bundle profile** (`dsh --profile stui`); the `--patch`
 overlay never carries skin code, so `launch --profile web|headless` stays
 overlay-only and stock-themed.
 
@@ -219,11 +219,11 @@ bundle is a dual-face DSH plugin:
 - `lib/index.js` is a no-op Node cordis entry (so the row mounts) and
   `lib/client.js` is a plain `window.__ModuleLoader__.load({ id, factory })`
   script whose factory calls
-  `ctx.theme.overrideTokens("codewhale-dsh-bundle", TOKENS)` inside
+  `ctx.theme.overrideTokens("stui-dsh-bundle", TOKENS)` inside
   `ctx.effect` and returns the disposer (`inject: ["theme"]` defers it until
   the theme service exists);
 - `cordis.patch.yml` ends with
-  `- insert: [{ id: codewhale-skin, name: codewhale-dsh-bundle }]` after the
+  `- insert: [{ id: stui-skin, name: stui-dsh-bundle }]` after the
   identity rows.
 
 `TOKENS` is a bounded map of `--dsw-alias-*` names (backgrounds, borders,
@@ -232,17 +232,17 @@ toast, tooltip) onto light/dark values rendered from the TUI's real palette
 (`crates/palette/src`, Blue Stage dark and light) — palette constants
 only, no user data or environment. The receipt records `skin: true|false`
 and `skin_sha256` (SHA-256 of the rendered `TOKENS` JSON); `package.json`
-carries the same hash under `codewhale.skin_sha256`.
+carries the same hash under `stui.skin_sha256`.
 
-### Whale Brothers / Codewhale identity
+### Whale Brothers / Selfactor TUI identity
 
 The skin mounts a small plugin-owned lockup in the top-right corner that says
-`WHALE BROTHERS`, `CODEWHALE`, and `× DEEPSEEK HARNESS`. It is additive: it
+`WHALE BROTHERS`, `STUI`, and `× DEEPSEEK HARNESS`. It is additive: it
 registers through DSH's frame-wide `shell.overlay` slot and does not replace or
 rewrite DeepSeek Harness branding or controls. The lockup uses the active skin
 tokens, ignores pointer input, collapses to a compact whale mark below 760 px,
 and is removed with the client plugin.
-`package.json` records the generated fragment as `codewhale.brand_sha256`.
+`package.json` records the generated fragment as `stui.brand_sha256`.
 
 ### Ocean scene (whales and glyph fish)
 
@@ -253,7 +253,7 @@ with a visible depth gradient, one near and one far whale silhouette (blunt
 head, low dorsal hump, long pectoral flipper, horizontal fluke flexing ±10°)
 gliding slowly across on a gentle sine, biased to the lower half and the top
 edge so they never cross the composer card, an occasional short spout of
-bubbles from the head, a small school of Codewhale glyph fish (`><>` /
+bubbles from the head, a small school of Selfactor TUI glyph fish (`><>` /
 `><o>` in the code font, flocking-lite behind a wandering leader) and faint
 rising bubbles. The
 palette is the skin's own (`surface_bg`, `accent_primary`, `text_body`,
@@ -274,29 +274,29 @@ Budget: `requestAnimationFrame` capped at ~30 fps, paused while
 device-pixel-ratio aware, no per-frame allocations (typed arrays reused).
 The scene ships inside `client.js` because dsh-client-modules serves exactly
 one file per client plugin (`/plugins/<id>/client.js`); there is no
-`lib/scene.js`. `package.json` records `codewhale.ocean` and
-`codewhale.ocean_scene_sha256`; the receipt records `ocean: true|false`.
+`lib/scene.js`. `package.json` records `stui.ocean` and
+`stui.ocean_scene_sha256`; the receipt records `ocean: true|false`.
 
-Off switches, smallest first: in the browser `localStorage["codewhale.ocean"]
-= "off"` (or body class `codewhale-ocean-off`) skips both the canvas and the
-translucent tokens on that machine; `window.__codewhaleOcean.stop()` /
+Off switches, smallest first: in the browser `localStorage["stui.ocean"]
+= "off"` (or body class `stui-ocean-off`) skips both the canvas and the
+translucent tokens on that machine; `window.__stuiOcean.stop()` /
 `.start()` / `.setIntensity(0..1)` are exposed for the console; and
-`codewhale integrations dsh update --ocean false` regenerates `client.js`
+`stui integrations dsh update --ocean false` regenerates `client.js`
 without the scene (default on; a bare `update` keeps the previous choice;
 `--skin false` implies no scene).
 
-Escape hatch: `codewhale integrations dsh update --skin false` regenerates
+Escape hatch: `stui integrations dsh update --skin false` regenerates
 the bundle without the client half and without the insert row (no pnpm run;
 the `link:` dependency picks the files up in place); `update --skin true`
 turns it back on, and a bare `update` keeps the previous choice.
 `install-bundle` itself takes no `--skin` flag. `connect --skin` / `plan
 --skin` record the same decision ahead of a later bundle install and write
 no extra files. `remove-bundle` deletes the client half with the rest of the
-Codewhale-owned bundle files, and the `overrideTokens` layer is disposed
+Selfactor TUI-owned bundle files, and the `overrideTokens` layer is disposed
 with the plugin, so stock DSH theming returns.
 
-The 0.9.8 `--skin` CSS/preview export (`codewhale-dsh-skin.css`,
-`codewhale-dsh-skin-preview.html`) is gone: `dsh-client-ui-layout` writes
+The 0.9.8 `--skin` CSS/preview export (`stui-dsh-skin.css`,
+`stui-dsh-skin-preview.html`) is gone: `dsh-client-ui-layout` writes
 the alias tokens as inline `body.style` properties, so any stylesheet rule
 lost to them by construction. `connect`/`update` delete those leftover files
 if present.
@@ -304,13 +304,13 @@ if present.
 ## Removal
 
 `remove` deletes only the overlay (and any 0.9.8 skin/preview leftovers)
-under `$CODEWHALE_HOME/integrations/dsh/`, appends a `remove` receipt, and
+under `$STUI_HOME/integrations/dsh/`, appends a `remove` receipt, and
 never touches `$DSH_HOME` or the installed package. DSH keeps working exactly as
 before the connection.
 
 ## Attribution
 
 DeepSeek Harness is © 2026 DeepSeek, MIT licensed; the integration invokes the
-installed launcher and does not redistribute it. This is not native Codewhale
+installed launcher and does not redistribute it. This is not native Selfactor TUI
 functionality: every surface labels it "DeepSeek Harness connected through
-Codewhale".
+Selfactor TUI".

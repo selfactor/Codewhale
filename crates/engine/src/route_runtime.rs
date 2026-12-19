@@ -1,19 +1,19 @@
 use std::collections::BTreeMap;
 
 use chrono::{DateTime, Duration, Utc};
-use codewhale_config::route::{
+use stui_config::route::{
     LimitField, LogicalModelRef, OverrideSource, ReadyRouteCandidate, RouteError, RouteLimits,
     RouteRequest, RouteResolver, SourcedLimitOverride, WireModelId,
 };
 use serde::{Deserialize, Serialize};
 
-use crate::client::CodewhaleClient;
+use crate::client::StuiClient;
 use crate::codex_model_cache::model_roster_for;
-use codewhale_config::ProviderKind;
-use codewhale_models::DIRECT_KIMI_K3_MAX_OUTPUT_TOKENS;
-use codewhale_models::KIMI_CODE_K3_CONTEXT_WINDOW_TOKENS;
-use codewhale_runtime::codex_model_roster::{CodexModelCacheFreshness, CodexModelRoster};
-use codewhale_runtime::config::{
+use stui_config::ProviderKind;
+use stui_models::DIRECT_KIMI_K3_MAX_OUTPUT_TOKENS;
+use stui_models::KIMI_CODE_K3_CONTEXT_WINDOW_TOKENS;
+use stui_runtime::codex_model_roster::{CodexModelCacheFreshness, CodexModelRoster};
+use stui_runtime::config::{
     Config, ProviderIdentity, is_exact_direct_moonshot_k3_route, is_exact_kimi_code_bare_k3_route,
     is_kimi_code_k31_route, is_kimi_k31_on_direct_platform_route, validate_kimi_code_api_model_id,
 };
@@ -201,7 +201,7 @@ fn classify_capability_fallback_window(
     tokens: u32,
 ) -> ContextWindowSource {
     if provider != ProviderKind::OpenaiCodex
-        && codewhale_models::name_suffix_context_window_hint(model) == Some(tokens)
+        && stui_models::name_suffix_context_window_hint(model) == Some(tokens)
     {
         ContextWindowSource::NameSuffixHint
     } else {
@@ -235,7 +235,7 @@ pub struct ResolvedRuntimeRoute {
     pub config: Box<Config>,
     pub model: String,
     pub context_window: ContextWindowResolution,
-    preflighted_client: Option<Box<CodewhaleClient>>,
+    preflighted_client: Option<Box<StuiClient>>,
 }
 
 impl std::fmt::Debug for ResolvedRuntimeRoute {
@@ -259,7 +259,7 @@ pub struct ValidatedRuntimeRoute {
     pub config: Box<Config>,
     pub model: String,
     pub context_window: ContextWindowResolution,
-    pub client: CodewhaleClient,
+    pub client: StuiClient,
 }
 
 impl std::fmt::Debug for ValidatedRuntimeRoute {
@@ -273,7 +273,7 @@ impl std::fmt::Debug for ValidatedRuntimeRoute {
 }
 
 /// Who reads a route preflight failure. The interactive app can run slash
-/// commands; a headless caller only has the CLI. Only `codewhale exec` asks
+/// commands; a headless caller only has the CLI. Only `stui exec` asks
 /// for [`Self::Headless`] today (through [`ResolvedRuntimeRoute::validate_for`]);
 /// `preflight` and other callers keep the interactive wording.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -287,7 +287,7 @@ impl ResolvedRuntimeRoute {
         self.config.verify_provider_identity(&self.identity)?;
         if self.preflighted_client.is_none() {
             self.preflighted_client = Some(Box::new(
-                CodewhaleClient::from_candidate(&self.config, &self.candidate)
+                StuiClient::from_candidate(&self.config, &self.candidate)
                     .map_err(|err| {
                         format_provider_route_preflight_error(
                             self.identity.key.as_str(),
@@ -321,13 +321,13 @@ impl ResolvedRuntimeRoute {
     async fn build_preflighted_client(
         &mut self,
         surface: RouteErrorSurface,
-    ) -> Result<CodewhaleClient, String> {
+    ) -> Result<StuiClient, String> {
         if let Some(client) = self.preflighted_client.take() {
             return Ok(*client);
         }
         let config = std::mem::take(&mut self.config);
         let (config, captured) =
-            CodewhaleClient::capture_candidate_preflight(config, &self.candidate)
+            StuiClient::capture_candidate_preflight(config, &self.candidate)
                 .await
                 .map_err(|err| {
                     format_provider_route_preflight_error(
@@ -338,7 +338,7 @@ impl ResolvedRuntimeRoute {
                     )
                 })?;
         self.config = config;
-        CodewhaleClient::from_candidate_captured(&self.config, &self.candidate, captured).map_err(
+        StuiClient::from_candidate_captured(&self.config, &self.candidate, captured).map_err(
             |err| {
                 format_provider_route_preflight_error(
                     self.identity.key.as_str(),
@@ -359,7 +359,7 @@ impl ResolvedRuntimeRoute {
         let client = match self.preflighted_client.take() {
             Some(client) => *client,
             None => {
-                CodewhaleClient::from_candidate(&self.config, &self.candidate).map_err(|err| {
+                StuiClient::from_candidate(&self.config, &self.candidate).map_err(|err| {
                     format_provider_route_preflight_error(
                         self.identity.key.as_str(),
                         &self.model,
@@ -383,7 +383,7 @@ impl ResolvedRuntimeRoute {
         })
     }
 
-    pub fn take_preflighted_client(&mut self) -> Option<CodewhaleClient> {
+    pub fn take_preflighted_client(&mut self) -> Option<StuiClient> {
         self.preflighted_client.take().map(|client| *client)
     }
 
@@ -470,10 +470,10 @@ fn classify_provider_route_preflight_next_step(
         || lower.contains("codex access token")
     {
         return Some(if headless {
-            "Run `codewhale auth chatgpt` to Sign in with ChatGPT.".to_string()
+            "Run `stui auth chatgpt` to Sign in with ChatGPT.".to_string()
         } else {
             format!(
-                "Run `codewhale auth chatgpt` or /provider setup {identity_key} to Sign in with ChatGPT."
+                "Run `stui auth chatgpt` or /provider setup {identity_key} to Sign in with ChatGPT."
             )
         });
     }
@@ -489,23 +489,23 @@ fn classify_provider_route_preflight_next_step(
                 "Run /auth or /provider setup {identity_key} to configure credentials."
             ));
         }
-        // The reason usually names its own command (`codewhale auth set`,
-        // `codewhale auth chatgpt`, `codewhale auth xai-device`, ...);
+        // The reason usually names its own command (`stui auth set`,
+        // `stui auth chatgpt`, `stui auth xai-device`, ...);
         // repeating one would make two instructions out of one.
-        if lower.contains("codewhale auth") {
+        if lower.contains("stui auth") {
             return None;
         }
         // `auth set` stores an API key. An access-token or other credential
         // failure may belong to an OAuth route, where it is the wrong fix.
         if !lower.contains("api key") {
             return Some(
-                "Run `codewhale doctor` to see which credential this route needs.".to_string(),
+                "Run `stui doctor` to see which credential this route needs.".to_string(),
             );
         }
         return Some(
             match ProviderKind::parse(identity_key).filter(|p| *p != ProviderKind::Custom) {
                 Some(provider) => {
-                    format!("Run `codewhale auth set --provider {}`.", provider.as_str())
+                    format!("Run `stui auth set --provider {}`.", provider.as_str())
                 }
                 // A custom identity's key is its `[providers.<name>]` table.
                 None => format!(
@@ -535,7 +535,7 @@ fn classify_provider_route_preflight_next_step(
             || lower.contains("not found"))
     {
         return Some(if headless {
-            "Pass a model this provider serves with --model (`codewhale models` lists them)."
+            "Pass a model this provider serves with --model (`stui models` lists them)."
                 .to_string()
         } else {
             "Run /models (or open the model picker) and choose a model valid for this provider."
@@ -549,7 +549,7 @@ fn classify_provider_route_preflight_next_step(
         );
     }
     Some(if headless {
-        "Run `codewhale doctor` to review this route configuration.".to_string()
+        "Run `stui doctor` to review this route configuration.".to_string()
     } else {
         format!("Run /provider setup {identity_key} to review this route configuration.")
     })
@@ -599,7 +599,7 @@ pub fn validate_unpinned_model_provider(
     base_url: &str,
 ) -> Result<(), String> {
     let kind = provider;
-    let Some(owner) = codewhale_config::known_foreign_model_owner(kind, model, base_url) else {
+    let Some(owner) = stui_config::known_foreign_model_owner(kind, model, base_url) else {
         return Ok(());
     };
     Err(format!(
@@ -645,7 +645,7 @@ pub fn resolve_declared_model_candidate(
     base_url: &str,
     context_window: Option<u32>,
     model_context_windows: Option<&BTreeMap<String, u32>>,
-    models: &[codewhale_config::catalog::configured::ConfiguredModel],
+    models: &[stui_config::catalog::configured::ConfiguredModel],
 ) -> Result<RouteCandidateResolution, String> {
     resolve_declared_model_candidate_with_wire_override(
         provider,
@@ -697,8 +697,8 @@ pub fn resolve_declared_model_candidate_with_wire_override(
     base_url: &str,
     context_window: Option<u32>,
     model_context_windows: Option<&BTreeMap<String, u32>>,
-    models: &[codewhale_config::catalog::configured::ConfiguredModel],
-    wire_override: Option<codewhale_config::provider::WireFormat>,
+    models: &[stui_config::catalog::configured::ConfiguredModel],
+    wire_override: Option<stui_config::provider::WireFormat>,
     responses_profile_override: Option<String>,
     literal_auto: bool,
 ) -> Result<RouteCandidateResolution, String> {
@@ -755,7 +755,7 @@ pub fn resolve_route_candidate_with_context_metadata_and_wire_override(
     context_window_override: Option<u32>,
     model_context_windows: Option<&BTreeMap<String, u32>>,
     provider_reported_context: Option<ProviderReportedKimiCodeContext>,
-    wire_override: Option<codewhale_config::provider::WireFormat>,
+    wire_override: Option<stui_config::provider::WireFormat>,
     responses_profile_override: Option<String>,
 ) -> Result<RouteCandidateResolution, String> {
     resolve_provider_snapshot_candidate(
@@ -780,7 +780,7 @@ pub fn resolve_provider_snapshot_candidate(
     context_window_override: Option<u32>,
     model_context_windows: Option<&BTreeMap<String, u32>>,
     provider_reported_context: Option<ProviderReportedKimiCodeContext>,
-    wire_override: Option<codewhale_config::provider::WireFormat>,
+    wire_override: Option<stui_config::provider::WireFormat>,
     responses_profile_override: Option<String>,
     literal_auto: bool,
 ) -> Result<RouteCandidateResolution, String> {
@@ -824,7 +824,7 @@ fn route_error_text(
                 && provider == ProviderKind::OpencodeZen
                 && endpoint_key == "unproven" =>
         {
-            format!("{text}, or refresh the Models.dev catalog with `codewhale models --update`")
+            format!("{text}, or refresh the Models.dev catalog with `stui models --update`")
         }
         _ => text,
     }
@@ -843,7 +843,7 @@ fn resolve_route_candidate_with_catalog_resolver(
     resolver: &RouteResolver,
     endpoint_catalog_authoritative: bool,
     resolver_reads_models_dev: bool,
-    wire_override: Option<codewhale_config::provider::WireFormat>,
+    wire_override: Option<stui_config::provider::WireFormat>,
     responses_profile_override: Option<String>,
     literal_auto: bool,
 ) -> Result<RouteCandidateResolution, String> {
@@ -1152,7 +1152,7 @@ pub fn resolve_runtime_route_for_identity(
     model_selector: Option<&str>,
 ) -> Result<ResolvedRuntimeRoute, String> {
     if identity.provider == ProviderKind::Antigravity {
-        return Err(codewhale_config::LEGACY_ANTIGRAVITY_TOMBSTONE_MESSAGE.to_string());
+        return Err(stui_config::LEGACY_ANTIGRAVITY_TOMBSTONE_MESSAGE.to_string());
     }
     config.verify_provider_identity(identity)?;
     let original_identity = identity;
@@ -1202,13 +1202,13 @@ pub fn resolve_runtime_route_for_identity(
     // that same policy).
     let wire_override = (provider == ProviderKind::Custom)
         .then(|| {
-            codewhale_config::provider::wire_dialect_override(
+            stui_config::provider::wire_dialect_override(
                 identity.key.as_str(),
                 route_config.provider_wire_dialect(&identity),
             )
         })
         .flatten();
-    let responses_profile_override = codewhale_config::provider::responses_profile_override(
+    let responses_profile_override = stui_config::provider::responses_profile_override(
         provider,
         identity.key.as_str(),
         route_config.provider_wire_dialect(&identity),
@@ -1241,7 +1241,7 @@ pub fn resolve_runtime_route_for_identity(
             && model_selector.or(saved_provider_model).is_none_or(|model| {
                 (!route_config.literal_auto_for(&identity)
                     && model.trim().eq_ignore_ascii_case("auto"))
-                    || codewhale_runtime::config::is_unresolved_local_ollama_model(model)
+                    || stui_runtime::config::is_unresolved_local_ollama_model(model)
             });
         if needs_local_default && !catalog.endpoint_catalog_authoritative {
             return Err(
@@ -1253,7 +1253,7 @@ pub fn resolve_runtime_route_for_identity(
             && saved_provider_model.is_none()
             && !catalog.endpoint_catalog_authoritative)
             .then(|| {
-                codewhale_config::cloud_facts::cloud_default_model_for_route(provider, &base_url)
+                stui_config::cloud_facts::cloud_default_model_for_route(provider, &base_url)
                     .map(|(model, _)| model)
             })
             .flatten();
@@ -1306,7 +1306,7 @@ pub fn resolve_runtime_route_for_identity(
     let candidate = resolution.candidate;
     let model = candidate.wire_model_id().as_str().to_string();
     if provider == ProviderKind::Ollama
-        && codewhale_runtime::config::is_unresolved_local_ollama_model(&model)
+        && stui_runtime::config::is_unresolved_local_ollama_model(&model)
     {
         return Err("Local Ollama did not report an executable default model.".to_string());
     }
@@ -1359,8 +1359,8 @@ fn set_model_for_route(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use codewhale_config::descriptors::defaults::{DEFAULT_TEXT_MODEL, DEFAULT_ZAI_MODEL};
-    use codewhale_runtime::config::{ProviderConfig, ProvidersConfig};
+    use stui_config::descriptors::defaults::{DEFAULT_TEXT_MODEL, DEFAULT_ZAI_MODEL};
+    use stui_runtime::config::{ProviderConfig, ProvidersConfig};
 
     #[test]
     fn configured_model_limits_precede_provider_defaults() {
@@ -1608,7 +1608,7 @@ mod tests {
     #[test]
     fn provider_route_preflight_missing_key_error_surfaces_reason_and_auth_step() {
         let err = anyhow::anyhow!(
-            "Custom provider 'lm-studio' API key not found. Run 'codewhale auth set --provider custom'."
+            "Custom provider 'lm-studio' API key not found. Run 'stui auth set --provider custom'."
         );
         let formatted = format_provider_route_preflight_error(
             "lm-studio",
@@ -1627,7 +1627,7 @@ mod tests {
     #[test]
     fn provider_route_preflight_headless_missing_key_is_one_cli_message() {
         let single = anyhow::anyhow!(
-            "Custom provider 'lm-studio' API key not found. Run 'codewhale auth set --provider custom'."
+            "Custom provider 'lm-studio' API key not found. Run 'stui auth set --provider custom'."
         );
         let formatted = format_provider_route_preflight_error(
             "lm-studio",
@@ -1649,7 +1649,7 @@ mod tests {
         );
         assert_eq!(
             formatted,
-            "DeepSeek API key not found. Failed to configure provider route deepseek / deepseek-v4-flash. Next step: Run `codewhale auth set --provider deepseek`."
+            "DeepSeek API key not found. Failed to configure provider route deepseek / deepseek-v4-flash. Next step: Run `stui auth set --provider deepseek`."
         );
 
         // An OAuth access-token failure is not an `auth set` (API key) fix.
@@ -1661,10 +1661,10 @@ mod tests {
             RouteErrorSurface::Headless,
         );
         assert!(!formatted.contains("auth set"), "{formatted}");
-        assert!(formatted.contains("codewhale doctor"), "{formatted}");
+        assert!(formatted.contains("stui doctor"), "{formatted}");
 
         let multi = anyhow::anyhow!(
-            "DeepSeek API key not found.\n\n  codewhale auth set --provider deepseek"
+            "DeepSeek API key not found.\n\n  stui auth set --provider deepseek"
         );
         let formatted = format_provider_route_preflight_error(
             "deepseek",
@@ -1674,7 +1674,7 @@ mod tests {
         );
         assert!(
             formatted.contains(
-                "\n  codewhale auth set --provider deepseek\nFailed to configure provider route"
+                "\n  stui auth set --provider deepseek\nFailed to configure provider route"
             ),
             "{formatted}"
         );
@@ -1690,7 +1690,7 @@ mod tests {
             RouteErrorSurface::Interactive,
         );
         assert!(missing_formatted.contains(
-            "Next step: Run `codewhale auth chatgpt` or /provider setup openai-codex to Sign in with ChatGPT."
+            "Next step: Run `stui auth chatgpt` or /provider setup openai-codex to Sign in with ChatGPT."
         ));
 
         let custom = anyhow::anyhow!(
@@ -1740,7 +1740,7 @@ mod tests {
             serde_json::to_vec(&serde_json::json!({
                 "fetched_at": chrono::Utc::now(),
                 "models": [{
-                    "slug": codewhale_config::descriptors::defaults::DEFAULT_OPENAI_CODEX_MODEL,
+                    "slug": stui_config::descriptors::defaults::DEFAULT_OPENAI_CODEX_MODEL,
                     "priority": 1,
                     "context_window": 128000,
                     "supported_reasoning_levels": [{"effort": "high"}]
@@ -1752,7 +1752,7 @@ mod tests {
 
         let candidate = resolve_route_candidate(
             ProviderKind::OpenaiCodex,
-            Some(codewhale_config::descriptors::defaults::DEFAULT_OPENAI_CODEX_MODEL),
+            Some(stui_config::descriptors::defaults::DEFAULT_OPENAI_CODEX_MODEL),
             None,
             None,
             None,
@@ -1766,7 +1766,7 @@ mod tests {
         assert_eq!(
             crate::route_budget::route_context_window_tokens(
                 ProviderKind::OpenaiCodex,
-                codewhale_config::descriptors::defaults::DEFAULT_OPENAI_CODEX_MODEL,
+                stui_config::descriptors::defaults::DEFAULT_OPENAI_CODEX_MODEL,
                 Some(candidate.limits()),
             ),
             128_000
@@ -1789,7 +1789,7 @@ mod tests {
             route_context_window_tokens(
                 ProviderKind::OpenaiCodex,
                 model,
-                Some(codewhale_config::route::RouteLimits {
+                Some(stui_config::route::RouteLimits {
                     context_tokens: Some(872_000),
                     ..Default::default()
                 })
@@ -1803,20 +1803,20 @@ mod tests {
         // #5034: switching to openai-codex with no saved model must land on
         // the roster's current flagship, not the static seed constant.
         let _lock = crate::test_support::lock_test_env();
-        let home = tempfile::tempdir().expect("Codewhale home");
+        let home = tempfile::tempdir().expect("Selfactor TUI home");
         let home_path = home
             .path()
             .canonicalize()
-            .expect("canonical Codewhale home");
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", &home_path);
-        let mut config = codewhale_runtime::config::Config::default();
-        codewhale_runtime::oauth::install_test_chatgpt_registration(&mut config)
+            .expect("canonical Selfactor TUI home");
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", &home_path);
+        let mut config = stui_runtime::config::Config::default();
+        stui_runtime::oauth::install_test_chatgpt_registration(&mut config)
             .expect("owned grant");
-        codewhale_runtime::codex_model_roster::install_test_chatgpt_roster(
+        stui_runtime::codex_model_roster::install_test_chatgpt_roster(
             &config,
             &[
                 "gpt-test-flagship",
-                codewhale_config::descriptors::defaults::DEFAULT_OPENAI_CODEX_MODEL,
+                stui_config::descriptors::defaults::DEFAULT_OPENAI_CODEX_MODEL,
             ],
         )
         .expect("account roster");
@@ -1828,12 +1828,12 @@ mod tests {
         let explicit = resolve_runtime_route(
             &config,
             ProviderKind::OpenaiCodex,
-            Some(codewhale_config::descriptors::defaults::DEFAULT_OPENAI_CODEX_MODEL),
+            Some(stui_config::descriptors::defaults::DEFAULT_OPENAI_CODEX_MODEL),
         )
         .expect("explicit codex route resolves");
         assert_eq!(
             explicit.model,
-            codewhale_config::descriptors::defaults::DEFAULT_OPENAI_CODEX_MODEL
+            stui_config::descriptors::defaults::DEFAULT_OPENAI_CODEX_MODEL
         );
     }
 
@@ -1889,10 +1889,10 @@ mod tests {
         assert_eq!(candidate.limits().context_tokens, Some(1_048_576));
         assert_eq!(candidate.limits().output_tokens, Some(1_048_576));
         assert!(candidate.applied_limit_overrides().contains(
-            &codewhale_config::route::SourcedLimitOverride {
-                field: codewhale_config::route::LimitField::OutputTokens,
+            &stui_config::route::SourcedLimitOverride {
+                field: stui_config::route::LimitField::OutputTokens,
                 value: Some(1_048_576),
-                source: codewhale_config::route::OverrideSource::DocumentedRouteOutputMaximum,
+                source: stui_config::route::OverrideSource::DocumentedRouteOutputMaximum,
             }
         ));
         assert_eq!(
@@ -1925,7 +1925,7 @@ mod tests {
             ProviderKind::Moonshot,
             Some("k3"),
             None,
-            Some(codewhale_config::descriptors::defaults::DEFAULT_KIMI_CODE_BASE_URL.to_string()),
+            Some(stui_config::descriptors::defaults::DEFAULT_KIMI_CODE_BASE_URL.to_string()),
             None,
             None,
         )
@@ -1943,7 +1943,7 @@ mod tests {
         assert_eq!(
             crate::provider_lake::provider_capability(
                 ProviderKind::Moonshot,
-                codewhale_config::catalog::reviewed::constants::KIMI_CODE_K3_MODEL
+                stui_config::catalog::reviewed::constants::KIMI_CODE_K3_MODEL
             )
             .context_window,
             262_144
@@ -1971,10 +1971,10 @@ mod tests {
         assert_eq!(direct.limits().context_tokens, Some(1_048_576));
         assert_eq!(direct.limits().output_tokens, Some(1_048_576));
         assert!(direct.applied_limit_overrides().contains(
-            &codewhale_config::route::SourcedLimitOverride {
-                field: codewhale_config::route::LimitField::OutputTokens,
+            &stui_config::route::SourcedLimitOverride {
+                field: stui_config::route::LimitField::OutputTokens,
                 value: Some(1_048_576),
-                source: codewhale_config::route::OverrideSource::DocumentedRouteOutputMaximum,
+                source: stui_config::route::OverrideSource::DocumentedRouteOutputMaximum,
             }
         ));
 
@@ -1990,7 +1990,7 @@ mod tests {
         assert_eq!(cn_direct.limits().output_tokens, Some(1_048_576));
 
         let base =
-            Some(codewhale_config::descriptors::defaults::DEFAULT_KIMI_CODE_BASE_URL.to_string());
+            Some(stui_config::descriptors::defaults::DEFAULT_KIMI_CODE_BASE_URL.to_string());
         let floor = resolve_route_candidate(
             ProviderKind::Moonshot,
             Some("k3.1-pro"),
@@ -2045,7 +2045,7 @@ mod tests {
     #[test]
     fn kimi_code_context_resolution_records_precedence_and_rejects_bad_metadata() {
         let base =
-            Some(codewhale_config::descriptors::defaults::DEFAULT_KIMI_CODE_BASE_URL.to_string());
+            Some(stui_config::descriptors::defaults::DEFAULT_KIMI_CODE_BASE_URL.to_string());
         let static_floor = resolve_route_candidate_with_context_metadata(
             ProviderKind::Moonshot,
             Some("k3"),
@@ -2122,7 +2122,7 @@ mod tests {
             ProviderKind::Moonshot,
             Some("k3"),
             None,
-            Some(codewhale_config::descriptors::defaults::DEFAULT_MOONSHOT_BASE_URL.to_string()),
+            Some(stui_config::descriptors::defaults::DEFAULT_MOONSHOT_BASE_URL.to_string()),
             None,
             None,
             Some(ProviderReportedKimiCodeContext {
@@ -2143,7 +2143,7 @@ mod tests {
             ProviderKind::Moonshot,
             Some("k3"),
             None,
-            Some(codewhale_config::descriptors::defaults::DEFAULT_KIMI_CODE_BASE_URL.to_string()),
+            Some(stui_config::descriptors::defaults::DEFAULT_KIMI_CODE_BASE_URL.to_string()),
             Some(1_048_576),
             None,
         )
@@ -2151,10 +2151,10 @@ mod tests {
 
         assert_eq!(
             candidate.wire_model_id().as_str(),
-            codewhale_config::catalog::reviewed::constants::KIMI_CODE_K3_MODEL,
+            stui_config::catalog::reviewed::constants::KIMI_CODE_K3_MODEL,
             "the 1M entitlement changes limits, never the provider wire id"
         );
-        assert!(codewhale_runtime::config::is_exact_kimi_code_bare_k3_route(
+        assert!(stui_runtime::config::is_exact_kimi_code_bare_k3_route(
             ProviderKind::Moonshot,
             &candidate.endpoint().base_url,
             candidate.wire_model_id().as_str(),
@@ -2273,7 +2273,7 @@ mod tests {
                 selected,
                 saved,
                 Some(
-                    codewhale_config::descriptors::defaults::DEFAULT_KIMI_CODE_BASE_URL.to_string(),
+                    stui_config::descriptors::defaults::DEFAULT_KIMI_CODE_BASE_URL.to_string(),
                 ),
                 None,
                 None,
@@ -2289,13 +2289,13 @@ mod tests {
 
     #[test]
     fn k3_route_rejects_cross_paired_model_ids_and_allows_canonical_pairs() {
-        use codewhale_config::catalog::reviewed::constants::{
+        use stui_config::catalog::reviewed::constants::{
             KIMI_CODE_K3_MODEL, MOONSHOT_KIMI_K3_MODEL,
         };
-        use codewhale_config::descriptors::defaults::{
+        use stui_config::descriptors::defaults::{
             DEFAULT_KIMI_CODE_BASE_URL, DEFAULT_MOONSHOT_BASE_URL,
         };
-        use codewhale_runtime::config::{
+        use stui_runtime::config::{
             moonshot_k3_route_display_name, validate_kimi_code_api_model_id,
         };
 
@@ -2381,12 +2381,12 @@ mod tests {
     #[test]
     fn kimi_code_k3_baseline_does_not_leak_to_other_moonshot_routes() {
         let kimi_code_endpoint =
-            Some(codewhale_config::descriptors::defaults::DEFAULT_KIMI_CODE_BASE_URL.to_string());
+            Some(stui_config::descriptors::defaults::DEFAULT_KIMI_CODE_BASE_URL.to_string());
         let direct_moonshot = resolve_route_candidate(
             ProviderKind::Moonshot,
-            Some(codewhale_config::catalog::reviewed::constants::MOONSHOT_KIMI_K3_MODEL),
+            Some(stui_config::catalog::reviewed::constants::MOONSHOT_KIMI_K3_MODEL),
             None,
-            Some(codewhale_config::descriptors::defaults::DEFAULT_MOONSHOT_BASE_URL.to_string()),
+            Some(stui_config::descriptors::defaults::DEFAULT_MOONSHOT_BASE_URL.to_string()),
             None,
             None,
         )
@@ -2398,7 +2398,7 @@ mod tests {
             ProviderKind::Moonshot,
             Some("k3"),
             None,
-            Some(codewhale_config::descriptors::defaults::DEFAULT_MOONSHOT_BASE_URL.to_string()),
+            Some(stui_config::descriptors::defaults::DEFAULT_MOONSHOT_BASE_URL.to_string()),
             None,
             None,
         )
@@ -2410,7 +2410,7 @@ mod tests {
             ProviderKind::Moonshot,
             Some("moonshot-v1-128k"),
             None,
-            Some(codewhale_config::descriptors::defaults::DEFAULT_MOONSHOT_BASE_URL.to_string()),
+            Some(stui_config::descriptors::defaults::DEFAULT_MOONSHOT_BASE_URL.to_string()),
             None,
             None,
         )
@@ -2419,7 +2419,7 @@ mod tests {
 
         let kimi_code_default = resolve_route_candidate(
             ProviderKind::Moonshot,
-            Some(codewhale_config::descriptors::defaults::DEFAULT_KIMI_CODE_MODEL),
+            Some(stui_config::descriptors::defaults::DEFAULT_KIMI_CODE_MODEL),
             None,
             kimi_code_endpoint,
             None,
@@ -2520,7 +2520,7 @@ mod tests {
         .expect("aggregator alias should resolve offline");
         assert_eq!(
             openrouter.wire_model_id().as_str(),
-            codewhale_config::descriptors::defaults::DEFAULT_OPENROUTER_MODEL,
+            stui_config::descriptors::defaults::DEFAULT_OPENROUTER_MODEL,
         );
 
         let vllm = resolve_unpinned_model_candidate(
@@ -2544,25 +2544,25 @@ mod tests {
         provider: &str,
         model: &str,
         base_url: &str,
-    ) -> codewhale_config::catalog::CatalogOffering {
-        codewhale_config::catalog::CatalogOffering {
+    ) -> stui_config::catalog::CatalogOffering {
+        stui_config::catalog::CatalogOffering {
             provider: provider.to_string(),
             wire_model_id: model.to_string(),
             endpoint_key: "chat".to_string(),
             default_for_provider: true,
-            limit: Some(codewhale_config::models_dev::ModelsDevLimit {
+            limit: Some(stui_config::models_dev::ModelsDevLimit {
                 context: Some(654_321),
                 input: Some(600_000),
                 output: Some(54_321),
             }),
-            cost: Some(codewhale_config::models_dev::ModelsDevCost {
+            cost: Some(stui_config::models_dev::ModelsDevCost {
                 input: Some(1.25),
                 output: Some(3.5),
                 cache_read: None,
                 cache_write: None,
                 ..Default::default()
             }),
-            modalities: Some(codewhale_config::models_dev::ModelsDevModalities {
+            modalities: Some(stui_config::models_dev::ModelsDevModalities {
                 input: vec!["text".to_string(), "image".to_string()],
                 output: vec!["text".to_string()],
             }),
@@ -2570,16 +2570,16 @@ mod tests {
             reasoning: Some(true),
             tool_call: Some(true),
             structured_output: Some(true),
-            source: codewhale_config::catalog::CatalogSource::Live {
-                base_url_fingerprint: codewhale_config::catalog::base_url_fingerprint(base_url),
-                fetched_at: codewhale_config::catalog::now_unix(),
+            source: stui_config::catalog::CatalogSource::Live {
+                base_url_fingerprint: stui_config::catalog::base_url_fingerprint(base_url),
+                fetched_at: stui_config::catalog::now_unix(),
             },
             ..Default::default()
         }
     }
 
     fn assert_live_catalog_route_facts(route: &ResolvedRuntimeRoute) {
-        use codewhale_config::route::{CapabilityState, PricingSku};
+        use stui_config::route::{CapabilityState, PricingSku};
 
         assert_eq!(route.candidate.limits().context_tokens, Some(654_321));
         assert_eq!(route.candidate.limits().input_tokens, Some(600_000));
@@ -2606,13 +2606,13 @@ mod tests {
 
     #[test]
     fn live_only_openrouter_model_facts_reach_runtime_and_fail_closed_on_refresh_error() {
-        use codewhale_config::catalog::{CatalogRefreshError, ProviderCatalogDelta};
-        use codewhale_config::route::{CapabilityState, PricingSku};
+        use stui_config::catalog::{CatalogRefreshError, ProviderCatalogDelta};
+        use stui_config::route::{CapabilityState, PricingSku};
 
         let _env = crate::test_support::lock_test_env();
         let _live = crate::provider_lake::lock_live_snapshot();
         let home = tempfile::tempdir().expect("home");
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", home.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", home.path());
         crate::provider_catalog_live::reset_cache_for_test();
         crate::provider_lake::clear_live_snapshot();
 
@@ -2633,11 +2633,11 @@ mod tests {
             __cw_config_init_2_value.providers = __cw_config_init_2_1;
             __cw_config_init_2_value
         };
-        let fingerprint = codewhale_config::catalog::base_url_fingerprint(base_url);
+        let fingerprint = stui_config::catalog::base_url_fingerprint(base_url);
         crate::provider_catalog_live::record_success(ProviderCatalogDelta {
             provider: "openrouter".to_string(),
             base_url_fingerprint: fingerprint.clone(),
-            fetched_at: codewhale_config::catalog::now_unix(),
+            fetched_at: stui_config::catalog::now_unix(),
             offerings: vec![live_catalog_offering("openrouter", model, base_url)],
         });
 
@@ -2669,12 +2669,12 @@ mod tests {
 
     #[test]
     fn unrelated_live_roster_cannot_change_direct_model_ownership() {
-        use codewhale_config::catalog::ProviderCatalogDelta;
+        use stui_config::catalog::ProviderCatalogDelta;
 
         let _env = crate::test_support::lock_test_env();
         let _live = crate::provider_lake::lock_live_snapshot();
         let home = tempfile::tempdir().unwrap();
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", home.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", home.path());
         crate::provider_catalog_live::reset_cache_for_test();
         crate::provider_lake::clear_live_snapshot();
         let config = {
@@ -2695,8 +2695,8 @@ mod tests {
             &ticket,
             ProviderCatalogDelta {
                 provider: "telecomjs".into(),
-                base_url_fingerprint: codewhale_config::catalog::base_url_fingerprint(endpoint),
-                fetched_at: codewhale_config::catalog::now_unix(),
+                base_url_fingerprint: stui_config::catalog::base_url_fingerprint(endpoint),
+                fetched_at: stui_config::catalog::now_unix(),
                 offerings: vec![live_catalog_offering("telecomjs", model, endpoint)],
             },
         );
@@ -2721,17 +2721,17 @@ mod tests {
 
     #[test]
     fn every_refreshed_provider_uses_fresh_exact_endpoint_route_facts() {
-        use codewhale_config::catalog::{CatalogRefreshError, ProviderCatalogDelta};
+        use stui_config::catalog::{CatalogRefreshError, ProviderCatalogDelta};
 
         let _env = crate::test_support::lock_test_env();
         let _live = crate::provider_lake::lock_live_snapshot();
         let home = tempfile::tempdir().unwrap();
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", home.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", home.path());
         crate::provider_catalog_live::reset_cache_for_test();
         crate::provider_lake::clear_live_snapshot();
         for provider in [
             ProviderKind::Ollama,
-            ProviderKind::Codewhale,
+            ProviderKind::Stui,
             ProviderKind::Concentrate,
             ProviderKind::Telecomjs,
             ProviderKind::Edenai,
@@ -2753,14 +2753,14 @@ mod tests {
             let ticket = crate::provider_catalog_live::begin_refresh_for_identity(
                 provider, identity, &endpoint,
             );
-            let fingerprint = codewhale_config::catalog::base_url_fingerprint(&endpoint);
+            let fingerprint = stui_config::catalog::base_url_fingerprint(&endpoint);
             assert!(
                 crate::provider_catalog_live::record_success_if_current(
                     &ticket,
                     ProviderCatalogDelta {
                         provider: identity.into(),
                         base_url_fingerprint: fingerprint.clone(),
-                        fetched_at: codewhale_config::catalog::now_unix(),
+                        fetched_at: stui_config::catalog::now_unix(),
                         offerings: vec![live_catalog_offering(identity, model, &endpoint)],
                     }
                 )
@@ -2802,12 +2802,12 @@ mod tests {
 
     #[test]
     fn ollama_default_requires_fresh_endpoint_tags_and_preserves_explicit_choices() {
-        use codewhale_config::catalog::{CatalogRefreshError, ProviderCatalogDelta};
+        use stui_config::catalog::{CatalogRefreshError, ProviderCatalogDelta};
 
         let _env = crate::test_support::lock_test_env();
         let _live = crate::provider_lake::lock_live_snapshot();
         let home = tempfile::tempdir().unwrap();
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", home.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", home.path());
         crate::provider_catalog_live::reset_cache_for_test();
         crate::provider_lake::clear_live_snapshot();
         let endpoint = "http://localhost:11451/v1";
@@ -2830,7 +2830,7 @@ mod tests {
                 .model,
             "chosen:tag"
         );
-        let fingerprint = codewhale_config::catalog::base_url_fingerprint(endpoint);
+        let fingerprint = stui_config::catalog::base_url_fingerprint(endpoint);
         let ticket = crate::provider_catalog_live::begin_refresh_for_identity(
             ProviderKind::Ollama,
             "ollama",
@@ -2849,7 +2849,7 @@ mod tests {
             ProviderCatalogDelta {
                 provider: "ollama".into(),
                 base_url_fingerprint: fingerprint.clone(),
-                fetched_at: codewhale_config::catalog::now_unix(),
+                fetched_at: stui_config::catalog::now_unix(),
                 offerings,
             },
         );
@@ -2910,20 +2910,20 @@ mod tests {
 
     #[test]
     fn named_baseten_live_facts_reach_exact_custom_runtime_without_leaking() {
-        use codewhale_config::catalog::ProviderCatalogDelta;
+        use stui_config::catalog::ProviderCatalogDelta;
 
         let _env = crate::test_support::lock_test_env();
         let _live = crate::provider_lake::lock_live_snapshot();
         let home = tempfile::tempdir().expect("home");
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", home.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", home.path());
         crate::provider_catalog_live::reset_cache_for_test();
         crate::provider_lake::clear_live_snapshot();
 
-        let base_url = codewhale_config::catalog::BASETEN_BASE_URL;
+        let base_url = stui_config::catalog::BASETEN_BASE_URL;
         let model = "synthetic-live-baseten-model";
         let mut custom = std::collections::HashMap::new();
         custom.insert(
-            codewhale_config::catalog::BASETEN_PROVIDER_ID.to_string(),
+            stui_config::catalog::BASETEN_PROVIDER_ID.to_string(),
             ProviderConfig {
                 kind: Some("openai-compatible".to_string()),
                 base_url: Some(base_url.to_string()),
@@ -2933,7 +2933,7 @@ mod tests {
         );
         let config = {
             let __cw_config_init_6_0 =
-                Some(codewhale_config::catalog::BASETEN_PROVIDER_ID.to_string());
+                Some(stui_config::catalog::BASETEN_PROVIDER_ID.to_string());
             let __cw_config_init_6_1 = Some(ProvidersConfig {
                 custom,
                 ..Default::default()
@@ -2944,11 +2944,11 @@ mod tests {
             __cw_config_init_6_value
         };
         crate::provider_catalog_live::record_success(ProviderCatalogDelta {
-            provider: codewhale_config::catalog::BASETEN_PROVIDER_ID.to_string(),
-            base_url_fingerprint: codewhale_config::catalog::base_url_fingerprint(base_url),
-            fetched_at: codewhale_config::catalog::now_unix(),
+            provider: stui_config::catalog::BASETEN_PROVIDER_ID.to_string(),
+            base_url_fingerprint: stui_config::catalog::base_url_fingerprint(base_url),
+            fetched_at: stui_config::catalog::now_unix(),
             offerings: vec![live_catalog_offering(
-                codewhale_config::catalog::BASETEN_PROVIDER_ID,
+                stui_config::catalog::BASETEN_PROVIDER_ID,
                 model,
                 base_url,
             )],
@@ -2958,7 +2958,7 @@ mod tests {
             .expect("named Baseten route resolves");
         assert_eq!(
             route.identity.key.as_str(),
-            codewhale_config::catalog::BASETEN_PROVIDER_ID
+            stui_config::catalog::BASETEN_PROVIDER_ID
         );
         assert_eq!(route.model, model);
         assert_live_catalog_route_facts(&route);
@@ -2988,8 +2988,8 @@ mod tests {
         };
         crate::provider_catalog_live::record_success(ProviderCatalogDelta {
             provider: alias_identity.to_string(),
-            base_url_fingerprint: codewhale_config::catalog::base_url_fingerprint(base_url),
-            fetched_at: codewhale_config::catalog::now_unix(),
+            base_url_fingerprint: stui_config::catalog::base_url_fingerprint(base_url),
+            fetched_at: stui_config::catalog::now_unix(),
             offerings: vec![live_catalog_offering(alias_identity, alias_model, base_url)],
         });
         let alias_route =
@@ -3000,7 +3000,7 @@ mod tests {
         assert!(
             crate::provider_lake::catalog_offering_for_model_identity(
                 ProviderKind::Custom,
-                Some(codewhale_config::catalog::BASETEN_PROVIDER_ID),
+                Some(stui_config::catalog::BASETEN_PROVIDER_ID),
                 alias_model,
             )
             .is_none(),
@@ -3013,7 +3013,7 @@ mod tests {
         assert!(!unrelated_route.candidate.limits().has_known_limit());
         assert_eq!(
             unrelated_route.candidate.capabilities(),
-            codewhale_config::route::RouteCapabilities::default()
+            stui_config::route::RouteCapabilities::default()
         );
 
         crate::provider_catalog_live::reset_cache_for_test();
@@ -3047,7 +3047,7 @@ mod tests {
 
     #[test]
     fn custom_provider_resolves_to_custom_endpoint_and_verbatim_model() {
-        use codewhale_config::route::RequestProtocol;
+        use stui_config::route::RequestProtocol;
 
         let config = custom_config("https://api.example.com/v1", "vendor/custom-model-v1");
         let route = resolve_runtime_route(&config, ProviderKind::Custom, None)
@@ -3139,7 +3139,7 @@ mod tests {
             model: "new-model".to_string(),
             endpoint_key: "unproven".to_string(),
         };
-        let remedy = "codewhale models --update";
+        let remedy = "stui models --update";
         assert!(
             route_error_text(ProviderKind::OpencodeZen, true, &unproven("opencode-zen"))
                 .contains(remedy)
@@ -3167,17 +3167,17 @@ mod tests {
     }
     #[test]
     fn chatgpt_image_input_is_exact_and_account_scoped() {
-        use codewhale_config::route::CapabilityState::{Supported, Unknown, Unsupported};
-        use codewhale_runtime::codex_model_roster::{
+        use stui_config::route::CapabilityState::{Supported, Unknown, Unsupported};
+        use stui_runtime::codex_model_roster::{
             CatalogSnapshot, CodexModelMetadata, install_test_chatgpt_roster_with_metadata,
             invalidate_roster_cache, snapshot_path,
         };
         let _lock = crate::test_support::lock_test_env();
         let home = tempfile::tempdir().unwrap();
         let root = home.path().canonicalize().unwrap();
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", &root);
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", &root);
         let mut config = Config::default();
-        codewhale_runtime::oauth::install_test_chatgpt_registration(&mut config).unwrap();
+        stui_runtime::oauth::install_test_chatgpt_registration(&mut config).unwrap();
         let roster = crate::client::parse_models_response_for_provider(
             r#"{"models":[
               {"slug":"gpt-6.3-astra","display_name":"Astra","visibility":"list","input_modalities":["text","image"]},
@@ -3233,7 +3233,7 @@ mod tests {
             models: rows,
         };
         let path = snapshot_path(&config).unwrap();
-        codewhale_config::persistence::atomic_write(&path, &serde_json::to_vec(&stale).unwrap())
+        stui_config::persistence::atomic_write(&path, &serde_json::to_vec(&stale).unwrap())
             .unwrap();
         invalidate_roster_cache();
         assert_eq!(support(&config, "gpt-6.3-astra"), Unknown);
@@ -3244,14 +3244,14 @@ mod tests {
         let _lock = crate::test_support::lock_test_env();
         let home = tempfile::tempdir().expect("owned registration home");
         let root = home.path().canonicalize().expect("canonical owned home");
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", &root);
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", &root);
         let mut config = Config::default();
-        codewhale_runtime::oauth::install_test_chatgpt_registration(&mut config)
+        stui_runtime::oauth::install_test_chatgpt_registration(&mut config)
             .expect("owned grant");
-        let model = codewhale_config::descriptors::defaults::DEFAULT_OPENAI_CODEX_MODEL;
-        codewhale_runtime::codex_model_roster::install_test_chatgpt_roster_with_metadata(
+        let model = stui_config::descriptors::defaults::DEFAULT_OPENAI_CODEX_MODEL;
+        stui_runtime::codex_model_roster::install_test_chatgpt_roster_with_metadata(
             &config,
-            vec![codewhale_runtime::codex_model_roster::CodexModelMetadata {
+            vec![stui_runtime::codex_model_roster::CodexModelMetadata {
                 id: model.into(),
                 display_name: None,
                 context_window: Some(272_000),

@@ -1,6 +1,6 @@
 use super::*;
 use crate::{RuntimeOwnerFrontend, RuntimeOwnerRequest};
-use codewhale_app_server_protocol::runtime::NativeRuntimeRequest;
+use stui_app_server_protocol::runtime::NativeRuntimeRequest;
 
 struct Rig {
     _root: tempfile::TempDir,
@@ -131,7 +131,7 @@ fn run_on_product_stack<F>(body: F) -> Result<()>
 where
     F: std::future::Future<Output = Result<()>> + Send + 'static,
 {
-    let stack = codewhale_runtime::CODEWHALE_MAIN_STACK_BYTES;
+    let stack = stui_runtime::STUI_MAIN_STACK_BYTES;
     std::thread::Builder::new()
         .name("native-runtime-test".to_owned())
         .stack_size(stack)
@@ -423,7 +423,7 @@ fn native_real_owner_empty_tools_reaches_turn_and_expected_idle_is_preserved() -
             )
             .await
             .unwrap_err();
-        assert!(error.is::<codewhale_engine::runtime_threads::manager::ThreadWorkspaceMismatch>());
+        assert!(error.is::<stui_engine::runtime_threads::manager::ThreadWorkspaceMismatch>());
         assert!(error.to_string().contains("workspace"));
         Ok(())
     })

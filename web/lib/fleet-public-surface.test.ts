@@ -97,7 +97,7 @@ describe("Fleet is the canonical public surface", () => {
       const source = webText(`lib/i18n/dictionaries/${locale}/docs-fleet.ts`);
       // Durable run history (shell) and this session's workers (TUI) are
       // named as two different surfaces in both languages.
-      expect(source, locale).toContain("codewhale fleet status");
+      expect(source, locale).toContain("stui fleet status");
       expect(source, locale).toContain("/fleet workers");
       expect(source, locale).toContain("/subagents");
     }
@@ -108,8 +108,8 @@ describe("Fleet is the canonical public surface", () => {
       const source = webText(`lib/i18n/dictionaries/${locale}/docs-fleet.ts`);
       expect(source, locale).toContain("/fleet saved");
       expect(source, locale).toContain("/fleet setup");
-      expect(source, locale).toContain("codewhale workflow run");
-      expect(source, locale).toContain("codewhale lane");
+      expect(source, locale).toContain("stui workflow run");
+      expect(source, locale).toContain("stui lane");
     }
   });
 });
@@ -117,13 +117,13 @@ describe("Fleet is the canonical public surface", () => {
 describe("Fleet compatibility boundary", () => {
   it("documents the canonical commands, aliases, and shared Fleet artifacts", () => {
     const doc = repoText("docs/FLEET.md");
-    expect(doc).toContain("`codewhale fleet …`");
+    expect(doc).toContain("`stui fleet …`");
     expect(doc).toContain("`/fleet …`");
     // Pod was ripped out before ever shipping: no pod aliases documented.
     expect(doc).not.toContain("`/pod`");
-    expect(doc).not.toContain("codewhale pod");
+    expect(doc).not.toContain("stui pod");
     for (const artifact of [
-      ".codewhale/fleet.jsonl",
+      ".stui/fleet.jsonl",
       "fleets/<name>.toml",
       "`[fleet]`",
       "--fleet",

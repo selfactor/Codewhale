@@ -122,7 +122,7 @@ fn start_inhibitor() -> Option<Child> {
         "systemd-inhibit",
         &[
             "--what=idle",
-            "--why=Codewhale turn in flight",
+            "--why=Selfactor TUI turn in flight",
             "--mode=block",
             "cat",
         ],

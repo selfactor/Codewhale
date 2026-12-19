@@ -1,5 +1,5 @@
 /**
- * The published Codewhale telemetry schema, transcribed from `docs/TELEMETRY.md`
+ * The published Selfactor TUI telemetry schema, transcribed from `docs/TELEMETRY.md`
  * and enforced as a **closed** field set.
  *
  * The doc is the promise; this file is the enforcement. `test/schema-doc.test.ts`
@@ -338,7 +338,7 @@ const SENT_AT_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
  * `docs/TELEMETRY.md` and `envelope.rs` both say v4, and `Uuid::new_v4()` only
  * ever produces this form. The client's own read path accepts any parseable
  * UUID, so this is marginally stricter than the client — deliberately: an
- * `install_id.json` hand-written by something other than Codewhale is exactly
+ * `install_id.json` hand-written by something other than Selfactor TUI is exactly
  * the input this endpoint should refuse, and refusing costs the user nothing
  * because the client drops rejected batches silently.
  */
@@ -358,7 +358,7 @@ const PANIC_SITE_RE = /^crates\/[A-Za-z0-9_/.-]+\.rs:\d+:\d+$/;
  * `ProviderKind::as_str()` shape.
  *
  * This is the one field whose *value* space the endpoint cannot close: the
- * authoritative list is `codewhale_config::provider::all_providers()`, a Rust
+ * authoritative list is `stui_config::provider::all_providers()`, a Rust
  * registry with no generated artifact to read, and hard-coding a copy here
  * would drift into silently dropping a real user's route. The client closes it
  * with `Event::is_bounded` -> `is_known_provider_id` before the POST is made;
@@ -381,8 +381,8 @@ const MODEL_RE = /^[a-z0-9][a-z0-9._:/@+-]{0,127}$/;
 /** Derived contract for CWC's product-only ingress; runtime events stay here. */
 export const CWC_PRODUCT_SCHEMA = {
   $schema: "http://json-schema.org/draft-07/schema#",
-  $id: "https://codewhale.net/schemas/cwc-product-telemetry-v3.json",
-  title: "Codewhale CWC aggregate telemetry v3, notice v5",
+  $id: "https://stui.net/schemas/cwc-product-telemetry-v3.json",
+  title: "Selfactor TUI CWC aggregate telemetry v3, notice v5",
   description: "Generated from telemetry-ingest/src/schema.ts; do not edit the JSON artifact. No content or identity fields.",
   type: "object",
   additionalProperties: false,
@@ -436,8 +436,8 @@ const aggregateEventSchema = (event: string, fields: readonly string[]) => ({
 
 export const WEBSITE_FUNNEL_SCHEMA = {
   ...CWC_PRODUCT_SCHEMA,
-  $id: "https://codewhale.net/schemas/website-funnel-telemetry-v5.json",
-  title: "Codewhale website aggregate telemetry v5, notice v7",
+  $id: "https://stui.net/schemas/website-funnel-telemetry-v5.json",
+  title: "Selfactor TUI website aggregate telemetry v5, notice v7",
   properties: {
     ...CWC_PRODUCT_SCHEMA.properties,
     schema_version: { const: FUNNEL_SCHEMA_VERSION },

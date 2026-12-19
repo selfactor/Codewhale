@@ -9,17 +9,17 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({}),
 }));
 
-const BASE = "https://downloads.codewhale.net/desktop";
+const BASE = "https://downloads.stui.net/desktop";
 const props: DesktopHeroDownloadProps = {
   mac: [
-    { url: `${BASE}/Codewhale-1.2.3-arm64.dmg`, label: "Download for macOS · Apple silicon" },
-    { url: `${BASE}/Codewhale-1.2.3-x64.dmg`, label: "Download for macOS · Intel" },
+    { url: `${BASE}/Selfactor TUI-1.2.3-arm64.dmg`, label: "Download for macOS · Apple silicon" },
+    { url: `${BASE}/Selfactor TUI-1.2.3-x64.dmg`, label: "Download for macOS · Intel" },
   ],
   macNote: "mac note",
   linux: {
     aptHref: "#download-linux",
     aptLabel: "Install with apt",
-    appImageUrl: `${BASE}/Codewhale-1.2.3-x86_64.AppImage`,
+    appImageUrl: `${BASE}/Selfactor TUI-1.2.3-x86_64.AppImage`,
     appImageLabel: "Download the AppImage",
     note: "linux note",
   },

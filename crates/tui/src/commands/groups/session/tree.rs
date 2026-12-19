@@ -2,9 +2,9 @@
 
 use super::CommandResult;
 
-use codewhale_command_contract::facets::{CommandSessionLifecycleContext, TreeBodyProjection};
-use codewhale_command_contract::handler::{CommandContexts, CommandHandler};
-use codewhale_command_contract::metadata::{
+use stui_command_contract::facets::{CommandSessionLifecycleContext, TreeBodyProjection};
+use stui_command_contract::handler::{CommandContexts, CommandHandler};
+use stui_command_contract::metadata::{
     CommandInfo as ContractInfo, RegisterCommand as ContractRegisterCommand,
 };
 
@@ -28,7 +28,7 @@ impl ContractRegisterCommand<CommandResult> for TreeCmd {
     fn handler() -> CommandHandler<CommandResult> {
         CommandHandler::Contextual {
             capabilities:
-                codewhale_command_contract::handler::CommandCapabilities::SESSION_LIFECYCLE,
+                stui_command_contract::handler::CommandCapabilities::SESSION_LIFECYCLE,
             handler: tree_contextual,
         }
     }

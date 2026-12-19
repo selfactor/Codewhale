@@ -2,9 +2,9 @@ use axum::Json;
 use axum::extract::{Path, State};
 use serde_json::{Value, json};
 
-use codewhale_engine::automation_manager::{AutomationStatus, DelayedTriggerStatus};
-use codewhale_engine::runtime_threads::manager::ThreadListFilter;
-use codewhale_engine::session_manager::SessionManager;
+use stui_engine::automation_manager::{AutomationStatus, DelayedTriggerStatus};
+use stui_engine::runtime_threads::manager::ThreadListFilter;
+use stui_engine::session_manager::SessionManager;
 
 use super::sessions::map_session_err;
 use super::{ApiError, RuntimeApiState, map_thread_err};

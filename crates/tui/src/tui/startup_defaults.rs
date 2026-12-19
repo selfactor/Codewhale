@@ -58,7 +58,7 @@
 //! So the atomicity of a single load/modify/save belongs one level down, in
 //! [`Settings::transact`], which holds a per-settings-path process mutex *and*
 //! a cross-process advisory lock on an adjacent `settings.toml.lock` across the
-//! whole cycle — the second one because a user can easily have two Codewhale
+//! whole cycle — the second one because a user can easily have two Selfactor TUI
 //! processes open on the same home directory. Every reachable settings writer
 //! goes through it. What stays here is the part `transact` cannot provide:
 //! **ordering**. A lock makes concurrent transactions safe but says nothing
@@ -114,8 +114,8 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use codewhale_config::AppMode;
-use codewhale_runtime::settings::Settings;
+use stui_config::AppMode;
+use stui_runtime::settings::Settings;
 
 /// One user selection's worth of startup-default writes.
 ///
@@ -410,7 +410,7 @@ impl StartupDefaultsWriter {
         };
         self.lock_queue().push_back(update);
         let writer = self.clone();
-        codewhale_util::utils::spawn_blocking_supervised("startup-defaults-persist", move || {
+        stui_util::utils::spawn_blocking_supervised("startup-defaults-persist", move || {
             #[cfg(test)]
             let _scope = ticket.enter();
             writer.drain_pending();
@@ -553,7 +553,7 @@ impl StartupDefaultsWriter {
 ///
 /// Mode and thinking cycling happen inside a great many `App` unit tests that do
 /// not seal `HOME`. Those tests predate this write and must not start rewriting
-/// the developer's real `~/.codewhale/settings.toml`, so under `cfg(test)` the
+/// the developer's real `~/.stui/settings.toml`, so under `cfg(test)` the
 /// background write is inert unless the caller is inside a sealed env scope that
 /// opted in with `allow_writes_in_tests`.
 ///
@@ -841,15 +841,15 @@ mod tests {
     #[test]
     fn safe_error_detail_keeps_the_cause_and_drops_the_path() {
         let err = anyhow::anyhow!("Permission denied (os error 13)")
-            .context("Failed to write settings to /Users/real-name/.codewhale/settings.toml");
+            .context("Failed to write settings to /Users/real-name/.stui/settings.toml");
         let detail = safe_error_detail(&err);
         assert_eq!(detail, "Permission denied (os error 13)");
         assert!(!detail.contains("real-name"));
-        assert!(!detail.contains(".codewhale"));
+        assert!(!detail.contains(".stui"));
 
         // Even when the root cause itself names a path, nothing path-shaped
         // survives.
-        let rooted = anyhow::anyhow!("cannot open /Users/real-name/.codewhale/settings.toml");
+        let rooted = anyhow::anyhow!("cannot open /Users/real-name/.stui/settings.toml");
         let scrubbed = safe_error_detail(&rooted);
         assert_eq!(scrubbed, "cannot open <path>");
     }
@@ -894,10 +894,10 @@ mod tests {
         let tmp = tempfile::TempDir::new().expect("tempdir");
         let _home = crate::test_support::EnvVarGuard::set("HOME", tmp.path());
         let _user_profile = crate::test_support::EnvVarGuard::set("USERPROFILE", tmp.path());
-        let _codewhale_home =
-            crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", tmp.path().join(".codewhale"));
+        let _stui_home =
+            crate::test_support::EnvVarGuard::set("STUI_HOME", tmp.path().join(".stui"));
         let _deepseek_config = crate::test_support::EnvVarGuard::remove("DEEPSEEK_CONFIG_PATH");
-        let _codewhale_config = crate::test_support::EnvVarGuard::remove("CODEWHALE_CONFIG_PATH");
+        let _stui_config = crate::test_support::EnvVarGuard::remove("STUI_CONFIG_PATH");
         let _writes = allow_writes_in_tests();
 
         let writer = StartupDefaultsWriter::default();
@@ -932,19 +932,19 @@ mod tests {
                 .default_mode,
             "plan"
         );
-        assert!(tmp.path().join(".codewhale/settings.toml").exists());
+        assert!(tmp.path().join(".stui/settings.toml").exists());
     }
 
-    /// Seal `HOME`/`CODEWHALE_HOME` onto `tmp`. Caller must already hold
+    /// Seal `HOME`/`STUI_HOME` onto `tmp`. Caller must already hold
     /// `lock_test_env()`.
     fn seal_home(tmp: &std::path::Path) -> Vec<crate::test_support::EnvVarGuard> {
         use crate::test_support::EnvVarGuard;
         vec![
             EnvVarGuard::set("HOME", tmp),
             EnvVarGuard::set("USERPROFILE", tmp),
-            EnvVarGuard::set("CODEWHALE_HOME", tmp.join(".codewhale")),
+            EnvVarGuard::set("STUI_HOME", tmp.join(".stui")),
             EnvVarGuard::remove("DEEPSEEK_CONFIG_PATH"),
-            EnvVarGuard::remove("CODEWHALE_CONFIG_PATH"),
+            EnvVarGuard::remove("STUI_CONFIG_PATH"),
         ]
     }
 
@@ -997,7 +997,7 @@ mod tests {
             "an unauthorized caller must not enqueue work an authorized drain could inherit"
         );
         assert!(
-            !tmp.path().join(".codewhale/settings.toml").exists(),
+            !tmp.path().join(".stui/settings.toml").exists(),
             "an unauthorized caller must not write any settings file"
         );
 
@@ -1085,7 +1085,7 @@ mod tests {
             let writer = StartupDefaultsWriter::default();
             writer.spawn(StartupDefaults::mode(AppMode::Plan));
             assert_eq!(writer.pending_len(), 0);
-            assert!(!tmp.path().join(".codewhale/settings.toml").exists());
+            assert!(!tmp.path().join(".stui/settings.toml").exists());
 
             // With its own opt-in it writes into *its* home, keyed to *its*
             // generation.
@@ -1097,7 +1097,7 @@ mod tests {
                 Settings::load_persisted().expect("reload").default_mode,
                 "plan"
             );
-            assert!(tmp.path().join(".codewhale/settings.toml").exists());
+            assert!(tmp.path().join(".stui/settings.toml").exists());
         }
     }
 
@@ -1120,7 +1120,7 @@ mod tests {
         let ticket = crate::test_support::env_scope_ticket();
 
         let mut handle = None;
-        codewhale_runtime::settings::with_settings_transaction(|transaction| {
+        stui_runtime::settings::with_settings_transaction(|transaction| {
             let mut direct = transaction.load().expect("load inside the transaction");
             // A field with a non-default value, so the final assertion cannot
             // pass by accident: `max_input_history` defaults to 100.

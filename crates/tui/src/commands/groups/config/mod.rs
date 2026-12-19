@@ -1,7 +1,7 @@
 //! Portable config command group metadata and inventory (FEAT-028).
 //!
 //! Mirrors `groups/session/mod.rs`: this module is part of the movable source
-//! closure and imports only `codewhale-command-contract` — no `App`, no
+//! closure and imports only `stui-command-contract` — no `App`, no
 //! `crate::tui`, no TUI `Command`/`CommandGroup` traits. Host registration,
 //! concrete logic and action conversion live in
 //! `crate::commands::config_group` and `crate::commands::config_main_host`.
@@ -14,9 +14,9 @@ pub mod config;
 pub mod import_claude;
 pub mod policy;
 
-use codewhale_command_contract::handler::{CommandCapabilities, CommandContexts, CommandHandler};
-use codewhale_command_contract::metadata::CommandInfo;
-use codewhale_command_contract::outcome::ConfigCommandResult;
+use stui_command_contract::handler::{CommandCapabilities, CommandContexts, CommandHandler};
+use stui_command_contract::metadata::CommandInfo;
+use stui_command_contract::outcome::ConfigCommandResult;
 
 static CONFIG_INFO: CommandInfo = CommandInfo {
     name: "config",

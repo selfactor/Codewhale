@@ -4,7 +4,7 @@ import { resolveWhale } from "./whale-tokens";
 import { siteCss } from "./site-css";
 
 // The role layer (app/styles/tokens-roles.css): every role in every scheme,
-// drawn from the codewhale-design 5.x tokens, every ink measured against
+// drawn from the stui-design 5.x tokens, every ink measured against
 // every ground at WCAG AA.
 const CSS = siteCss();
 const ROLES = [
@@ -62,7 +62,7 @@ describe("role tokens", () => {
     expect(CSS).not.toMatch(/@media \(prefers-color-scheme: dark\)/);
   });
 
-  it("takes every role from the codewhale-design 5.x light and dark tokens", () => {
+  it("takes every role from the stui-design 5.x light and dark tokens", () => {
     const gpui = (mode: string, name: string) => hex(`var(--gpui-${mode}-${name})`);
     const inks: Record<string, Record<string, string>> = {
       light: { bg: "bg", panel: "panel", surface: "sidebar", text: "text", muted: "text-muted", line: "border", "line-strong": "border-strong", accent: "primary", "on-accent": "on-primary", ring: "accent", live: "live", attention: "attention", danger: "danger", hover: "hover", selected: "list-active" },

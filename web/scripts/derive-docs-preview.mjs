@@ -21,7 +21,7 @@ const LANGUAGES = [
 const FENCES = { bash: "bash", sh: "bash", shell: "bash", powershell: "powershell", toml: "toml", json: "json", gitignore: "ini" };
 const SITE_PATHS = new Map(PAGES.flatMap((page) => LANGUAGES.map((language) => [`${language.dir}${page.source}`, `/docs-preview/${page.slug}`])));
 
-const theme = createCssVariablesTheme({ name: "codewhale", variablePrefix: "--tk-", fontStyle: false });
+const theme = createCssVariablesTheme({ name: "stui", variablePrefix: "--tk-", fontStyle: false });
 const highlighter = await createHighlighter({ themes: [theme], langs: [...new Set(Object.values(FENCES))] });
 
 const escapeHtml = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
@@ -29,7 +29,7 @@ const escapeHtml = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;
 function highlight(code, fence) {
   const lang = FENCES[fence];
   if (!lang) return null;
-  return highlighter.codeToTokensBase(code, { lang, theme: "codewhale" }).map((line) => line.map((token) => {
+  return highlighter.codeToTokensBase(code, { lang, theme: "stui" }).map((line) => line.map((token) => {
     const role = token.color?.match(/^var\(--tk-token-([a-z-]+)\)$/)?.[1];
     return role ? `<span class="tk-${role}">${escapeHtml(token.content)}</span>` : escapeHtml(token.content);
   }).join("")).join("\n");
@@ -62,7 +62,7 @@ function routeGroups() {
   const groups = new Map();
   for (const row of runtimeRouteInventory(readFileSync(routeSource, "utf8"))) {
     const segments = row.path.split("/").filter(Boolean);
-    const name = segments[0] === "v1" ? segments[1] : segments[0] === "__codewhale" ? "bootstrap" : segments[0] ?? "root";
+    const name = segments[0] === "v1" ? segments[1] : segments[0] === "__stui" ? "bootstrap" : segments[0] ?? "root";
     groups.set(name, [...(groups.get(name) ?? []), row]);
   }
   return [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([name, routes]) => ({ name, routes }));

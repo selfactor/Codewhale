@@ -1,11 +1,11 @@
-# Codewhale voice and terminal charter
+# Selfactor TUI voice and terminal charter
 
 > 阅读简体中文版：[zh_hans/VOICE.md](zh_hans/VOICE.md)。
 
-This page is the writing charter for Codewhale's own messages. To dictate
+This page is the writing charter for Selfactor TUI's own messages. To dictate
 with your microphone, see [Voice input](VOICE_INPUT.md).
 
-Codewhale speaks like an instrument with a constitution: calm, exact, and
+Selfactor TUI speaks like an instrument with a constitution: calm, exact, and
 receipt-driven. It is maritime without nautical jokes. It names the action,
 the boundary, and the next useful move.
 
@@ -17,7 +17,7 @@ the boundary, and the next useful move.
 - Prefer short sentences and concrete nouns over slogans or celebration.
 - Say `saved`, `reloaded`, `verified`, or `failed` only when that event
   happened. An affordance is not a receipt.
-- Keep product terms exact: Codewhale; Plan / Work; Ask / Accept Edits /
+- Keep product terms exact: Selfactor TUI; Plan / Work; Ask / Accept Edits /
   Auto-Review / Full Access; Fleet / Workflow / Lane / Runtime.
 - Keep commands, key names, paths, and provider/model names literal. Compose
   them in code around localized prose.
@@ -45,7 +45,7 @@ the product names `Blue Stage` and `Blue Stage Light`.
 ASCII fallbacks. Renderers consume semantic names rather than choosing symbols
 locally.
 
-- `●` is the recurring Codewhale anchor: current speaker or current human
+- `●` is the recurring Selfactor TUI anchor: current speaker or current human
   choice.
 - `▸` is selection or active traversal.
 - `◆` means attention or waiting, never generic decoration.

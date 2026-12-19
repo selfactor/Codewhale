@@ -2,12 +2,12 @@ import { compareVersions } from "../features";
 import type { LocalizedText } from "./vocabulary";
 
 export const PLUGINS_COPY = {
-  metaTitle: { en: "Plugins · Codewhale", zh: "插件 · Codewhale" },
+  metaTitle: { en: "Plugins · Selfactor TUI", zh: "插件 · Selfactor TUI" },
   metaDescription: {
-    en: "A plugin adds skills, commands, agent profiles, hooks and MCP connectors to Codewhale. You install it, review what it asks for, trust it and enable it.",
-    zh: "插件可为 Codewhale 添加技能、命令、代理配置、钩子和 MCP 连接器。由你安装、审阅其所请求的能力、信任并启用。",
+    en: "A plugin adds skills, commands, agent profiles, hooks and MCP connectors to Selfactor TUI. You install it, review what it asks for, trust it and enable it.",
+    zh: "插件可为 Selfactor TUI 添加技能、命令、代理配置、钩子和 MCP 连接器。由你安装、审阅其所请求的能力、信任并启用。",
   },
-  title: { en: "Add to Codewhale with plugins", zh: "用插件扩展 Codewhale" },
+  title: { en: "Add to Selfactor TUI with plugins", zh: "用插件扩展 Selfactor TUI" },
   lead: {
     en: "A plugin bundle can carry skills, commands, agent profiles, hooks and MCP connectors. You install it, review what it asks for, trust it and enable it, and nothing in it runs before that. A skill, a connector or a hook can also be added on its own with /skill install, /mcp add or /hooks add.",
     zh: "一个插件包可以携带技能、命令、代理配置、钩子和 MCP 连接器。你安装它，审阅它所请求的能力，信任并启用它，在此之前其中的任何内容都不会运行。技能、连接器或钩子也可以单独添加，分别使用 /skill install、/mcp add 或 /hooks add。",
@@ -19,12 +19,12 @@ export const PLUGINS_COPY = {
   kindsTitle: { en: "What a plugin can add", zh: "插件能添加什么" },
   desktopTitle: { en: "Browse plugins in the desktop app", zh: "在桌面应用中浏览插件" },
   desktopLead: {
-    en: "In the desktop app, Add plugin opens a catalog, and its Official filter lists the plugins Codewhale maintains in the open.",
-    zh: "在桌面应用中，点击 Add plugin 会打开插件目录，其中的 Official 筛选项列出 Codewhale 公开维护的插件。",
+    en: "In the desktop app, Add plugin opens a catalog, and its Official filter lists the plugins Selfactor TUI maintains in the open.",
+    zh: "在桌面应用中，点击 Add plugin 会打开插件目录，其中的 Official 筛选项列出 Selfactor TUI 公开维护的插件。",
   },
   desktopAlt: {
-    en: "The desktop app's plugin catalog with the Official filter selected, counting 14 plugins and showing cards for Codewhale for Chrome, Cloudflare Workflow, Codewhale Skills, Computer Use, Design Review and Everyday Skills. Computer Use is marked Built-in, and each of the others has an Install button.",
-    zh: "桌面应用的插件目录，已选中 Official 筛选项，共 14 个插件，展示 Codewhale for Chrome、Cloudflare Workflow、Codewhale Skills、Computer Use、Design Review 和 Everyday Skills 的卡片。Computer Use 标记为 Built-in，其余每张卡片都有 Install 按钮。",
+    en: "The desktop app's plugin catalog with the Official filter selected, counting 14 plugins and showing cards for Selfactor TUI for Chrome, Cloudflare Workflow, Selfactor TUI Skills, Computer Use, Design Review and Everyday Skills. Computer Use is marked Built-in, and each of the others has an Install button.",
+    zh: "桌面应用的插件目录，已选中 Official 筛选项，共 14 个插件，展示 Selfactor TUI for Chrome、Cloudflare Workflow、Selfactor TUI Skills、Computer Use、Design Review 和 Everyday Skills 的卡片。Computer Use 标记为 Built-in，其余每张卡片都有 Install 按钮。",
   },
   desktopCaption: {
     en: "A capture of the released 0.10.5 desktop app for macOS.",
@@ -33,8 +33,8 @@ export const PLUGINS_COPY = {
 
   connectorsTitle: { en: "Connectors: the apps you already use", zh: "连接器：你已在用的应用" },
   connectorsLead: {
-    en: "An MCP server is how Codewhale reaches an app. Add one directly, or install a plugin that carries it.",
-    zh: "Codewhale 通过 MCP 服务器连接应用。可以直接添加，也可以安装自带它的插件。",
+    en: "An MCP server is how Selfactor TUI reaches an app. Add one directly, or install a plugin that carries it.",
+    zh: "Selfactor TUI 通过 MCP 服务器连接应用。可以直接添加，也可以安装自带它的插件。",
   },
   authOauth: { en: "OAuth", zh: "OAuth" },
   authToken: { en: "Token", zh: "令牌" },
@@ -127,8 +127,8 @@ export const PLUGINS_COMING = [
   {
     title: { en: "Your permission mode decides what turns on", zh: "启用什么由权限模式决定" },
     detail: {
-      en: "Turning on a plugin the agent wrote is treated like any other action: Ask asks you, Auto-Review's reviewer model judges it, Plan refuses it, and in Full Access the agent may turn it on. Codewhale records that the agent did it and shows it wherever plugins are listed. Until you review it once, that plugin works only in its own project.",
-      zh: "启用智能体编写的插件与其他操作一样处理：Ask 会询问你，Auto-Review 由审阅模型判断，Plan 会拒绝，在 Full Access 下智能体可以直接启用。Codewhale 会记录这是智能体所为，并在列出插件的各处显示。在你审阅一次之前，该插件只在它所属的项目中生效。",
+      en: "Turning on a plugin the agent wrote is treated like any other action: Ask asks you, Auto-Review's reviewer model judges it, Plan refuses it, and in Full Access the agent may turn it on. Selfactor TUI records that the agent did it and shows it wherever plugins are listed. Until you review it once, that plugin works only in its own project.",
+      zh: "启用智能体编写的插件与其他操作一样处理：Ask 会询问你，Auto-Review 由审阅模型判断，Plan 会拒绝，在 Full Access 下智能体可以直接启用。Selfactor TUI 会记录这是智能体所为，并在列出插件的各处显示。在你审阅一次之前，该插件只在它所属的项目中生效。",
     },
   },
   {
@@ -146,7 +146,7 @@ export const FEATURED_CONNECTORS = [
 
 export const CATALOG_FEATURED: { name: string; title: string; status?: LocalizedText; detail: LocalizedText }[] = [
   { name: "computer-use", title: "Computer Use", status: { en: "macOS & Windows", zh: "macOS 与 Windows" }, detail: { en: "Let an agent work in macOS and Windows desktop apps with background window capture, UI accessibility, and a live MCP App viewport. Setup and limits are on the Computer Use page.", zh: "让智能体在 macOS 和 Windows 桌面应用中工作，支持后台窗口采集、界面无障碍与实时 MCP App 视口。设置与限制见 Computer Use 页面。" } },
-  { name: "chromewhale", title: "Codewhale for Chrome", detail: { en: "Work in signed-in Chrome, one granted site at a time. Needs Node and the separate browser extension.", zh: "在已登录的 Chrome 中逐站点授权后操作。需要 Node 和独立的浏览器扩展。" } },
+  { name: "chromewhale", title: "Selfactor TUI for Chrome", detail: { en: "Work in signed-in Chrome, one granted site at a time. Needs Node and the separate browser extension.", zh: "在已登录的 Chrome 中逐站点授权后操作。需要 Node 和独立的浏览器扩展。" } },
   { name: "everyday-skills", title: "Everyday Skills", detail: { en: "Everyday writing, research, and workflow skills ready to run locally with no external account required.", zh: "日常写作、研究与工作流技能，本地即可运行，无需外部账号。" } },
   { name: "github-workflow", title: "GitHub Workflow", detail: { en: "Review pull requests and triage issues through GitHub’s remote MCP. Needs your GitHub token; nothing posts without your approval.", zh: "通过 GitHub 远程 MCP 审阅拉取请求并分流问题。需要你的 GitHub 令牌；未经你批准不会发布任何内容。" } },
   { name: "linear-workflow", title: "Linear Workflow", detail: { en: "Triage issues, claim work and post status updates through Linear’s remote MCP. Needs your Linear API key.", zh: "通过 Linear 远程 MCP 分流问题、认领工作并发布状态更新。需要你的 Linear API 密钥。" } },
@@ -164,8 +164,8 @@ export const PLUGIN_SOURCES = `/plugin install github:owner/repo
 
 export const PLUGIN_COMMANDS = [
   "/plugin marketplace list",
-  "/plugin marketplace show codewhale",
-  "/plugin marketplace install codewhale <name>",
+  "/plugin marketplace show stui",
+  "/plugin marketplace install stui <name>",
   "/plugin install github:owner/repo",
   "/plugin show <name>",
   "/plugin trust <name>",
@@ -176,7 +176,7 @@ export const PLUGIN_COMMANDS = [
 ] as const;
 
 export const PLUGIN_COMPATIBILITY = [
-  { title: { en: "Codewhale / Agent Plugins v1", zh: "Codewhale / Agent Plugins v1" }, detail: { en: "Declarative skills, commands, agent profiles, hooks, MCP and provider declarations. Native TypeScript plugins are experimental and require extension_host.", zh: "声明式技能、命令、代理配置、钩子、MCP 及模型提供商声明。原生 TypeScript 插件为实验功能，需启用 extension_host。" }, href: "https://github.com/codewhale-hq/Codewhale/blob/main/docs/PLUGIN_AUTHORING.md" },
+  { title: { en: "Selfactor TUI / Agent Plugins v1", zh: "Selfactor TUI / Agent Plugins v1" }, detail: { en: "Declarative skills, commands, agent profiles, hooks, MCP and provider declarations. Native TypeScript plugins are experimental and require extension_host.", zh: "声明式技能、命令、代理配置、钩子、MCP 及模型提供商声明。原生 TypeScript 插件为实验功能，需启用 extension_host。" }, href: "https://github.com/selfactor/stui/blob/main/docs/PLUGIN_AUTHORING.md" },
   { title: { en: "Plugin bundles from other agents", zh: "来自其他智能体的插件包" }, detail: { en: "Compatible skills, commands, agent profiles and MCP declarations in .claude-plugin bundles can be imported. Hooks, LSP declarations and custom MCP paths are rejected.", zh: "可导入 .claude-plugin 插件包中兼容的技能、命令、代理配置及 MCP 声明。钩子、LSP 声明和自定义 MCP 路径会被拒绝。" }, href: "/docs/claude-code" },
-  { title: { en: "DeepSeek Harness (DSH)", zh: "DeepSeek Harness（DSH）" }, detail: { en: "Experimental. Import previews a bundle and installs it disabled and untrusted; services Codewhale owns are refused by name.", zh: "实验功能。导入会先预览插件包，并以未启用、未信任状态安装；Codewhale 自己持有的服务会按名称拒绝。" }, href: "https://github.com/codewhale-hq/Codewhale/blob/main/docs/DSH_PLUGIN_COMPAT.md" },
+  { title: { en: "DeepSeek Harness (DSH)", zh: "DeepSeek Harness（DSH）" }, detail: { en: "Experimental. Import previews a bundle and installs it disabled and untrusted; services Selfactor TUI owns are refused by name.", zh: "实验功能。导入会先预览插件包，并以未启用、未信任状态安装；Selfactor TUI 自己持有的服务会按名称拒绝。" }, href: "https://github.com/selfactor/stui/blob/main/docs/DSH_PLUGIN_COMPAT.md" },
 ];

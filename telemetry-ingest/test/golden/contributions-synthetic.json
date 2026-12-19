@@ -1,6 +1,6 @@
 {
-  "format": "codewhale-public-contributions-v1",
-  "repository": "codewhale-hq/CodeWhale",
+  "format": "stui-public-contributions-v1",
+  "repository": "selfactor/stui",
   "source": "synthetic",
   "coverage": {
     "issues_complete": true,

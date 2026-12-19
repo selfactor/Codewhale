@@ -2,12 +2,12 @@
 # Update the Homebrew tap after a release.
 #
 # The tap GitHub repo is still Hmbown/homebrew-deepseek-tui until Hunter
-# renames it. The formula users type is `codewhale`. The legacy
+# renames it. The formula users type is `stui`. The legacy
 # `deepseek-tui` formula stays as a deprecated alias for one overlap release.
 #
 # Expected environment:
 #   TAG       – git tag, e.g. "v0.8.31"
-#   MANIFEST  – path to codewhale-artifacts-sha256.txt
+#   MANIFEST  – path to stui-artifacts-sha256.txt
 #   TAP_REPO  – owner/repo of the Homebrew tap
 #   TOKEN     – PAT with contents:write on TAP_REPO (required unless
 #               FORMULA_OUTPUT renders locally for contract tests)
@@ -42,13 +42,13 @@ sha() {
 # --- read checksums ---------------------------------------------------
 
 # One compiled runtime exposed under the two supported command names.
-SHA_COD_MACOS_ARM="$(sha codewhale-macos-arm64)"
+SHA_COD_MACOS_ARM="$(sha stui-macos-arm64)"
 SHA_CODEW_MACOS_ARM="$(sha codew-macos-arm64)"
-SHA_COD_MACOS_X64="$(sha codewhale-macos-x64)"
+SHA_COD_MACOS_X64="$(sha stui-macos-x64)"
 SHA_CODEW_MACOS_X64="$(sha codew-macos-x64)"
-SHA_COD_LINUX_ARM="$(sha codewhale-linux-arm64)"
+SHA_COD_LINUX_ARM="$(sha stui-linux-arm64)"
 SHA_CODEW_LINUX_ARM="$(sha codew-linux-arm64)"
-SHA_COD_LINUX_X64="$(sha codewhale-linux-x64)"
+SHA_COD_LINUX_X64="$(sha stui-linux-x64)"
 SHA_CODEW_LINUX_X64="$(sha codew-linux-x64)"
 readonly SHA_COD_MACOS_ARM SHA_CODEW_MACOS_ARM
 readonly SHA_COD_MACOS_X64 SHA_CODEW_MACOS_X64
@@ -62,7 +62,7 @@ LEGACY_FILE="$(mktemp)"
 TAP_DIR="$(mktemp -d)"
 trap 'rm -rf "${TAP_DIR}" "${FORMULA_FILE}" "${LEGACY_FILE}"' EXIT
 
-readonly BASE_URL="https://github.com/codewhale-hq/CodeWhale/releases/download/${TAG}"
+readonly BASE_URL="https://github.com/selfactor/stui/releases/download/${TAG}"
 
 render_formula() {
   local class_name="${1:?}"
@@ -70,21 +70,21 @@ render_formula() {
   cat << EOF
 class ${class_name} < Formula
   desc "Agentic terminal for open-source and open-weight coding models"
-  homepage "https://github.com/codewhale-hq/CodeWhale"
+  homepage "https://github.com/selfactor/stui"
   version "${VERSION}"
   license "MIT"
   depends_on "node"
 ${extra_header}
   on_macos do
     if Hardware::CPU.arm?
-      url "${BASE_URL}/codewhale-macos-arm64", using: :nounzip
+      url "${BASE_URL}/stui-macos-arm64", using: :nounzip
       sha256 "${SHA_COD_MACOS_ARM}"
       resource "codew" do
         url "${BASE_URL}/codew-macos-arm64", using: :nounzip
         sha256 "${SHA_CODEW_MACOS_ARM}"
       end
     else
-      url "${BASE_URL}/codewhale-macos-x64", using: :nounzip
+      url "${BASE_URL}/stui-macos-x64", using: :nounzip
       sha256 "${SHA_COD_MACOS_X64}"
       resource "codew" do
         url "${BASE_URL}/codew-macos-x64", using: :nounzip
@@ -95,14 +95,14 @@ ${extra_header}
 
   on_linux do
     if Hardware::CPU.arm?
-      url "${BASE_URL}/codewhale-linux-arm64", using: :nounzip
+      url "${BASE_URL}/stui-linux-arm64", using: :nounzip
       sha256 "${SHA_COD_LINUX_ARM}"
       resource "codew" do
         url "${BASE_URL}/codew-linux-arm64", using: :nounzip
         sha256 "${SHA_CODEW_LINUX_ARM}"
       end
     else
-      url "${BASE_URL}/codewhale-linux-x64", using: :nounzip
+      url "${BASE_URL}/stui-linux-x64", using: :nounzip
       sha256 "${SHA_COD_LINUX_X64}"
       resource "codew" do
         url "${BASE_URL}/codew-linux-x64", using: :nounzip
@@ -112,20 +112,20 @@ ${extra_header}
   end
 
   def install
-    bin.install Dir["*"].first => "codewhale"
+    bin.install Dir["*"].first => "stui"
     resource("codew").stage { bin.install Dir["*"].first => "codew" }
   end
 
   test do
-    system "#{bin}/codewhale", "--version"
+    system "#{bin}/stui", "--version"
     system "#{bin}/codew", "--version"
   end
 end
 EOF
 }
 
-render_formula "Codewhale" "" > "${FORMULA_FILE}"
-render_formula "DeepseekTui" "  deprecate! date: \"2026-08-14\", because: \"renamed to codewhale\"
+render_formula "Stui" "" > "${FORMULA_FILE}"
+render_formula "DeepseekTui" "  deprecate! date: \"2026-08-14\", because: \"renamed to stui\"
 " > "${LEGACY_FILE}"
 
 if [ -n "${FORMULA_OUTPUT:-}" ]; then
@@ -146,14 +146,14 @@ TAP_URL="https://x-access-token:${ENCODED_TOKEN}@github.com/${TAP_REPO}.git"
 git clone --depth 1 "${TAP_URL}" "${TAP_DIR}"
 
 mkdir -p "${TAP_DIR}/Formula"
-cp "${FORMULA_FILE}" "${TAP_DIR}/Formula/codewhale.rb"
+cp "${FORMULA_FILE}" "${TAP_DIR}/Formula/stui.rb"
 cp "${LEGACY_FILE}" "${TAP_DIR}/Formula/deepseek-tui.rb"
 
 cd "${TAP_DIR}"
 git config user.name  "github-actions[bot]"
 git config user.email "github-actions[bot]@users.noreply.github.com"
 
-git add Formula/codewhale.rb Formula/deepseek-tui.rb
+git add Formula/stui.rb Formula/deepseek-tui.rb
 
 if git diff --cached --quiet; then
   echo "Formula unchanged (already at ${VERSION}); nothing to push."

@@ -30,7 +30,7 @@ export type { ProductAvailabilityRow } from "./availability";
 
 export const PRODUCT_COPY = {
   metadata: {
-    title: { en: "Build and automate · Codewhale", zh: "构建与自动化 · Codewhale" },
+    title: { en: "Build and automate · Selfactor TUI", zh: "构建与自动化 · Selfactor TUI" },
     description: {
       en: "Build apps, automate workflows and work across connected tools with an open-source agent. Bring your existing model APIs or local and self-hosted inference.",
       zh: "用开源智能体构建应用、自动处理工作，并连接你常用的工具。使用你已有的模型 API、本地模型或自托管推理服务。",
@@ -41,8 +41,8 @@ export const PRODUCT_COPY = {
     zh: "构建应用，自动化工作流",
   },
   lede: {
-    en: "Codewhale works in your terminal and local browser, using the models you choose.",
-    zh: "Codewhale 在终端和本地浏览器中工作，使用你选择的模型。",
+    en: "Selfactor TUI works in your terminal and local browser, using the models you choose.",
+    zh: "Selfactor TUI 在终端和本地浏览器中工作，使用你选择的模型。",
   },
 
   workHeading: { en: "Keep larger tasks moving", zh: "推进更大的任务" },
@@ -73,8 +73,8 @@ export const PRODUCT_COPY = {
         en: "Save steps, parallel work and review gates as a process you can run again.",
         zh: "把步骤、并行工作与审阅关卡保存为可重复运行的流程。",
       },
-      href: `https://github.com/codewhale-hq/Codewhale/blob/${PUBLISHED_TAG}/docs/AUTOMATIC_WORKFLOWS.md`,
-      command: "codewhale workflow run <workflow>",
+      href: `https://github.com/selfactor/stui/blob/${PUBLISHED_TAG}/docs/AUTOMATIC_WORKFLOWS.md`,
+      command: "stui workflow run <workflow>",
       capability: { feature: "workflows" },
     },
     {
@@ -115,7 +115,7 @@ export const PRODUCT_COPY = {
   ] satisfies ProductRow[],
 
   actions: {
-    install: { en: "Install Codewhale", zh: "安装 Codewhale" },
+    install: { en: "Install Selfactor TUI", zh: "安装 Selfactor TUI" },
     models: { en: "See every provider", zh: "查看所有提供商" },
     docs: { en: "Read the docs", zh: "阅读文档" },
   },

@@ -76,12 +76,12 @@ describe("public security boundaries", () => {
       MAINTAINER_TOKEN: "local-fixture-token-0123456789-abcdefghij",
     });
 
-    const response = await adminPost(new Request("https://codewhale.net/api/admin/post", {
+    const response = await adminPost(new Request("https://stui.net/api/admin/post", {
       method: "POST",
       headers: {
         "content-type": "application/json",
         cookie: "mt_sid=test-session",
-        origin: "https://codewhale.net",
+        origin: "https://stui.net",
       },
       body: JSON.stringify({ action: "discard", draftKey: "agent:state:latest" }),
     }));
@@ -123,15 +123,15 @@ describe("public security boundaries", () => {
       CURATED_KV: kv,
       MAINTAINER_TOKEN: "local-fixture-token-0123456789-abcdefghij",
       MAINTAINER_GITHUB_PAT: "ghp_test",
-      GITHUB_REPO: "codewhale-hq/CodeWhale",
+      GITHUB_REPO: "selfactor/stui",
     });
 
-    const response = await adminPost(new Request("https://codewhale.net/api/admin/post", {
+    const response = await adminPost(new Request("https://stui.net/api/admin/post", {
       method: "POST",
       headers: {
         "content-type": "application/json",
         cookie: "mt_sid=test-session",
-        origin: "https://codewhale.net",
+        origin: "https://stui.net",
       },
       body: JSON.stringify({
         action: "post",

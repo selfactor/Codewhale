@@ -7,16 +7,16 @@ integration tests live in its own `tests/` directory; the repository-root
 ## Harness consolidation (build-time lane #5247)
 
 `crates/tui/tests/` used to ship 26 root-level `*.rs` binaries, each linking
-the full `codewhale-tui` graph plus `cucumber`/`wiremock`/`rio-vt`. That was
-~26 large link jobs per `cargo test -p codewhale-tui` and a major share of the
+the full `stui-tui` graph plus `cucumber`/`wiremock`/`rio-vt`. That was
+~26 large link jobs per `cargo test -p stui-tui` and a major share of the
 30-minute suite in #4991.
 
 Since #5247 the remaining files are consolidated into **2 directory harnesses** (plus
-the `codewhale-tui` bin unit tests):
+the `stui-tui` bin unit tests):
 
 | harness | binary | what lives there | why it stays separate |
 |---|---|---|---|
-| `tests/integration/main.rs` | `integration` | Process-level suites listed in [the harness](integration/main.rs) | The suites share fixtures and link the TUI once. Product prefix-cache tests live in [codewhale-core](../../core/src/prefix_cache.rs). |
+| `tests/integration/main.rs` | `integration` | Process-level suites listed in [the harness](integration/main.rs) | The suites share fixtures and link the TUI once. Product prefix-cache tests live in [stui-core](../../core/src/prefix_cache.rs). |
 | `tests/cucumber/main.rs` | `cucumber` | 6 Gherkin runners: `core_session_command_extraction`, `directory_listing_acceptance`, `epic_acceptance_harness`, `eval_smoke_acceptance`, `plugin_e2e_acceptance`, `tool_lifecycle_acceptance` | Each defines a distinct `cucumber::World`; steps are registered per-World via inventory, so merging is safe and cuts 6 `cucumber` link jobs to 1. `plugin_e2e`’s PTY part is `#[cfg(all(unix, feature="long-running-tests"))]` and stays dormant in the default run. |
 The former `tests/pty` harness was removed. It accumulated full-screen copy,
 color, timing, and geometry assertions that were expensive to link and made the
@@ -30,9 +30,9 @@ harnesses above.
 Filtering still works via the module path:
 
 ```sh
-cargo test -p codewhale-tui --tests -- --list | grep adaptive_evidence
-cargo test -p codewhale-tui --test integration adaptive_evidence_acceptance -- --nocapture
-cargo test -p codewhale-tui --test cucumber tool_lifecycle -- --nocapture
+cargo test -p stui-tui --tests -- --list | grep adaptive_evidence
+cargo test -p stui-tui --test integration adaptive_evidence_acceptance -- --nocapture
+cargo test -p stui-tui --test cucumber tool_lifecycle -- --nocapture
 ```
 
 The shared helpers in `crates/tui/tests/support/` (`qa_harness`, `llm_client`) and fixtures in `crates/tui/tests/fixtures/` are untouched — harnesses reach them via `../support`.
@@ -99,7 +99,7 @@ feed the mock in CI.
 Quick example:
 
 ```bash
-cargo run --bin codewhale -- eval --record crates/tui/tests/fixtures
+cargo run --bin stui -- eval --record crates/tui/tests/fixtures
 cat crates/tui/tests/fixtures/offline-tool-loop.jsonl | jq .
 ```
 
@@ -108,17 +108,17 @@ so unusual scenario strings stay portable across platforms.
 
 ## Canonical executable
 
-The Engine crate is a library; its acceptance suites launch `codewhale` from
-`codewhale-cli`. Build it before direct acceptance invocations:
+The Engine crate is a library; its acceptance suites launch `stui` from
+`stui-cli`. Build it before direct acceptance invocations:
 
 ```sh
-cargo build -p codewhale-cli --bin codewhale --locked
-cargo test -p codewhale-tui --test integration --locked
+cargo build -p stui-cli --bin stui --locked
+cargo test -p stui-tui --test integration --locked
 ```
 
 `scripts/dev-test.sh tui-integration` and `tui-cucumber` perform that build using
 the same cache and hermetic test boundary. Both harnesses use one resolver:
-`QA_TUI_BIN` selects an explicit QA binary, otherwise `CARGO_BIN_EXE_codewhale`
+`QA_TUI_BIN` selects an explicit QA binary, otherwise `CARGO_BIN_EXE_stui`
 or the canonical executable beside the test harness is required. A stale
-`codewhale-tui` executable is never an implicit fallback. Release aliases remain
+`stui-tui` executable is never an implicit fallback. Release aliases remain
 byte-identical copies of the canonical program.

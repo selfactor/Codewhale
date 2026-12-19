@@ -4,7 +4,7 @@ pub mod commands;
 #[cfg(test)]
 mod tests {
     use super::commands::groups::session::portable_handlers;
-    use codewhale_command_contract::handler::{CommandContexts, CommandHandler};
+    use stui_command_contract::handler::{CommandContexts, CommandHandler};
 
     #[test]
     fn whole_inventory_keeps_order_and_rejects_missing_authority() {

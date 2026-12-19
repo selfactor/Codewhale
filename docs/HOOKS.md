@@ -1,16 +1,16 @@
 # Hooks
 > 阅读简体中文版：[zh_hans/HOOKS.md](zh_hans/HOOKS.md)
 
-Everything you add to Codewhale is a plugin. A hook in `config.toml` or a
+Everything you add to Selfactor TUI is a plugin. A hook in `config.toml` or a
 project `hooks.toml` is a plugin of the kind **Hook**, and a plugin bundle can
 also carry hooks. Hooks are managed under Plugins → Hooks in the
 terminal and Customize › Hooks on the desktop. Configuration and
 the `/hooks` commands are unchanged.
 
-Hooks run a shell command when the Codewhale **TUI** reaches a lifecycle
+Hooks run a shell command when the Selfactor TUI **TUI** reaches a lifecycle
 point. They are plain processes: they receive context through environment
 variables, some receive a JSON payload on stdin, and three of them can steer
-what Codewhale does next.
+what Selfactor TUI does next.
 
 This page is the authoritative reference for what is implemented today.
 Configuration syntax that overlaps with the rest of `config.toml` lives in
@@ -24,10 +24,10 @@ Runtime API threads behind the desktop app and web drive as well.
 
 | Surface | Fires hooks |
 | --- | --- |
-| `codewhale` / `codew` interactive TUI | yes |
-| `codewhale exec` (headless one-shot) | opt-in: `--hooks` fires `tool_call_before` for the root agent's calls, and `shell_env` |
+| `stui` / `codew` interactive TUI | yes |
+| `stui exec` (headless one-shot) | opt-in: `--hooks` fires `tool_call_before` for the root agent's calls, and `shell_env` |
 | Runtime API threads (desktop app, web) | yes: `tool_call_before` for the root agent's calls, `shell_env`, `tool_call_after`, `on_error`; `GET /v1/hooks` lists the set |
-| the `codewhale` CLI dispatcher and its subcommands | no |
+| the `stui` CLI dispatcher and its subcommands | no |
 | app-server | no |
 | ACP editor sessions | foreground `tool_call_before` only |
 | the `workflow` tool and sub-agent *internals* | no — but the TUI fires `subagent_spawn` / `subagent_complete` around them |
@@ -37,10 +37,10 @@ The `crates/hooks` event-sink crate in this repository is an unrelated
 internal mechanism. It shares no configuration, no event names, and no
 contract with the hooks described here.
 
-### `codewhale exec --hooks`
+### `stui exec --hooks`
 
 Headless runs fire no hooks by default (a CI job should not start paging an
-on-call rotation merely because a config exists). `codewhale exec --hooks`
+on-call rotation merely because a config exists). `stui exec --hooks`
 opts the run in. The engine-side events are `tool_call_before` (exit code 2
 still denies the call; `ask` resolves fail-closed because nothing can prompt
 headlessly) and `shell_env`. `tool_call_before` fires for the root agent's calls only and its
@@ -55,14 +55,14 @@ the same turn loop, and a `deny` blocks in every mode.
 ## Quick start
 
 ```toml
-# ~/.codewhale/config.toml
+# ~/.stui/config.toml
 [hooks]
 enabled = true
 
 [[hooks.hooks]]
 name = "announce"
 event = "session_start"
-command = "echo 'Codewhale session started'"
+command = "echo 'Selfactor TUI session started'"
 ```
 
 Run `/hooks` in the TUI to list what is configured, whether the global switch
@@ -79,7 +79,7 @@ working_dir = "/path/to/dir"   # default: the session workspace
 
 [[hooks.hooks]]
 event = "tool_call_before"     # required; one of the 16 names below
-command = "~/.codewhale/hooks/gate.sh"  # required; `sh -c` on Unix, `cmd /C` on Windows
+command = "~/.stui/hooks/gate.sh"  # required; `sh -c` on Unix, `cmd /C` on Windows
 name = "gate"                  # optional label for /hooks and log lines
 timeout_secs = 30              # optional, default 30
 background = false             # optional; foreground inside the hook worker
@@ -117,11 +117,11 @@ expires:
   Nothing is reported to the caller, because the caller stopped waiting the
   moment it submitted the hook.
 
-**Termination is best-effort, and the bound that is guaranteed is Codewhale's,
+**Termination is best-effort, and the bound that is guaranteed is Selfactor TUI's,
 not the OS's.** The kill can fail to land — a process wedged in an
 uninterruptible state on Unix, a `TerminateJobObject` a protected process
 survives on Windows — and no user-space program can promise otherwise. What
-Codewhale does guarantee is that it stops waiting: the containment handle is
+Selfactor TUI does guarantee is that it stops waiting: the containment handle is
 released (which re-signals the Unix process group and closes the kill-on-close
 Windows Job Object) and the reap gets one short bounded window. If the child
 still cannot be confirmed dead, that is logged at `warn` and the foreground
@@ -166,10 +166,10 @@ the engine or tool worker rather than the terminal event loop.
 
 ### The hook process environment
 
-A hook command inherits the environment of the Codewhale process, plus the
-`DEEPSEEK_*` variables for its event. Codewhale does not filter that
+A hook command inherits the environment of the Selfactor TUI process, plus the
+`DEEPSEEK_*` variables for its event. Selfactor TUI does not filter that
 inheritance, so treat a hook exactly as you would treat any command you type
-in the same shell that launched Codewhale: whatever is exported there is
+in the same shell that launched Selfactor TUI: whatever is exported there is
 visible to it.
 
 This is *not* true of the command a `shell_env` hook feeds — see
@@ -212,7 +212,7 @@ Three rules keep conditions from lying:
 - **Unsupported conditions are rejected at load.** A condition that references
   context its event never carries can never match, and a hook wearing one is
   silently inert — the dangerous form of that is a `deny` gate the operator
-  believes is armed. Codewhale drops those hooks at load, logs the reason
+  believes is armed. Selfactor TUI drops those hooks at load, logs the reason
   under the `hooks` tracing target, and shows them in `/hooks list` as
   `rejected:`. Nested predicates inside `all` / `any` are checked too. A hook
   with `timeout_secs = 0` or an empty `command` is rejected the same way.
@@ -221,7 +221,7 @@ Three rules keep conditions from lying:
 
 ### Project-local hooks
 
-A repository may ship `<workspace>/.codewhale/hooks.toml` using the same shape,
+A repository may ship `<workspace>/.stui/hooks.toml` using the same shape,
 but only its `[[hooks]]` entries are merged — a project file cannot change
 `enabled`, `default_timeout_secs`, or `working_dir`, which always come from your
 own config. Because hooks are executable configuration, project hooks load
@@ -233,7 +233,7 @@ any scripts the commands call too. A file change requires another approval.
 already running. Session `/trust on` alone does not enable project hooks.
 Approved project hooks are appended
 after global hooks, so they run last and win `updatedInput` ties. A malformed
-trusted project file logs a warning and Codewhale falls back to global hooks
+trusted project file logs a warning and Selfactor TUI falls back to global hooks
 only. Validation runs over the merged set, so a rejected project hook is
 reported the same way a rejected global one is.
 
@@ -272,14 +272,14 @@ ends failed.
 
 ### What "observer" means, exactly
 
-Observer means Codewhale ignores the hook's **result**: stdout is discarded, a
+Observer means Selfactor TUI ignores the hook's **result**: stdout is discarded, a
 non-zero exit is logged as a warning, and nothing about the turn, the tool
 result, the sub-agent, or the error changes because of it.
 
 Observer does **not** mean side-effect-free. An observer hook is an arbitrary
 shell command running with your credentials. It can write files, push commits,
 page an on-call rotation, or delete the workspace. The only thing it cannot do
-is change what Codewhale itself does next.
+is change what Selfactor TUI itself does next.
 
 The steering allowlist is exactly three events — `message_submit`,
 `tool_call_before`, `shell_env` — and it is asserted by a test over every
@@ -492,7 +492,7 @@ decision on stdout with exit `0`:
 - precedence across matching hooks: no-verdict-with-`continue_on_error = false`
   > deny > ask > allow
 - `background = true` hooks are submitted and never awaited, so they have no
-  verdict and cannot steer; Codewhale logs a warning when one is configured
+  verdict and cannot steer; Selfactor TUI logs a warning when one is configured
   for this event
 
 **A gate that could not answer is not permission.** If a foreground
@@ -532,7 +532,7 @@ aborted".
 
 **Exactly what the shell command ends up with — local execution.** When
 `exec_shell` runs the command locally (the default), it does not inherit
-Codewhale's ambient environment. Its environment is built as:
+Selfactor TUI's ambient environment. Its environment is built as:
 
 1. a sanitized fixed allowlist of parent variables — `PATH`, `HOME`, `USER`,
    `LANG` and the other `LC_*`/locale entries, `TERM`, `SHELL`, `TMPDIR`,
@@ -544,11 +544,11 @@ Codewhale's ambient environment. Its environment is built as:
 
 So a `shell_env` hook is the supported way to get a credential into one local
 `exec_shell` invocation. Ambient secrets exported in the terminal that launched
-Codewhale are **not** forwarded to a local `exec_shell` on their own.
+Selfactor TUI are **not** forwarded to a local `exec_shell` on their own.
 
 **With an external sandbox backend configured, the allowlist above is not the
 contract.** If `exec_shell` is routed to a configured sandbox/execution
-backend, Codewhale does not construct the process environment at all: it hands
+backend, Selfactor TUI does not construct the process environment at all: it hands
 the command and your `shell_env` values to the backend as extra environment
 variables, and the **backend owns its own base environment**. What is present
 besides your values — an image's baked-in variables, the backend's own
@@ -559,13 +559,13 @@ Disclosure, because it is the part that matters for a hook that emits
 credentials: **`shell_env` values are transmitted to the configured backend.**
 For a remote or containerized backend that means the values leave this machine
 and are subject to that backend's logging, retention, and access controls.
-Codewhale's own audit log still records key names only, but that says nothing
+Selfactor TUI's own audit log still records key names only, but that says nothing
 about what the backend does with the values. If a `shell_env` hook emits a
 secret, scope it to a backend you trust with that secret — for example by
 conditioning the hook, or by not configuring an external backend for sessions
 where those hooks are active.
 
-Resolved **key names — never values** — are written to `~/.codewhale/audit.log`
+Resolved **key names — never values** — are written to `~/.stui/audit.log`
 so a session can be reconciled afterwards. A hook that fails or times out
 contributes no variables and does not abort the shell call.
 
@@ -725,12 +725,12 @@ Observer-only: stdout is ignored and failures do not block compaction.
 ## Security notes
 
 - Hooks are arbitrary shell commands from your own config; treat
-  `~/.codewhale/config.toml` as executable.
+  `~/.stui/config.toml` as executable.
 - Project-supplied hooks require exact-file approval in addition to workspace trust in
   user-owned config.
-- Hook commands inherit Codewhale's own environment. A local `exec_shell` does
+- Hook commands inherit Selfactor TUI's own environment. A local `exec_shell` does
   not — see [`shell_env`](#shell_env).
-- `shell_env` audit records contain key names only. That covers Codewhale's own
+- `shell_env` audit records contain key names only. That covers Selfactor TUI's own
   logging; with an external sandbox backend configured, the values themselves
   are transmitted to that backend and are then subject to its handling.
 - With an external sandbox backend, the local parent-variable allowlist does
@@ -738,7 +738,7 @@ Observer-only: stdout is ignored and failures do not block compaction.
 - Payload previews, tool arguments/results, error messages, captured stdout and
   stderr, replacement messages, and steering objects are bounded so hook input
   or output cannot become an unbounded copy of the transcript.
-- Nothing Codewhale persists in a denial echoes the stdin payload, hook
+- Nothing Selfactor TUI persists in a denial echoes the stdin payload, hook
   environment, raw stdout/stderr/error, command line, or a resolved filesystem
   path. `/hooks list` shows a sanitized, single-line command preview capped at
   60 characters; it is not a verbatim copy. Structured denial reasons are

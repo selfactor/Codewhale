@@ -18,14 +18,14 @@ use reqwest::{Method, Request, Response, Url, header};
 
 use super::headers::{apply_safe_custom_headers, with_default_mcp_http_headers};
 use super::{McpCredentialConfigurationError, ReviewedPluginMcpSource, account_connector, oauth};
-use codewhale_mcp::config::McpServerConfig;
-use codewhale_net::guard::{guarded_reqwest_client_builder, is_restricted_ip};
-use codewhale_net::network_policy::{Decision, NetworkPolicyDecider};
-use codewhale_runtime::credentials::AuthContext;
+use stui_mcp::config::McpServerConfig;
+use stui_net::guard::{guarded_reqwest_client_builder, is_restricted_ip};
+use stui_net::network_policy::{Decision, NetworkPolicyDecider};
+use stui_runtime::credentials::AuthContext;
 
 #[derive(Clone)]
 pub(super) struct McpHttpAuth {
-    pub(super) auth_context: Arc<dyn codewhale_runtime::credentials::AuthContext>,
+    pub(super) auth_context: Arc<dyn stui_runtime::credentials::AuthContext>,
     pub(super) server_name: String,
     pub(super) workspace_bearer_url: Option<String>,
     pub(super) workspace_generation: Option<u64>,
@@ -87,7 +87,7 @@ impl McpHttpAuth {
         server_name: &str,
         config: &McpServerConfig,
         oauth: Option<oauth::McpOAuthRuntime>,
-        auth_context: Arc<dyn codewhale_runtime::credentials::AuthContext>,
+        auth_context: Arc<dyn stui_runtime::credentials::AuthContext>,
     ) -> Self {
         Self {
             workspace_generation: Self::generation(auth_context.as_ref(), server_name, config),
@@ -120,7 +120,7 @@ impl McpHttpAuth {
     }
 
     pub(super) fn generation(
-        context: &dyn codewhale_runtime::credentials::AuthContext,
+        context: &dyn stui_runtime::credentials::AuthContext,
         server: &str,
         config: &McpServerConfig,
     ) -> Option<u64> {
@@ -712,7 +712,7 @@ impl McpHttpClient {
         if !operator_origin && url_has_credentials(url) {
             bail!("MCP HTTP discovered URL must not contain credentials");
         }
-        let proxy = codewhale_net::proxy::configured_mcp_proxy(
+        let proxy = stui_net::proxy::configured_mcp_proxy(
             url,
             !operator_origin || self.reviewed_plugin,
             |key| std::env::var(key),
@@ -895,7 +895,7 @@ mod tests {
         ambient: Option<String>,
     }
 
-    impl codewhale_runtime::credentials::AuthContext for ScopedTestBearer {
+    impl stui_runtime::credentials::AuthContext for ScopedTestBearer {
         fn env(&self, _: &str) -> Option<String> {
             self.ambient.clone()
         }
@@ -910,7 +910,7 @@ mod tests {
 
     #[tokio::test]
     async fn workspace_mcp_bearer_is_sensitive_and_rechecked_before_http_dispatch() {
-        codewhale_release::tls::ensure_rustls_crypto_provider();
+        stui_release::tls::ensure_rustls_crypto_provider();
         let url = "http://127.0.0.1:1/mcp";
         let config = serde_json::from_value::<McpServerConfig>(serde_json::json!({
             "url":url, "bearer_token_env_var":"TOKEN"
@@ -969,7 +969,7 @@ mod tests {
 
     #[tokio::test]
     async fn workspace_mcp_bearer_never_supplies_custom_headers_or_plugin_authority() {
-        codewhale_release::tls::ensure_rustls_crypto_provider();
+        stui_release::tls::ensure_rustls_crypto_provider();
         let url = "https://example.invalid/mcp";
         let config = serde_json::from_value::<McpServerConfig>(serde_json::json!({
             "url":url, "bearer_token_env_var":"TOKEN", "env_headers":{"X-Other":"TOKEN"}
@@ -1002,7 +1002,7 @@ mod tests {
         let mut runtime = config.clone();
         runtime.runtime_added = true;
         let mut plugin = config.clone();
-        plugin.reviewed_plugin = Some(codewhale_mcp::config::McpProvenance::new(()));
+        plugin.reviewed_plugin = Some(stui_mcp::config::McpProvenance::new(()));
         let mut sse = config.clone();
         sse.transport = Some("sse".to_string());
         let mut command = config.clone();
@@ -1080,13 +1080,13 @@ mod tests {
     #[tokio::test]
     async fn configured_mcp_credentials_refuse_remote_http_before_header_resolution() {
         let _env = crate::test_support::lock_test_env();
-        codewhale_release::tls::ensure_rustls_crypto_provider();
+        stui_release::tls::ensure_rustls_crypto_provider();
         let _token = crate::test_support::EnvVarGuard::set(
-            "CODEWHALE_TEST_MCP_TLS_BEARER",
+            "STUI_TEST_MCP_TLS_BEARER",
             "fixture-private-value",
         );
         let _header = crate::test_support::EnvVarGuard::set(
-            "CODEWHALE_TEST_MCP_TLS_HEADER",
+            "STUI_TEST_MCP_TLS_HEADER",
             "fixture-private-value",
         );
         let url = "http://mcp-guard-fixture.invalid/mcp";
@@ -1109,12 +1109,12 @@ mod tests {
             McpHttpAuth {
                 env_headers: HashMap::from([(
                     "X-Arbitrary".to_string(),
-                    "CODEWHALE_TEST_MCP_TLS_HEADER".to_string(),
+                    "STUI_TEST_MCP_TLS_HEADER".to_string(),
                 )]),
                 ..Default::default()
             },
             McpHttpAuth {
-                bearer_token_env_var: Some("CODEWHALE_TEST_MCP_TLS_BEARER".to_string()),
+                bearer_token_env_var: Some("STUI_TEST_MCP_TLS_BEARER".to_string()),
                 ..Default::default()
             },
             McpHttpAuth {
@@ -1122,7 +1122,7 @@ mod tests {
                 // configuration into an authorized transport.
                 env_headers: HashMap::from([(
                     "X-Arbitrary".to_string(),
-                    "CODEWHALE_TEST_MCP_TLS_ABSENT".to_string(),
+                    "STUI_TEST_MCP_TLS_ABSENT".to_string(),
                 )]),
                 ..Default::default()
             },
@@ -1141,7 +1141,7 @@ mod tests {
     #[tokio::test]
     async fn remote_http_custom_credentials_never_reach_an_operator_proxy() {
         let _env = crate::test_support::lock_test_env();
-        codewhale_release::tls::ensure_rustls_crypto_provider();
+        stui_release::tls::ensure_rustls_crypto_provider();
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let proxy_url = format!("http://{}", listener.local_addr().unwrap());
         let _https_proxy = crate::test_support::EnvVarGuard::set("HTTPS_PROXY", &proxy_url);
@@ -1210,11 +1210,11 @@ mod tests {
     async fn loopback_mcp_credentials_keep_live_auth_and_protocol_framing() {
         let _env = crate::test_support::lock_test_env();
         let _no_proxy = crate::test_support::EnvVarGuard::set("NO_PROXY", "*,127.0.0.1");
-        codewhale_release::tls::ensure_rustls_crypto_provider();
+        stui_release::tls::ensure_rustls_crypto_provider();
         let _token =
-            crate::test_support::EnvVarGuard::set("CODEWHALE_TEST_MCP_TLS_BEARER", "fixture-token");
+            crate::test_support::EnvVarGuard::set("STUI_TEST_MCP_TLS_BEARER", "fixture-token");
         let _live =
-            crate::test_support::EnvVarGuard::set("CODEWHALE_TEST_MCP_TLS_HEADER", "fixture-live");
+            crate::test_support::EnvVarGuard::set("STUI_TEST_MCP_TLS_HEADER", "fixture-live");
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let url = format!("http://{}/mcp", listener.local_addr().unwrap());
         let server = tokio::spawn(reply_once(
@@ -1225,9 +1225,9 @@ mod tests {
             headers: HashMap::from([("X-Arbitrary".to_string(), "fixture-static".to_string())]),
             env_headers: HashMap::from([(
                 "X-Live".to_string(),
-                "CODEWHALE_TEST_MCP_TLS_HEADER".to_string(),
+                "STUI_TEST_MCP_TLS_HEADER".to_string(),
             )]),
-            bearer_token_env_var: Some("CODEWHALE_TEST_MCP_TLS_BEARER".to_string()),
+            bearer_token_env_var: Some("STUI_TEST_MCP_TLS_BEARER".to_string()),
             ..Default::default()
         });
         let response = session
@@ -1254,7 +1254,7 @@ mod tests {
     async fn oauth_form_credentials_refuse_http_redirect_before_destination_resolution() {
         let _env = crate::test_support::lock_test_env();
         let _no_proxy = crate::test_support::EnvVarGuard::set("NO_PROXY", "*,127.0.0.1");
-        codewhale_release::tls::ensure_rustls_crypto_provider();
+        stui_release::tls::ensure_rustls_crypto_provider();
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let url = format!("http://{}/token", listener.local_addr().unwrap());
         let server = tokio::spawn(reply_once(listener, "HTTP/1.1 307 Redirect\r\nLocation: http://mcp-guard-fixture.invalid/token\r\nConnection: close\r\nContent-Length: 0\r\n\r\n".to_string()));
@@ -1651,7 +1651,7 @@ mod tests {
     async fn event_stream_shares_the_client_and_other_bodies_keep_the_read_deadline() {
         let _env = crate::test_support::lock_test_env();
         let _no_proxy = crate::test_support::EnvVarGuard::set("NO_PROXY", "127.0.0.1");
-        codewhale_release::tls::ensure_rustls_crypto_provider();
+        stui_release::tls::ensure_rustls_crypto_provider();
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let url = format!("http://{}/mcp", listener.local_addr().unwrap());
         // Every response promises 10 body bytes, sends 3 and then stalls.
@@ -1697,13 +1697,13 @@ mod tests {
     #[tokio::test]
     async fn mcp_session_clones_resolve_current_credentials_and_keep_framing() {
         let _env = crate::test_support::lock_test_env();
-        codewhale_release::tls::ensure_rustls_crypto_provider();
+        stui_release::tls::ensure_rustls_crypto_provider();
         let _first_token = crate::test_support::EnvVarGuard::set(
-            "CODEWHALE_TEST_MCP_SESSION_BEARER",
+            "STUI_TEST_MCP_SESSION_BEARER",
             "first-fixture",
         );
         let _first_header = crate::test_support::EnvVarGuard::set(
-            "CODEWHALE_TEST_MCP_SESSION_HEADER",
+            "STUI_TEST_MCP_SESSION_HEADER",
             "first-header",
         );
         let url = "https://example.invalid/mcp";
@@ -1716,9 +1716,9 @@ mod tests {
             ]),
             env_headers: HashMap::from([(
                 "X-Live".to_string(),
-                "CODEWHALE_TEST_MCP_SESSION_HEADER".to_string(),
+                "STUI_TEST_MCP_SESSION_HEADER".to_string(),
             )]),
-            bearer_token_env_var: Some("CODEWHALE_TEST_MCP_SESSION_BEARER".to_string()),
+            bearer_token_env_var: Some("STUI_TEST_MCP_SESSION_BEARER".to_string()),
             ..Default::default()
         });
         for selected in ["Accept", "Content-Type", "X-Unsafe"] {
@@ -1768,11 +1768,11 @@ mod tests {
         assert!(!first.headers().contains_key("X-Unsafe"));
 
         let _next_token = crate::test_support::EnvVarGuard::set(
-            "CODEWHALE_TEST_MCP_SESSION_BEARER",
+            "STUI_TEST_MCP_SESSION_BEARER",
             "second-fixture",
         );
         let _next_header = crate::test_support::EnvVarGuard::set(
-            "CODEWHALE_TEST_MCP_SESSION_HEADER",
+            "STUI_TEST_MCP_SESSION_HEADER",
             "second-header",
         );
         let next = cloned
@@ -1798,7 +1798,7 @@ mod tests {
     async fn raw_oauth_execute_does_not_inherit_bound_mcp_credentials() {
         let _env = crate::test_support::lock_test_env();
         let _no_proxy = crate::test_support::EnvVarGuard::set("NO_PROXY", "*,127.0.0.1");
-        codewhale_release::tls::ensure_rustls_crypto_provider();
+        stui_release::tls::ensure_rustls_crypto_provider();
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let origin = format!("http://{}", listener.local_addr().unwrap());
         let url = format!("{origin}/mcp");

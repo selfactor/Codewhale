@@ -2,26 +2,26 @@ import type { DocsRuntimeApiDict } from "../types";
 
 /** 「用 Runtime API 自动化」页的简体中文词典；与 `en/docs-runtime-api.ts` 逐段对应。 */
 export const docsRuntimeApi: DocsRuntimeApiDict = {
-  metaTitle: "用 Runtime API 自动化 · Codewhale 文档",
+  metaTitle: "用 Runtime API 自动化 · Selfactor TUI 文档",
   metaDescription:
-    "用你自己的脚本和应用驱动 Codewhale：在 CI 中运行一次性任务，或启动本地 HTTP API 来发送回合、接收事件流并回应审批。",
+    "用你自己的脚本和应用驱动 Selfactor TUI：在 CI 中运行一次性任务，或启动本地 HTTP API 来发送回合、接收事件流并回应审批。",
   bodyClassName: "text-ink-soft leading-[1.9] tracking-wide",
   title: "用 Runtime API 自动化",
   lede:
-    "单次任务可使用 `codewhale exec`；本教程演示如何通过本地 Runtime API 创建线程并读取回合事件流。[完整参考](/docs/runtime-reference)（由仓库 main 分支生成）介绍路由、请求字段、事件和兼容性限制。",
+    "单次任务可使用 `stui exec`；本教程演示如何通过本地 Runtime API 创建线程并读取回合事件流。[完整参考](/docs/runtime-reference)（由仓库 main 分支生成）介绍路由、请求字段、事件和兼容性限制。",
   sections: [
     {
       id: "exec",
       title: "在脚本中运行单个任务",
       blocks: [
         {
-          code: `codewhale exec --no-tools "Reply with exactly: pong"
-codewhale exec --auto --sandbox workspace-write "fix the failing test and run it again"
-codewhale exec --auto --sandbox workspace-write --output-format stream-json "update the changelog"`,
+          code: `stui exec --no-tools "Reply with exactly: pong"
+stui exec --auto --sandbox workspace-write "fix the failing test and run it again"
+stui exec --auto --sandbox workspace-write --output-format stream-json "update the changelog"`,
           lang: "终端",
         },
         {
-          p: "普通的 `exec` 会在你配置的沙箱和批准设置下以常规工具面运行智能体；`--no-tools` 只回答一次，不使用工具。`--auto` 默认启用 Full Access（完全访问）：工具无需批准即可运行，shell 命令没有 Codewhale 沙箱，信任模式允许文件工具写入工作区以外的路径。除 `danger-full-access` 外的任何 `--sandbox`（或配置中对应的 `sandbox_mode`）都会保持信任模式关闭。加上 `--sandbox workspace-write` 可在可用时启用 [shell 沙箱](/docs/sandbox)，并保留文件工具的工作区限制；`external-sandbox` 则依赖你自行提供的隔离。请把标志放在提示词前；提示词以 `-` 开头或包含需要按字面理解的 exec 标志时，应先加上 `--`。向模型提供工具的运行会在所有输出格式下保存。`--output-format stream-json` 每行输出一个 JSON 事件，也会保存仅作答的运行，以便之后用 `--continue` 接着运行。`--max-turns` 和 `--allowed-tools` 可以为一次运行设定限制。",
+          p: "普通的 `exec` 会在你配置的沙箱和批准设置下以常规工具面运行智能体；`--no-tools` 只回答一次，不使用工具。`--auto` 默认启用 Full Access（完全访问）：工具无需批准即可运行，shell 命令没有 Selfactor TUI 沙箱，信任模式允许文件工具写入工作区以外的路径。除 `danger-full-access` 外的任何 `--sandbox`（或配置中对应的 `sandbox_mode`）都会保持信任模式关闭。加上 `--sandbox workspace-write` 可在可用时启用 [shell 沙箱](/docs/sandbox)，并保留文件工具的工作区限制；`external-sandbox` 则依赖你自行提供的隔离。请把标志放在提示词前；提示词以 `-` 开头或包含需要按字面理解的 exec 标志时，应先加上 `--`。向模型提供工具的运行会在所有输出格式下保存。`--output-format stream-json` 每行输出一个 JSON 事件，也会保存仅作答的运行，以便之后用 `--continue` 接着运行。`--max-turns` 和 `--allowed-tools` 可以为一次运行设定限制。",
         },
       ],
     },
@@ -29,12 +29,12 @@ codewhale exec --auto --sandbox workspace-write --output-format stream-json "upd
       id: "start",
       title: "启动 Runtime API",
       blocks: [
-        { p: "请使用具备 `curl`、`jq` 和 `openssl` 的 bash 或 zsh，以及支持 `app-server --http` 的 Codewhale 构建。在同一个终端中完成所有步骤，才能保留令牌、服务进程 id 和线程 id。" },
-        { note: "本页的命令均存在于已发布版本；请先运行 `codewhale --version` 核对版本。下方回合需要已连接的提供商，并按其正常规则计费；启动服务和检查 `/health` 不发送模型请求。" },
+        { p: "请使用具备 `curl`、`jq` 和 `openssl` 的 bash 或 zsh，以及支持 `app-server --http` 的 Selfactor TUI 构建。在同一个终端中完成所有步骤，才能保留令牌、服务进程 id 和线程 id。" },
+        { note: "本页的命令均存在于已发布版本；请先运行 `stui --version` 核对版本。下方回合需要已连接的提供商，并按其正常规则计费；启动服务和检查 `/health` 不发送模型请求。" },
         {
-          code: `export CODEWHALE_RUNTIME_TOKEN="$(openssl rand -hex 32)"
-codewhale app-server --http &
-CODEWHALE_RUNTIME_PID=$!
+          code: `export STUI_RUNTIME_TOKEN="$(openssl rand -hex 32)"
+stui app-server --http &
+STUI_RUNTIME_PID=$!
 curl --fail --silent --show-error --retry 10 --retry-connrefused \  --retry-delay 1 http://127.0.0.1:7878/health`,
           lang: "终端",
         },
@@ -49,7 +49,7 @@ curl --fail --silent --show-error --retry 10 --retry-connrefused \  --retry-dela
       blocks: [
         {
           code: `API=http://127.0.0.1:7878
-auth() { printf 'Authorization: Bearer %s\\n' "$CODEWHALE_RUNTIME_TOKEN"; }
+auth() { printf 'Authorization: Bearer %s\\n' "$STUI_RUNTIME_TOKEN"; }
 
 THREAD=$(curl -fsS -X POST "$API/v1/threads" -H @<(auth) \\
   -H "Content-Type: application/json" -d '{}' | jq -er .id)
@@ -81,7 +81,7 @@ curl -fN "$API/v1/threads/$THREAD/events?since_seq=0" -H @<(auth)`,
       title: "停止教程服务",
       blocks: [
         { p: "按 Ctrl+C 关闭事件流，然后停止你在此终端启动的服务。仅关闭事件流不会停止服务，也不会中断正在运行的模型回合；需要时请使用上方的中断端点。" },
-        { code: 'kill "$CODEWHALE_RUNTIME_PID"\nunset CODEWHALE_RUNTIME_TOKEN CODEWHALE_RUNTIME_PID', lang: "终端" },
+        { code: 'kill "$STUI_RUNTIME_PID"\nunset STUI_RUNTIME_TOKEN STUI_RUNTIME_PID', lang: "终端" },
       ],
     },
     {
@@ -90,11 +90,11 @@ curl -fN "$API/v1/threads/$THREAD/events?since_seq=0" -H @<(auth)`,
       blocks: [
         {
           rows: [
-            ["codewhale app-server --stdio", "通过标准输入输出传输 JSON-RPC，不监听网络。适合 SDK 或本地探测。"],
-            ["codewhale serve --acp", "面向 Zed 等编辑器的 Agent Client Protocol。"],
-            ["codewhale serve --mcp", "把 Codewhale 的工具提供给其他 MCP 客户端。见[用 MCP 连接工具](/docs/mcp)。"],
-            ["codewhale web", "内置的[浏览器客户端](/docs/web)，基于同一个 API。"],
-            ["codewhale doctor --json", "以 JSON 输出健康状况和能力信息，不含任何密钥。"],
+            ["stui app-server --stdio", "通过标准输入输出传输 JSON-RPC，不监听网络。适合 SDK 或本地探测。"],
+            ["stui serve --acp", "面向 Zed 等编辑器的 Agent Client Protocol。"],
+            ["stui serve --mcp", "把 Selfactor TUI 的工具提供给其他 MCP 客户端。见[用 MCP 连接工具](/docs/mcp)。"],
+            ["stui web", "内置的[浏览器客户端](/docs/web)，基于同一个 API。"],
+            ["stui doctor --json", "以 JSON 输出健康状况和能力信息，不含任何密钥。"],
           ],
           codeTerms: true,
         },

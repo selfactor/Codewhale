@@ -66,7 +66,7 @@ stance toward the work — not just a different label.
 
 ## Maintainer posture
 
-Sub-agents help Codewhale move faster, but the parent agent still owns the
+Sub-agents help Selfactor TUI move faster, but the parent agent still owns the
 maintainer decision. Use children to gather evidence, review patches, and run
 verification while keeping the community posture in
 [`AGENT_ETHOS.md`](AGENT_ETHOS.md): issues are open intake, and contributed
@@ -160,7 +160,7 @@ task depends on decisions, files, todos, or plan state already in the parent
 transcript.
 
 Forked state shows the parent's To-do snapshot — the sole Work surface, written
-by `todo_write`. The child's `<codewhale:fork_state>` block carries the bounded
+by `todo_write`. The child's `<stui:fork_state>` block carries the bounded
 body rendered by `crates/engine/src/todo_snapshot.rs`, so a fork continues from the
 parent's real progress position rather than a paraphrase. That To-do section is
 resolved when the spawn happens, so a `todo_write` earlier in the same parent
@@ -195,12 +195,12 @@ go there now goes in the response body, and lifecycle state goes in
 
 ## Worktree isolation
 
-For parallel edit lanes, launch the child with `worktree: true`. Codewhale
+For parallel edit lanes, launch the child with `worktree: true`. Selfactor TUI
 creates a fresh git worktree and branch for that child, runs the child from the
 isolated checkout, and reports the resulting workspace/branch in the returned
 session projection and worker record. By default the branch is
 `codex/agent-<name>-<id>` and the checkout lives beside the parent repo under
-`.codewhale-worktrees/`, so the parent checkout stays clean.
+`.stui-worktrees/`, so the parent checkout stays clean.
 
 Isolation is not write authority. A prompt-only start with no role/profile or
 write declaration remains read-only, and read-only roles need no write scope.
@@ -271,7 +271,7 @@ Optional fields:
 - `worktree_branch`: exact branch to create.
 - `worktree_base`: git ref to branch from; defaults to `HEAD`.
 - `worktree_path`: exact checkout path. Relative and absolute paths must stay
-  under the default sibling `.codewhale-worktrees/<repo>/` root, and a link
+  under the default sibling `.stui-worktrees/<repo>/` root, and a link
   anywhere on the way down to the checkout, including at the root itself, is
   refused. Any worktree request keeps the approval card, even for a read-only
   role, and that includes `workspace_policy: "worktree"`.
@@ -444,7 +444,7 @@ OUTPUT: VERDICT, EVIDENCE, GAPS, NEXT.
 
 ```text
 QUESTION: Is the focused prompt/subagent test filter valid, and what fails if not?
-SCOPE: cargo test -p codewhale-tui --lib --locked prompt; subagent filter if needed.
+SCOPE: cargo test -p stui-tui --lib --locked prompt; subagent filter if needed.
 ALREADY_KNOWN: Do not fix failures; capture exact command, exit code, and first relevant assertion.
 EFFORT: medium
 STOP_CONDITION: Stop after one clean PASS or one reproducible failing assertion with command evidence.
@@ -516,7 +516,7 @@ the next turn.
 ## Concurrency cap
 
 Up to **64** sub-agents run concurrently by default (`DEFAULT_MAX_SUBAGENTS`),
-configurable via `[subagents].max_concurrent` in `~/.codewhale/config.toml` up to
+configurable via `[subagents].max_concurrent` in `~/.stui/config.toml` up to
 the hard ceiling of **128** (`MAX_SUBAGENTS`). The session admits a bounded
 queue of up to **1024** running plus queued sub-agents by default
 (`MAX_SUBAGENT_ADMISSION`, `crates/tui/src/config/subagent_limits.rs:21`), so a turn can
@@ -792,7 +792,7 @@ most three are allowed and each is tried once. The route receipt records the
 effective route, `route_source = "role.replacement"`, and a note with the
 original route, the reason and the attempt. Replacement never happens after
 the agent has run a tool, never for content-policy, context-length or
-invalid-request errors, never for Codewhale's own permission denials, and never
+invalid-request errors, never for Selfactor TUI's own permission denials, and never
 for exact Fleet members or task-level `model` choices, which stay exact.
 
 Structured role pins accept `provider/model`, preserving the configured provider's
@@ -845,7 +845,7 @@ Example: keep the parent session on DeepSeek, but run a formatter child on a
 local LM Studio OpenAI-compatible endpoint:
 
 ```toml
-# ~/.codewhale/config.toml or workspace config
+# ~/.stui/config.toml or workspace config
 provider = "deepseek"
 
 [providers.deepseek]
@@ -859,7 +859,7 @@ model = "qwen-2.5-7b"
 ```
 
 ```toml
-# .codewhale/agents/local-formatter.toml
+# .stui/agents/local-formatter.toml
 id = "local-formatter"
 role_hint = "formatter"
 provider = "lm-studio"
@@ -872,7 +872,7 @@ text = "Use small, local edits. Keep formatting changes mechanical."
 
 Then call `agent(profile: "local-formatter", prompt: "...")`. In-process
 children build a client for `lm-studio`; fleet workers forward
-`--provider lm-studio` to `codewhale exec`, which resolves the same
+`--provider lm-studio` to `stui exec`, which resolves the same
 `[providers.lm-studio]` table. Unknown or unconfigured provider ids fail the
 spawn rather than silently falling back to the parent provider.
 
@@ -888,7 +888,7 @@ rate limits retain their bounded retry policy; stream interruptions do not
 automatically reissue inference.
 Long-thinking children that legitimately exceed that, for example
 heavy plan or review work behind `agent`, can extend the timeout in
-`~/.codewhale/config.toml`:
+`~/.stui/config.toml`:
 
 ```toml
 [subagents]
@@ -938,7 +938,7 @@ earlier join.
 
 An ordinary parent response leaves healthy children running. The same Engine
 turn loop consumes their completion notices and can continue the parent.
-Headless `codewhale exec` defers a successful final receipt until its existing
+Headless `stui exec` defers a successful final receipt until its existing
 Engine reports no live children and no queued child completions. Its original
 wall-clock deadline still bounds that settlement, including autonomous parent
 turns. Cancellation, deadline exhaustion, a fatal event, or a lost Engine
@@ -966,7 +966,7 @@ manager can't match them to the current boot.
 ## Run receipts, follow-up, and takeover
 
 Each compatibility sub-agent has a persisted worker record in
-`.codewhale/state/subagents.v1.json`. The record is the current run-ledger
+`.stui/state/subagents.v1.json`. The record is the current run-ledger
 slice for sub-agent lanes until those lanes are backed directly by the fleet
 ledger: it stores `run_id`, objective, role/model,
 workspace/branch, lifecycle events, artifact refs, follow-up target, takeover
@@ -1142,7 +1142,7 @@ scout that discovers a project convention worth carrying across
 sessions, or a verifier that learns "this test is flaky".
 
 A child also *reads* the same reviewed memory the parent reads. Its system
-prompt carries the parent session's `codewhale.memory.context.v1` packet,
+prompt carries the parent session's `stui.memory.context.v1` packet,
 followed by the same `## Memory Hygiene` guidance the root prompt uses
 (`crates/engine/src/tools/subagent/mod.rs`, `subagent_memory_section`), so a
 rule the user pinned — a deployment gate, a working-directory rule — binds the
@@ -1165,14 +1165,14 @@ workspace-scoped memory (global memory still applies).
 
 `remember` takes a `scope` of `global` or `workspace`
 (`crates/engine/src/tools/remember.rs`, schema enum plus scope handling) and
-writes through `NativeMemoryStore` to `~/.codewhale/memory/global/MEMORY.md`
-or `~/.codewhale/memory/workspace/<id>/MEMORY.md`. Writes do not go through
+writes through `NativeMemoryStore` to `~/.stui/memory/global/MEMORY.md`
+or `~/.stui/memory/workspace/<id>/MEMORY.md`. Writes do not go through
 the standard write-approval flow. See `docs/MEMORY.md` for the full layout.
 
 ## Implementation notes
 
 - Source: `crates/engine/src/tools/subagent/mod.rs`.
-- Persisted state: `<workspace>/.codewhale/state/subagents.v1.json`. Schema
+- Persisted state: `<workspace>/.stui/state/subagents.v1.json`. Schema
   version `1` (forward-compatible — new optional fields use
   `#[serde(default)]`).
 - Settled records normally expire after `COMPLETED_AGENT_RETENTION`
@@ -1206,10 +1206,10 @@ Review the changed behavior and cite the relevant source.
 
 
 Personal profiles use the same format at
-`$CODEWHALE_HOME/agents/<id>.toml` (normally `~/.codewhale/agents/`). For example:
+`$STUI_HOME/agents/<id>.toml` (normally `~/.stui/agents/`). For example:
 
 ```toml
-# ~/.codewhale/agents/reasoner.toml
+# ~/.stui/agents/reasoner.toml
 base_role = "explore"
 provider = "openrouter"
 model = "qwen/qwen3.7-plus"

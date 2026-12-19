@@ -17,7 +17,7 @@ The longest-standing `cargo-deny` maintenance exception is
 [RUSTSEC-2025-0141](https://rustsec.org/advisories/RUSTSEC-2025-0141.html)
 for `bincode` 1.3.3. Syntect 5.3.0 requires it to deserialize its compiled-in
 syntax and theme assets and for its parser's internal lazy-context encoding.
-Codewhale does not pass arbitrary external dump files to these loaders. The
+Selfactor TUI does not pass arbitrary external dump files to these loaders. The
 maintenance warning remains visible in `cargo-audit`; the lack of an identified
 exploit in this advisory does not guarantee safety.
 
@@ -36,7 +36,7 @@ cross-crate migration rather than a freeze change.
 [RUSTSEC-2026-0542](https://rustsec.org/advisories/RUSTSEC-2026-0542.html)
 marks `humantime` 2.4.0 unmaintained only because it wraps `chrono`. It is
 reached solely through `cucumber` 0.23.0, a development dependency of
-`codewhale-tui` that requires it, and is not part of any shipped binary.
+`stui-tui` that requires it, and is not part of any shipped binary.
 Both advisories are maintenance notices, not vulnerabilities. Remove both
 ignores when Core migrates from `chrono` to `jiff` or `time` and `cucumber` no
 longer pulls `humantime`; review them by February 15, 2027 either way.
@@ -63,7 +63,7 @@ Nine `unsound` advisories against `heapless` 0.8.0 were assessed on November
 (`IndexMap::insert`).
 `heapless` reaches the graph only as a non-optional dependency edge of
 `faster-hex` 0.10.1 via `gix-hash` 0.28.1 and `gix` 0.90.0 — the latest
-`gix` releases — which Codewhale uses for git object-id hex encoding.
+`gix` releases — which Selfactor TUI uses for git object-id hex encoding.
 `gix-hash` builds `faster-hex` with its `std` (and therefore `alloc`) feature,
 so the crate's only `heapless` use — `heapless::{String, Vec}` behind
 `cfg(not(feature = "alloc"))` — is compiled out, and none of the flagged

@@ -18,17 +18,17 @@ function expectedLanguages(path: string): Record<string, string> {
 
 describe("page metadata", () => {
   it.each([
-    ["en", "/faq", "FAQ · Codewhale", "en_US", "en"],
-    ["zh", "/faq", "常见问题 · Codewhale", "zh_CN", "zh"],
-    ["en", "/feed", "Activity · Codewhale", "en_US", "en"],
-    ["zh", "/feed", "动态 · Codewhale", "zh_CN", "zh"],
-    ["en", "/roadmap", "Roadmap · Codewhale", "en_US", "en"],
-    ["zh", "/roadmap", "路线图 · Codewhale", "zh_CN", "zh"],
-    ["ru", "/faq", "FAQ · Codewhale", "en_US", "en"],
-    ["uk", "/faq", "FAQ · Codewhale", "en_US", "en"],
-    ["pt-BR", "/install", "Install · Codewhale", "en_US", "en"],
-    ["zh", "/install", "安装 · Codewhale", "en_US", "en"],
-    ["ja", "/", "Codewhale", "ja_JP", "ja"],
+    ["en", "/faq", "FAQ · Selfactor TUI", "en_US", "en"],
+    ["zh", "/faq", "常见问题 · Selfactor TUI", "zh_CN", "zh"],
+    ["en", "/feed", "Activity · Selfactor TUI", "en_US", "en"],
+    ["zh", "/feed", "动态 · Selfactor TUI", "zh_CN", "zh"],
+    ["en", "/roadmap", "Roadmap · Selfactor TUI", "en_US", "en"],
+    ["zh", "/roadmap", "路线图 · Selfactor TUI", "zh_CN", "zh"],
+    ["ru", "/faq", "FAQ · Selfactor TUI", "en_US", "en"],
+    ["uk", "/faq", "FAQ · Selfactor TUI", "en_US", "en"],
+    ["pt-BR", "/install", "Install · Selfactor TUI", "en_US", "en"],
+    ["zh", "/install", "安装 · Selfactor TUI", "en_US", "en"],
+    ["ja", "/", "Selfactor TUI", "ja_JP", "ja"],
   ])(
     "builds canonical, hreflang, Open Graph, and Twitter fields for %s%s",
     (locale, path, title, ogLocale, canonicalLocale) => {
@@ -135,7 +135,7 @@ describe("page metadata", () => {
   });
 
   it("omits robots by default and passes an explicit noindex through", () => {
-    const base = { path: "/digest", locale: "en", title: "Digest · Codewhale", description: "d" };
+    const base = { path: "/digest", locale: "en", title: "Digest · Selfactor TUI", description: "d" };
     expect(buildPageMetadata(base)).not.toHaveProperty("robots");
 
     const noindex = buildPageMetadata({ ...base, robots: { index: false, follow: true } });

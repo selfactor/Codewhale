@@ -1,7 +1,7 @@
 # Web maintainer
 
 A scheduled GitHub workflow (`.github/workflows/web-maintainer.yml`) that keeps
-codewhale.net current by opening pull requests. It never pushes to `main`, never
+stui.net current by opening pull requests. It never pushes to `main`, never
 deploys and never posts to issues. It is off until the founder enables it.
 
 ## What runs
@@ -24,7 +24,7 @@ never editable: the lists are explicit and a deny list repeats it. Translations
 - Before the model runs, a fail-closed probe installs bubblewrap and proves that
   a child process cannot write outside the workspace or open a network
   connection. If it cannot prove that, the job stops and the model is never
-  started. The model step runs `codewhale exec --auto --sandbox workspace-write`
+  started. The model step runs `stui exec --auto --sandbox workspace-write`
   with `deepseek-flash`, a pinned CLI release (install.sh verifies sha256), a
   checkout with no persisted credentials, and a scrubbed environment holding
   only `DEEPSEEK_API_KEY`. No GitHub token is present in that step. The
@@ -55,7 +55,7 @@ never editable: the lists are explicit and a deny list repeats it. Translations
    read the summary. The model lanes fail with a clear message when the secret
    is missing.
 
-`CODEWHALE_APP_ID` and `CODEWHALE_APP_PRIVATE_KEY` are the same App credentials
+`STUI_APP_ID` and `STUI_APP_PRIVATE_KEY` are the same App credentials
 the catalog refresh uses.
 
 ## Stop it

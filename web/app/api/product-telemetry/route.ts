@@ -5,7 +5,7 @@ import { MAX_ENVELOPE_BYTES, privacySignalHeader, validateEnvelope } from "@/lib
 /**
  * POST /api/product-telemetry — the website's same-origin forwarder.
  *
- * Inert without configuration: unless `CODEWHALE_TELEMETRY_INGEST_URL` is set
+ * Inert without configuration: unless `STUI_TELEMETRY_INGEST_URL` is set
  * to the exact canonical first-party ingest, the route accepts nothing and
  * forwards nothing. With it set, a batch is forwarded only when it passes the
  * closed-set validator for the `website` surface and fits in 4 KiB. The
@@ -22,11 +22,11 @@ import { MAX_ENVELOPE_BYTES, privacySignalHeader, validateEnvelope } from "@/lib
 // deployed route behaved while it was declared has not been checked. The
 // default runtime already has fetch, Request, and TextDecoder.
 
-export const CANONICAL_INGEST_URL = "https://telemetry.codewhale.net/v1/telemetry";
+export const CANONICAL_INGEST_URL = "https://telemetry.stui.net/v1/telemetry";
 const FORWARD_TIMEOUT_MS = 1500;
 
 export function ingestUrl(env: Record<string, string | undefined> = process.env): string | null {
-  const configured = env.CODEWHALE_TELEMETRY_INGEST_URL?.trim();
+  const configured = env.STUI_TELEMETRY_INGEST_URL?.trim();
   return configured === CANONICAL_INGEST_URL ? configured : null;
 }
 

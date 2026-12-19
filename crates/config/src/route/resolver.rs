@@ -470,7 +470,7 @@ impl Default for RouteResolver {
 }
 
 impl RouteResolver {
-    /// Construct a resolver with CodeWhale's bundled offline offerings.
+    /// Construct a resolver with Stui's bundled offline offerings.
     ///
     /// The default offerings are the committed Models.dev-shaped catalog asset
     /// (`crate::catalog::bundled_catalog_offerings`, real context windows and
@@ -1114,11 +1114,11 @@ impl RouteResolver {
         }
 
         if require_catalog_match {
-            if provider_kind == ProviderKind::Codewhale {
+            if provider_kind == ProviderKind::Stui {
                 return Ok(ResolvedOffering {
                     wire_model_id: WireModelId::from(resolved.wire_id.as_str()),
                     canonical_model: None,
-                    endpoint_key: super::codewhale_endpoint_key_for_model(&resolved.wire_id)
+                    endpoint_key: super::stui_endpoint_key_for_model(&resolved.wire_id)
                         .to_string(),
                     limits: RouteLimits::default(),
                     capabilities: RouteCapabilities::default(),

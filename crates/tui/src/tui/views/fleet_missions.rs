@@ -19,16 +19,16 @@ use super::{
     render_modal_footer, render_rounded_modal,
 };
 use crate::tui::app::LiveFleetBoardState;
-use codewhale_command_contract::fleet_lane::{FleetReview, FleetReviewKind};
-use codewhale_engine::fleet::ledger::FleetLedger;
-use codewhale_engine::runtime_threads::{RuntimeThreadStore, manager::RuntimeThreadManagerConfig};
-use codewhale_engine::tools::subagent::{
+use stui_command_contract::fleet_lane::{FleetReview, FleetReviewKind};
+use stui_engine::fleet::ledger::FleetLedger;
+use stui_engine::runtime_threads::{RuntimeThreadStore, manager::RuntimeThreadManagerConfig};
+use stui_engine::tools::subagent::{
     FleetBoardMemberCursor, FleetBoardMemberState, FleetBoardPost, FleetBoardPostKind,
     board::normalize_member_key,
 };
-use codewhale_localization::{Locale, MessageId, tr};
-use codewhale_palette as palette;
-use codewhale_protocol::fleet::FleetRunStatus;
+use stui_localization::{Locale, MessageId, tr};
+use stui_palette as palette;
+use stui_protocol::fleet::FleetRunStatus;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum FleetBoardTab {
@@ -76,7 +76,7 @@ enum MissionRow {
 
 fn board(workspace: &Path, run_id: &str) -> anyhow::Result<String> {
     let runtime_dir = RuntimeThreadManagerConfig::from_task_data_dir(
-        codewhale_engine::task_manager::default_tasks_dir(),
+        stui_engine::task_manager::default_tasks_dir(),
     )
     .data_dir;
     let Some(store) = RuntimeThreadStore::open_read_only(runtime_dir)? else {
@@ -138,7 +138,7 @@ fn missions(
     if pinned.is_some() && runs.is_empty() {
         anyhow::bail!("{}", tr(locale, MessageId::FleetResultMissing));
     }
-    let status = |run: &codewhale_protocol::fleet::FleetRun| {
+    let status = |run: &stui_protocol::fleet::FleetRun| {
         state
             .run_status_overrides
             .get(&run.id.0)
@@ -369,7 +369,7 @@ impl FleetMissionsView {
         let pinned = self.pinned.clone();
         let (send, receive) = oneshot::channel();
         tokio::spawn(async move {
-            let result = codewhale_runtime::runtime_control::owner_work(move || {
+            let result = stui_runtime::runtime_control::owner_work(move || {
                 missions(&workspace, locale, pinned.as_deref())
             })
             .await;
@@ -801,9 +801,9 @@ impl ModalView for FleetMissionsView {
         match self.tab {
             FleetBoardTab::Overview => {
                 let count = self.overview_members().len();
-                if let Some(motion) = codewhale_tui_kit::list_nav::motion(&key)
+                if let Some(motion) = stui_tui_kit::list_nav::motion(&key)
                     && let Some(row) =
-                        codewhale_tui_kit::list_nav::apply(self.overview_selected, count, 8, motion)
+                        stui_tui_kit::list_nav::apply(self.overview_selected, count, 8, motion)
                 {
                     self.overview_selected = row;
                     return ViewAction::Redraw;
@@ -857,17 +857,17 @@ impl ModalView for FleetMissionsView {
                 _ => ViewAction::None,
             },
             FleetBoardTab::Missions => {
-                if let Some(motion) = codewhale_tui_kit::list_nav::motion(&key) {
+                if let Some(motion) = stui_tui_kit::list_nav::motion(&key) {
                     if let (Some(task), Some(mission)) =
                         (self.task, self.missions.get(self.selected))
                     {
                         if let Some(row) =
-                            codewhale_tui_kit::list_nav::apply(task, mission.tasks.len(), 8, motion)
+                            stui_tui_kit::list_nav::apply(task, mission.tasks.len(), 8, motion)
                         {
                             self.task = Some(row);
                             return ViewAction::Redraw;
                         }
-                    } else if let Some(row) = codewhale_tui_kit::list_nav::apply(
+                    } else if let Some(row) = stui_tui_kit::list_nav::apply(
                         self.selected,
                         self.missions.len(),
                         8,
@@ -1175,7 +1175,7 @@ impl ModalView for FleetMissionsView {
                     vec![Line::from(if self.pending.is_some() {
                         "Loading missions…"
                     } else {
-                        "No durable missions in this workspace. Run /fleet <task> for a live session or `codewhale fleet run <task-file>` for a durable run."
+                        "No durable missions in this workspace. Run /fleet <task> for a live session or `stui fleet run <task-file>` for a durable run."
                     })]
                 } else {
                     let mission = &self.missions[self.selected];
@@ -1274,13 +1274,13 @@ impl ModalView for FleetMissionsView {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use codewhale_engine::tools::subagent::{FleetPlan, FleetPlanGoal, FleetPlanThread};
+    use stui_engine::tools::subagent::{FleetPlan, FleetPlanGoal, FleetPlanThread};
     use crossterm::event::KeyModifiers;
 
     #[tokio::test]
     async fn mission_outputs_follow_the_current_lease_and_keep_the_retry_session() {
-        use codewhale_engine::fleet::ledger::FleetTaskLedgerStatus;
-        use codewhale_protocol::fleet::{FleetReceipt, FleetRun};
+        use stui_engine::fleet::ledger::FleetTaskLedgerStatus;
+        use stui_protocol::fleet::{FleetReceipt, FleetRun};
         use serde_json::json;
 
         let dir = tempfile::tempdir().unwrap();
@@ -1368,7 +1368,7 @@ mod tests {
                 .unwrap()
                 .is_empty()
         );
-        assert!(!workspace.path().join(".codewhale").exists());
+        assert!(!workspace.path().join(".stui").exists());
     }
 
     #[tokio::test]

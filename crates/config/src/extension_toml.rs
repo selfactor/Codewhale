@@ -61,7 +61,7 @@ pub struct SkillsToml {
     /// uses 5 MiB.
     #[serde(default)]
     pub max_install_size_bytes: Option<u64>,
-    /// Keys owned by the TUI runtime (for example `scan_codewhale_only`) or
+    /// Keys owned by the TUI runtime (for example `scan_stui_only`) or
     /// added by newer releases must survive dispatcher reads and typed saves.
     #[serde(flatten)]
     pub extras: BTreeMap<String, toml::Value>,

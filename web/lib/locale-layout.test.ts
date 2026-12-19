@@ -38,7 +38,7 @@ describe("locale layout", () => {
   it.each(invalidLocales)("gives %j noindex metadata without a home dictionary", async (locale) => {
     const home = vi.spyOn(dictionaries, "getHome");
     const metadata = await generateMetadata({ params: Promise.resolve({ locale }) });
-    expect(metadata.title).toBe("Not found · Codewhale");
+    expect(metadata.title).toBe("Not found · Selfactor TUI");
     expect(metadata.robots).toEqual({ index: false, follow: true });
     expect(metadata.alternates).toEqual({});
     expect(home).not.toHaveBeenCalled();

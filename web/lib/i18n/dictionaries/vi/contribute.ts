@@ -2,11 +2,11 @@ import type { ContributeDict } from "../types";
 
 /** Vietnamese dictionary for `app/[locale]/contribute/page.tsx`. */
 export const contribute: ContributeDict = {
-  metaTitle: "Đóng góp · Codewhale",
+  metaTitle: "Đóng góp · Selfactor TUI",
   metaDescription:
-    "Mọi phản hồi đều giúp ích cho Codewhale, dù có mã hay không. Tìm xem lỗi, ý tưởng, bản dịch, nhà cung cấp hay bản sửa nên gửi đến đâu.",
-  kicker: "Cùng xây dựng Codewhale",
-  title: "Cùng xây dựng Codewhale",
+    "Mọi phản hồi đều giúp ích cho Selfactor TUI, dù có mã hay không. Tìm xem lỗi, ý tưởng, bản dịch, nhà cung cấp hay bản sửa nên gửi đến đâu.",
+  kicker: "Cùng xây dựng Selfactor TUI",
+  title: "Cùng xây dựng Selfactor TUI",
   lede: "Mọi phản hồi đều có ích, dù có mã hay không. Một lỗi, một ý tưởng hay một màn hình trông không ổn đều đủ để bắt đầu.",
   fileIssue: "Mở issue",
   browsePulls: "Xem các pull request",

@@ -35,7 +35,7 @@ class SessionProofTests(unittest.TestCase):
         for source in ['use crate::tui::app::AppAction;',
                        'use crate::commands::traits::ContextualCommand;',
                        'use crate::commands::CommandResult;',
-                       'use codewhale_secrets::sanitize;']:
+                       'use stui_secrets::sanitize;']:
             with self.subTest(source=source), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 group, _ = self.fixture(root)
@@ -43,10 +43,10 @@ class SessionProofTests(unittest.TestCase):
                 self.assertTrue(proof.violations(root))
 
     def test_indirect_runtime_and_credential_dependencies_are_rejected(self):
-        for package in ['codewhale-core', 'codewhale-state', 'codewhale-secrets',
-                        'codewhale-tui', 'keyring', 'dbus', 'reqwest', 'tokio', 'rusqlite']:
+        for package in ['stui-core', 'stui-state', 'stui-secrets',
+                        'stui-tui', 'keyring', 'dbus', 'reqwest', 'tokio', 'rusqlite']:
             with self.subTest(package=package):
                 self.assertEqual(len(proof.graph_violations(f'{package} v1.0.0')), 1)
 
     def test_shared_shapes_and_pure_libraries_are_allowed(self):
-        self.assertEqual(proof.graph_violations('codewhale-command-contract v0.10.1\ncodewhale-protocol v0.10.1\ncodewhale-sanitize v0.10.1\nserde v1.0.0\nurl v2.5.0'), [])
+        self.assertEqual(proof.graph_violations('stui-command-contract v0.10.1\nstui-protocol v0.10.1\nstui-sanitize v0.10.1\nserde v1.0.0\nurl v2.5.0'), [])

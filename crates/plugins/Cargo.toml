@@ -1,30 +1,30 @@
 [package]
-name = "codewhale-plugins"
+name = "stui-plugins"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Plugin manifests, discovery, review, install and marketplace for Codewhale"
+description = "Plugin manifests, discovery, review, install and marketplace for Selfactor TUI"
 
 [lints]
 workspace = true
 
 [features]
-test-support = ["codewhale-runtime/test-support"]
+test-support = ["stui-runtime/test-support"]
 
 [dependencies]
 anyhow.workspace = true
 base64 = "0.23.1"
 chrono.workspace = true
-codewhale-config = { path = "../config", version = "0.10.6" }
-codewhale-mcp = { path = "../mcp", version = "0.10.6" }
-codewhale-net = { path = "../net", version = "0.10.6" }
-codewhale-runtime = { path = "../runtime", version = "0.10.6" }
-codewhale-sanitize = { path = "../sanitize", version = "0.10.6" }
-codewhale-secrets = { path = "../secrets", version = "0.10.6" }
-codewhale-skill-install = { path = "../skill-install", version = "0.10.6" }
-codewhale-util = { path = "../util", version = "0.10.6" }
+stui-config = { path = "../config", version = "0.10.6" }
+stui-mcp = { path = "../mcp", version = "0.10.6" }
+stui-net = { path = "../net", version = "0.10.6" }
+stui-runtime = { path = "../runtime", version = "0.10.6" }
+stui-sanitize = { path = "../sanitize", version = "0.10.6" }
+stui-secrets = { path = "../secrets", version = "0.10.6" }
+stui-skill-install = { path = "../skill-install", version = "0.10.6" }
+stui-util = { path = "../util", version = "0.10.6" }
 fd-lock = "4.0.4"
 flate2 = "1.1"
 regex = "1.11"
@@ -51,7 +51,7 @@ windows-sys = { version = "0.61.2", features = ["Wdk_Storage_FileSystem", "Win32
 windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Environment", "Win32_System_JobObjects", "Win32_System_Registry", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
 
 [dev-dependencies]
-codewhale-config = { path = "../config", version = "0.10.6", features = ["schema", "test-support"] }
-codewhale-runtime = { path = "../runtime", version = "0.10.6", features = ["test-support", "test-thread-scoped-state"] }
-codewhale-skill-install = { path = "../skill-install", version = "0.10.6", features = ["test-support"] }
-codewhale-util = { path = "../util", version = "0.10.6", features = ["test-support"] }
+stui-config = { path = "../config", version = "0.10.6", features = ["schema", "test-support"] }
+stui-runtime = { path = "../runtime", version = "0.10.6", features = ["test-support", "test-thread-scoped-state"] }
+stui-skill-install = { path = "../skill-install", version = "0.10.6", features = ["test-support"] }
+stui-util = { path = "../util", version = "0.10.6", features = ["test-support"] }

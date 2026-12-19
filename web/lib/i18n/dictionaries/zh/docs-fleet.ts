@@ -2,13 +2,13 @@ import type { DocsFleetDict } from "../types";
 
 /** 「运行工作流」页的简体中文词典；与 `en/docs-fleet.ts` 逐段对应。 */
 export const docsFleet: DocsFleetDict = {
-  metaTitle: "运行工作流 · Codewhale 文档",
+  metaTitle: "运行工作流 · Selfactor TUI 文档",
   metaDescription:
     "在 Fleet 中保存角色和模型，编写可重复的工作流，把它作为可查看、可停止的 Lane 运行，并用持久的智能体批量执行任务。",
   bodyClassName: "text-ink-soft leading-[1.9] tracking-wide",
   title: "运行工作流",
   lede:
-    "在 Work 中，你可以请 Codewhale 规划较大的任务，把独立步骤交给智能体。如果你希望重复执行包含阶段和并行分支的有序计划，并保留每次运行的记录，就编写 Workflow。",
+    "在 Work 中，你可以请 Selfactor TUI 规划较大的任务，把独立步骤交给智能体。如果你希望重复执行包含阶段和并行分支的有序计划，并保留每次运行的记录，就编写 Workflow。",
   sections: [
     {
       id: "fleet",
@@ -17,7 +17,7 @@ export const docsFleet: DocsFleetDict = {
         {
           p: "Fleet 保存可复用的角色和模型选择。先连接模型，再在会话中创建角色配置：",
         },
-        { code: "/fleet setup\n/fleet\n/fleet saved", lang: "Codewhale" },
+        { code: "/fleet setup\n/fleet\n/fleet saved", lang: "Selfactor TUI" },
         {
           p: "`/fleet setup` 每次保存一个角色配置。选择模型或沿用会话路由，再选择当前项目或个人配置。保存前先审阅完整文件。`/fleet` 显示当前团队；`/fleet saved` 用于在已命名的现有团队之间切换。接着用自然语言交代任务，并用 `/fleet workers` 查看该会话的智能体。",
         },
@@ -61,7 +61,7 @@ export const docsFleet: DocsFleetDict = {
       title: "运行",
       blocks: [
         {
-          code: `codewhale workflow run docs-readiness --runtime inline`,
+          code: `stui workflow run docs-readiness --runtime inline`,
           lang: "终端",
         },
         {
@@ -81,11 +81,11 @@ export const docsFleet: DocsFleetDict = {
       blocks: [
         { p: "每次运行都是一个 Lane。Lane 会保存到磁盘上，所以你可以在任何终端里查看：" },
         {
-          code: `codewhale lane list
-codewhale lane status <lane-id>
-codewhale lane logs <lane-id>
-codewhale lane attach <lane-id>
-codewhale lane interrupt <lane-id>`,
+          code: `stui lane list
+stui lane status <lane-id>
+stui lane logs <lane-id>
+stui lane attach <lane-id>
+stui lane interrupt <lane-id>`,
           lang: "终端",
         },
         {
@@ -101,17 +101,17 @@ codewhale lane interrupt <lane-id>`,
           p: "如果你手上是一串彼此独立的任务，而不是一套计划，就把它们写成任务文件，作为一次 Fleet 运行来执行。每个任务写明目标、角色和允许写入的路径。完整的 `tasks.json` 示例见[教程](/docs/workflow-tutorial)。",
         },
         {
-          code: `codewhale fleet init
-codewhale fleet run tasks.json --check
-codewhale fleet run tasks.json --max-workers 4
-codewhale fleet status
-codewhale fleet logs <worker-id>
-codewhale fleet resume <run-id>
-codewhale fleet stop --all`,
+          code: `stui fleet init
+stui fleet run tasks.json --check
+stui fleet run tasks.json --max-workers 4
+stui fleet status
+stui fleet logs <worker-id>
+stui fleet resume <run-id>
+stui fleet stop --all`,
           lang: "终端",
         },
         {
-          p: "`fleet run --check` 只验证，不创建运行；去掉 `--check` 才启动前台管理进程。运行期间，在另一个终端查看状态和操作控制。中断后，`fleet resume <run-id>` 核对过期租约并报告状态，不会重启管理进程或启动排队工作。若要明确重试某个智能体，先 inspect，再用 `codewhale fleet restart <worker-id>`，它会为该次运行启动管理进程。`/fleet workers` 和 `/subagents` 显示当前会话智能体，不显示这些持久运行。",
+          p: "`fleet run --check` 只验证，不创建运行；去掉 `--check` 才启动前台管理进程。运行期间，在另一个终端查看状态和操作控制。中断后，`fleet resume <run-id>` 核对过期租约并报告状态，不会重启管理进程或启动排队工作。若要明确重试某个智能体，先 inspect，再用 `stui fleet restart <worker-id>`，它会为该次运行启动管理进程。`/fleet workers` 和 `/subagents` 显示当前会话智能体，不显示这些持久运行。",
         },
       ],
     },

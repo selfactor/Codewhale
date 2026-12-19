@@ -9,7 +9,7 @@ use super::spec::{
     optional_u64, required_str,
 };
 use async_trait::async_trait;
-use codewhale_tools::param_alias::{PATH_ALIASES, apply_param_aliases};
+use stui_tools::param_alias::{PATH_ALIASES, apply_param_aliases};
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -220,7 +220,7 @@ impl ToolSpec for GrepFilesTool {
 
         // Model-supplied: compile through the bounded cache (length cap,
         // program/DFA size limits, invalid patterns remembered).
-        let regex = codewhale_runtime::regex_cache::compile_user_regex(&regex_pattern)
+        let regex = stui_runtime::regex_cache::compile_user_regex(&regex_pattern)
             .map_err(|e| ToolError::invalid_input(format!("Invalid regex pattern: {e}")))?;
 
         let (search_path, workspace_canonical) =
@@ -812,10 +812,10 @@ fn visit_files_recursive(
         };
 
         if effective_type.is_dir() {
-            if codewhale_sandbox::read_guard::active()
+            if stui_sandbox::read_guard::active()
                 .check(&path)
                 .is_err()
-                || crate::tools::file::is_codewhale_credential_path(&path)
+                || crate::tools::file::is_stui_credential_path(&path)
             {
                 continue;
             }
@@ -824,10 +824,10 @@ fn visit_files_recursive(
                     Ok(canonical) => canonical,
                     Err(_) => continue,
                 };
-                if codewhale_sandbox::read_guard::active()
+                if stui_sandbox::read_guard::active()
                     .check(&canonical_dir)
                     .is_err()
-                    || crate::tools::file::is_codewhale_credential_path(&canonical_dir)
+                    || crate::tools::file::is_stui_credential_path(&canonical_dir)
                 {
                     continue;
                 }
@@ -849,15 +849,15 @@ fn visit_files_recursive(
                 return Ok(WalkControl::Stop);
             }
         } else if effective_type.is_file() {
-            if let Err(denial) = codewhale_sandbox::read_guard::active().check(&path) {
+            if let Err(denial) = stui_sandbox::read_guard::active().check(&path) {
                 tracing::debug!(
-                    target: "codewhale::sandbox::read_guard",
+                    target: "stui::sandbox::read_guard",
                     requested = %denial.requested.display(),
                     "sandbox read deny-list skipped a file during search"
                 );
                 continue;
             }
-            if crate::tools::file::is_codewhale_credential_path(&path) {
+            if crate::tools::file::is_stui_credential_path(&path) {
                 continue;
             }
             // Check inclusions (if any specified)

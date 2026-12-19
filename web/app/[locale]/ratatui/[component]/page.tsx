@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: PageParams }) {
   return buildPageMetadata({
     path: `/ratatui/${encodeURIComponent(entry.name)}`,
     locale,
-    title: `${entry.title} · Codewhale Ratatui`,
+    title: `${entry.title} · Selfactor TUI Ratatui`,
     description: entry.description,
   });
 }

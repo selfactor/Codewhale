@@ -27,7 +27,7 @@ export const chrome: ChromeDict = {
   skipToContent: "Ana içeriğe geç",
 
   navPrimaryAria: "Ana gezinme",
-  navHomeAria: "Codewhale ana sayfası",
+  navHomeAria: "Selfactor TUI ana sayfası",
 
   installCta: "Kur →",
 
@@ -85,7 +85,7 @@ export const chrome: ChromeDict = {
   downloadSigned: "İmzalı ve notarize edilmiş",
   downloadLinux: "Linux",
   downloadAptTitle: "apt ile kur",
-  downloadAptTrust: "apt deposu Codewhale'in anahtarıyla imzalanır ve güncellemeler apt ile kurulur.",
+  downloadAptTrust: "apt deposu Selfactor TUI'in anahtarıyla imzalanır ve güncellemeler apt ile kurulur.",
   downloadAppImage: "AppImage'ı indir",
   downloadAppImageTrust: "AppImage'ı gösterilen SHA-256 sağlama toplamıyla doğrulayın. Henüz kendini güncellemez.",
   downloadAptFingerprint: "İmza anahtarının parmak izi {fingerprint} olmalıdır. İndirdiğiniz anahtarla karşılaştırın.",

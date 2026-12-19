@@ -5,10 +5,10 @@
 //! surface; Ctrl+G (or Ctrl+S) in the composer is the corresponding push entry
 //! point.
 
-use codewhale_command_contract::facets::CommandComposerContext;
-use codewhale_command_contract::handler::{CommandCapabilities, CommandContexts, CommandHandler};
-use codewhale_command_contract::metadata::{CommandInfo, RegisterCommand};
-use codewhale_command_contract::outcome::CommandResult;
+use stui_command_contract::facets::CommandComposerContext;
+use stui_command_contract::handler::{CommandCapabilities, CommandContexts, CommandHandler};
+use stui_command_contract::metadata::{CommandInfo, RegisterCommand};
+use stui_command_contract::outcome::CommandResult;
 
 const COMMAND_INFO: CommandInfo = CommandInfo {
     name: "stash",

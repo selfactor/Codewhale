@@ -1,5 +1,5 @@
 /**
- * Ed25519 verifying keys for the CodeWhale cloud facts channel (facts/v1).
+ * Ed25519 verifying keys for the Stui cloud facts channel (facts/v1).
  *
  * Mirror of `crates/config/src/cloud_facts/keys.rs` — `check:facts` fails if
  * the two diverge. Keys are pinned here (and in the binary); the Supabase
@@ -23,12 +23,12 @@ export const AUTOMATION_CHANNEL_SUFFIX = "-models";
 export const AUTOMATION_MAX_VALIDITY_MS = 7 * 24 * 60 * 60 * 1000;
 export const AUTOMATION_MAX_MODELS = 256;
 
-export const DOMAIN = "codewhale-facts/v1\0";
+export const DOMAIN = "stui-facts/v1\0";
 export const ENVELOPE_VERSION = 1;
 export const SUPPORTED_SCHEMA_VERSION = 1;
 export const MAX_PAYLOAD_BYTES = 512 * 1024;
 export const REGISTRY_CHANNEL = "registry";
-export const REGISTRY_SCHEMA = "codewhale.registry.v1";
+export const REGISTRY_SCHEMA = "stui.registry.v1";
 export const MAX_REGISTRY_PAYLOAD_BYTES = 8 * 1024 * 1024;
 export const MAX_REGISTRY_ENVELOPE_BYTES = Math.floor(MAX_REGISTRY_PAYLOAD_BYTES / 3) * 4 + 64 * 1024;
 

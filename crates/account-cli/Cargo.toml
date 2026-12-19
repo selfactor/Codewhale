@@ -1,11 +1,11 @@
 [package]
-name = "codewhale-account-cli"
+name = "stui-account-cli"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Codewhale account, cloud computer and dispatch commands for the CLI"
+description = "Selfactor TUI account, cloud computer and dispatch commands for the CLI"
 
 [lints]
 workspace = true
@@ -14,11 +14,11 @@ workspace = true
 anyhow.workspace = true
 clap.workspace = true
 chrono.workspace = true
-codewhale-config = { path = "../config", version = "0.10.6" }
-codewhale-localization = { path = "../localization", version = "0.10.6" }
-codewhale-release = { path = "../release", version = "0.10.6" }
-codewhale-runtime = { path = "../runtime", version = "0.10.6" }
-codewhale-secrets = { path = "../secrets", version = "0.10.6" }
+stui-config = { path = "../config", version = "0.10.6" }
+stui-localization = { path = "../localization", version = "0.10.6" }
+stui-release = { path = "../release", version = "0.10.6" }
+stui-runtime = { path = "../runtime", version = "0.10.6" }
+stui-secrets = { path = "../secrets", version = "0.10.6" }
 console = "0.16.3"
 reqwest = { workspace = true, features = ["blocking"] }
 serde.workspace = true

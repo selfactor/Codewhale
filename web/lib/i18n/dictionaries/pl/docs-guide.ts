@@ -5,13 +5,13 @@ import type { DocsGuideDict } from "../types";
  * the reference body typography is kept.
  */
 export const docsGuide: DocsGuideDict = {
-  metaTitle: "Pierwsze kroki · Dokumentacja Codewhale",
+  metaTitle: "Pierwsze kroki · Dokumentacja Selfactor TUI",
   metaDescription:
     "Potrzebujesz aplikacji na komputer albo aplikacji terminalowej. Zainstaluj jedną z nich, podłącz model i rozpocznij pierwsze zadanie. Dodaj Fleet, gdy chcesz mieć zestaw modeli i ról.",
   bodyClassName: "text-ink-soft leading-relaxed",
   overviewTitle: "Pierwsze kroki",
   overviewLead:
-    "Potrzebujesz aplikacji na komputer albo aplikacji terminalowej. Zainstaluj jedną z nich, podłącz swój model i zleć Codewhale zadanie. Konfiguracja Fleet jest opcjonalna.",
+    "Potrzebujesz aplikacji na komputer albo aplikacji terminalowej. Zainstaluj jedną z nich, podłącz swój model i zleć Selfactor TUI zadanie. Konfiguracja Fleet jest opcjonalna.",
   sessionTitle: "Zobacz prawdziwą sesję",
   sessionLead:
     "Prześledź zadanie od pierwszego polecenia do gotowego wyniku.",
@@ -22,7 +22,7 @@ export const docsGuide: DocsGuideDict = {
 
 export const docsGuideTerminal: Pick<DocsGuideDict, "metaDescription" | "overviewLead"> = {
   metaDescription:
-    "Zainstaluj Codewhale, podłącz model i rozpocznij pierwsze zadanie. Dodaj Fleet, gdy chcesz mieć zestaw modeli i ról.",
+    "Zainstaluj Selfactor TUI, podłącz model i rozpocznij pierwsze zadanie. Dodaj Fleet, gdy chcesz mieć zestaw modeli i ról.",
   overviewLead:
-    "Zainstaluj Codewhale, podłącz swój model i zleć mu zadanie. Konfiguracja Fleet jest opcjonalna.",
+    "Zainstaluj Selfactor TUI, podłącz swój model i zleć mu zadanie. Konfiguracja Fleet jest opcjonalna.",
 };

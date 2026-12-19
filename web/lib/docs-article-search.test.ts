@@ -10,15 +10,15 @@ import { rankDocSections, searchDocSections } from "./doc-search-match";
 
 describe("article section search", () => {
   it("finds commands and body-only text at the rendered section in English and Chinese", () => {
-    expect(searchDocSections(getDocSearchSections("en"), "codewhale auth clear"))
-      .toEqual(expect.arrayContaining([expect.objectContaining({ href: "/docs/auth#which-key", excerpt: expect.stringContaining("codewhale auth clear") })]));
+    expect(searchDocSections(getDocSearchSections("en"), "stui auth clear"))
+      .toEqual(expect.arrayContaining([expect.objectContaining({ href: "/docs/auth#which-key", excerpt: expect.stringContaining("stui auth clear") })]));
     expect(searchDocSections(getDocSearchSections("zh"), "--api-key-stdin"))
       .toEqual(expect.arrayContaining([expect.objectContaining({ href: "/docs/auth#save-key" })]));
     expect(searchDocSections(getDocSearchSections("en"), "Read one source file"))
       .toEqual(expect.arrayContaining([expect.objectContaining({ href: "/docs/guide#first-session" })]));
     expect(searchDocSections(getDocSearchSections("en"), "  ")).toEqual([]);
     expect(searchDocSections(getDocSearchSections("en"), "no-such-command-12345")).toEqual([]);
-    expect(getDocSearchSections("en").map((section) => section.text).join(" ")).not.toContain("Source documents: docs/INSTALL.md §8, docs/PROVIDERS.md, docs/CODEWHALE_AGENT.md");
+    expect(getDocSearchSections("en").map((section) => section.text).join(" ")).not.toContain("Source documents: docs/INSTALL.md §8, docs/PROVIDERS.md, docs/STUI_AGENT.md");
   });
 
   it("matches a phrase across repeated whitespace in the query and the section", () => {
@@ -54,11 +54,11 @@ describe("article section search", () => {
       const searches = [
         ["winget install --id", desktopFirst ? "/install#terminal" : "/install#install-overview"],
         ...(desktopFirst ? [[INSTALL_COPY.desktopStep5[locale], "/install#desktop"]] : []),
-        ["codewhale --version", "/install#install-verify"],
+        ["stui --version", "/install#install-verify"],
         ["DEEPSEEK_API_KEY", "/models#providers-title"],
         ["/plugin trust <name>", "/plugins#safe-title"],
         ["extension_host", "/plugins#reference-title"],
-        [".codewhale/constitution.json", "/constitution#constitution-rank"],
+        [".stui/constitution.json", "/constitution#constitution-rank"],
         [CONSTITUTION_SCENES[2].trace, "/constitution#constitution-trace"],
       ];
       for (const [query, href] of searches) {

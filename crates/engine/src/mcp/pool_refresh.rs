@@ -95,7 +95,7 @@ impl McpPool {
 
     pub(crate) fn bind_reviewed_plugin(
         &mut self,
-        plugins: Arc<codewhale_plugins::PluginRegistry>,
+        plugins: Arc<stui_plugins::PluginRegistry>,
         name: &str,
     ) -> Result<Vec<String>> {
         let mut previous: HashMap<_, _> = self

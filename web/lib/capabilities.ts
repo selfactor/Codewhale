@@ -41,7 +41,7 @@ export interface ReleaseView {
   counts: ReleaseCounts | null;
 }
 
-const BASELINE_FORMAT = "codewhale.release-baseline.v1";
+const BASELINE_FORMAT = "stui.release-baseline.v1";
 
 const isString = (value: unknown): value is string => typeof value === "string" && value.length > 0;
 
@@ -63,7 +63,7 @@ export const RELEASE_BASELINE: ReleaseBaseline | null = parseReleaseBaseline(bas
 
 const VENDOR_AGENT_ACP = /(?:\b(?:Claude Code|Codex|Antigravity|Gemini CLI)\b[^.]*\bACP\b|\bACP\b[^.]*\b(?:Claude Code|Codex|Antigravity|Gemini CLI)\b)/i;
 
-const CODEWHALE_PLANS = /\bcode ?whale (?:plans?|tiers?|pricing|subscriptions?|allowances?)\b/i;
+const STUI_PLANS = /\bcode ?whale (?:plans?|tiers?|pricing|subscriptions?|allowances?)\b/i;
 
 const HELD_BY_SWITCH: Record<string, keyof FounderSwitchValues> = {
   "cloud-computer-dispatch": "cloudComputersBeyondInvite",
@@ -74,7 +74,7 @@ export function isFounderHeld(feature: Pick<Feature, "id" | "name" | "summary">,
   const key = HELD_BY_SWITCH[feature.id];
   if (key) return !switches[key];
   if (VENDOR_AGENT_ACP.test(`${feature.name}. ${feature.summary}`)) return !switches.namedVendorAgentsOverAcp;
-  if (CODEWHALE_PLANS.test(`${feature.name}. ${feature.summary}`)) return !switches.plansPublished;
+  if (STUI_PLANS.test(`${feature.name}. ${feature.summary}`)) return !switches.plansPublished;
   return false;
 }
 

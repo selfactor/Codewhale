@@ -1,7 +1,7 @@
-//! Self-update for the `codewhale` binary.
+//! Self-update for the `stui` binary.
 //!
 //! The `update` subcommand fetches the latest release from
-//! `github.com/codewhale-hq/CodeWhale/releases/latest`, downloads the
+//! `github.com/selfactor/stui/releases/latest`, downloads the
 //! platform-correct binary, verifies its SHA256 checksum, and atomically
 //! replaces the currently running binary.
 
@@ -14,8 +14,8 @@ use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, anyhow, bail};
-use codewhale_release::install::GITHUB_MIGRATION_HELP;
-use codewhale_release::{
+use stui_release::install::GITHUB_MIGRATION_HELP;
+use stui_release::{
     CHECKSUM_MANIFEST_ASSET, InstallMethod, ReleaseChannel, ReleaseQuery, UPDATE_USER_AGENT,
     UpdateTransportPolicy, cnb_mirror_override_active, cnb_mirror_supports_target,
     cnb_release_base_url, compare_release_versions, is_beta_tag, mirror_asset_url,
@@ -29,17 +29,17 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use crate::hashing::sha256_hex;
-use codewhale_release::signing::{self, SIGNATURE_ASSET, SignatureCheck};
-use codewhale_release::{autoupdate, installs};
+use stui_release::signing::{self, SIGNATURE_ASSET, SignatureCheck};
+use stui_release::{autoupdate, installs};
 
 mod compiled_host;
 #[cfg(any(unix, windows))]
 pub(crate) mod uninstall;
 
 const GITHUB_LATEST_RELEASE_PAGE_URL: &str =
-    "https://github.com/codewhale-hq/CodeWhale/releases/latest";
+    "https://github.com/selfactor/stui/releases/latest";
 const GITHUB_RELEASE_DOWNLOAD_BASE_URL: &str =
-    "https://github.com/codewhale-hq/CodeWhale/releases/download";
+    "https://github.com/selfactor/stui/releases/download";
 const UPDATE_HTTP_ATTEMPTS: usize = 3;
 const UPDATE_HTTP_RETRY_DELAY_MS: u64 = 100;
 /// Ceiling for one asset download. Generous, because release binaries are tens
@@ -50,8 +50,8 @@ const UPDATE_DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(5 * 60);
 /// connection and then stalls. GitHub gets the first attempt; an unavailable
 /// manifest falls back to the supported mirror without waiting for a binary.
 const MANIFEST_PROBE_TIMEOUT: Duration = Duration::from_secs(10);
-const STAGED_MANIFEST: &str = "codewhale-artifacts-sha256.txt";
-const STAGED_SIGNATURE: &str = "codewhale-artifacts-sha256.txt.sig";
+const STAGED_MANIFEST: &str = "stui-artifacts-sha256.txt";
+const STAGED_SIGNATURE: &str = "stui-artifacts-sha256.txt.sig";
 #[cfg(target_os = "android")]
 const ANDROID_PROC_SELF_MAPS: &str = "/proc/self/maps";
 
@@ -79,7 +79,7 @@ pub fn run_update(beta: bool, check_only: bool, proxy_arg: Option<String>) -> Re
     let plan = update_plan_for_exe(&current_exe);
     let channel = ReleaseChannel::from_beta_flag(beta);
     let current_version = env!("CARGO_PKG_VERSION");
-    let build_version = env!("CODEWHALE_BUILD_VERSION");
+    let build_version = env!("STUI_BUILD_VERSION");
     let unreleased_checkout_build = build_version.ends_with(" (dev)");
     let proxy = proxy_arg
         .as_deref()
@@ -204,7 +204,7 @@ pub fn run_update(beta: bool, check_only: bool, proxy_arg: Option<String>) -> Re
     let mut host_update = compiled_host::prepare(
         &download,
         latest_tag,
-        plan.asset_stem.trim_start_matches("codewhale-"),
+        plan.asset_stem.trim_start_matches("stui-"),
         &current_exe,
         proxy.as_ref(),
     )?;
@@ -234,7 +234,7 @@ pub fn run_update(beta: bool, check_only: bool, proxy_arg: Option<String>) -> Re
             println!("Previous companion bytes retained at {}", path.display());
         }
     }
-    if let Ok(home) = codewhale_config::codewhale_home() {
+    if let Ok(home) = stui_config::stui_home() {
         autoupdate::discard_staged(&home);
         autoupdate::record_failure(&home, None);
         let mut state = autoupdate::load_state(&home);
@@ -305,7 +305,7 @@ fn divergent_aliases(plan: &UpdatePlan, identity: &UpdateExecutableIdentity) -> 
                 && same_owner(&meta, &identity.path)
                 && InstallMethod::owner(target).supports_self_update()
                 && std::fs::read(target).is_ok_and(|bytes| sha256_hex(&bytes) != identity.file_hash)
-                && installs::is_codewhale_binary(target)
+                && installs::is_stui_binary(target)
         })
         .cloned()
         .collect()
@@ -345,7 +345,7 @@ fn replace_command_paths(
     divergent: &[PathBuf],
     before_replace: &mut dyn FnMut() -> Result<()>,
 ) -> Result<bool> {
-    let home = codewhale_config::codewhale_home().ok();
+    let home = stui_config::stui_home().ok();
     #[cfg(unix)]
     let mut command_receipt = uninstall::CommandReceipt::capture(&identity.path)?;
     #[cfg(unix)]
@@ -355,7 +355,7 @@ fn replace_command_paths(
     let kept_previous = match &home {
         Some(home) => {
             save_previous(home, identity)
-                .context("could not keep the current version for `codewhale update --rollback`; nothing was replaced")?;
+                .context("could not keep the current version for `stui update --rollback`; nothing was replaced")?;
             true
         }
         None => false,
@@ -363,7 +363,7 @@ fn replace_command_paths(
     if !divergent.is_empty() {
         let home = home
             .as_deref()
-            .context("cannot resolve the Codewhale home for the recovery folder")?;
+            .context("cannot resolve the Selfactor TUI home for the recovery folder")?;
         let mut batch = installs::RecoveryBatch::open(home)?;
         for path in divergent {
             validate_primary_update_identity(identity)?;
@@ -442,7 +442,7 @@ fn adopt_receipt_for(executable: &Path, bytes: &[u8]) {
     }
     match installs::adopt_receipt(&directory, &entries) {
         Ok(true) => println!(
-            "Recorded an install receipt in {}; `codewhale uninstall` can now remove this copy.",
+            "Recorded an install receipt in {}; `stui uninstall` can now remove this copy.",
             directory.display()
         ),
         Ok(false) => {}
@@ -452,7 +452,7 @@ fn adopt_receipt_for(executable: &Path, bytes: &[u8]) {
 
 pub fn run_stage(beta: bool, proxy_arg: Option<String>) -> Result<()> {
     let result = stage_release(beta, proxy_arg);
-    if let Ok(home) = codewhale_config::codewhale_home() {
+    if let Ok(home) = stui_config::stui_home() {
         autoupdate::record_failure(
             &home,
             result
@@ -472,13 +472,13 @@ fn stage_release(beta: bool, proxy_arg: Option<String>) -> Result<()> {
     }
     if compiled_host::required_for(&exe)? {
         bail!(
-            "Background updates skip installs with the optional compiled host; run `codewhale update`."
+            "Background updates skip installs with the optional compiled host; run `stui update`."
         );
     }
     ensure_supported_release_target(std::env::consts::OS, std::env::consts::ARCH)?;
-    let home = codewhale_config::codewhale_home()?;
+    let home = stui_config::stui_home()?;
     let mut state = autoupdate::load_state(&home);
-    state.last_stage_attempt_unix = codewhale_release::check::now_unix();
+    state.last_stage_attempt_unix = stui_release::check::now_unix();
     let _ = autoupdate::store_state(&home, &state);
     let channel = ReleaseChannel::from_beta_flag(beta);
     let proxy = proxy_arg
@@ -538,7 +538,7 @@ fn stage_release(beta: bool, proxy_arg: Option<String>) -> Result<()> {
             source: download.source.describe(),
             target_dir,
             declined: false,
-            staged_at_unix: codewhale_release::check::now_unix(),
+            staged_at_unix: stui_release::check::now_unix(),
         },
     )?;
     println!(
@@ -550,7 +550,7 @@ fn stage_release(beta: bool, proxy_arg: Option<String>) -> Result<()> {
             "checksum verified; releases are not signed yet"
         },
         if signature.is_verified() {
-            "It is applied the next time Codewhale starts."
+            "It is applied the next time Selfactor TUI starts."
         } else {
             "The next start asks before applying it."
         }
@@ -571,12 +571,12 @@ fn record_declined_update(
             "Kept v{current}, but the decision was not saved ({error:#}); you will be asked again."
         );
     }
-    format!("Kept v{current}. Run `codewhale update` whenever you want v{version}.")
+    format!("Kept v{current}. Run `stui update` whenever you want v{version}.")
 }
 
 pub fn apply_staged_at_start(argv: &[std::ffi::OsString]) {
     use std::io::IsTerminal;
-    let Ok(home) = codewhale_config::codewhale_home() else {
+    let Ok(home) = stui_config::stui_home() else {
         return;
     };
     let Some(mut staged) = autoupdate::load_staged(&home) else {
@@ -614,7 +614,7 @@ pub fn apply_staged_at_start(argv: &[std::ffi::OsString]) {
             )),
         );
         eprintln!(
-            "Couldn't apply v{version} ({reason}). Still on v{current}. Details: codewhale doctor"
+            "Couldn't apply v{version} ({reason}). Still on v{current}. Details: stui doctor"
         );
     };
     let dir = autoupdate::staged_dir(&home);
@@ -630,7 +630,7 @@ pub fn apply_staged_at_start(argv: &[std::ffi::OsString]) {
             other => bail!("the release signature does not verify ({other:?})"),
         };
         let asset = release_asset_name_for_prefix(
-            "codewhale",
+            "stui",
             std::env::consts::OS,
             std::env::consts::ARCH,
         );
@@ -657,7 +657,7 @@ pub fn apply_staged_at_start(argv: &[std::ffi::OsString]) {
             return;
         }
         eprint!(
-            "Codewhale v{version} is downloaded and its checksum verified. Releases are not signed yet, so it waits for your OK.\nInstall v{version} now? [y/N] "
+            "Selfactor TUI v{version} is downloaded and its checksum verified. Releases are not signed yet, so it waits for your OK.\nInstall v{version} now? [y/N] "
         );
         let _ = std::io::stderr().flush();
         let mut answer = String::new();
@@ -698,7 +698,7 @@ pub fn apply_staged_at_start(argv: &[std::ffi::OsString]) {
         let error = std::process::Command::new(&identity.path)
             .args(argv.iter().skip(1))
             .exec();
-        eprintln!("Restart Codewhale to run v{version} ({error}).");
+        eprintln!("Restart Selfactor TUI to run v{version} ({error}).");
         std::process::exit(0);
     }
     #[cfg(not(unix))]
@@ -713,11 +713,11 @@ pub fn run_rollback() -> Result<()> {
     let method = InstallMethod::detect(&identity.path);
     if !method.supports_self_update() {
         bail!(
-            "This copy belongs to {label}, so `codewhale update --rollback` did not change it; install the version you want with {label}.",
+            "This copy belongs to {label}, so `stui update --rollback` did not change it; install the version you want with {label}.",
             label = method.label()
         );
     }
-    let home = codewhale_config::codewhale_home()?;
+    let home = stui_config::stui_home()?;
     let previous = autoupdate::load_previous(&home)
         .context("There is no previous version to roll back to on this machine.")?;
     let bytes = std::fs::read(autoupdate::previous_dir(&home).join(autoupdate::binary_name()))
@@ -798,7 +798,7 @@ fn capitalized(text: &str) -> String {
 /// only when a kept previous version exists and `--rollback` would accept it.
 fn undo_hint(kept_previous: bool, installed: &str) -> String {
     let previous = kept_previous
-        .then(codewhale_config::codewhale_home)
+        .then(stui_config::stui_home)
         .and_then(Result::ok)
         .and_then(|home| autoupdate::load_previous(&home));
     undo_hint_for(previous.as_ref().map(|p| p.version.as_str()), installed)
@@ -812,7 +812,7 @@ fn undo_hint_for(previous: Option<&str>, installed: &str) -> String {
     };
     match autoupdate::rollback_blocker(previous, installed) {
         Some(blocker) => format!("No rollback: {blocker}."),
-        None => format!("Undo: codewhale update --rollback (back to v{previous})"),
+        None => format!("Undo: stui update --rollback (back to v{previous})"),
     }
 }
 
@@ -1270,7 +1270,7 @@ enum UpdateReleaseSource {
     GitHub,
     /// The first-party CNB mirror release for this exact tag (Linux x64 only).
     Cnb { base_url: String },
-    /// An operator-supplied asset directory (`CODEWHALE_RELEASE_BASE_URL`).
+    /// An operator-supplied asset directory (`STUI_RELEASE_BASE_URL`).
     Mirror { base_url: String },
 }
 
@@ -1399,7 +1399,7 @@ fn github_source_candidate(release: &Release, asset_stem: &str) -> Option<Releas
 /// binary have to be taken from the same source.
 fn cnb_source_candidate(tag_name: &str, os: &str, rust_arch: &str) -> ReleaseSourceCandidate {
     let base_url = cnb_release_base_url(tag_name);
-    let binary_name = release_asset_name_for_prefix("codewhale", os, rust_arch);
+    let binary_name = release_asset_name_for_prefix("stui", os, rust_arch);
     ReleaseSourceCandidate {
         manifest_url: mirror_asset_url(&base_url, CHECKSUM_MANIFEST_ASSET),
         binary_url: mirror_asset_url(&base_url, &binary_name),
@@ -1443,7 +1443,7 @@ fn resolve_download_plan(
             if require_compiled_host
                 && !plan
                     .checksums
-                    .contains_key("codewhale-extension-hosts.json")
+                    .contains_key("stui-extension-hosts.json")
             {
                 bail!(
                     "selected release source has no qualified compiled-host catalog; no files changed"
@@ -1695,8 +1695,8 @@ fn legacy_binary_message(current_exe: &Path) -> String {
         "\
 this binary ({exe}) is using the legacy deepseek/deepseek-tui command name.
 
-The package has been renamed to `codewhale`. A supported direct update can
-install the canonical `codewhale` command beside this legacy command when a
+The package has been renamed to `stui`. A supported direct update can
+install the canonical `stui` command beside this legacy command when a
 newer verified release is available and the destination paths are safe to use.
 DeepSeek provider support is unchanged.
 
@@ -1705,7 +1705,7 @@ DeepSeek provider support is unchanged.
 Existing npm, Cargo, Homebrew, or system-managed commands are left to their
 package manager. See docs/INSTALL.md for secondary package routes.
 
-Once `codewhale` is on your PATH, run `codewhale update` for future updates.",
+Once `stui` is on your PATH, run `stui update` for future updates.",
         exe = current_exe.display(),
     )
 }
@@ -1714,7 +1714,7 @@ fn command_name_for_exe(current_exe: &Path) -> String {
     let exe_name = current_exe
         .file_name()
         .and_then(|name| name.to_str())
-        .unwrap_or("codewhale")
+        .unwrap_or("stui")
         .to_ascii_lowercase();
     exe_name
         .strip_suffix(".exe")
@@ -1778,12 +1778,12 @@ fn update_plan_for_exe(current_exe: &Path) -> UpdatePlan {
         push_unique_path(&mut target_paths, current_exe.to_path_buf());
     }
 
-    let primary = installed_command_path(current_exe, "codewhale");
+    let primary = installed_command_path(current_exe, "stui");
     push_update_path(&mut target_paths, primary, current_exe);
 
-    for alias in ["codew", "codewhale-tui"] {
+    for alias in ["codew", "stui-tui"] {
         let alias_path = installed_command_path(current_exe, alias);
-        let migrate_legacy_tui = alias == "codewhale-tui"
+        let migrate_legacy_tui = alias == "stui-tui"
             && is_legacy_binary(current_exe)
             && legacy_tui_command_exists_beside(current_exe);
         if std::fs::symlink_metadata(&alias_path).is_ok()
@@ -1797,7 +1797,7 @@ fn update_plan_for_exe(current_exe: &Path) -> UpdatePlan {
     UpdatePlan {
         target_paths,
         asset_stem: release_asset_stem_for_prefix(
-            "codewhale",
+            "stui",
             std::env::consts::OS,
             std::env::consts::ARCH,
         ),
@@ -1821,7 +1821,7 @@ fn release_asset_name_for_prefix(prefix: &str, os: &str, rust_arch: &str) -> Str
 #[cfg(test)]
 fn release_asset_stem_for(current_exe: &Path, os: &str, rust_arch: &str) -> String {
     let _ = current_exe;
-    release_asset_stem_for_prefix("codewhale", os, rust_arch)
+    release_asset_stem_for_prefix("stui", os, rust_arch)
 }
 
 fn asset_is_exact_platform_binary(asset_name: &str, binary_name: &str) -> bool {
@@ -1832,7 +1832,7 @@ fn asset_is_exact_platform_binary(asset_name: &str, binary_name: &str) -> bool {
 ///
 /// The updater writes the downloaded bytes straight over the running binary;
 /// it never unpacks. An archive, signature, or sidecar that merely shares the
-/// stem (`codewhale-macos-arm64.tar.gz`) would pass the checksum — the manifest
+/// stem (`stui-macos-arm64.tar.gz`) would pass the checksum — the manifest
 /// lists it too — and then replace the executable with a non-executable. A
 /// release without the raw binary has no asset for this platform.
 fn select_platform_asset<'a>(release: &'a Release, binary_name: &str) -> Option<&'a Asset> {
@@ -1891,7 +1891,7 @@ fn update_http_client_with_policy(
     timeout: Duration,
     policy: &UpdateTransportPolicy,
 ) -> Result<reqwest::blocking::Client> {
-    let mut builder = codewhale_release::platform_blocking_http_client_builder();
+    let mut builder = stui_release::platform_blocking_http_client_builder();
     if let Some(proxy) = proxy {
         builder = builder.proxy(proxy.clone());
     }
@@ -1968,7 +1968,7 @@ fn fetch_latest_release(channel: ReleaseChannel, proxy: Option<&Proxy>) -> Resul
 
 /// Name the source an environment override selected.
 ///
-/// `CODEWHALE_USE_CNB_MIRROR` and `CODEWHALE_RELEASE_BASE_URL` both resolve to
+/// `STUI_USE_CNB_MIRROR` and `STUI_RELEASE_BASE_URL` both resolve to
 /// a base URL, but only the first is the first-party mirror — reporting them
 /// alike would hide which one a user actually asked for.
 fn pinned_mirror_source(base_url: String) -> UpdateReleaseSource {
@@ -2006,7 +2006,7 @@ fn release_from_asset_base_url(
         browser_download_url: mirror_asset_url(base_url, CHECKSUM_MANIFEST_ASSET),
     }];
 
-    let name = release_asset_name_for_prefix("codewhale", os, rust_arch);
+    let name = release_asset_name_for_prefix("stui", os, rust_arch);
     assets.push(Asset {
         browser_download_url: mirror_asset_url(base_url, &name),
         name,
@@ -2169,8 +2169,8 @@ fn is_plausible_release_tag(tag: &str) -> bool {
 
 fn release_tag_from_github_release_html(body: &str) -> Option<String> {
     const MARKERS: &[&str] = &[
-        "/codewhale-hq/CodeWhale/releases/tag/",
-        "/codewhale-hq/CodeWhale/releases/tag/",
+        "/selfactor/stui/releases/tag/",
+        "/selfactor/stui/releases/tag/",
         "/releases/tag/",
     ];
     for marker in MARKERS {
@@ -2190,7 +2190,7 @@ fn release_tag_from_github_release_html(body: &str) -> Option<String> {
 
 fn fetch_latest_beta_release_from_url(url: &str, proxy: Option<&Proxy>) -> Result<Release> {
     let body = fetch_release_json(url, "release list", proxy)?;
-    // GitHub caps this endpoint at 100 releases per page. Codewhale uses the
+    // GitHub caps this endpoint at 100 releases per page. Selfactor TUI uses the
     // first page as the latest-beta search window, matching GitHub's ordering.
     let releases: Vec<Release> = parse_release_json(&body, "release list")?;
 
@@ -2344,7 +2344,7 @@ fn find_bytes(haystack: &[u8], needle: &[u8]) -> Option<usize> {
 
 fn glibc_check_disabled() -> bool {
     [
-        "CODEWHALE_SKIP_GLIBC_CHECK",
+        "STUI_SKIP_GLIBC_CHECK",
         "DEEPSEEK_TUI_SKIP_GLIBC_CHECK",
         "DEEPSEEK_SKIP_GLIBC_CHECK",
     ]
@@ -2414,15 +2414,15 @@ fn glibc_compatibility_message(
     };
     format!(
         "\
-Prebuilt Codewhale asset `{asset_name}` requires GLIBC_{required}, but {host_line}
+Prebuilt Selfactor TUI asset `{asset_name}` requires GLIBC_{required}, but {host_line}
 
-Official Codewhale Linux release assets (x64 and arm64) are static musl builds
+Official Selfactor TUI Linux release assets (x64 and arm64) are static musl builds
 with no glibc dependency, so this binary is not an official release asset. Check
 the download source, or install from source on this host instead:
 
-  cargo install codewhale-cli --locked
+  cargo install stui-cli --locked
 
-Set CODEWHALE_SKIP_GLIBC_CHECK=1 to bypass this preflight at your own risk.",
+Set STUI_SKIP_GLIBC_CHECK=1 to bypass this preflight at your own risk.",
         required = required.display(),
     )
 }
@@ -2509,7 +2509,7 @@ fn try_stage_hard_link(source: &Path, parent: &Path) -> Option<LinkedTempPath> {
     for _ in 0..8 {
         let seq = LINK_SEQ.fetch_add(1, Ordering::Relaxed);
         let candidate = parent.join(format!(
-            ".codewhale-update-link-{}-{seq}",
+            ".stui-update-link-{}-{seq}",
             std::process::id()
         ));
         if std::fs::hard_link(source, &candidate).is_ok() {
@@ -2533,7 +2533,7 @@ fn stage_replacement_binary(
     #[cfg(not(unix))]
     let _ = link_source;
     let mut tmp = tempfile::Builder::new()
-        .prefix(".codewhale-update-")
+        .prefix(".stui-update-")
         .tempfile_in(parent)
         .with_context(|| format!("failed to create temp file in {}", parent.display()))?;
     tmp.write_all(new_bytes)
@@ -2774,7 +2774,7 @@ fn backup_path_for(target: &Path) -> std::path::PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use codewhale_release::UPDATE_ALLOWED_HOSTS_ENV;
+    use stui_release::UPDATE_ALLOWED_HOSTS_ENV;
     use std::ffi::OsString;
     use std::io::{Read, Write};
     use std::net::TcpListener;
@@ -2795,24 +2795,24 @@ mod tests {
         assert!(undo_hint_for(Some("0.10.2"), "0.10.4").starts_with("No rollback:"));
         assert_eq!(
             undo_hint_for(Some("0.10.4"), "0.10.5"),
-            "Undo: codewhale update --rollback (back to v0.10.4)"
+            "Undo: stui update --rollback (back to v0.10.4)"
         );
         assert!(undo_hint_for(None, "0.10.5").starts_with("No rollback:"));
     }
 
     const UPDATE_ENV_VARS: &[&str] = &[
-        codewhale_release::RELEASE_BASE_URL_ENV,
-        codewhale_release::LEGACY_RELEASE_BASE_URL_ENV,
-        codewhale_release::DEEPSEEK_RELEASE_BASE_URL_ENV,
-        codewhale_release::CNB_MIRROR_ENV,
-        codewhale_release::UPDATE_VERSION_ENV,
-        codewhale_release::LEGACY_TUI_UPDATE_VERSION_ENV,
-        codewhale_release::LEGACY_UPDATE_VERSION_ENV,
-        codewhale_release::install::INSTALL_METHOD_ENV,
+        stui_release::RELEASE_BASE_URL_ENV,
+        stui_release::LEGACY_RELEASE_BASE_URL_ENV,
+        stui_release::DEEPSEEK_RELEASE_BASE_URL_ENV,
+        stui_release::CNB_MIRROR_ENV,
+        stui_release::UPDATE_VERSION_ENV,
+        stui_release::LEGACY_TUI_UPDATE_VERSION_ENV,
+        stui_release::LEGACY_UPDATE_VERSION_ENV,
+        stui_release::install::INSTALL_METHOD_ENV,
         UPDATE_ALLOWED_HOSTS_ENV,
         TEST_RELEASE_PUBLIC_KEY_ENV,
     ];
-    const TEST_RELEASE_PUBLIC_KEY_ENV: &str = "CODEWHALE_TEST_RELEASE_PUBLIC_KEY";
+    const TEST_RELEASE_PUBLIC_KEY_ENV: &str = "STUI_TEST_RELEASE_PUBLIC_KEY";
 
     struct UpdateEnvGuard {
         previous: Vec<(&'static str, Option<OsString>)>,
@@ -2928,7 +2928,7 @@ mod tests {
     #[test]
     fn android_loaded_image_resolves_agreed_mapping() {
         let dir = tempfile::TempDir::new().unwrap();
-        let executable = dir.path().join("codewhale");
+        let executable = dir.path().join("stui");
         write_test_executable(&executable);
         let maps = test_android_mapping_line(&executable, "r-xp");
 
@@ -2950,9 +2950,9 @@ mod tests {
         let install_dir = dir.path().join("install");
         std::fs::create_dir(&canonical_dir).unwrap();
         std::fs::create_dir(&install_dir).unwrap();
-        let canonical_dispatcher = canonical_dir.join("codewhale");
-        let canonical_tui = canonical_dir.join("codewhale-tui");
-        let invoked = install_dir.join("codewhale");
+        let canonical_dispatcher = canonical_dir.join("stui");
+        let canonical_tui = canonical_dir.join("stui-tui");
+        let invoked = install_dir.join("stui");
         write_test_executable(&canonical_dispatcher);
         write_test_executable(&canonical_tui);
         symlink(&canonical_dispatcher, &invoked).unwrap();
@@ -2976,7 +2976,7 @@ mod tests {
     #[test]
     fn android_loaded_image_requires_marker_mapping() {
         let dir = tempfile::TempDir::new().unwrap();
-        let executable = dir.path().join("codewhale");
+        let executable = dir.path().join("stui");
         write_test_executable(&executable);
         let maps = test_android_mapping_line(&executable, "r-xp");
 
@@ -2993,7 +2993,7 @@ mod tests {
     #[test]
     fn android_loaded_image_requires_executable_mapping() {
         let dir = tempfile::TempDir::new().unwrap();
-        let executable = dir.path().join("codewhale");
+        let executable = dir.path().join("stui");
         write_test_executable(&executable);
         let maps = test_android_mapping_line(&executable, "rw-p");
 
@@ -3013,7 +3013,7 @@ mod tests {
     #[test]
     fn android_loaded_image_rejects_anonymous_mapping() {
         let dir = tempfile::TempDir::new().unwrap();
-        let executable = dir.path().join("codewhale");
+        let executable = dir.path().join("stui");
         write_test_executable(&executable);
         let maps = "1000-2000 r-xp 00000000 00:00 0\n";
 
@@ -3031,13 +3031,13 @@ mod tests {
     #[test]
     fn android_loaded_image_rejects_relative_or_deleted_paths() {
         let dir = tempfile::TempDir::new().unwrap();
-        let executable = dir.path().join("codewhale");
+        let executable = dir.path().join("stui");
         write_test_executable(&executable);
         let metadata = std::fs::metadata(&executable).unwrap();
         use std::os::unix::fs::MetadataExt;
         let (device_major, device_minor) = android_device_parts(metadata.dev());
         let relative_maps = format!(
-            "1000-2000 r-xp 00000000 {:x}:{:x} {} codewhale\n",
+            "1000-2000 r-xp 00000000 {:x}:{:x} {} stui\n",
             device_major,
             device_minor,
             metadata.ino()
@@ -3068,7 +3068,7 @@ mod tests {
 
         let dir = tempfile::TempDir::new().unwrap();
         let runtime_linker = dir.path().join("linker64");
-        let invoked = dir.path().join("codewhale");
+        let invoked = dir.path().join("stui");
         write_test_executable(&runtime_linker);
         symlink(&runtime_linker, &invoked).unwrap();
         let maps = test_android_mapping_line(&invoked, "r-xp");
@@ -3115,15 +3115,15 @@ mod tests {
                 "{name} must never become an updater target"
             );
         }
-        assert!(!is_android_linker_name(Path::new("codewhale")));
+        assert!(!is_android_linker_name(Path::new("stui")));
     }
 
     #[cfg(unix)]
     #[test]
     fn android_loaded_image_rejects_authority_disagreement() {
         let dir = tempfile::TempDir::new().unwrap();
-        let mapped = dir.path().join("mapped-codewhale");
-        let dladdr = dir.path().join("dladdr-codewhale");
+        let mapped = dir.path().join("mapped-stui");
+        let dladdr = dir.path().join("dladdr-stui");
         write_test_executable(&mapped);
         write_test_executable(&dladdr);
         let maps = test_android_mapping_line(&mapped, "r-xp");
@@ -3141,7 +3141,7 @@ mod tests {
     #[test]
     fn android_loaded_image_rejects_non_executable_file() {
         let dir = tempfile::TempDir::new().unwrap();
-        let executable = dir.path().join("codewhale");
+        let executable = dir.path().join("stui");
         std::fs::write(&executable, b"not executable").unwrap();
         let maps = test_android_mapping_line(&executable, "r-xp");
 
@@ -3159,7 +3159,7 @@ mod tests {
     #[test]
     fn android_loaded_image_rejects_device_inode_mismatch() {
         let dir = tempfile::TempDir::new().unwrap();
-        let executable = dir.path().join("codewhale");
+        let executable = dir.path().join("stui");
         write_test_executable(&executable);
         let metadata = std::fs::metadata(&executable).unwrap();
         use std::os::unix::fs::MetadataExt;
@@ -3186,7 +3186,7 @@ mod tests {
     #[test]
     fn android_loaded_image_recheck_detects_pre_replace_swap() {
         let dir = tempfile::TempDir::new().unwrap();
-        let candidate = dir.path().join("codewhale");
+        let candidate = dir.path().join("stui");
         let replacement = dir.path().join("replacement");
         write_test_executable(&candidate);
         let maps = test_android_mapping_line(&candidate, "r-xp");
@@ -3207,8 +3207,8 @@ mod tests {
     #[test]
     fn android_identity_preflight_prevents_all_paired_replacements() {
         let dir = tempfile::TempDir::new().unwrap();
-        let primary = dir.path().join("codewhale");
-        let sibling = dir.path().join("codewhale-tui");
+        let primary = dir.path().join("stui");
+        let sibling = dir.path().join("stui-tui");
         let swapped_primary = dir.path().join("swapped-primary");
 
         write_test_executable(&primary);
@@ -3244,8 +3244,8 @@ mod tests {
         use std::cell::Cell;
 
         let dir = tempfile::TempDir::new().unwrap();
-        let primary = dir.path().join("codewhale");
-        let sibling = dir.path().join("codewhale-tui");
+        let primary = dir.path().join("stui");
+        let sibling = dir.path().join("stui-tui");
         let swapped_primary = dir.path().join("swapped-primary");
         write_test_executable(&primary);
         std::fs::write(&primary, b"original running primary").unwrap();
@@ -3287,7 +3287,7 @@ mod tests {
         use std::cell::Cell;
 
         let dir = tempfile::TempDir::new().unwrap();
-        let primary = dir.path().join("codewhale");
+        let primary = dir.path().join("stui");
         let swapped_primary = dir.path().join("swapped-primary");
         write_test_executable(&primary);
         std::fs::write(&primary, b"original running primary").unwrap();
@@ -3324,7 +3324,7 @@ mod tests {
                     .unwrap()
                     .file_name()
                     .to_string_lossy()
-                    .starts_with(".codewhale-update-")
+                    .starts_with(".stui-update-")
             }),
             "failed validation must clean the staged temp file"
         );
@@ -3332,21 +3332,21 @@ mod tests {
 
     /// Every command name resolves to the sole implementation asset.
     #[test]
-    fn every_invocation_name_uses_codewhale_release_asset() {
+    fn every_invocation_name_uses_stui_release_asset() {
         for command in [
-            "codewhale",
-            "codewhale.exe",
+            "stui",
+            "stui.exe",
             "codew",
             "codew.exe",
-            "codewhale-tui",
-            "CodeWhale-TUI.exe",
+            "stui-tui",
+            "Stui-TUI.exe",
             "deepseek",
             "deepseek-tui",
             "other-binary",
         ] {
             assert_eq!(
                 release_asset_stem_for(Path::new(command), "macos", "aarch64"),
-                "codewhale-macos-arm64"
+                "stui-macos-arm64"
             );
         }
     }
@@ -3359,8 +3359,8 @@ mod tests {
         assert!(is_legacy_binary(Path::new("/usr/local/bin/deepseek-tui")));
         assert!(is_legacy_binary(Path::new("DeepSeek.exe")));
         assert!(is_legacy_binary(Path::new("DeepSeek-TUI.exe")));
-        assert!(!is_legacy_binary(Path::new("codewhale")));
-        assert!(!is_legacy_binary(Path::new("codewhale-tui")));
+        assert!(!is_legacy_binary(Path::new("stui")));
+        assert!(!is_legacy_binary(Path::new("stui-tui")));
         assert!(!is_legacy_binary(Path::new("codew")));
     }
 
@@ -3369,22 +3369,22 @@ mod tests {
         for (method, exe, command) in [
             (
                 InstallMethod::Npm,
-                "/usr/local/lib/node_modules/codewhale/bin/codewhale",
-                "npm install -g codewhale@latest",
+                "/usr/local/lib/node_modules/stui/bin/stui",
+                "npm install -g stui@latest",
             ),
             (
                 InstallMethod::Homebrew,
-                "/opt/homebrew/Cellar/codewhale/0.10.4/bin/codewhale",
-                "brew upgrade codewhale",
+                "/opt/homebrew/Cellar/stui/0.10.4/bin/stui",
+                "brew upgrade stui",
             ),
             (
                 InstallMethod::Cargo,
-                "/home/u/.cargo/bin/codewhale",
-                "cargo install codewhale-cli --locked --force",
+                "/home/u/.cargo/bin/stui",
+                "cargo install stui-cli --locked --force",
             ),
             (
                 InstallMethod::Omarchy,
-                "/usr/bin/codewhale",
+                "/usr/bin/stui",
                 "omarchy update",
             ),
         ] {
@@ -3398,7 +3398,7 @@ mod tests {
         assert!(
             installs::update_answer(
                 InstallMethod::Binary,
-                Path::new("/home/u/.local/bin/codewhale")
+                Path::new("/home/u/.local/bin/stui")
             )
             .contains("updates itself")
         );
@@ -3407,17 +3407,17 @@ mod tests {
     #[test]
     fn binary_override_cannot_authorize_a_known_package_install() {
         let _env = UpdateEnvGuard::clear();
-        set_update_env(codewhale_release::install::INSTALL_METHOD_ENV, "binary");
+        set_update_env(stui_release::install::INSTALL_METHOD_ENV, "binary");
         for (path, expected) in [
             (
-                "/usr/local/lib/node_modules/codewhale/bin/codewhale",
+                "/usr/local/lib/node_modules/stui/bin/stui",
                 InstallMethod::Npm,
             ),
             (
-                "/opt/homebrew/Cellar/codewhale/0.9.11/bin/codewhale",
+                "/opt/homebrew/Cellar/stui/0.9.11/bin/stui",
                 InstallMethod::Homebrew,
             ),
-            ("/home/u/.cargo/bin/codewhale", InstallMethod::Cargo),
+            ("/home/u/.cargo/bin/stui", InstallMethod::Cargo),
         ] {
             assert_eq!(InstallMethod::detect(Path::new(path)), expected);
         }
@@ -3427,10 +3427,10 @@ mod tests {
     fn explicit_mirror_cannot_downgrade_or_download_an_older_release() {
         let _env = UpdateEnvGuard::clear();
         set_update_env(
-            codewhale_release::RELEASE_BASE_URL_ENV,
+            stui_release::RELEASE_BASE_URL_ENV,
             "http://127.0.0.1:0",
         );
-        set_update_env(codewhale_release::UPDATE_VERSION_ENV, "0.0.1");
+        set_update_env(stui_release::UPDATE_VERSION_ENV, "0.0.1");
         for beta in [false, true] {
             run_update(beta, false, None)
                 .expect("an older pinned version must return before any download");
@@ -3449,7 +3449,7 @@ mod tests {
     #[test]
     fn unrelated_alias_fails_before_any_command_is_replaced() {
         let dir = tempfile::TempDir::new().unwrap();
-        let primary = dir.path().join("codewhale");
+        let primary = dir.path().join("stui");
         let alias = dir.path().join("codew");
         std::fs::write(&primary, b"running bytes").unwrap();
         std::fs::write(&alias, b"unrelated executable").unwrap();
@@ -3473,7 +3473,7 @@ mod tests {
         let cargo = root.path().join(".cargo");
         let bin = cargo.join("bin");
         std::fs::create_dir_all(&bin).unwrap();
-        let primary = bin.join("codewhale");
+        let primary = bin.join("stui");
         let sibling = bin.join("codew");
         for path in [&primary, &sibling] {
             std::fs::write(path, b"running bytes").unwrap();
@@ -3505,7 +3505,7 @@ mod tests {
 
         std::fs::write(
             cargo.join(".crates.toml"),
-            b"[v1]\n\"codewhale-cli 0.10.5 (registry+https://github.com/rust-lang/crates.io-index)\" = [\"codewhale\"]\n",
+            b"[v1]\n\"stui-cli 0.10.5 (registry+https://github.com/rust-lang/crates.io-index)\" = [\"stui\"]\n",
         )
         .unwrap();
         assert!(!agrees(&primary), "Cargo lists this command");
@@ -3531,7 +3531,7 @@ mod tests {
     #[test]
     fn desktop_primary_swap_is_detected_before_siblings_change() {
         let dir = tempfile::TempDir::new().unwrap();
-        let primary = dir.path().join("codewhale");
+        let primary = dir.path().join("stui");
         let alias = dir.path().join("codew");
         for path in [&primary, &alias] {
             std::fs::write(path, b"running bytes").unwrap();
@@ -3554,10 +3554,10 @@ mod tests {
     fn same_target_symlink_survives_and_foreign_or_broken_links_are_refused() {
         use std::os::unix::fs::symlink;
         let dir = tempfile::TempDir::new().unwrap();
-        let primary = dir.path().canonicalize().unwrap().join("codewhale");
+        let primary = dir.path().canonicalize().unwrap().join("stui");
         let alias = primary.with_file_name("codew");
         write_installed_binary(&primary, b"running bytes");
-        symlink("codewhale", &alias).unwrap();
+        symlink("stui", &alias).unwrap();
         let identity = test_update_identity(&primary);
         let plan = update_plan_for_exe(&primary);
         assert_eq!(plan.target_paths.as_slice(), std::slice::from_ref(&primary));
@@ -3593,9 +3593,9 @@ mod tests {
         let linked_dir = root.join("linked-bin");
         symlink(&real_dir, &linked_dir).unwrap();
         // `current_exe()` on macOS reports the path as reached, not resolved.
-        let primary = linked_dir.join("codewhale");
+        let primary = linked_dir.join("stui");
         write_installed_binary(&primary, b"running bytes");
-        symlink("codewhale", linked_dir.join("codew")).unwrap();
+        symlink("stui", linked_dir.join("codew")).unwrap();
         let plan = update_plan_for_exe(&primary);
         assert_eq!(plan.target_paths.as_slice(), std::slice::from_ref(&primary));
     }
@@ -3605,15 +3605,15 @@ mod tests {
         let message = legacy_binary_message(Path::new("/usr/local/bin/deepseek-tui"));
 
         assert!(message.contains("legacy deepseek/deepseek-tui command name"));
-        assert!(message.contains("canonical `codewhale` command"));
+        assert!(message.contains("canonical `stui` command"));
         assert!(message.contains("DeepSeek provider support"));
         assert!(message.contains("is unchanged"));
         assert!(message.contains(GITHUB_MIGRATION_HELP));
         assert!(!message.contains("This update will install"));
-        assert!(message.contains("command -v codewhale codew"));
+        assert!(message.contains("command -v stui codew"));
         assert!(message.contains("package manager"));
         assert!(!message.contains("uninstall"));
-        assert!(message.contains("https://github.com/codewhale-hq/CodeWhale/releases/latest"));
+        assert!(message.contains("https://github.com/selfactor/stui/releases/latest"));
     }
 
     #[test]
@@ -3634,13 +3634,13 @@ mod tests {
             plan.target_paths,
             vec![
                 dir.path()
-                    .join(format!("codewhale{}", std::env::consts::EXE_SUFFIX)),
+                    .join(format!("stui{}", std::env::consts::EXE_SUFFIX)),
                 dir.path()
-                    .join(format!("codewhale-tui{}", std::env::consts::EXE_SUFFIX))
+                    .join(format!("stui-tui{}", std::env::consts::EXE_SUFFIX))
             ]
         );
-        assert!(plan.asset_stem.starts_with("codewhale-"));
-        assert!(!plan.asset_stem.starts_with("codewhale-tui-"));
+        assert!(plan.asset_stem.starts_with("stui-"));
+        assert!(!plan.asset_stem.starts_with("stui-tui-"));
     }
 
     #[test]
@@ -3661,25 +3661,25 @@ mod tests {
             plan.target_paths,
             vec![
                 dir.path()
-                    .join(format!("codewhale{}", std::env::consts::EXE_SUFFIX)),
+                    .join(format!("stui{}", std::env::consts::EXE_SUFFIX)),
                 dir.path()
-                    .join(format!("codewhale-tui{}", std::env::consts::EXE_SUFFIX))
+                    .join(format!("stui-tui{}", std::env::consts::EXE_SUFFIX))
             ]
         );
-        assert!(plan.asset_stem.starts_with("codewhale-"));
-        assert!(!plan.asset_stem.starts_with("codewhale-tui-"));
+        assert!(plan.asset_stem.starts_with("stui-"));
+        assert!(!plan.asset_stem.starts_with("stui-tui-"));
     }
 
     #[test]
     fn test_release_asset_stem_for_supported_platforms() {
         let cases = [
-            ("codewhale", "macos", "aarch64", "codewhale-macos-arm64"),
-            ("codewhale", "macos", "x86_64", "codewhale-macos-x64"),
-            ("codewhale", "linux", "x86_64", "codewhale-linux-x64"),
-            ("codewhale", "windows", "x86_64", "codewhale-windows-x64"),
-            ("codewhale", "windows", "aarch64", "codewhale-windows-arm64"),
-            ("codew", "macos", "aarch64", "codewhale-macos-arm64"),
-            ("codewhale-tui", "linux", "x86_64", "codewhale-linux-x64"),
+            ("stui", "macos", "aarch64", "stui-macos-arm64"),
+            ("stui", "macos", "x86_64", "stui-macos-x64"),
+            ("stui", "linux", "x86_64", "stui-linux-x64"),
+            ("stui", "windows", "x86_64", "stui-windows-x64"),
+            ("stui", "windows", "aarch64", "stui-windows-arm64"),
+            ("codew", "macos", "aarch64", "stui-macos-arm64"),
+            ("stui-tui", "linux", "x86_64", "stui-linux-x64"),
         ];
 
         for (exe, os, arch, expected) in cases {
@@ -3692,10 +3692,10 @@ mod tests {
         let dir = tempfile::TempDir::new().unwrap();
         let dispatcher = dir
             .path()
-            .join(format!("codewhale{}", std::env::consts::EXE_SUFFIX));
+            .join(format!("stui{}", std::env::consts::EXE_SUFFIX));
         let tui = dir
             .path()
-            .join(format!("codewhale-tui{}", std::env::consts::EXE_SUFFIX));
+            .join(format!("stui-tui{}", std::env::consts::EXE_SUFFIX));
         std::fs::write(&dispatcher, b"dispatcher").unwrap();
         std::fs::write(&tui, b"tui").unwrap();
 
@@ -3707,8 +3707,8 @@ mod tests {
             .collect::<Vec<_>>();
 
         assert_eq!(paths, vec![dispatcher.as_path(), tui.as_path()]);
-        assert!(plan.asset_stem.starts_with("codewhale-"));
-        assert!(!plan.asset_stem.starts_with("codewhale-tui-"));
+        assert!(plan.asset_stem.starts_with("stui-"));
+        assert!(!plan.asset_stem.starts_with("stui-tui-"));
     }
 
     #[test]
@@ -3716,13 +3716,13 @@ mod tests {
         let dir = tempfile::TempDir::new().unwrap();
         let dispatcher = dir
             .path()
-            .join(format!("codewhale{}", std::env::consts::EXE_SUFFIX));
+            .join(format!("stui{}", std::env::consts::EXE_SUFFIX));
         std::fs::write(&dispatcher, b"dispatcher").unwrap();
 
         let plan = update_plan_for_exe(&dispatcher);
 
         assert_eq!(plan.target_paths, vec![dispatcher]);
-        assert!(plan.asset_stem.starts_with("codewhale-"));
+        assert!(plan.asset_stem.starts_with("stui-"));
     }
 
     #[test]
@@ -3730,13 +3730,13 @@ mod tests {
         let dir = tempfile::TempDir::new().unwrap();
         let primary = dir
             .path()
-            .join(format!("codewhale{}", std::env::consts::EXE_SUFFIX));
+            .join(format!("stui{}", std::env::consts::EXE_SUFFIX));
         let codew = dir
             .path()
             .join(format!("codew{}", std::env::consts::EXE_SUFFIX));
         let legacy_tui = dir
             .path()
-            .join(format!("codewhale-tui{}", std::env::consts::EXE_SUFFIX));
+            .join(format!("stui-tui{}", std::env::consts::EXE_SUFFIX));
         for path in [&primary, &codew, &legacy_tui] {
             write_installed_binary(path, b"v0.9.4 old bytes");
         }
@@ -3746,8 +3746,8 @@ mod tests {
             plan.target_paths,
             vec![primary.clone(), codew.clone(), legacy_tui.clone()]
         );
-        assert!(plan.asset_stem.starts_with("codewhale-"));
-        assert!(!plan.asset_stem.contains("codewhale-tui"));
+        assert!(plan.asset_stem.starts_with("stui-"));
+        assert!(!plan.asset_stem.contains("stui-tui"));
 
         replace_verified_downloads(&plan.target_paths, b"v0.9.5 primary bytes", |_| Ok(()))
             .unwrap();
@@ -3763,13 +3763,13 @@ mod tests {
         let dir = tempfile::TempDir::new().unwrap();
         let primary = dir
             .path()
-            .join(format!("codewhale{}", std::env::consts::EXE_SUFFIX));
+            .join(format!("stui{}", std::env::consts::EXE_SUFFIX));
         let codew = dir
             .path()
             .join(format!("codew{}", std::env::consts::EXE_SUFFIX));
         let legacy_tui = dir
             .path()
-            .join(format!("codewhale-tui{}", std::env::consts::EXE_SUFFIX));
+            .join(format!("stui-tui{}", std::env::consts::EXE_SUFFIX));
         for invoked in [&codew, &legacy_tui] {
             for path in [&primary, &codew, &legacy_tui] {
                 write_installed_binary(path, b"old");
@@ -3779,8 +3779,8 @@ mod tests {
             assert!(plan.target_paths.contains(&primary));
             assert!(plan.target_paths.contains(&codew));
             assert!(plan.target_paths.contains(&legacy_tui));
-            assert!(plan.asset_stem.starts_with("codewhale-"));
-            assert!(!plan.asset_stem.starts_with("codewhale-tui-"));
+            assert!(plan.asset_stem.starts_with("stui-"));
+            assert!(!plan.asset_stem.starts_with("stui-tui-"));
 
             replace_verified_downloads(&plan.target_paths, b"new primary bytes", |_| Ok(()))
                 .unwrap();
@@ -3793,25 +3793,25 @@ mod tests {
     #[test]
     fn test_asset_matching_accepts_only_the_raw_binary() {
         for (asset, binary, expected) in [
-            ("codewhale-macos-arm64", "codewhale-macos-arm64", true),
+            ("stui-macos-arm64", "stui-macos-arm64", true),
             (
-                "codewhale-tui-windows-x64.exe",
-                "codewhale-tui-windows-x64",
+                "stui-tui-windows-x64.exe",
+                "stui-tui-windows-x64",
                 true,
             ),
             (
-                "codewhale-macos-arm64.tar.gz",
-                "codewhale-macos-arm64",
+                "stui-macos-arm64.tar.gz",
+                "stui-macos-arm64",
                 false,
             ),
-            ("codewhale-macos-arm64.zip", "codewhale-macos-arm64", false),
-            ("codewhale-macos-arm64.sig", "codewhale-macos-arm64", false),
+            ("stui-macos-arm64.zip", "stui-macos-arm64", false),
+            ("stui-macos-arm64.sig", "stui-macos-arm64", false),
             (
-                "codewhale-tui-windows-x64.exe.sha256",
-                "codewhale-tui-windows-x64",
+                "stui-tui-windows-x64.exe.sha256",
+                "stui-tui-windows-x64",
                 false,
             ),
-            ("codewhale-macos-aarch64", "codewhale-macos-arm64", false),
+            ("stui-macos-aarch64", "stui-macos-arm64", false),
         ] {
             assert_eq!(
                 asset_is_exact_platform_binary(asset, binary),
@@ -3828,22 +3828,22 @@ mod tests {
             prerelease: false,
             assets: vec![
                 Asset {
-                    name: "codewhale-macos-arm64.tar.gz".to_string(),
-                    browser_download_url: "https://example.invalid/codewhale-macos-arm64.tar.gz"
+                    name: "stui-macos-arm64.tar.gz".to_string(),
+                    browser_download_url: "https://example.invalid/stui-macos-arm64.tar.gz"
                         .to_string(),
                 },
                 Asset {
-                    name: "codewhale-macos-arm64".to_string(),
-                    browser_download_url: "https://example.invalid/codewhale-macos-arm64"
+                    name: "stui-macos-arm64".to_string(),
+                    browser_download_url: "https://example.invalid/stui-macos-arm64"
                         .to_string(),
                 },
             ],
         };
 
         let asset =
-            select_platform_asset(&release, "codewhale-macos-arm64").expect("platform asset");
+            select_platform_asset(&release, "stui-macos-arm64").expect("platform asset");
 
-        assert_eq!(asset.name, "codewhale-macos-arm64");
+        assert_eq!(asset.name, "stui-macos-arm64");
     }
 
     /// Audit R02-04: the updater installs the downloaded bytes verbatim, so a
@@ -3857,15 +3857,15 @@ mod tests {
             assets: ["tar.gz", "zip", "sig", "sbom.json"]
                 .into_iter()
                 .map(|ext| Asset {
-                    name: format!("codewhale-macos-arm64.{ext}"),
+                    name: format!("stui-macos-arm64.{ext}"),
                     browser_download_url: format!(
-                        "https://example.invalid/codewhale-macos-arm64.{ext}"
+                        "https://example.invalid/stui-macos-arm64.{ext}"
                     ),
                 })
                 .collect(),
         };
 
-        assert!(select_platform_asset(&release, "codewhale-macos-arm64").is_none());
+        assert!(select_platform_asset(&release, "stui-macos-arm64").is_none());
     }
 
     #[test]
@@ -3911,17 +3911,17 @@ mod tests {
     }
 
     #[test]
-    fn glibc_compatibility_message_is_codewhale_branded_and_actionable() {
+    fn glibc_compatibility_message_is_stui_branded_and_actionable() {
         let message = glibc_compatibility_message(
-            "codewhale-linux-x64",
+            "stui-linux-x64",
             GlibcVersion::new(2, 39, 0),
             Some(GlibcVersion::new(2, 35, 0)),
         );
 
-        assert!(message.contains("Prebuilt Codewhale asset `codewhale-linux-x64`"));
+        assert!(message.contains("Prebuilt Selfactor TUI asset `stui-linux-x64`"));
         assert!(message.contains("requires GLIBC_2.39"));
         assert!(message.contains("this system has glibc 2.35"));
-        assert!(message.contains("cargo install codewhale-cli --locked"));
+        assert!(message.contains("cargo install stui-cli --locked"));
         assert!(message.contains("(x64 and arm64) are static musl builds"));
         assert!(!message.contains("GNU "), "no stale GNU-build claim");
     }
@@ -3929,18 +3929,18 @@ mod tests {
     #[test]
     fn parse_checksum_manifest_accepts_sha256sum_format() {
         let manifest = "\
-2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824  codewhale-macos-arm64
-E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-windows-x64.exe
+2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824  stui-macos-arm64
+E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *stui-windows-x64.exe
 ";
         let checksums = parse_checksum_manifest(manifest).expect("valid manifest");
 
         assert_eq!(
-            checksums.get("codewhale-macos-arm64").map(String::as_str),
+            checksums.get("stui-macos-arm64").map(String::as_str),
             Some("2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824")
         );
         assert_eq!(
             checksums
-                .get("codewhale-windows-x64.exe")
+                .get("stui-windows-x64.exe")
                 .map(String::as_str),
             Some("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
         );
@@ -3948,7 +3948,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
 
     #[test]
     fn parse_checksum_manifest_rejects_malformed_lines() {
-        let err = parse_checksum_manifest("not-a-hash  codewhale-macos-arm64")
+        let err = parse_checksum_manifest("not-a-hash  stui-macos-arm64")
             .expect_err("invalid manifest line should fail");
         assert!(
             err.to_string().contains("invalid SHA256 manifest line"),
@@ -3960,11 +3960,11 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
     fn expected_sha256_from_manifest_requires_matching_asset() {
         let manifest =
             "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824  other-asset\n";
-        let err = expected_sha256_from_manifest(manifest, "codewhale-macos-arm64")
+        let err = expected_sha256_from_manifest(manifest, "stui-macos-arm64")
             .expect_err("missing asset should fail");
         assert!(
             err.to_string()
-                .contains("checksum manifest is missing codewhale-macos-arm64"),
+                .contains("checksum manifest is missing stui-macos-arm64"),
             "unexpected error: {err:#}"
         );
     }
@@ -3972,7 +3972,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
     #[test]
     fn test_replace_binary_creates_and_replaces() {
         let dir = tempfile::TempDir::new().unwrap();
-        let target = dir.path().join("codewhale-test");
+        let target = dir.path().join("stui-test");
         // Write initial content
         write_installed_binary(&target, b"old binary");
 
@@ -3984,7 +3984,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
     #[test]
     fn test_replace_binary_creates_new_file() {
         let dir = tempfile::TempDir::new().unwrap();
-        let target = dir.path().join("codewhale-new-test");
+        let target = dir.path().join("stui-new-test");
 
         replace_binary(&target, b"fresh binary").unwrap();
         let content = std::fs::read_to_string(&target).unwrap();
@@ -3998,7 +3998,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
                     .unwrap()
                     .file_name()
                     .to_string_lossy()
-                    .starts_with(".codewhale-update-")
+                    .starts_with(".stui-update-")
             }),
             "a failed permission setup must clean the staged temp file"
         );
@@ -4009,7 +4009,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
     #[test]
     fn permission_failure_on_existing_target_aborts_before_replacement() {
         let dir = tempfile::TempDir::new().unwrap();
-        let target = dir.path().join("codewhale-test");
+        let target = dir.path().join("stui-test");
         write_installed_binary(&target, b"old binary");
 
         let error = replace_binary_with_validation_and_permission_setter(
@@ -4041,7 +4041,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
     #[test]
     fn permission_failure_on_new_target_aborts_install() {
         let dir = tempfile::TempDir::new().unwrap();
-        let target = dir.path().join("codewhale-new-test");
+        let target = dir.path().join("stui-new-test");
 
         let error = replace_binary_with_validation_and_permission_setter(
             &target,
@@ -4071,7 +4071,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
     #[test]
     fn non_executable_staged_update_aborts_before_replacement() {
         let dir = tempfile::TempDir::new().unwrap();
-        let target = dir.path().join("codewhale-test");
+        let target = dir.path().join("stui-test");
         write_test_executable(&target);
         std::fs::write(&target, b"old binary").unwrap();
 
@@ -4112,10 +4112,10 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
 
         let old_bytes = b"old-release-bytes";
         let new_bytes = b"new-release-bytes";
-        let primary = bin_dir.join("codewhale");
+        let primary = bin_dir.join("stui");
         let sibling = bin_dir.join("codew");
-        let alias = bin_dir.join("codewhale-tui");
-        let outside = other_dir.join("codewhale");
+        let alias = bin_dir.join("stui-tui");
+        let outside = other_dir.join("stui");
         for path in [&primary, &sibling, &alias, &outside] {
             write_installed_binary(path, old_bytes);
         }
@@ -4176,14 +4176,14 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
         let new_bytes = b"new-receipted-binary";
         let old_hash = crate::hashing::sha256_hex(old_bytes);
         let new_hash = crate::hashing::sha256_hex(new_bytes);
-        let primary = bin_dir.join("codewhale");
+        let primary = bin_dir.join("stui");
         let sibling = bin_dir.join("codew");
         write_installed_binary(&primary, old_bytes);
         std::fs::hard_link(&primary, &sibling).unwrap();
-        let receipt_path = bin_dir.join(codewhale_release::installs::RECEIPT_FILE);
+        let receipt_path = bin_dir.join(stui_release::installs::RECEIPT_FILE);
         std::fs::write(
             &receipt_path,
-            format!("{old_hash}  codewhale\n{old_hash}  codew\n"),
+            format!("{old_hash}  stui\n{old_hash}  codew\n"),
         )
         .unwrap();
         std::fs::set_permissions(&receipt_path, std::fs::Permissions::from_mode(0o644)).unwrap();
@@ -4219,7 +4219,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
         let renewed_receipt = std::fs::read_to_string(&receipt_path).unwrap();
         assert_eq!(
             renewed_receipt,
-            format!("{new_hash}  codew\n{new_hash}  codewhale\n")
+            format!("{new_hash}  codew\n{new_hash}  stui\n")
         );
         assert!(
             uninstall::CommandReceipt::capture(&primary)
@@ -4241,12 +4241,12 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
         let json = r#"{
           "tag_name": "v0.8.8",
           "assets": [
-            { "name": "codewhale-linux-x64",          "browser_download_url": "https://example.invalid/codewhale-linux-x64" },
-            { "name": "codewhale-macos-x64",          "browser_download_url": "https://example.invalid/codewhale-macos-x64" },
-            { "name": "codewhale-macos-arm64",        "browser_download_url": "https://example.invalid/codewhale-macos-arm64" },
-            { "name": "codewhale-windows-x64.exe",    "browser_download_url": "https://example.invalid/codewhale-windows-x64.exe" },
-            { "name": "codewhale-windows-x64.exe.sha256", "browser_download_url": "https://example.invalid/codewhale-windows-x64.exe.sha256" },
-            { "name": "codewhale-windows-arm64.exe",  "browser_download_url": "https://example.invalid/codewhale-windows-arm64.exe" }
+            { "name": "stui-linux-x64",          "browser_download_url": "https://example.invalid/stui-linux-x64" },
+            { "name": "stui-macos-x64",          "browser_download_url": "https://example.invalid/stui-macos-x64" },
+            { "name": "stui-macos-arm64",        "browser_download_url": "https://example.invalid/stui-macos-arm64" },
+            { "name": "stui-windows-x64.exe",    "browser_download_url": "https://example.invalid/stui-windows-x64.exe" },
+            { "name": "stui-windows-x64.exe.sha256", "browser_download_url": "https://example.invalid/stui-windows-x64.exe.sha256" },
+            { "name": "stui-windows-arm64.exe",  "browser_download_url": "https://example.invalid/stui-windows-arm64.exe" }
           ]
         }"#;
         serde_json::from_str(json).expect("mock release JSON")
@@ -4256,15 +4256,15 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
     fn mocked_release_selects_dispatcher_asset_for_supported_platforms() {
         let release = mocked_release();
         let cases = [
-            ("macos", "aarch64", "codewhale-macos-arm64"),
-            ("macos", "x86_64", "codewhale-macos-x64"),
-            ("linux", "x86_64", "codewhale-linux-x64"),
-            ("windows", "x86_64", "codewhale-windows-x64.exe"),
-            ("windows", "aarch64", "codewhale-windows-arm64.exe"),
+            ("macos", "aarch64", "stui-macos-arm64"),
+            ("macos", "x86_64", "stui-macos-x64"),
+            ("linux", "x86_64", "stui-linux-x64"),
+            ("windows", "x86_64", "stui-windows-x64.exe"),
+            ("windows", "aarch64", "stui-windows-arm64.exe"),
         ];
 
         for (os, arch, expected) in cases {
-            let stem = release_asset_stem_for(Path::new("/usr/local/bin/codewhale"), os, arch);
+            let stem = release_asset_stem_for(Path::new("/usr/local/bin/stui"), os, arch);
             let asset = select_platform_asset(&release, &stem)
                 .unwrap_or_else(|| panic!("no asset for {os}/{arch} (stem {stem})"));
             assert_eq!(asset.name, expected, "{os}/{arch}");
@@ -4275,17 +4275,17 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
     fn mocked_release_selects_primary_asset_when_compatibility_alias_invokes_update() {
         let release = mocked_release();
         let stem = release_asset_stem_for(
-            Path::new("/usr/local/bin/codewhale-tui"),
+            Path::new("/usr/local/bin/stui-tui"),
             "macos",
             "aarch64",
         );
         let asset = select_platform_asset(&release, &stem).expect("primary platform asset");
-        assert_eq!(asset.name, "codewhale-macos-arm64");
+        assert_eq!(asset.name, "stui-macos-arm64");
 
         let windows_stem = release_asset_stem_for(Path::new("C:\\codew.exe"), "windows", "aarch64");
         let windows_asset =
             select_platform_asset(&release, &windows_stem).expect("Windows ARM64 primary asset");
-        assert_eq!(windows_asset.name, "codewhale-windows-arm64.exe");
+        assert_eq!(windows_asset.name, "stui-windows-arm64.exe");
     }
 
     #[test]
@@ -4294,16 +4294,16 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
         // Android asset stems. Verify every supported command name resolves to
         // the primary Android asset, never Linux or a removed TUI asset (#4241).
         assert_eq!(
-            release_asset_stem_for_prefix("codewhale", "android", "aarch64"),
-            "codewhale-android-arm64"
+            release_asset_stem_for_prefix("stui", "android", "aarch64"),
+            "stui-android-arm64"
         );
         assert_eq!(
-            release_asset_stem_for(Path::new("codewhale-tui"), "android", "aarch64"),
-            "codewhale-android-arm64"
+            release_asset_stem_for(Path::new("stui-tui"), "android", "aarch64"),
+            "stui-android-arm64"
         );
         assert_eq!(
             release_asset_stem_for(Path::new("codew"), "android", "aarch64"),
-            "codewhale-android-arm64"
+            "stui-android-arm64"
         );
     }
 
@@ -4316,7 +4316,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
     #[test]
     fn android_release_assets_never_select_linux_arm64() {
         // Sanity: the stem formatter must never produce a linux-* stem for android.
-        let stem = release_asset_stem_for_prefix("codewhale", "android", "aarch64");
+        let stem = release_asset_stem_for_prefix("stui", "android", "aarch64");
         assert!(
             !stem.contains("linux"),
             "android stem must not contain linux: {stem}"
@@ -4336,18 +4336,18 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
         assert_eq!(release.assets[0].name, CHECKSUM_MANIFEST_ASSET);
         assert_eq!(
             release.assets[0].browser_download_url,
-            "https://mirror.example/releases/v0.8.36/codewhale-artifacts-sha256.txt"
+            "https://mirror.example/releases/v0.8.36/stui-artifacts-sha256.txt"
         );
 
         let dispatcher =
-            select_platform_asset(&release, "codewhale-linux-x64").expect("dispatcher asset");
+            select_platform_asset(&release, "stui-linux-x64").expect("dispatcher asset");
         assert_eq!(
             dispatcher.browser_download_url,
-            "https://mirror.example/releases/v0.8.36/codewhale-linux-x64"
+            "https://mirror.example/releases/v0.8.36/stui-linux-x64"
         );
         assert_eq!(release.assets.len(), 2);
         assert!(
-            select_platform_asset(&release, "codewhale-tui-linux-x64").is_none(),
+            select_platform_asset(&release, "stui-tui-linux-x64").is_none(),
             "mirror fallback must not synthesize a removed TUI asset"
         );
     }
@@ -4363,10 +4363,10 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
 
         assert_eq!(release.tag_name, "v0.8.36");
         assert!(
-            select_platform_asset(&release, "codewhale-windows-x64")
-                .is_some_and(|asset| asset.name == "codewhale-windows-x64.exe")
+            select_platform_asset(&release, "stui-windows-x64")
+                .is_some_and(|asset| asset.name == "stui-windows-x64.exe")
         );
-        assert!(select_platform_asset(&release, "codewhale-tui-windows-x64").is_none());
+        assert!(select_platform_asset(&release, "stui-tui-windows-x64").is_none());
 
         let arm_release = release_from_mirror_base_url(
             "https://mirror.example/releases/v0.9.1",
@@ -4375,15 +4375,15 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
             "aarch64",
         );
         assert!(
-            select_platform_asset(&arm_release, "codewhale-windows-arm64")
-                .is_some_and(|asset| asset.name == "codewhale-windows-arm64.exe")
+            select_platform_asset(&arm_release, "stui-windows-arm64")
+                .is_some_and(|asset| asset.name == "stui-windows-arm64.exe")
         );
     }
 
     #[test]
     fn github_release_url_parser_extracts_tag() {
         let url =
-            reqwest::Url::parse("https://github.com/codewhale-hq/CodeWhale/releases/tag/v0.8.61")
+            reqwest::Url::parse("https://github.com/selfactor/stui/releases/tag/v0.8.61")
                 .unwrap();
 
         assert_eq!(
@@ -4399,22 +4399,22 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
         assert_eq!(release.tag_name, "v0.8.61");
         assert_eq!(
             release.assets[0].browser_download_url,
-            "https://github.com/codewhale-hq/CodeWhale/releases/download/v0.8.61/codewhale-artifacts-sha256.txt"
+            "https://github.com/selfactor/stui/releases/download/v0.8.61/stui-artifacts-sha256.txt"
         );
         let dispatcher =
-            select_platform_asset(&release, "codewhale-macos-arm64").expect("dispatcher asset");
+            select_platform_asset(&release, "stui-macos-arm64").expect("dispatcher asset");
         assert_eq!(
             dispatcher.browser_download_url,
-            "https://github.com/codewhale-hq/CodeWhale/releases/download/v0.8.61/codewhale-macos-arm64"
+            "https://github.com/selfactor/stui/releases/download/v0.8.61/stui-macos-arm64"
         );
         assert_eq!(release.assets.len(), 2);
-        assert!(select_platform_asset(&release, "codewhale-tui-macos-arm64").is_none());
+        assert!(select_platform_asset(&release, "stui-tui-macos-arm64").is_none());
     }
 
     #[test]
     fn latest_stable_redirect_fallback_reads_tag_url() {
         let (url, request_rx, handle) = serve_http_once("200 OK", "text/html", b"<html></html>");
-        let tag_url = url.replace("/release", "/codewhale-hq/CodeWhale/releases/tag/v9.9.9");
+        let tag_url = url.replace("/release", "/selfactor/stui/releases/tag/v9.9.9");
 
         let tag = fetch_latest_stable_tag_from_redirect_url(&tag_url, None)
             .expect("tag should parse from final URL");
@@ -4422,7 +4422,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
         assert_eq!(tag, "v9.9.9");
         let request = request_rx.recv().expect("captured request");
         assert!(
-            request.starts_with("GET /codewhale-hq/CodeWhale/releases/tag/v9.9.9 "),
+            request.starts_with("GET /selfactor/stui/releases/tag/v9.9.9 "),
             "got {request:?}"
         );
         handle.join().expect("test server thread");
@@ -4431,8 +4431,8 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
     #[test]
     fn github_release_html_parser_skips_empty_first_marker() {
         let body = r#"
-            <a href="/codewhale-hq/CodeWhale/releases/tag/?expanded=true">generic</a>
-            <a href="/codewhale-hq/CodeWhale/releases/tag/v9.9.9">latest</a>
+            <a href="/selfactor/stui/releases/tag/?expanded=true">generic</a>
+            <a href="/selfactor/stui/releases/tag/v9.9.9">latest</a>
         "#;
 
         assert_eq!(
@@ -4444,12 +4444,12 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
     #[test]
     fn cnb_release_base_url_includes_tag_directory() {
         assert_eq!(
-            codewhale_release::cnb_release_base_url("0.8.47"),
-            "https://cnb.cool/codewhale.net/codewhale/-/releases/download/v0.8.47"
+            stui_release::cnb_release_base_url("0.8.47"),
+            "https://cnb.cool/stui.net/stui/-/releases/download/v0.8.47"
         );
         assert_eq!(
-            codewhale_release::cnb_release_base_url("v0.8.47"),
-            "https://cnb.cool/codewhale.net/codewhale/-/releases/download/v0.8.47"
+            stui_release::cnb_release_base_url("v0.8.47"),
+            "https://cnb.cool/stui.net/stui/-/releases/download/v0.8.47"
         );
     }
 
@@ -4477,11 +4477,11 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
     #[test]
     fn parse_release_version_accepts_tags_and_build_suffixes() {
         assert_eq!(
-            codewhale_release::parse_release_version("v0.9.0-beta.1").unwrap(),
+            stui_release::parse_release_version("v0.9.0-beta.1").unwrap(),
             semver::Version::parse("0.9.0-beta.1").unwrap()
         );
         assert_eq!(
-            codewhale_release::parse_release_version("0.8.45 (abcdef123456)").unwrap(),
+            stui_release::parse_release_version("0.8.45 (abcdef123456)").unwrap(),
             semver::Version::parse("0.8.45").unwrap()
         );
     }
@@ -4513,17 +4513,17 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
     fn update_fallback_hint_points_china_users_to_cnb_and_asset_mirrors() {
         let hint = update_network_fallback_hint();
 
-        assert!(hint.contains(codewhale_release::CNB_REPO_URL), "{hint}");
+        assert!(hint.contains(stui_release::CNB_REPO_URL), "{hint}");
         assert!(
-            hint.contains(codewhale_release::RELEASE_BASE_URL_ENV),
+            hint.contains(stui_release::RELEASE_BASE_URL_ENV),
             "{hint}"
         );
         assert!(
-            hint.contains(codewhale_release::UPDATE_VERSION_ENV),
+            hint.contains(stui_release::UPDATE_VERSION_ENV),
             "{hint}"
         );
-        assert!(hint.contains("codewhale-cli"), "{hint}");
-        assert!(!hint.contains("codewhale-tui --locked"), "{hint}");
+        assert!(hint.contains("stui-cli"), "{hint}");
+        assert!(!hint.contains("stui-tui --locked"), "{hint}");
     }
 
     fn serve_http_responses(
@@ -4592,14 +4592,14 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
 
     fn manifest_covering_linux_x64() -> String {
         format!(
-            "{}  codewhale-linux-x64\n{}  codew-linux-x64\n",
+            "{}  stui-linux-x64\n{}  codew-linux-x64\n",
             "a".repeat(64),
             "b".repeat(64)
         )
     }
 
     fn manifest_missing_linux_x64() -> String {
-        format!("{}  codewhale-macos-arm64\n", "c".repeat(64))
+        format!("{}  stui-macos-arm64\n", "c".repeat(64))
     }
 
     fn github_fetched_release(tag_name: &str) -> FetchedRelease {
@@ -4609,15 +4609,15 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
                 prerelease: is_beta_tag(tag_name),
                 assets: vec![
                     Asset {
-                        name: "codewhale-linux-x64".to_string(),
+                        name: "stui-linux-x64".to_string(),
                         browser_download_url: format!(
-                            "https://github.com/codewhale-hq/CodeWhale/releases/download/{tag_name}/codewhale-linux-x64"
+                            "https://github.com/selfactor/stui/releases/download/{tag_name}/stui-linux-x64"
                         ),
                     },
                     Asset {
                         name: CHECKSUM_MANIFEST_ASSET.to_string(),
                         browser_download_url: format!(
-                            "https://github.com/codewhale-hq/CodeWhale/releases/download/{tag_name}/{CHECKSUM_MANIFEST_ASSET}"
+                            "https://github.com/selfactor/stui/releases/download/{tag_name}/{CHECKSUM_MANIFEST_ASSET}"
                         ),
                     },
                 ],
@@ -4631,7 +4631,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
         os: &str,
         arch: &str,
     ) -> Option<Vec<ReleaseSourceCandidate>> {
-        proactive_source_candidates(fetched, "codewhale-linux-x64", os, arch)
+        proactive_source_candidates(fetched, "stui-linux-x64", os, arch)
     }
 
     fn linux_x64_candidates(tag_name: &str) -> Vec<ReleaseSourceCandidate> {
@@ -4652,7 +4652,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
         assert_eq!(*requested.lock().unwrap(), ["GitHub Releases"]);
         assert_eq!(
             plan.binary_url,
-            "https://github.com/codewhale-hq/CodeWhale/releases/download/v9.9.9/codewhale-linux-x64"
+            "https://github.com/selfactor/stui/releases/download/v9.9.9/stui-linux-x64"
         );
     }
 
@@ -4696,7 +4696,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
                 UpdateReleaseSource::Cnb {
                     base_url: cnb_release_base_url("v9.9.9"),
                 },
-                "https://cnb.cool/codewhale.net/codewhale/-/releases/download/v9.9.9/codewhale-linux-x64"
+                "https://cnb.cool/stui.net/stui/-/releases/download/v9.9.9/stui-linux-x64"
                     .to_string()
             )]
         );
@@ -4753,13 +4753,13 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
         );
         assert_eq!(
             candidate.manifest_url,
-            "https://cnb.cool/codewhale.net/codewhale/-/releases/download/v0.9.0-beta.2/codewhale-artifacts-sha256.txt"
+            "https://cnb.cool/stui.net/stui/-/releases/download/v0.9.0-beta.2/stui-artifacts-sha256.txt"
         );
         assert_eq!(
             candidate.binary_url,
-            "https://cnb.cool/codewhale.net/codewhale/-/releases/download/v0.9.0-beta.2/codewhale-linux-x64"
+            "https://cnb.cool/stui.net/stui/-/releases/download/v0.9.0-beta.2/stui-linux-x64"
         );
-        assert_eq!(candidate.binary_name, "codewhale-linux-x64");
+        assert_eq!(candidate.binary_name, "stui-linux-x64");
     }
 
     #[test]
@@ -4768,21 +4768,21 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
             tag_name: "0.9.9".to_string(),
             prerelease: false,
             assets: vec![Asset {
-                name: "codewhale-linux-x64".to_string(),
-                browser_download_url: "https://cdn.example/codewhale-linux-x64".to_string(),
+                name: "stui-linux-x64".to_string(),
+                browser_download_url: "https://cdn.example/stui-linux-x64".to_string(),
             }],
         };
 
         let candidate =
-            github_source_candidate(&release, "codewhale-linux-x64").expect("github candidate");
+            github_source_candidate(&release, "stui-linux-x64").expect("github candidate");
 
         assert_eq!(
             candidate.manifest_url,
-            "https://github.com/codewhale-hq/CodeWhale/releases/download/v0.9.9/codewhale-artifacts-sha256.txt"
+            "https://github.com/selfactor/stui/releases/download/v0.9.9/stui-artifacts-sha256.txt"
         );
         assert_eq!(
             candidate.binary_url,
-            "https://cdn.example/codewhale-linux-x64"
+            "https://cdn.example/stui-linux-x64"
         );
     }
 
@@ -4797,8 +4797,8 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
             ("windows", "aarch64"),
             ("android", "aarch64"),
         ] {
-            let asset_stem = release_asset_stem_for_prefix("codewhale", os, arch);
-            let asset_name = release_asset_name_for_prefix("codewhale", os, arch);
+            let asset_stem = release_asset_stem_for_prefix("stui", os, arch);
+            let asset_name = release_asset_name_for_prefix("stui", os, arch);
             let fetched = FetchedRelease {
                 release: Release {
                     tag_name: "v9.9.9".to_string(),
@@ -4815,7 +4815,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
                 .expect_err("a missing manifest must fail before the binary download");
             let message = format!("{err:#}");
             assert!(
-                message.contains("does not publish required codewhale-artifacts-sha256.txt"),
+                message.contains("does not publish required stui-artifacts-sha256.txt"),
                 "{os}/{arch} unexpectedly allowed an unverifiable plan: {message}"
             );
             assert!(message.contains(&asset_name), "{os}/{arch}: {message}");
@@ -4836,7 +4836,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
                         browser_download_url: manifest_url,
                     },
                     Asset {
-                        name: "codewhale-macos-arm64".to_string(),
+                        name: "stui-macos-arm64".to_string(),
                         browser_download_url: "https://cdn.example/should-not-download".to_string(),
                     },
                 ],
@@ -4844,7 +4844,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
             source: UpdateReleaseSource::GitHub,
         };
 
-        let err = single_source_download_plan(&fetched, "codewhale-macos-arm64", None)
+        let err = single_source_download_plan(&fetched, "stui-macos-arm64", None)
             .expect_err("a malformed manifest must fail closed");
         let message = format!("{err:#}");
         assert!(message.contains("failed to parse"), "{message}");
@@ -4859,7 +4859,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
 
     #[test]
     fn a_single_source_manifest_must_cover_the_exact_platform_binary() {
-        let manifest = format!("{}  codewhale-linux-x64\n", "a".repeat(64));
+        let manifest = format!("{}  stui-linux-x64\n", "a".repeat(64));
         let (manifest_url, request_rx, handle) =
             serve_http_owned_responses(vec![("200 OK", "text/plain", manifest.into_bytes())]);
         let fetched = FetchedRelease {
@@ -4872,7 +4872,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
                         browser_download_url: manifest_url,
                     },
                     Asset {
-                        name: "codewhale-windows-x64.exe".to_string(),
+                        name: "stui-windows-x64.exe".to_string(),
                         browser_download_url: "https://cdn.example/should-not-download.exe"
                             .to_string(),
                     },
@@ -4881,11 +4881,11 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
             source: UpdateReleaseSource::GitHub,
         };
 
-        let err = single_source_download_plan(&fetched, "codewhale-windows-x64", None)
+        let err = single_source_download_plan(&fetched, "stui-windows-x64", None)
             .expect_err("a manifest for another platform must fail closed");
         let message = format!("{err:#}");
         assert!(
-            message.contains("does not list codewhale-windows-x64.exe"),
+            message.contains("does not list stui-windows-x64.exe"),
             "{message}"
         );
         let request = request_rx.recv().expect("manifest request");
@@ -4896,7 +4896,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
     #[test]
     fn an_explicit_mirror_remains_pinned_and_verified_from_that_mirror() {
         let bytes = b"verified mirror bytes";
-        let manifest = format!("{}  codewhale-macos-arm64\n", sha256_hex(bytes));
+        let manifest = format!("{}  stui-macos-arm64\n", sha256_hex(bytes));
         let (url, request_rx, handle) =
             serve_http_owned_responses(vec![("200 OK", "text/plain", manifest.into_bytes())]);
         let base_url = url.trim_end_matches("/release").to_string();
@@ -4907,7 +4907,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
             },
         };
 
-        let plan = single_source_download_plan(&fetched, "codewhale-macos-arm64", None)
+        let plan = single_source_download_plan(&fetched, "stui-macos-arm64", None)
             .expect("the explicit mirror's valid manifest should produce a plan");
         assert_eq!(
             plan.source,
@@ -4917,13 +4917,13 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
         );
         assert_eq!(
             plan.binary_url,
-            mirror_asset_url(&base_url, "codewhale-macos-arm64")
+            mirror_asset_url(&base_url, "stui-macos-arm64")
         );
         verify_downloaded_asset(&plan, bytes)
             .expect("the pinned mirror's checksum must verify its bytes");
         let request = request_rx.recv().expect("manifest request");
         assert!(
-            request.starts_with("GET /codewhale-artifacts-sha256.txt "),
+            request.starts_with("GET /stui-artifacts-sha256.txt "),
             "got {request:?}"
         );
         handle.join().expect("test server thread");
@@ -4936,8 +4936,8 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
                 tag_name: "v9.9.9".to_string(),
                 prerelease: false,
                 assets: vec![Asset {
-                    name: "codewhale-macos-arm64".to_string(),
-                    browser_download_url: "https://cdn.example/codewhale-macos-arm64".to_string(),
+                    name: "stui-macos-arm64".to_string(),
+                    browser_download_url: "https://cdn.example/stui-macos-arm64".to_string(),
                 }],
             },
             source: UpdateReleaseSource::GitHub,
@@ -4971,10 +4971,10 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
         {
             let _env = UpdateEnvGuard::clear();
             set_update_env(
-                codewhale_release::RELEASE_BASE_URL_ENV,
+                stui_release::RELEASE_BASE_URL_ENV,
                 "https://mirror.example/assets",
             );
-            set_update_env(codewhale_release::UPDATE_VERSION_ENV, "9.9.9");
+            set_update_env(stui_release::UPDATE_VERSION_ENV, "9.9.9");
 
             let fetched = fetch_latest_release(ReleaseChannel::Stable, None)
                 .expect("a pinned mirror resolves without a network");
@@ -4991,15 +4991,15 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
                 "an explicit base URL must never fall back to CNB"
             );
             assert_eq!(
-                describe_release_source_for_check(&fetched, "codewhale-linux-x64", None),
+                describe_release_source_for_check(&fetched, "stui-linux-x64", None),
                 "release mirror (https://mirror.example/assets)"
             );
         }
 
         {
             let _env = UpdateEnvGuard::clear();
-            set_update_env(codewhale_release::CNB_MIRROR_ENV, "1");
-            set_update_env(codewhale_release::UPDATE_VERSION_ENV, "9.9.9");
+            set_update_env(stui_release::CNB_MIRROR_ENV, "1");
+            set_update_env(stui_release::UPDATE_VERSION_ENV, "9.9.9");
 
             let fetched = fetch_latest_release(ReleaseChannel::Stable, None)
                 .expect("the CNB override resolves without a network");
@@ -5019,9 +5019,9 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
 
         {
             let _env = UpdateEnvGuard::clear();
-            set_update_env(codewhale_release::CNB_MIRROR_ENV, "1");
+            set_update_env(stui_release::CNB_MIRROR_ENV, "1");
             set_update_env(
-                codewhale_release::RELEASE_BASE_URL_ENV,
+                stui_release::RELEASE_BASE_URL_ENV,
                 "https://mirror.example/assets",
             );
 
@@ -5040,8 +5040,8 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
 
     #[test]
     fn a_locked_source_serves_both_the_manifest_and_the_binary() {
-        const BINARY: &[u8] = b"\x7fELF codewhale linux x64 payload";
-        let manifest = format!("{}  codewhale-linux-x64\n", sha256_hex(BINARY));
+        const BINARY: &[u8] = b"\x7fELF stui linux x64 payload";
+        let manifest = format!("{}  stui-linux-x64\n", sha256_hex(BINARY));
         let (url, request_rx, handle) = serve_http_owned_responses(vec![
             ("200 OK", "text/plain", manifest.into_bytes()),
             ("200 OK", "application/octet-stream", BINARY.to_vec()),
@@ -5052,8 +5052,8 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
                 base_url: origin.clone(),
             },
             manifest_url: mirror_asset_url(&origin, CHECKSUM_MANIFEST_ASSET),
-            binary_name: "codewhale-linux-x64".to_string(),
-            binary_url: mirror_asset_url(&origin, "codewhale-linux-x64"),
+            binary_name: "stui-linux-x64".to_string(),
+            binary_url: mirror_asset_url(&origin, "stui-linux-x64"),
         };
 
         let plan = select_release_source(vec![candidate], manifest_probe_fetcher(None))
@@ -5066,11 +5066,11 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
         let manifest_request = request_rx.recv().expect("manifest request");
         let binary_request = request_rx.recv().expect("binary request");
         assert!(
-            manifest_request.starts_with("GET /codewhale-artifacts-sha256.txt "),
+            manifest_request.starts_with("GET /stui-artifacts-sha256.txt "),
             "got {manifest_request:?}"
         );
         assert!(
-            binary_request.starts_with("GET /codewhale-linux-x64 "),
+            binary_request.starts_with("GET /stui-linux-x64 "),
             "got {binary_request:?}"
         );
         handle.join().expect("test server thread");
@@ -5079,11 +5079,11 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
     #[test]
     fn a_release_is_refused_unless_a_trusted_key_signed_its_manifest() {
         const TEST_KEY: &str = "ea4a6c63e29c520abef5507b132ec5f9954776aebebe7b92421eea691446d22c";
-        const TEST_KEY_SIGNATURE: &[u8] = b"vX9KZ7maFenoVCheguRaHu1npjRjKTa09ZCVvF6pbL3Yad5kNHvjWBIGZZbUQM9sO5Mnp86CxWJu82jhKZDADg==";
+        const TEST_KEY_SIGNATURE: &[u8] = b"WcMT3KhcSwAEP/RRo58CWDoLacPc/QIB/YP76whEifInqyMse71kzKWCKEE8WP0EMis9glnMNfClc17Fk8JYCQ==";
         const OTHER_KEY_SIGNATURE: &[u8] = b"r34Q5uHYyc0fKHFUWH67MgTo/4o/F3V4cNM4hsgO3y/qWWZDWKMLHrElZGvApccUVItI0n+D2XTx/GyvhV5QDQ==";
         let _env = UpdateEnvGuard::clear();
         assert!(!signing::trusted_keys().is_empty());
-        let manifest = format!("{}  codewhale-linux-x64\n", "a".repeat(64)).into_bytes();
+        let manifest = format!("{}  stui-linux-x64\n", "a".repeat(64)).into_bytes();
         let check = |status: &'static str, signature: &[u8]| {
             let (url, request_rx, handle) =
                 serve_http_owned_responses(vec![(status, "text/plain", signature.to_vec())]);
@@ -5092,9 +5092,9 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
                 source: UpdateReleaseSource::Mirror {
                     base_url: origin.clone(),
                 },
-                binary_name: "codewhale-linux-x64".to_string(),
-                binary_url: mirror_asset_url(&origin, "codewhale-linux-x64"),
-                checksums: HashMap::from([("codewhale-linux-x64".to_string(), "a".repeat(64))]),
+                binary_name: "stui-linux-x64".to_string(),
+                binary_url: mirror_asset_url(&origin, "stui-linux-x64"),
+                checksums: HashMap::from([("stui-linux-x64".to_string(), "a".repeat(64))]),
                 manifest_url: mirror_asset_url(&origin, CHECKSUM_MANIFEST_ASSET),
                 manifest_bytes: manifest.clone(),
                 fallback_binaries: Vec::new(),
@@ -5102,7 +5102,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
             let result = fetch_signature(&plan, "v9.9.9", None);
             let request = request_rx.recv().expect("signature request");
             assert!(
-                request.starts_with("GET /codewhale-artifacts-sha256.txt.sig "),
+                request.starts_with("GET /stui-artifacts-sha256.txt.sig "),
                 "got {request:?}"
             );
             handle.join().expect("test server thread");
@@ -5129,9 +5129,9 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
             source: UpdateReleaseSource::Cnb {
                 base_url: cnb_release_base_url("v9.9.9"),
             },
-            binary_name: "codewhale-linux-x64".to_string(),
-            binary_url: "https://cnb.example/codewhale-linux-x64".to_string(),
-            checksums: HashMap::from([("codewhale-linux-x64".to_string(), "a".repeat(64))]),
+            binary_name: "stui-linux-x64".to_string(),
+            binary_url: "https://cnb.example/stui-linux-x64".to_string(),
+            checksums: HashMap::from([("stui-linux-x64".to_string(), "a".repeat(64))]),
             manifest_url: String::new(),
             manifest_bytes: Vec::new(),
             fallback_binaries: Vec::new(),
@@ -5148,7 +5148,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
             .expect_err("an uncovered asset must never install");
         let message = format!("{err:#}");
         assert!(
-            message.contains("is missing codewhale-linux-x64"),
+            message.contains("is missing stui-linux-x64"),
             "{message}"
         );
     }
@@ -5163,7 +5163,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
         };
         assert_eq!(
             cnb.describe(),
-            "CNB mirror (https://cnb.cool/codewhale.net/codewhale/-/releases/download/v9.9.9)"
+            "CNB mirror (https://cnb.cool/stui.net/stui/-/releases/download/v9.9.9)"
         );
         assert!(cnb.is_pinned_mirror());
 
@@ -5195,8 +5195,8 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
         let body = br#"{
           "tag_name": "v9.9.9",
           "assets": [
-            { "name": "codewhale-linux-x64", "browser_download_url": "http://example.invalid/codewhale-linux-x64" },
-            { "name": "codewhale-artifacts-sha256.txt", "browser_download_url": "http://example.invalid/codewhale-artifacts-sha256.txt" }
+            { "name": "stui-linux-x64", "browser_download_url": "http://example.invalid/stui-linux-x64" },
+            { "name": "stui-artifacts-sha256.txt", "browser_download_url": "http://example.invalid/stui-artifacts-sha256.txt" }
           ]
         }"#;
         let (url, request_rx, handle) = serve_http_once("200 OK", "application/json", body);
@@ -5213,7 +5213,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
             "got {request:?}"
         );
         assert!(
-            request_lower.contains("user-agent: codewhale-updater"),
+            request_lower.contains("user-agent: stui-updater"),
             "got {request:?}"
         );
         handle.join().expect("test server thread");
@@ -5224,7 +5224,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
         let body = br#"{
           "tag_name": "v9.9.9",
           "assets": [
-            { "name": "codewhale-linux-x64", "browser_download_url": "http://example.invalid/codewhale-linux-x64" }
+            { "name": "stui-linux-x64", "browser_download_url": "http://example.invalid/stui-linux-x64" }
           ]
         }"#;
         let (url, request_rx, handle) = serve_http_responses(vec![
@@ -5264,7 +5264,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
           { "tag_name": "v0.9.0", "prerelease": false, "assets": [] },
           { "tag_name": "v0.9.0-rc.1", "prerelease": true, "assets": [] },
           { "tag_name": "v0.9.0-beta.2", "prerelease": true, "assets": [
-            { "name": "codewhale-linux-x64", "browser_download_url": "http://example.invalid/codewhale-linux-x64" }
+            { "name": "stui-linux-x64", "browser_download_url": "http://example.invalid/stui-linux-x64" }
           ] },
           { "tag_name": "v0.9.0-beta.1", "prerelease": true, "assets": [] }
         ]"#;
@@ -5329,7 +5329,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
         let request_lower = request.to_ascii_lowercase();
         assert!(request.starts_with("GET /release "), "got {request:?}");
         assert!(
-            request_lower.contains("user-agent: codewhale-updater"),
+            request_lower.contains("user-agent: stui-updater"),
             "got {request:?}"
         );
         handle.join().expect("test server thread");
@@ -5343,16 +5343,16 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
     fn update_hosts_are_an_allow_list_over_https() {
         let strict = UpdateTransportPolicy::strict();
         for allowed in [
-            "https://github.com/codewhale-hq/CodeWhale/releases/latest",
-            "https://api.github.com/repos/codewhale-hq/CodeWhale/releases/latest",
+            "https://github.com/selfactor/stui/releases/latest",
+            "https://api.github.com/repos/selfactor/stui/releases/latest",
             "https://release-assets.githubusercontent.com/x",
             "https://objects.githubusercontent.com/x",
-            "https://cnb.cool/codewhale.net/codewhale/-/releases/download/v1/a",
+            "https://cnb.cool/stui.net/stui/-/releases/download/v1/a",
         ] {
             strict.check_url(&url(allowed)).expect(allowed);
         }
         for refused in [
-            "http://github.com/codewhale-hq/CodeWhale",
+            "http://github.com/selfactor/stui",
             "https://github.com.evil.example/a",
             "https://evilgithub.com/a",
             "https://notcnb.cool/a",
@@ -5369,12 +5369,12 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
     fn a_configured_mirror_host_is_allowed_and_must_be_https() {
         let _guard = UpdateEnvGuard::clear();
         set_update_env(
-            codewhale_release::RELEASE_BASE_URL_ENV,
-            "https://Mirror.Internal.example:8443/CodeWhale/",
+            stui_release::RELEASE_BASE_URL_ENV,
+            "https://Mirror.Internal.example:8443/Stui/",
         );
         let policy = UpdateTransportPolicy::from_env();
         policy
-            .check_url(&url("https://mirror.internal.example:8443/CodeWhale/v1/a"))
+            .check_url(&url("https://mirror.internal.example:8443/Stui/v1/a"))
             .expect("the configured mirror host is allowed");
         assert!(
             policy
@@ -5414,7 +5414,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
     fn a_plain_http_mirror_is_refused_before_any_request() {
         let _guard = UpdateEnvGuard::clear();
         set_update_env(
-            codewhale_release::RELEASE_BASE_URL_ENV,
+            stui_release::RELEASE_BASE_URL_ENV,
             "http://mirror.example/assets",
         );
         let error = fetch_latest_release(ReleaseChannel::Stable, None)
@@ -5450,7 +5450,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
         let error = download_url_once_with(
             &strict,
             UPDATE_MAX_RESPONSE_BYTES,
-            "https://download.evil.example/codewhale",
+            "https://download.evil.example/stui",
             None,
             Duration::from_secs(5),
         )
@@ -5532,7 +5532,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
     fn release_errors_and_sources_redact_url_userinfo() {
         let _guard = UpdateEnvGuard::clear();
         set_update_env(
-            codewhale_release::RELEASE_BASE_URL_ENV,
+            stui_release::RELEASE_BASE_URL_ENV,
             "http://user:secret@mirror.example/assets",
         );
         let mirror_err = fetch_latest_release(ReleaseChannel::Stable, None)
@@ -5560,7 +5560,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
         let download_err = download_url_once_with(
             &UpdateTransportPolicy::from_env(),
             UPDATE_MAX_RESPONSE_BYTES,
-            &format!("https://user:secret@{closed_addr}/codewhale"),
+            &format!("https://user:secret@{closed_addr}/stui"),
             None,
             Duration::from_secs(5),
         )
@@ -5578,7 +5578,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
     fn release_tags_taken_from_a_page_must_look_like_tags() {
         let page = |tag: &str| {
             url(&format!(
-                "https://github.com/codewhale-hq/CodeWhale/releases/tag/{tag}"
+                "https://github.com/selfactor/stui/releases/tag/{tag}"
             ))
         };
         assert_eq!(
@@ -5602,7 +5602,7 @@ E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855  *codewhale-win
             version: "0.10.5".to_string(),
             sha256: "a".repeat(64),
             signed: false,
-            source: "https://example.invalid/codewhale".to_string(),
+            source: "https://example.invalid/stui".to_string(),
             target_dir,
             declined: false,
             staged_at_unix: 1,

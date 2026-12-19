@@ -9,7 +9,7 @@ pub use crate::core::authority::RunOrigin;
 mod routine;
 
 use crate::core::authority::{RiskLevel, ToolCategory, classify_risk, get_tool_category_for_call};
-use codewhale_execpolicy::ApprovalMode;
+use stui_execpolicy::ApprovalMode;
 use serde_json::{Value, json};
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
@@ -206,7 +206,7 @@ impl ToolActionKind {
 /// action=delete classifies like the old `automation_delete`).
 fn action_qualified_tool_name(tool_name: &str, params: &Value) -> String {
     let semantic_tool_name =
-        codewhale_execpolicy::canonical_action::canonical_action_alias(tool_name, params);
+        stui_execpolicy::canonical_action::canonical_action_alias(tool_name, params);
     match semantic_tool_name.to_ascii_lowercase().as_str() {
         "automation" | "tasks" | "github" | "rlm" => {
             match params.get("action").and_then(Value::as_str) {
@@ -419,7 +419,7 @@ fn tool_name_words(name: &str) -> Vec<String> {
 }
 
 /// Process-name termination can include every npm launcher, including other
-/// Codewhale sessions. This is a captured platform fact, not a model verdict.
+/// Selfactor TUI sessions. This is a captured platform fact, not a model verdict.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SessionRuntimeRisk {
     WindowsNodeImageKill,
@@ -430,7 +430,7 @@ impl SessionRuntimeRisk {
     fn reason(self) -> &'static str {
         match self {
             Self::WindowsNodeImageKill => {
-                "unbounded process termination can kill this or another Codewhale npm session's Node launcher; stop the owned server by PID or port instead"
+                "unbounded process termination can kill this or another Selfactor TUI npm session's Node launcher; stop the owned server by PID or port instead"
             }
             Self::UnclassifiedWindowsInvocation => {
                 "Windows command input could not be classified; review the command before execution"
@@ -750,7 +750,7 @@ impl<'a> AutoReviewContext<'a> {
             let _membership = crate::test_support::join_env_scope(env_ticket);
             let trusted = workspace
                 .as_deref()
-                .is_some_and(codewhale_runtime::config::is_workspace_trusted);
+                .is_some_and(stui_runtime::config::is_workspace_trusted);
             AutoReviewContext::<'static>::from_tool_call_inner_with_options(
                 Cow::Owned(tool_name),
                 &params,
@@ -760,7 +760,7 @@ impl<'a> AutoReviewContext<'a> {
                 trusted,
                 workspace.as_deref(),
                 loaded_instruction_paths.as_deref().unwrap_or(&[]),
-                codewhale_paths::user_home().as_deref(),
+                stui_paths::user_home().as_deref(),
                 snapshots_enabled,
             )
         })
@@ -856,7 +856,7 @@ impl<'a> AutoReviewContext<'a> {
         workspace: Option<&std::path::Path>,
         loaded_instruction_paths: &[std::path::PathBuf],
     ) -> Self {
-        let home = codewhale_paths::user_home();
+        let home = stui_paths::user_home();
         Self::from_tool_call_inner_with_options(
             tool_name,
             params,
@@ -929,7 +929,7 @@ impl<'a> AutoReviewContext<'a> {
             workspace_trusted,
             snapshots_enabled,
             outbound_web_request: matches!(
-                codewhale_execpolicy::canonical_action::canonical_action_alias(name, params),
+                stui_execpolicy::canonical_action::canonical_action_alias(name, params),
                 "web_search" | "fetch_url" | "web_run" | "web.run"
             ),
             write_targets_bounded: workspace
@@ -998,7 +998,7 @@ impl<'a> AutoReviewContext<'a> {
             hidden_unicode: execution_texts(name, params)
                 .into_iter()
                 .flat_map(|(input, text)| {
-                    codewhale_sanitize::sanitize::hidden_chars(&text)
+                    stui_sanitize::sanitize::hidden_chars(&text)
                         .into_iter()
                         .filter(move |&(_, ch)| {
                             input != ExecutionInput::Stdin || !ch.is_ascii_control()
@@ -1113,7 +1113,7 @@ impl AutoReviewRule {
 }
 
 fn rule_from_config(
-    config: &codewhale_runtime::config::AutoReviewRuleConfig,
+    config: &stui_runtime::config::AutoReviewRuleConfig,
     index: usize,
     action: AutoReviewAction,
 ) -> AutoReviewRule {
@@ -1151,7 +1151,7 @@ fn rule_from_config(
     if let Some(action_kind) = config
         .action_kind
         .as_deref()
-        .and_then(codewhale_runtime::config::auto_review_action_kind_name)
+        .and_then(stui_runtime::config::auto_review_action_kind_name)
         .and_then(ToolActionKind::from_name)
     {
         rule = rule.action_kind(action_kind);
@@ -1160,7 +1160,7 @@ fn rule_from_config(
 }
 
 fn is_broad_auto_review_allow_config(
-    rule: &codewhale_runtime::config::AutoReviewRuleConfig,
+    rule: &stui_runtime::config::AutoReviewRuleConfig,
 ) -> bool {
     let tool = rule
         .tool
@@ -1180,7 +1180,7 @@ fn is_broad_auto_review_allow_config(
     let normalized_kind = rule
         .action_kind
         .as_deref()
-        .and_then(codewhale_runtime::config::auto_review_action_kind_name);
+        .and_then(stui_runtime::config::auto_review_action_kind_name);
     matches!(
         normalized_kind,
         Some("shell" | "external" | "write" | "destructive" | "publish")
@@ -1188,7 +1188,7 @@ fn is_broad_auto_review_allow_config(
 }
 
 fn broad_auto_review_allow_description(
-    rule: &codewhale_runtime::config::AutoReviewRuleConfig,
+    rule: &stui_runtime::config::AutoReviewRuleConfig,
     index: usize,
 ) -> String {
     let id = rule
@@ -1226,7 +1226,7 @@ pub struct AutoReviewPolicy {
 
 impl AutoReviewPolicy {
     #[must_use]
-    pub fn from_config(config: &codewhale_runtime::config::Config) -> Self {
+    pub fn from_config(config: &stui_runtime::config::Config) -> Self {
         let reviewer_model = config.auto_review_reviewer_model().map(str::to_string);
         let environment: Vec<String> = config
             .auto_review_environment()
@@ -1620,9 +1620,9 @@ fn deterministic_fallback(
 fn file_write_target_paths(tool_name: &str, input: &Value) -> Option<Vec<String>> {
     // Judge the path the tool will write: it folds `file_path`/`filePath`
     // onto `path` before executing.
-    let input = &*codewhale_tools::param_alias::with_canonical_path_argument(input);
+    let input = &*stui_tools::param_alias::with_canonical_path_argument(input);
     let canonical =
-        codewhale_execpolicy::canonical_action::canonical_action_alias(tool_name, input);
+        stui_execpolicy::canonical_action::canonical_action_alias(tool_name, input);
     Some(match canonical {
         "write_file" | "edit_file" => vec![
             input
@@ -1633,7 +1633,7 @@ fn file_write_target_paths(tool_name: &str, input: &Value) -> Option<Vec<String>
                 .map(str::to_string)?,
         ],
         "apply_patch" => {
-            codewhale_tools::patch_preflight::preflight_apply_patch(input)
+            stui_tools::patch_preflight::preflight_apply_patch(input)
                 .ok()?
                 .touched_files
         }
@@ -1657,7 +1657,7 @@ fn file_write_delete_paths(
     input: &Value,
     workspace: Option<&std::path::Path>,
 ) -> Vec<String> {
-    let input = &*codewhale_tools::param_alias::with_canonical_path_argument(input);
+    let input = &*stui_tools::param_alias::with_canonical_path_argument(input);
     let empties_existing = |entry: &Value| -> Option<String> {
         let path = entry
             .get("path")
@@ -1711,9 +1711,9 @@ fn file_write_delete_paths(
         };
         updated.trim().is_empty().then(|| path.to_string())
     };
-    match codewhale_execpolicy::canonical_action::canonical_action_alias(tool_name, input) {
+    match stui_execpolicy::canonical_action::canonical_action_alias(tool_name, input) {
         "apply_patch" => {
-            let mut paths = codewhale_tools::patch_preflight::preflight_apply_patch(input)
+            let mut paths = stui_tools::patch_preflight::preflight_apply_patch(input)
                 .map(|preflight| preflight.deletes)
                 .unwrap_or_default();
             let entries = ["replace", "changes"]
@@ -1732,7 +1732,7 @@ fn file_write_delete_paths(
             let mut paths: Vec<String> = edit_empties_existing(input).into_iter().collect();
             if let Some(edits) = input.get("edits").and_then(Value::as_array) {
                 for entry in edits {
-                    let entry = &*codewhale_tools::param_alias::with_canonical_path_argument(entry);
+                    let entry = &*stui_tools::param_alias::with_canonical_path_argument(entry);
                     if let Some(path) = edit_empties_existing(entry)
                         && !paths.contains(&path)
                     {
@@ -1765,7 +1765,7 @@ fn file_write_delete_paths(
 /// silently allowed.
 fn paths_git_cannot_restore(workspace: &std::path::Path, paths: &[String]) -> Vec<String> {
     let run = |args: &[&str]| -> Option<bool> {
-        let mut command = codewhale_dependencies::Git::review_command(workspace).ok()?;
+        let mut command = stui_dependencies::Git::review_command(workspace).ok()?;
         // Paths are file names, never patterns: `notes[1].txt` must not match
         // a tracked `notes1.txt`, nor `:(glob)*` every tracked file.
         command
@@ -1819,9 +1819,9 @@ fn shell_params_are_auto_review_routine(
         && segments.iter().all(|segment| {
             !routine::segment_is_runner_class(segment)
                 && matches!(
-                    codewhale_execpolicy::command_safety::analyze_command(segment).level,
-                    codewhale_execpolicy::command_safety::SafetyLevel::Safe
-                        | codewhale_execpolicy::command_safety::SafetyLevel::WorkspaceSafe
+                    stui_execpolicy::command_safety::analyze_command(segment).level,
+                    stui_execpolicy::command_safety::SafetyLevel::Safe
+                        | stui_execpolicy::command_safety::SafetyLevel::WorkspaceSafe
                 )
                 || shell_segment_is_exact_readonly_git_probe(segment)
         })
@@ -1892,7 +1892,7 @@ pub struct AutoReviewChildAction {
 impl AutoReviewChildAction {
     #[must_use]
     pub fn from_tool_call(tool_name: &str, tool_input: &Value) -> Self {
-        use codewhale_sanitize::redact::{
+        use stui_sanitize::redact::{
             redact_json_model_bound_secrets, redact_model_bound_secrets,
         };
 
@@ -1956,8 +1956,8 @@ fn compact_child_action_value(value: &Value, max_string_chars: usize, depth: usi
 }
 
 fn sanitize_subagent_return_reason(reason: &str) -> String {
-    let redacted = codewhale_sanitize::redact::redact_model_bound_secrets(reason);
-    let inlined = codewhale_sanitize::sanitize::inline_text(&redacted)
+    let redacted = stui_sanitize::redact::redact_model_bound_secrets(reason);
+    let inlined = stui_sanitize::sanitize::inline_text(&redacted)
         .replace('<', "[")
         .replace('>', "]");
     let trimmed = inlined.trim();
@@ -2041,7 +2041,7 @@ pub fn build_reviewer_context_for_retry(
     tool_input: &Value,
     person_approved_retry: bool,
 ) -> Result<String, &'static str> {
-    use codewhale_sanitize::redact::{redact_json_model_bound_secrets, redact_model_bound_secrets};
+    use stui_sanitize::redact::{redact_json_model_bound_secrets, redact_model_bound_secrets};
 
     let input = redact_json_model_bound_secrets(tool_input);
     let tool = redact_model_bound_secrets(ctx.tool_name.as_ref());
@@ -2401,7 +2401,7 @@ fn build_common_reviewer_root(
     repo_instr: Option<&InstructionRenderEntry>,
     environment: Option<&str>,
 ) -> serde_json::Map<String, Value> {
-    use codewhale_sanitize::redact::redact_model_bound_secrets;
+    use stui_sanitize::redact::redact_model_bound_secrets;
 
     let mut root = serde_json::Map::new();
     root.insert("framing".to_string(), serde_json::json!(framing));
@@ -2528,7 +2528,7 @@ pub fn build_subagent_return_reviewer_context(
     child_status: &str,
     actions: &[AutoReviewChildAction],
 ) -> Result<String, &'static str> {
-    use codewhale_sanitize::redact::redact_model_bound_secrets;
+    use stui_sanitize::redact::redact_model_bound_secrets;
 
     let mut person_msgs: Vec<String> = person_messages
         .iter()
@@ -3157,8 +3157,8 @@ pub fn auto_review_call_digest(tool_name: &str, tool_input: &Value) -> String {
         "tool": tool_name,
         "input": tool_input,
     });
-    let canonical = codewhale_runtime::hashing::canonical_json(&payload);
-    codewhale_runtime::hashing::sha256_hex(canonical.as_bytes())
+    let canonical = stui_runtime::hashing::canonical_json(&payload);
+    stui_runtime::hashing::sha256_hex(canonical.as_bytes())
 }
 
 #[must_use]
@@ -3298,7 +3298,7 @@ fn execution_texts<'a>(tool_name: &str, params: &'a Value) -> Vec<(ExecutionInpu
             .and_then(Value::as_str)
             .map(|stdin| (ExecutionInput::Stdin, Cow::Borrowed(stdin)))
     };
-    match codewhale_execpolicy::canonical_action::canonical_action_alias(tool_name, params) {
+    match stui_execpolicy::canonical_action::canonical_action_alias(tool_name, params) {
         "exec_shell" | "task_shell_start" => command().into_iter().chain(stdin()).collect(),
         "task_gate_run" => command().into_iter().collect(),
         "exec_shell_interact" | "exec_interact" => stdin().into_iter().collect(),
@@ -3322,7 +3322,7 @@ fn hidden_unicode_reason(input: ExecutionInput, position: usize, ch: char, count
         ExecutionInput::Stdin => "shell input",
         ExecutionInput::Command => "command",
     };
-    let kind = if codewhale_sanitize::sanitize::is_bidi_control(ch) {
+    let kind = if stui_sanitize::sanitize::is_bidi_control(ch) {
         "bidirectional control"
     } else {
         "invisible character"
@@ -3365,7 +3365,7 @@ fn shell_command_credential_uploads(command: &str) -> Vec<String> {
             .split_ascii_whitespace()
             .nth(CREDENTIAL_SCAN_MAX_WORDS)
             .is_none())
-    .then(|| codewhale_execpolicy::command_safety::command_invocations(command))
+    .then(|| stui_execpolicy::command_safety::command_invocations(command))
     .flatten();
     let Some(argvs) = argvs else {
         return vec![UNPARSED_CREDENTIAL_UPLOAD.to_string()];
@@ -3380,7 +3380,7 @@ fn shell_command_credential_uploads(command: &str) -> Vec<String> {
         argvs.iter().any(|argv| match argv.as_slice() {
             [program, names @ ..] if program == "printenv" => names
                 .iter()
-                .any(|name| codewhale_sanitize::sanitize::is_sensitive_key_name(name)),
+                .any(|name| stui_sanitize::sanitize::is_sensitive_key_name(name)),
             [program, ..]
                 if matches!(program.as_str(), "echo" | "printf") || program.starts_with("<<<") =>
             {
@@ -3510,7 +3510,7 @@ fn names_secret_variable(value: &str) -> bool {
         let end = rest
             .find(|ch: char| !(ch.is_ascii_alphanumeric() || ch == '_'))
             .unwrap_or(rest.len());
-        end > 0 && codewhale_sanitize::sanitize::is_sensitive_key_name(&rest[..end])
+        end > 0 && stui_sanitize::sanitize::is_sensitive_key_name(&rest[..end])
     })
 }
 
@@ -3800,7 +3800,7 @@ fn pid_var_use_parts(value: &str) -> Option<(&str, Option<&str>)> {
 
 /// Reuse the existing bounded invocation walk, including nested shell payloads.
 /// It is deliberately over-inclusive: filters on a named group do not prove
-/// another Codewhale launcher is excluded. This is not a PowerShell evaluator
+/// another Selfactor TUI launcher is excluded. This is not a PowerShell evaluator
 /// or a sandbox for arbitrary scripts. Literal PID/port cleanup stays available.
 fn windows_session_runtime_risk(command: &str) -> Option<SessionRuntimeRisk> {
     windows_session_runtime_risk_scoped(command, true)
@@ -3813,7 +3813,7 @@ fn windows_session_runtime_risk_scoped(
     command: &str,
     fresh_shell: bool,
 ) -> Option<SessionRuntimeRisk> {
-    use codewhale_execpolicy::command_safety::command_invocations;
+    use stui_execpolicy::command_safety::command_invocations;
     let Some(mut invocations) = command_invocations(command) else {
         return Some(SessionRuntimeRisk::UnclassifiedWindowsInvocation);
     };
@@ -4016,7 +4016,7 @@ fn command_is_destructive_for_spelling(
     workspace: Option<&std::path::Path>,
     allow_drive_relative: bool,
 ) -> bool {
-    use codewhale_execpolicy::command_safety::{
+    use stui_execpolicy::command_safety::{
         SafetyLevel, analyze_command, command_invocations, destroyer_floor_invocations,
         is_literal_rm_invocation,
     };
@@ -4184,11 +4184,11 @@ fn strictly_inside(workspace: Option<&std::path::Path>, target: &str) -> bool {
         target.starts_with('~') || target.contains("/~") || target.contains("\\~");
     if has_tilde_expansion
         || target.contains(['*', '?', '[', ']', '{', '}', '$'])
-        || codewhale_snapshot::repo::unsafe_workspace_snapshot_reason(
+        || stui_snapshot::repo::unsafe_workspace_snapshot_reason(
             &workspace
                 .canonicalize()
                 .unwrap_or_else(|_| workspace.to_path_buf()),
-            codewhale_paths::user_home().as_deref(),
+            stui_paths::user_home().as_deref(),
         )
         .is_some()
     {
@@ -4247,7 +4247,7 @@ fn critical_path_delete_for_call(
         tool_name,
         params,
         workspace,
-        codewhale_paths::user_home().as_deref(),
+        stui_paths::user_home().as_deref(),
         cfg!(windows),
     )
 }
@@ -4334,7 +4334,7 @@ fn shell_tool_initial_cwd(
     home: Option<&std::path::Path>,
     windows_mode: bool,
 ) -> ShellCwd {
-    match codewhale_execpolicy::canonical_action::canonical_action_alias(tool_name, params) {
+    match stui_execpolicy::canonical_action::canonical_action_alias(tool_name, params) {
         "exec_shell" | "task_shell_start" | "task_gate_run" => {
             let raw_cwd = ["cwd", "working_dir", "workdir"]
                 .into_iter()
@@ -4682,7 +4682,7 @@ fn eval_statement_invocations(
     virtual_links: &[(String, VirtualLinkTarget)],
     scope: CriticalPathScope<'_>,
 ) -> Option<CriticalPathKind> {
-    use codewhale_execpolicy::command_safety::{
+    use stui_execpolicy::command_safety::{
         command_invocations, destroyer_floor_invocations, is_literal_rm_invocation,
     };
 
@@ -6252,7 +6252,7 @@ fn classify_normalized_str(
         None => norm_path,
     };
     if rel_for_git.split('/').any(|comp| {
-        !comp.is_empty() && codewhale_util::git_metadata::git_metadata_name(comp, win_paths)
+        !comp.is_empty() && stui_util::git_metadata::git_metadata_name(comp, win_paths)
     }) {
         return Some(CriticalPathKind::GitMetadata);
     }
@@ -6484,7 +6484,7 @@ fn shell_tokens_are_publish_like(tokens: &[&str]) -> bool {
         return true;
     }
 
-    let canonical = codewhale_execpolicy::command_safety::classify_command(tokens);
+    let canonical = stui_execpolicy::command_safety::classify_command(tokens);
     match canonical.as_str() {
         // A git push is publish-like only when it can reach a protected or
         // ambiguous target. A routine explicit feature-branch push follows
@@ -6845,7 +6845,7 @@ fn collect_shell_invocations_inner(
         return;
     }
     let Some(statements) = split_top_level_statements(command, windows_mode) else {
-        for fallback in codewhale_execpolicy::shell_expand::expand_command(command).words {
+        for fallback in stui_execpolicy::shell_expand::expand_command(command).words {
             if !fallback.is_empty() && out.len() < 128 {
                 out.push(fallback);
             }
@@ -6885,7 +6885,7 @@ fn collect_shell_invocations_inner(
                 }
             }
         } else {
-            for fallback in codewhale_execpolicy::shell_expand::expand_command(slice).words {
+            for fallback in stui_execpolicy::shell_expand::expand_command(slice).words {
                 if let Some(idx) = skip_shell_wrappers(&fallback) {
                     if idx < fallback.len() && out.len() < 128 {
                         out.push(fallback[idx..].to_vec());
@@ -7062,7 +7062,7 @@ fn invocation_is_package_or_release_publish(argv: &[String]) -> bool {
         return false;
     }
     let refs: Vec<&str> = argv.iter().map(String::as_str).collect();
-    let canonical = codewhale_execpolicy::command_safety::classify_command(&refs);
+    let canonical = stui_execpolicy::command_safety::classify_command(&refs);
     if matches!(
         canonical.as_str(),
         "gh release" | "npm publish" | "cargo publish"
@@ -7605,7 +7605,7 @@ fn names_ps_secret_variable(value: &str) -> bool {
         let end = rest
             .find(|ch: char| !(ch.is_ascii_alphanumeric() || ch == '_'))
             .unwrap_or(rest.len());
-        if end > 0 && codewhale_sanitize::sanitize::is_sensitive_key_name(&rest[..end]) {
+        if end > 0 && stui_sanitize::sanitize::is_sensitive_key_name(&rest[..end]) {
             return true;
         }
         search_from = start;
@@ -7632,7 +7632,7 @@ fn invocation_is_print_credentials(argv: &[String]) -> bool {
             names.is_empty()
                 || names
                     .iter()
-                    .any(|name| codewhale_sanitize::sanitize::is_sensitive_key_name(name))
+                    .any(|name| stui_sanitize::sanitize::is_sensitive_key_name(name))
         }
         "export" => {
             let positionals: Vec<&str> = args
@@ -8234,7 +8234,7 @@ mod tests {
         let policy = AutoReviewPolicy::default();
         let ctx = ctx_for(
             "exec_shell",
-            json!({ "command": "codewhale --version" }),
+            json!({ "command": "stui --version" }),
             RunOrigin::Interactive,
             ApprovalMode::Auto,
         );
@@ -8297,22 +8297,22 @@ mod tests {
     fn plugin_trust_and_enable_from_a_shell_follow_the_session_approval() {
         let policy = AutoReviewPolicy::default();
         for command in [
-            "codewhale plugins trust demo --review-token a.b --yes",
-            "codewhale plugins enable demo",
-            "codewhale plugins trust demo",
-            "codewhale install",
-            "codewhale install demo",
-            "codewhale plugins install demo",
-            "codewhale plugins update demo",
-            "codewhale plugins uninstall demo",
-            "codewhale skills install demo",
-            "codewhale skills update demo",
-            "codewhale skills uninstall demo",
-            "codewhale mcp add demo",
-            "codewhale mcp login demo",
-            "codewhale plugins install demo 2>&1",
-            "codewhale plugins install demo | tail -n 5",
-            "codewhale plugins install demo 2>&1 | tail -n 5",
+            "stui plugins trust demo --review-token a.b --yes",
+            "stui plugins enable demo",
+            "stui plugins trust demo",
+            "stui install",
+            "stui install demo",
+            "stui plugins install demo",
+            "stui plugins update demo",
+            "stui plugins uninstall demo",
+            "stui skills install demo",
+            "stui skills update demo",
+            "stui skills uninstall demo",
+            "stui mcp add demo",
+            "stui mcp login demo",
+            "stui plugins install demo 2>&1",
+            "stui plugins install demo | tail -n 5",
+            "stui plugins install demo 2>&1 | tail -n 5",
         ] {
             let params = json!({ "command": command });
             let probe = ctx_for(
@@ -8358,7 +8358,7 @@ mod tests {
         let policy = AutoReviewPolicy::default();
         let ctx = ctx_for(
             "exec_shell",
-            json!({ "command": "cargo test -p codewhale-tui", "background": true }),
+            json!({ "command": "cargo test -p stui-tui", "background": true }),
             RunOrigin::Background,
             ApprovalMode::Bypass,
         );
@@ -8474,9 +8474,9 @@ mod tests {
     fn auto_review_asks_for_prefixed_writable_and_windows_backslash_commands() {
         let policy = AutoReviewPolicy::default();
         for command in [
-            "FOO=1>/tmp/out codewhale --version",
-            "PATH=/tmp/bin codewhale --version",
-            "LD_PRELOAD=/tmp/lib.so codewhale --version",
+            "FOO=1>/tmp/out stui --version",
+            "PATH=/tmp/bin stui --version",
+            "LD_PRELOAD=/tmp/lib.so stui --version",
             "git stash list --output=/tmp/out",
             "rg --hostname-bin=/tmp/tool foo",
             "less -o /tmp/out file",
@@ -8754,7 +8754,7 @@ mod tests {
         }
         // Unsafe workspaces clear nothing by being "inside" them.
         assert!(destroyer_held(std::path::Path::new("/"), "rm -rf /usr"));
-        if let Some(home) = codewhale_paths::user_home()
+        if let Some(home) = stui_paths::user_home()
             && let Some(existing) = std::fs::read_dir(&home).ok().and_then(|entries| {
                 entries
                     .flatten()
@@ -9197,7 +9197,7 @@ mod tests {
             ),
             (
                 "Web",
-                json!({"action": "search", "query": "Codewhale"}),
+                json!({"action": "search", "query": "Selfactor TUI"}),
                 ToolCategory::Network,
                 ToolActionKind::External,
             ),
@@ -9611,8 +9611,8 @@ mod tests {
         let _lock = lock_test_env();
         let home = tempfile::tempdir().expect("test home");
         let workspace = tempfile::tempdir().expect("workspace");
-        let _home = EnvVarGuard::set("CODEWHALE_HOME", home.path());
-        codewhale_runtime::config::save_workspace_trust(workspace.path()).expect("save trust");
+        let _home = EnvVarGuard::set("STUI_HOME", home.path());
+        stui_runtime::config::save_workspace_trust(workspace.path()).expect("save trust");
 
         let context = tokio::time::timeout(
             Duration::from_secs(2),
@@ -9883,7 +9883,7 @@ mod tests {
     async fn reviewer_request_never_carries_a_credential_from_the_call() {
         use crate::core::engine::reviewer::consult_reviewer;
         use crate::llm_client::mock::MockLlmClient;
-        use codewhale_models::{ContentBlock, MessageResponse, Usage};
+        use stui_models::{ContentBlock, MessageResponse, Usage};
 
         let fake_key = "sk-proj-FAKEauto0review0key0never0leaves0host";
         let fake_github = "ghp_FAKE0auto0review0github0token0000";
@@ -9972,7 +9972,7 @@ mod tests {
 
         for (origin, attached, detached_start, expect_unattended_gate) in cases {
             let authority = crate::core::authority::TurnAuthority::from_effective_fields(
-                codewhale_config::AppMode::Agent,
+                stui_config::AppMode::Agent,
                 false,
                 true,
                 false,
@@ -10721,7 +10721,7 @@ mod tests {
         let temp = tempfile::tempdir().expect("tempdir");
         let ws = temp.path().join("workspace");
         let sub = ws.join("packages").join("app");
-        let ext = temp.path().join("home").join(".codewhale");
+        let ext = temp.path().join("home").join(".stui");
         std::fs::create_dir_all(&sub).expect("subdir");
         std::fs::create_dir_all(&ext).expect("ext dir");
         std::fs::write(ws.join("AGENTS.md"), "root agents").expect("agents");
@@ -11121,7 +11121,7 @@ mod tests {
     #[tokio::test]
     async fn from_turn_authority_with_intent_withholds_person_intent_for_background_turns() {
         let interactive_auth = crate::core::authority::TurnAuthority::for_tui_surface(
-            codewhale_config::AppMode::Agent,
+            stui_config::AppMode::Agent,
             true,
             false,
             false,
@@ -11181,7 +11181,7 @@ mod tests {
         );
 
         let unattended_auth = crate::core::authority::TurnAuthority::from_effective_fields(
-            codewhale_config::AppMode::Agent,
+            stui_config::AppMode::Agent,
             true,
             false,
             false,
@@ -12414,8 +12414,8 @@ mod tests {
 
     #[test]
     fn auto_review_policy_formats_user_environment_for_reviewer_context() {
-        let mut config = codewhale_runtime::config::Config::default();
-        config.auto_review = Some(codewhale_runtime::config::AutoReviewConfig {
+        let mut config = stui_runtime::config::Config::default();
+        config.auto_review = Some(stui_runtime::config::AutoReviewConfig {
             environment: vec![
                 "trusted remote: github.com/acme/app".to_string(),
                 "staging api: https://staging.acme.internal".to_string(),
@@ -12537,15 +12537,15 @@ mod tests {
     #[test]
     fn from_config_suspends_broad_allows_keeps_narrow_tool_allows_and_enforces_precedence() {
         let make_rule = |id: &str, tool: Option<&str>, kind: Option<&str>, reason: &str| {
-            let mut r = codewhale_runtime::config::AutoReviewRuleConfig::default();
+            let mut r = stui_runtime::config::AutoReviewRuleConfig::default();
             r.id = Some(id.to_string());
             r.tool = tool.map(str::to_string);
             r.action_kind = kind.map(str::to_string);
             r.reason = Some(reason.to_string());
             r
         };
-        let mut config = codewhale_runtime::config::Config::default();
-        config.auto_review = Some(codewhale_runtime::config::AutoReviewConfig {
+        let mut config = stui_runtime::config::Config::default();
+        config.auto_review = Some(stui_runtime::config::AutoReviewConfig {
             review_all_shell: true,
             allow: vec![
                 make_rule("broad-shell", None, Some("shell"), "allow shell"),
@@ -12740,7 +12740,7 @@ mod tests {
 
         let file_targets = [
             ".git/config",
-            ".codewhale/hooks.toml",
+            ".stui/hooks.toml",
             ".vscode/settings.json",
             ".claude/settings.json",
             ".mcp.json",
@@ -12928,7 +12928,7 @@ mod tests {
             );
         }
 
-        for inst_target in ["AGENTS.md", ".codewhale/agents.md"] {
+        for inst_target in ["AGENTS.md", ".stui/agents.md"] {
             let inst_ctx = AutoReviewContext::from_tool_call_with_snapshots_and_home(
                 "write_file",
                 &json!({"path": inst_target, "content": "hijack\n"}),
@@ -13388,7 +13388,7 @@ mod tests {
     async fn windows_drive_unc_and_backslash_rm_targets_engage_unattended_destroyer_floor() {
         let policy = AutoReviewPolicy::default();
         let authority = crate::core::authority::TurnAuthority::from_effective_fields(
-            codewhale_config::AppMode::Agent,
+            stui_config::AppMode::Agent,
             false,
             true,
             false,

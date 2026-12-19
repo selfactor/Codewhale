@@ -1,9 +1,9 @@
 import type { DocsModesDict } from "../types";
 
 export const docsModes: DocsModesDict = {
-  metaTitle: "Set modes and approvals · Codewhale Docs",
+  metaTitle: "Set modes and approvals · Selfactor TUI Docs",
   metaDescription:
-    "Choose Plan or Work and set when Codewhale asks for approval. You decide what it may do without asking.",
+    "Choose Plan or Work and set when Selfactor TUI asks for approval. You decide what it may do without asking.",
   bodyClassName: "text-ink-soft leading-relaxed",
   title: "Set modes and approvals",
   lede:
@@ -13,7 +13,7 @@ export const docsModes: DocsModesDict = {
       id: "versions",
       title: "Check which version you use",
       blocks: [
-        { code: "codewhale --version", lang: "Shell" },
+        { code: "stui --version", lang: "Shell" },
         {
           p: "This page describes the published release named at the top of the page. Behavior that exists only in the project's source is in the labelled section at the end.",
         },
@@ -28,11 +28,11 @@ export const docsModes: DocsModesDict = {
           rows: [
             [
               "Plan",
-              "Codewhale can read the workspace and perform permitted research, but it cannot edit files or run shell commands. Research may contact external services, and session state can still be saved.",
+              "Selfactor TUI can read the workspace and perform permitted research, but it cannot edit files or run shell commands. Research may contact external services, and session state can still be saved.",
             ],
             [
               "Work",
-              "Codewhale reads, edits files and runs commands within the approval, sandbox and policy boundaries you set. It can delegate independent tasks to other agents.",
+              "Selfactor TUI reads, edits files and runs commands within the approval, sandbox and policy boundaries you set. It can delegate independent tasks to other agents.",
             ],
             [
               "Operate",
@@ -43,15 +43,15 @@ export const docsModes: DocsModesDict = {
         {
           p: "With an empty composer, Tab cycles Plan → Work → Operate. Open `/mode` to choose a mode, or enter one of these commands:",
         },
-        { code: "/mode plan\n/mode work\n/mode operate", lang: "Codewhale" },
+        { code: "/mode plan\n/mode work\n/mode operate", lang: "Selfactor TUI" },
         {
-          p: "After a successful Plan response, Codewhale asks whether to continue in Work with Ask or Auto-Review, or to keep planning. Switching to Work sends the approved plan as a follow-up.",
+          p: "After a successful Plan response, Selfactor TUI asks whether to continue in Work with Ask or Auto-Review, or to keep planning. Switching to Work sends the approved plan as a follow-up.",
         },
       ],
     },
     {
       id: "approvals",
-      title: "Set when Codewhale asks",
+      title: "Set when Selfactor TUI asks",
       until: { feature: "permission-postures", describesCurrentRow: true },
       blocks: [
         {
@@ -61,11 +61,11 @@ export const docsModes: DocsModesDict = {
           rows: [
             [
               "Ask",
-              "The default. Codewhale asks before a command runs. Saved approvals and policy rules still apply.",
+              "The default. Selfactor TUI asks before a command runs. Saved approvals and policy rules still apply.",
             ],
             [
               "Auto-Review",
-              "Provably safe calls run, while the deterministic safety floor blocks publishing and destructive background actions. Other held calls receive one independent model review; high-risk calls and failed reviews are denied. Codewhale may still ask you to resolve a user choice.",
+              "Provably safe calls run, while the deterministic safety floor blocks publishing and destructive background actions. Other held calls receive one independent model review; high-risk calls and failed reviews are denied. Selfactor TUI may still ask you to resolve a user choice.",
             ],
             [
               "Full Access",
@@ -90,7 +90,7 @@ export const docsModes: DocsModesDict = {
             ["y", "Allow this call once."],
             ["a", "Choose the displayed session approval option when it is offered."],
             ["p", "Save the displayed exact repository allow rule when it is offered."],
-            ["n", "Deny the call and tell Codewhale it was refused."],
+            ["n", "Deny the call and tell Selfactor TUI it was refused."],
             ["Esc", "Stop the current turn on its own approval card. On a child agent's card, hide the card while its approval remains pending."],
           ],
           codeTerms: true,
@@ -106,7 +106,7 @@ export const docsModes: DocsModesDict = {
           lang: "config.toml",
         },
         {
-          p: "The default user configuration is `~/.codewhale/config.toml`; see [Change settings](/docs/configuration) if you use a custom configuration path. Prompt settings change how a required card behaves, rather than granting permission to tools.",
+          p: "The default user configuration is `~/.stui/config.toml`; see [Change settings](/docs/configuration) if you use a custom configuration path. Prompt settings change how a required card behaves, rather than granting permission to tools.",
         },
       ],
     },
@@ -123,20 +123,20 @@ export const docsModes: DocsModesDict = {
               rows: [
                 [
                   "Plan",
-                  "Codewhale can read the workspace and perform permitted research, but it cannot edit files or run shell commands. Research may contact external services, and session state can still be saved.",
+                  "Selfactor TUI can read the workspace and perform permitted research, but it cannot edit files or run shell commands. Research may contact external services, and session state can still be saved.",
                 ],
                 [
                   "Work",
-                  "Codewhale reads, edits files and runs commands within the approval, sandbox and policy boundaries you set. It can delegate independent tasks to other agents.",
+                  "Selfactor TUI reads, edits files and runs commands within the approval, sandbox and policy boundaries you set. It can delegate independent tasks to other agents.",
                 ],
               ],
             },
             {
               p: "Plan and Work are the two modes. `/mode operate` still works as an alias for Work and explains that Operate was retired. Tab only completes commands, file mentions and suggestions; it never changes modes or sends text.",
             },
-            { code: "/mode plan\n/mode work", lang: "Codewhale" },
+            { code: "/mode plan\n/mode work", lang: "Selfactor TUI" },
             {
-              p: "After a successful Plan response, Codewhale asks whether to continue in Work with Ask, Accept Edits or Auto-Review, or to keep planning.",
+              p: "After a successful Plan response, Selfactor TUI asks whether to continue in Work with Ask, Accept Edits or Auto-Review, or to keep planning.",
             },
           ],
         },
@@ -156,7 +156,7 @@ export const docsModes: DocsModesDict = {
               rows: [
                 [
                   "Ask",
-                  "Codewhale asks before every file edit and command, including edits inside the workspace. Saved approvals and policy rules still apply.",
+                  "Selfactor TUI asks before every file edit and command, including edits inside the workspace. Saved approvals and policy rules still apply.",
                 ],
                 [
                   "Accept Edits",
@@ -164,7 +164,7 @@ export const docsModes: DocsModesDict = {
                 ],
                 [
                   "Auto-Review",
-                  "Provably safe calls run, while the deterministic safety floor blocks publishing and destructive background actions. Other held calls receive one independent model review; high-risk calls and failed reviews are denied. Codewhale may still ask you to resolve a user choice.",
+                  "Provably safe calls run, while the deterministic safety floor blocks publishing and destructive background actions. Other held calls receive one independent model review; high-risk calls and failed reviews are denied. Selfactor TUI may still ask you to resolve a user choice.",
                 ],
                 [
                   "Full Access",

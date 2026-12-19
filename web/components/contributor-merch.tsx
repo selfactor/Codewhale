@@ -44,7 +44,7 @@ export function ContributorMerch({ locale }: { locale: string }) {
       status: "local-draft-not-submitted",
       githubIdentity: github.trim().replace(/^@/, "") || null,
       contributionUrl: contribution.trim() || null,
-      language, printPhrase: d.phrases[phrase], brand: "Codewhale", size,
+      language, printPhrase: d.phrases[phrase], brand: "Selfactor TUI", size,
       destination, product: "Yoycol DJCTX cotton DTF tee",
       costEstimateCny: destination === "CN" ? cost : null,
       source: CONTRIBUTOR_CATALOG_SOURCE,
@@ -55,7 +55,7 @@ export function ContributorMerch({ locale }: { locale: string }) {
     if (!draft) return;
     const url = URL.createObjectURL(new Blob([JSON.stringify(draft, null, 2)], { type: "application/json" }));
     const a = document.createElement("a");
-    a.href = url; a.download = "codewhale-contributor-draft.json"; a.click();
+    a.href = url; a.download = "stui-contributor-draft.json"; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   const amount = (value: number) => destination === "CN" ? format(value) : d.quote;
@@ -79,7 +79,7 @@ export function ContributorMerch({ locale }: { locale: string }) {
             <label htmlFor="merch-github">{d.identity}</label>
             <input id="merch-github" name="github" ref={githubInput} value={github} maxLength={50} placeholder="@octocat / 1234567" autoComplete="off" autoCapitalize="none" spellCheck={false} dir="ltr" aria-invalid={error === "missing" || error === "badIdentity"} aria-describedby={error ? "merch-error" : undefined} onChange={(e) => { setGithub(e.target.value); reset(); }} />
             <label htmlFor="merch-contribution">{d.url}</label>
-            <input id="merch-contribution" name="contribution" ref={contributionInput} value={contribution} maxLength={2048} placeholder="https://github.com/codewhale-hq/CodeWhale/pull/…" autoComplete="off" autoCapitalize="none" spellCheck={false} dir="ltr" aria-invalid={error === "badUrl"} aria-describedby={error ? "merch-error" : undefined} onChange={(e) => { setContribution(e.target.value); reset(); }} />
+            <input id="merch-contribution" name="contribution" ref={contributionInput} value={contribution} maxLength={2048} placeholder="https://github.com/selfactor/stui/pull/…" autoComplete="off" autoCapitalize="none" spellCheck={false} dir="ltr" aria-invalid={error === "badUrl"} aria-describedby={error ? "merch-error" : undefined} onChange={(e) => { setContribution(e.target.value); reset(); }} />
             <div className={styles.pair}>
               <div><label htmlFor="merch-destination">{d.destination}</label><select id="merch-destination" value={destination} onChange={(e) => { setDestination(e.target.value); reset(); }}>{MERCH_COUNTRIES.map((c) => <option key={c.code} value={c.code}>{labelCountry(c.code, c.name)}</option>)}</select></div>
               <div><label htmlFor="merch-size">{d.size}</label><select id="merch-size" value={size} onChange={(e) => { setSize(e.target.value); reset(); }}>{MERCH_SIZES.map((v) => <option key={v}>{v}</option>)}</select></div>
@@ -92,8 +92,8 @@ export function ContributorMerch({ locale }: { locale: string }) {
               <span className={styles.caption}>{d.preview}</span>
               <Image src="/brand/mark-mono.svg" alt="" width={56} height={56} unoptimized />
               <p className={styles.printPhrase} dir="auto">{d.phrases[phrase]}</p>
-              {d.phrases[phrase].includes("Codewhale") ? null : <span className={styles.brand}>Codewhale</span>}
-              <span className={styles.site} dir="ltr">codewhale.net</span>
+              {d.phrases[phrase].includes("Selfactor TUI") ? null : <span className={styles.brand}>Selfactor TUI</span>}
+              <span className={styles.site} dir="ltr">stui.net</span>
             </div>
             <section className={styles.cost} aria-labelledby="merch-cost">
               <h2 id="merch-cost">{d.costTitle}</h2>

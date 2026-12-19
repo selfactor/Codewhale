@@ -1,29 +1,29 @@
 {
   "project": {
     "oneEngineBehindEverySurface": "一个引擎，支撑所有入口",
-    "theTerminalCodewhaleExecTheLocalBrowser": "终端、codewhale exec、本地浏览器界面和编辑器共用同一个 Rust 引擎。在引擎里修好一处，所有入口都受益。",
+    "theTerminalStuiExecTheLocalBrowser": "终端、stui exec、本地浏览器界面和编辑器共用同一个 Rust 引擎。在引擎里修好一处，所有入口都受益。",
     "theLargestCratesStillNeedToBe": "最大的几个 crate 还需要拆分。",
     "everyModelIsAPeer": "所有模型一视同仁",
     "useABuiltInProviderAnyOpenAI": "使用内置提供商、任意 OpenAI 兼容端点或本地模型。没有哪个提供商排在别人前面。",
     "providerBehaviorStillNeedsToMoveInto": "提供商的行为还需要整理成配置档，而且很多大家在用的提供商和模型还没有人验证过。",
     "providerList": "提供商列表",
     "youStayInControl": "控制权始终在你手里",
-    "codewhaleAsksBeforeItActsOutsideWhat": "超出你允许的范围时，Codewhale 会先询问，并记录每一个文件、命令和调用。不知道的费用就显示为未知。",
+    "stuiAsksBeforeItActsOutsideWhat": "超出你允许的范围时，Selfactor TUI 会先询问，并记录每一个文件、命令和调用。不知道的费用就显示为未知。",
     "windowsStillHasNoSandboxApprovalPrompts": "Windows 上还没有沙箱，审批提示还可以更清楚，每一份关于错误拒绝或漏问的报告都有帮助。",
     "sandboxGuide": "沙箱说明",
     "manyAgentsWorkInOnePlace": "多个 Agent 在同一处协作",
     "splitAJobAcrossSubAgentsA": "把一项工作分给子 Agent、Fleet 或 Workflow，并在同一处查看进度。",
-    "otherCodingAgentsCannotRunInsideCodewhale": "其他编码 Agent 还不能在 Codewhale 里运行，长任务在重启后不一定能继续，长会话中的上下文也需要更可靠。",
+    "otherCodingAgentsCannotRunInsideSelfactor TUI": "其他编码 Agent 还不能在 Selfactor TUI 里运行，长任务在重启后不一定能继续，长会话中的上下文也需要更可靠。",
     "bringWhatYouAlreadyHave": "带上你已有的一切",
-    "codewhaleReadsAGENTSMdImportsClaudeCode": "Codewhale 读取 AGENTS.md，导入 Claude Code 的设置和插件，并连接 MCP 服务器。",
+    "stuiReadsAGENTSMdImportsClaudeCode": "Selfactor TUI 读取 AGENTS.md，导入 Claude Code 的设置和插件，并连接 MCP 服务器。",
     "deepseekHarnessPluginsAreNotYetFully": "DeepSeek Harness 插件在 macOS、Linux 和 Windows 上还没有完全兼容。",
     "compatibilityChecklist": "兼容性清单",
     "itWorksInYourLanguageOnYour": "它使用你的语言，运行在你的机器上",
-    "theTerminalTheREADMEAndThisSite": "终端、README 和本站都有翻译，Codewhale 可在 macOS、Linux 和 Windows 上运行。",
+    "theTerminalTheREADMEAndThisSite": "终端、README 和本站都有翻译，Selfactor TUI 可在 macOS、Linux 和 Windows 上运行。",
     "moreTranslationsAreNeededAndInputMethods": "还需要更多翻译，输入法、屏幕阅读器和新平台也都需要实际使用它们的人来帮忙。",
     "localizationMatrix": "本地化矩阵",
     "aProjectThatHelpsBuildItself": "一个参与构建自己的项目",
-    "codewhaleIsUsedToWorkOnCodewhale": "我们用 Codewhale 来开发 Codewhale。一个写得清楚的 issue，Agent 可以完成，人可以审查。",
+    "stuiIsUsedToWorkOnSelfactor TUI": "我们用 Selfactor TUI 来开发 Selfactor TUI。一个写得清楚的 issue，Agent 可以完成，人可以审查。",
     "memoryAcrossSessionsAndSkillsLearnedWith": "跨会话的记忆和经你批准后学会的技能，都还在设计阶段。",
     "inProgress": "进行中",
     "planned": "已规划",
@@ -32,8 +32,8 @@
     "thisReleaseReworksTheArchitectureWithSmaller": "这个版本重整架构，包括更小的 crate、提供商配置档和统一的命令契约。",
     "thisReleaseBringsTheDesktopAppTo": "这个版本把桌面应用带到各个平台，并加入可插拔的记忆和经批准的技能学习。",
     "roadmap": "路线图",
-    "whereCodewhaleIsGoing": "Codewhale 要去哪里",
-    "codewhaleHasSevenLongTermGoalsAnd": "Codewhale 有七个长期目标，每个目标都写明了尚未解决的部分，因为你的报告或想法最能改变那里的结果。",
+    "whereStuiIsGoing": "Selfactor TUI 要去哪里",
+    "stuiHasSevenLongTermGoalsAnd": "Selfactor TUI 有七个长期目标，每个目标都写明了尚未解决的部分，因为你的报告或想法最能改变那里的结果。",
     "sevenLongTermGoals": "七个长期目标",
     "eachOneNamesWhatIsStillOpen": "每个目标都写明了尚未解决的部分，因为你的报告或想法最能改变那里的结果。",
     "readTheRoadmap": "查看路线图",
@@ -41,8 +41,8 @@
     "whatEachReleaseIsFor": "每个版本要做什么",
     "aMilestoneIsAPlanNotA": "里程碑是计划，不是日期。只有当标签和下载都存在时，版本才算发布。",
     "liveFromGitHub": "来自 GitHub 的实时数据",
-    "meetThePeopleBuildingCodewhale": "认识构建 Codewhale 的人",
-    "codewhaleImprovesThroughThePeopleWhoUse": "Codewhale 靠使用它并说出实际情况的人而不断变好。这些是他们最近的改动。",
+    "meetThePeopleBuildingSelfactor TUI": "认识构建 Selfactor TUI 的人",
+    "stuiImprovesThroughThePeopleWhoUse": "Selfactor TUI 靠使用它并说出实际情况的人而不断变好。这些是他们最近的改动。",
     "allActivity": "全部动态",
     "justMerged": "刚刚合并",
     "mergedAge": "{age}合并",
@@ -101,8 +101,8 @@
     "pickAnIssueLabelledHelpWantedOr": "选择带 help wanted 标签或属于某个里程碑的 issue，并留言认领。"
   },
   "features": {
-    "title": "查看 Codewhale 提供的能力",
-    "description": "浏览 Codewhale 命令、工具和 Runtime 能力，了解可用范围并查看文档。",
+    "title": "查看 Selfactor TUI 提供的能力",
+    "description": "浏览 Selfactor TUI 命令、工具和 Runtime 能力，了解可用范围并查看文档。",
     "notice": "本目录包含源码 v{version} 中的 {count} 项能力。名称与说明使用英文；请核对已安装版本。",
     "stable": "稳定",
     "flagged": "需要功能开关",
@@ -115,7 +115,7 @@
     "exportJson": "下载功能 JSON"
   },
   "docs-skills": {
-    "metaTitle": "管理技能 · Codewhale 文档",
+    "metaTitle": "管理技能 · Selfactor TUI 文档",
     "metaDescription": "查找、安装并信任 SKILL.md 指令包，控制用户与模型调用，并导入其他编码智能体的兼容技能文件夹。",
     "bodyClassName": "text-ink-soft leading-[1.9] tracking-wide",
     "title": "管理可复用技能",
@@ -127,10 +127,10 @@
         "blocks": [
           {
             "code": "/skills\n/skills manage\n/skills inspect\n/skill <name>",
-            "lang": "Codewhale"
+            "lang": "Selfactor TUI"
           },
           {
-            "p": "管理器打开时不访问网络，并显示 Codewhale 自有目录。启用兼容目录扫描即可检查外部文件夹；导入目标始终是 Codewhale 自有目录。"
+            "p": "管理器打开时不访问网络，并显示 Selfactor TUI 自有目录。启用兼容目录扫描即可检查外部文件夹；导入目标始终是 Selfactor TUI 自有目录。"
           },
           {
             "note": "`/skill <name>` 为下一回合启用指令；启用本身不等于模型已经回复，也不能证明模型遵循了指令。插件教程提供一个问候标记，可在你明确发送消息后核对。"
@@ -146,10 +146,10 @@
           },
           {
             "code": "/skill install --project <spec>\n/skill install --global <spec>\n/skill trust --project <name>",
-            "lang": "Codewhale"
+            "lang": "Selfactor TUI"
           },
           {
-            "p": "自有目录包括项目中的 .codewhale/skills 与全局 ~/.codewhale/skills。兼容的 .agents/skills 和 .claude/skills 目录只作为只读导入来源。"
+            "p": "自有目录包括项目中的 .stui/skills 与全局 ~/.stui/skills。兼容的 .agents/skills 和 .claude/skills 目录只作为只读导入来源。"
           },
           {
             "note": "只有信任工作区后才会加载项目技能。配置的外部 skills_dir 始终只读；选择文件夹不会授予修改权限。"
@@ -184,7 +184,7 @@
     "sourceNote": "来源：docs/SKILLS.md 与 docs/CLAUDE_PLUGIN_COMPAT.md。"
   },
   "docs-claude-code": {
-    "metaTitle": "从其他编码智能体带来你的设置 · Codewhale 文档",
+    "metaTitle": "从其他编码智能体带来你的设置 · Selfactor TUI 文档",
     "metaDescription": "保留你已有的项目说明与技能文件夹，并在应用前审阅设置和 MCP 导入方案。",
     "bodyClassName": "text-ink-soft leading-[1.9] tracking-wide",
     "title": "从其他编码智能体带来你的设置",
@@ -195,7 +195,7 @@
         "title": "保留项目说明",
         "blocks": [
           {
-            "p": "AGENTS.md 是项目说明的规范文件。如果项目只有 `CLAUDE.md` 或 `.claude/instructions.md`，Codewhale 会把它们作为兼容回退读取；两者都不会覆盖 Codewhale 安全控制。"
+            "p": "AGENTS.md 是项目说明的规范文件。如果项目只有 `CLAUDE.md` 或 `.claude/instructions.md`，Selfactor TUI 会把它们作为兼容回退读取；两者都不会覆盖 Selfactor TUI 安全控制。"
           },
           {
             "p": "普通 `.claude/skills/<name>/SKILL.md` 文件夹通过常规[技能注册表](/docs/skills)发现，并受工作区信任与调用控制约束。"
@@ -208,7 +208,7 @@
         "blocks": [
           {
             "code": "/import-claude",
-            "lang": "Codewhale"
+            "lang": "Selfactor TUI"
           },
           {
             "p": "该命令读取已有 `.claude` 文件夹中的设置，生成可审阅报告与尚未应用的配置包。MCP 服务器使用现有的导入同意流程；权限和钩子需要单独审阅。"
@@ -224,16 +224,16 @@
         "blocks": [
           {
             "code": "/plugin install <spec>",
-            "lang": "Codewhale"
+            "lang": "Selfactor TUI"
           },
           {
-            "p": "声明式 `.claude-plugin/plugin.json` 子集支持技能、命令、智能体配置与 MCP 声明。Codewhale 的审阅哈希、显式信任与启用流程仍然适用。"
+            "p": "声明式 `.claude-plugin/plugin.json` 子集支持技能、命令、智能体配置与 MCP 声明。Selfactor TUI 的审阅哈希、显式信任与启用流程仍然适用。"
           },
           {
-            "note": "Codewhale 不会运行其他智能体的插件运行时。钩子、插件 LSP 声明、构建步骤与 TypeScript 智能体不在该导入器的支持范围内。"
+            "note": "Selfactor TUI 不会运行其他智能体的插件运行时。钩子、插件 LSP 声明、构建步骤与 TypeScript 智能体不在该导入器的支持范围内。"
           },
           {
-            "p": "[阅读兼容性限制](https://github.com/codewhale-hq/CodeWhale/blob/main/docs/CLAUDE_PLUGIN_COMPAT.md)。在[模型设置](/models)中选择凭据与端点。"
+            "p": "[阅读兼容性限制](https://github.com/selfactor/stui/blob/main/docs/CLAUDE_PLUGIN_COMPAT.md)。在[模型设置](/models)中选择凭据与端点。"
           }
         ]
       }
@@ -262,7 +262,7 @@
     "navPlugins": "插件",
     "skipToContent": "跳转到主要内容",
     "navPrimaryAria": "主导航",
-    "navHomeAria": "Codewhale 首页",
+    "navHomeAria": "Selfactor TUI 首页",
     "installCta": "安装 →",
     "dateLocale": "zh-CN",
     "menuOpen": "打开菜单",
@@ -313,70 +313,70 @@
     "downloadSigned": "已签名并经过公证",
     "downloadLinux": "Linux",
     "downloadAptTitle": "使用 apt 安装",
-    "downloadAptTrust": "apt 软件源使用 Codewhale 的密钥签名，更新通过 apt 安装。",
+    "downloadAptTrust": "apt 软件源使用 Selfactor TUI 的密钥签名，更新通过 apt 安装。",
     "downloadAppImage": "下载 AppImage",
     "downloadAppImageTrust": "请对照所示的 SHA-256 校验和验证 AppImage。它目前不会自行更新。",
     "downloadAptFingerprint": "签名密钥的指纹应为 {fingerprint}。请与您下载的密钥核对。"
   },
   "home": {
-    "metaTitle": "Codewhale · 模型可以是任何人的。智能体应当属于你。",
-    "metaDescription": "Codewhale 是一个用 Rust 编写的开源编程智能体，可以在你的桌面和终端中使用。它支持任意模型，可以把一项任务分给多个智能体，而且智能体的每一行代码都任你阅读。",
+    "metaTitle": "Selfactor TUI · 模型可以是任何人的。智能体应当属于你。",
+    "metaDescription": "Selfactor TUI 是一个用 Rust 编写的开源编程智能体，可以在你的桌面和终端中使用。它支持任意模型，可以把一项任务分给多个智能体，而且智能体的每一行代码都任你阅读。",
     "heroTitle": "模型可以是任何人的。智能体应当属于你。",
     "heroTitleLead": "模型可以是任何人的。",
     "heroIntro": "{brand} 是一个用 Rust 编写的开源编程智能体，可以在你的桌面和终端中使用。它支持任意模型，可以把一项任务分给多个智能体，而且智能体的每一行代码都任你阅读。",
     "heroIntroTerminal": "{brand} 是一个运行在终端里的开源编程智能体，用 Rust 编写。它支持任意模型，可以把一项任务分给多个智能体，而且它的每一行代码都任你阅读。",
-    "metaDescriptionTerminal": "Codewhale 是一个运行在终端里的开源编程智能体，用 Rust 编写。它支持任意模型，可以把一项任务分给多个智能体，而且它的每一行代码都任你阅读。",
+    "metaDescriptionTerminal": "Selfactor TUI 是一个运行在终端里的开源编程智能体，用 Rust 编写。它支持任意模型，可以把一项任务分给多个智能体，而且它的每一行代码都任你阅读。",
     "readTheCode": "阅读代码",
     "installNote": "版本 {version} 已发布，无需账号。",
     "desktopNoteMac": "桌面应用 {version} 已签名并经过公证，无需账号。",
     "desktopNoteLinux": "Linux 版桌面应用 {version} 无需账号，apt 软件包会随你的其他软件包一起更新。",
-    "heroWindowsNote": "Codewhale Desktop 没有 Windows 版下载。在 Windows 上，请安装终端应用。",
+    "heroWindowsNote": "Selfactor TUI Desktop 没有 Windows 版下载。在 Windows 上，请安装终端应用。",
     "heroDesktopLink": "下载桌面应用",
     "installTerminalTitle": "安装终端应用",
     "heroPreferTerminal": "更喜欢终端？用一条命令就能安装。",
-    "heroSurfacesAria": "桌面应用和终端中的 Codewhale",
+    "heroSurfacesAria": "桌面应用和终端中的 Selfactor TUI",
     "captionReleased": "与实时模型的真实会话：通过 StepFun API 调用 step-5。修改由模型写出，修改和测试运行都如画面所示真实发生。录制于已发布的 0.10.5 版本。",
     "captureFrameNoPosture": "“提示”和“结果”两帧显示了模型名称和审批模式。",
     "frameLabelPrompt": "提示",
     "frameLabelEdit": "编辑",
     "frameLabelApproval": "审批",
     "frameLabelResult": "结果",
-    "frameSummaryPrompt": "终端中的 Codewhale。请求“Add a --json flag to ls.py so the tests pass, then run python3 -m unittest -v test_ls.py.”已发送，状态栏显示 Accept Edits 和模型 step-5。",
-    "frameSummaryEdit": "终端中的 Codewhale，模型仍在工作。它读取了 ls.py 和 test_ls.py，然后更新了 ls.py：差异为脚本添加了 --json 标志。",
-    "frameSummaryApproval": "终端中的 Codewhale。画面显示了对 ls.py 的修改，命令 python3 -m unittest -v test_ls.py 正在等待批准。卡片显示正在等待批准，并提供 Allow 和 Deny 两个选项。",
-    "frameSummaryResult": "终端中的 Codewhale。批准后命令运行了 2 个测试并输出 OK。模型 step-5 表示它为 ls.py 添加了 --json，两个测试都通过了。",
-    "frameSummaryProvider": "终端中的 Codewhale。模型选择器搜索“step-5”后，把来自 StepFun 的 step-5 列为当前模型，其下是其他提供商提供的 step-5。",
-    "frameSummaryReceipt": "终端中的 Codewhale。本次会话的回执：它修改的文件和运行的命令（由你批准）、token 总量和一条说明：该路由按订阅计费；随后是这次修改和获批的命令。",
-    "getCodewhale": "安装 Codewhale",
+    "frameSummaryPrompt": "终端中的 Selfactor TUI。请求“Add a --json flag to ls.py so the tests pass, then run python3 -m unittest -v test_ls.py.”已发送，状态栏显示 Accept Edits 和模型 step-5。",
+    "frameSummaryEdit": "终端中的 Selfactor TUI，模型仍在工作。它读取了 ls.py 和 test_ls.py，然后更新了 ls.py：差异为脚本添加了 --json 标志。",
+    "frameSummaryApproval": "终端中的 Selfactor TUI。画面显示了对 ls.py 的修改，命令 python3 -m unittest -v test_ls.py 正在等待批准。卡片显示正在等待批准，并提供 Allow 和 Deny 两个选项。",
+    "frameSummaryResult": "终端中的 Selfactor TUI。批准后命令运行了 2 个测试并输出 OK。模型 step-5 表示它为 ls.py 添加了 --json，两个测试都通过了。",
+    "frameSummaryProvider": "终端中的 Selfactor TUI。模型选择器搜索“step-5”后，把来自 StepFun 的 step-5 列为当前模型，其下是其他提供商提供的 step-5。",
+    "frameSummaryReceipt": "终端中的 Selfactor TUI。本次会话的回执：它修改的文件和运行的命令（由你批准）、token 总量和一条说明：该路由按订阅计费；随后是这次修改和获批的命令。",
+    "getSelfactor TUI": "安装 Selfactor TUI",
     "heroInstallAria": "安装命令",
     "shotPreview": "终端会话录像",
     "copy": "复制",
     "copied": "已复制 ✓",
     "sectionModelHeading": "任何模型都可以通过你的智能体工作。",
-    "sectionModelBody": "使用内置提供商、任意 OpenAI 兼容端点，或你自己机器上的模型，并且可以在两轮对话之间更换模型。Codewhale 在你的仓库中运行，无需账号，而 `codewhale web` 让你在自己机器上的浏览器里使用它。",
+    "sectionModelBody": "使用内置提供商、任意 OpenAI 兼容端点，或你自己机器上的模型，并且可以在两轮对话之间更换模型。Selfactor TUI 在你的仓库中运行，无需账号，而 `stui web` 让你在自己机器上的浏览器里使用它。",
     "sectionControlHeading": "你的智能体对你负责。",
-    "sectionControlBody": "由你决定 Codewhale 可以在不询问的情况下做什么，它的命令可以在 macOS 和 Linux 上的沙箱中运行。每次会话都会留下一份回执，记录它修改的文件、运行的命令，以及每一步由谁批准。",
+    "sectionControlBody": "由你决定 Selfactor TUI 可以在不询问的情况下做什么，它的命令可以在 macOS 和 Linux 上的沙箱中运行。每次会话都会留下一份回执，记录它修改的文件、运行的命令，以及每一步由谁批准。",
     "sectionAgentsHeading": "多个智能体可以与你共同完成一项任务。",
-    "sectionAgentsBody": "Codewhale 把一项工作分给多个智能体，各有探索者、实施者和审查者等角色，你可以查看、检查并停止其中每一个。Fleet 会保存一份账本，所以重启之后，运行可以接着继续。",
+    "sectionAgentsBody": "Selfactor TUI 把一项工作分给多个智能体，各有探索者、实施者和审查者等角色，你可以查看、检查并停止其中每一个。Fleet 会保存一份账本，所以重启之后，运行可以接着继续。",
     "agentsRolesLabel": "子智能体可以承担的三种角色",
     "agentRoleExplore": "阅读代码并梳理关键部分，不修改文件。",
     "agentRoleImplement": "用最小的改动完成一项具体修改。",
     "agentRoleReviewer": "阅读一处修改，并按严重程度评定发现的问题，不修改文件。",
     "agentsLink": "了解子智能体如何工作",
-    "directionShotAlt": "Codewhale 桌面应用正在等待运行 python3 -m unittest 的许可，并提示需要你批准这条命令。",
+    "directionShotAlt": "Selfactor TUI 桌面应用正在等待运行 python3 -m unittest 的许可，并提示需要你批准这条命令。",
     "directionShotCaption": "桌面应用运行在同一个引擎上。这里它在 Accept Edits 模式下使用 step-5，并在运行测试命令前先询问你的意见。",
     "directionShotLink": "查看桌面应用",
     "sectionDirectionHeading": "这是你的智能体将要去的地方。",
-    "sectionDirectionBody": "Codewhale 正在成为横跨你的终端、桌面应用、浏览器和云端计算机的统一环境，全部由同一个引擎驱动，所以你的工作可以在它们之间转移，并始终属于你。下面每个部分都说明了它今天所处的状态。",
-    "sectionOpenHeading": "Codewhale 由使用它的人公开构建。",
+    "sectionDirectionBody": "Selfactor TUI 正在成为横跨你的终端、桌面应用、浏览器和云端计算机的统一环境，全部由同一个引擎驱动，所以你的工作可以在它们之间转移，并始终属于你。下面每个部分都说明了它今天所处的状态。",
+    "sectionOpenHeading": "Selfactor TUI 由使用它的人公开构建。",
     "sectionOpenBody": "它起初是一个只支持一种模型的开源终端工具，后来成为数以百计、使用多种语言的人共同构建的项目。你可以阅读它的代码、修改它，或让它自己解释自己。",
     "sectionStartHeading": "今天就让你的智能体属于你。",
     "sectionStartBody": "下载桌面应用或安装终端应用，然后用你已有的模型密钥，或你自己电脑上的模型，打开一个项目。两者都无需账号。",
-    "terminalStartBody": "安装 Codewhale，并在一个仓库中使用你已有的模型密钥，或你自己电脑上的模型来运行它。你无需账号，`codewhale update` 会让它保持最新。",
+    "terminalStartBody": "安装 Selfactor TUI，并在一个仓库中使用你已有的模型密钥，或你自己电脑上的模型来运行它。你无需账号，`stui update` 会让它保持最新。",
     "contributorsCount": {
       "other": "{n} 位贡献者"
     },
-    "factsLabel": "Codewhale 一览",
+    "factsLabel": "Selfactor TUI 一览",
     "factRust": "用 Rust 编写",
     "factLicense": "开源，{license} 许可证",
     "factProviders": {
@@ -391,9 +391,9 @@
     "mapStateInviteOnly": "仅限邀请",
     "mapStateBeingBuilt": "建设中",
     "mapTerminal": "终端应用",
-    "mapTerminalSentence": "在 macOS、Linux 或 Windows 上安装，然后在任意仓库中运行 `codewhale`。",
+    "mapTerminalSentence": "在 macOS、Linux 或 Windows 上安装，然后在任意仓库中运行 `stui`。",
     "mapLocalBrowser": "本地浏览器客户端",
-    "mapLocalBrowserSentence": "运行 `codewhale web`，即可在浏览器中阅读对话、发送任务并回应审批；它随终端一起提供，无需账号。",
+    "mapLocalBrowserSentence": "运行 `stui web`，即可在浏览器中阅读对话、发送任务并回应审批；它随终端一起提供，无需账号。",
     "mapManyAgents": "多个智能体共同完成一项任务",
     "mapManyAgentsSentence": "子智能体、Fleet 和工作流让多个智能体各司其职，共同完成一项任务。",
     "mapDesktop": "桌面应用",
@@ -404,26 +404,26 @@
     "mapOneSessionSentence": "我们正在构建同一个会话，它会随你从终端到桌面、浏览器和云端，并且自始至终都属于你。"
   },
   "docs-guide": {
-    "metaTitle": "开始第一个任务 · Codewhale 文档",
-    "metaDescription": "你需要桌面应用或终端应用。获取其中一个，连接模型，然后在你的项目里交给 Codewhale 一项任务。之后如果需要多个模型和角色，再配置 Fleet。",
+    "metaTitle": "开始第一个任务 · Selfactor TUI 文档",
+    "metaDescription": "你需要桌面应用或终端应用。获取其中一个，连接模型，然后在你的项目里交给 Selfactor TUI 一项任务。之后如果需要多个模型和角色，再配置 Fleet。",
     "bodyClassName": "text-ink-soft leading-[1.9] tracking-wide",
     "overviewTitle": "开始第一个任务",
-    "overviewLead": "你需要桌面应用或终端应用、一个已有的项目文件夹，以及提供商密钥或正在运行的本地模型；在终端中，请把 /path/to/your/project 替换为你的文件夹路径。安装 Codewhale、连接模型，再核对它对真实文件的说明，完成后可以按需配置 Fleet。",
+    "overviewLead": "你需要桌面应用或终端应用、一个已有的项目文件夹，以及提供商密钥或正在运行的本地模型；在终端中，请把 /path/to/your/project 替换为你的文件夹路径。安装 Selfactor TUI、连接模型，再核对它对真实文件的说明，完成后可以按需配置 Fleet。",
     "sessionTitle": "看一次真实会话",
     "sessionLead": "查看一项任务从首次请求到完成的全过程。",
     "nextTitle": "下一步",
     "sourceNote": "来源文档：docs/GUIDE.md、docs/INSTALL.md、docs/KEYBINDINGS.md · 修改时同步更新 docs-map.ts。"
   },
   "docs-shell": {
-    "metaTitle": "文档 · Codewhale",
-    "metaDescription": "安装 Codewhale，连接模型提供商，然后把事情做完：模式与审批、查看改动、工作流、子智能体、MCP 工具、钩子、Runtime API 以及问题排查。",
-    "heroTitle": "安装与使用 Codewhale",
+    "metaTitle": "文档 · Selfactor TUI",
+    "metaDescription": "安装 Selfactor TUI，连接模型提供商，然后把事情做完：模式与审批、查看改动、工作流、子智能体、MCP 工具、钩子、Runtime API 以及问题排查。",
+    "heroTitle": "安装与使用 Selfactor TUI",
     "heroLead": "查找安装步骤、模型连接、工具配置和问题排查指南。每份指南都包含可以运行的命令和示例。",
-    "installCta": "安装 Codewhale",
+    "installCta": "安装 Selfactor TUI",
     "releaseLabel": "版本",
     "releasePublished": "最新发布 {tag} · {date}",
     "releaseDescribes": "本站文档描述的是已发布的 {tag}。",
-    "sourceLead": "本节描述仅存在于项目源码、尚未包含在已发布版本中的行为。可用 `codewhale --version` 查看你使用的版本。",
+    "sourceLead": "本节描述仅存在于项目源码、尚未包含在已发布版本中的行为。可用 `stui --version` 查看你使用的版本。",
     "releaseChangelog": "更新日志 →",
     "searchLabel": "搜索文档",
     "searchPlaceholder": "搜索指南与参考",
@@ -441,7 +441,7 @@
     "emptyTitle": "没有匹配的条目",
     "emptyBody": "换一个关键词试试——中英文都可以搜索——或浏览 GitHub 上的完整文档目录。",
     "emptyCta": "GitHub 文档目录 ↗",
-    "indexNote": "“网页指南”条目在 codewhale.net 上打开；“源文档”条目会打开 GitHub 仓库中的完整参考资料。",
+    "indexNote": "“网页指南”条目在 stui.net 上打开；“源文档”条目会打开 GitHub 仓库中的完整参考资料。",
     "sidebarHeading": "文档目录",
     "sidebarAria": "文档目录",
     "breadcrumbAria": "面包屑导航",
@@ -463,21 +463,21 @@
     "mediaTranscript": "文字稿 ↗"
   },
   "docs-hooks": {
-    "metaTitle": "在事件发生时运行命令 · Codewhale 文档",
-    "metaDescription": "在会话开始、工具调用之前、回合结束或 Codewhale 等你回应时运行你自己的脚本——用来补充上下文、执行规则或接收通知。",
+    "metaTitle": "在事件发生时运行命令 · Selfactor TUI 文档",
+    "metaDescription": "在会话开始、工具调用之前、回合结束或 Selfactor TUI 等你回应时运行你自己的脚本——用来补充上下文、执行规则或接收通知。",
     "bodyClassName": "text-ink-soft leading-[1.9] tracking-wide",
     "title": "在事件发生时运行命令",
-    "lede": "钩子会在 Codewhale 会话的特定时刻运行你指定的命令。可以用它拦下危险的命令、给消息补充上下文、记录发生了什么，或者在 Codewhale 等你回应时提醒你。",
+    "lede": "钩子会在 Selfactor TUI 会话的特定时刻运行你指定的命令。可以用它拦下危险的命令、给消息补充上下文、记录发生了什么，或者在 Selfactor TUI 等你回应时提醒你。",
     "sections": [
       {
         "id": "first-hook",
         "title": "添加第一个钩子",
         "blocks": [
           {
-            "p": "钩子写在 `~/.codewhale/config.toml` 中。下面这个钩子会在每次会话开始时打印一行文字："
+            "p": "钩子写在 `~/.stui/config.toml` 中。下面这个钩子会在每次会话开始时打印一行文字："
           },
           {
-            "code": "[hooks]\nenabled = true\n\n[[hooks.hooks]]\nname = \"announce\"\nevent = \"session_start\"\ncommand = \"echo 'Codewhale session started'\"",
+            "code": "[hooks]\nenabled = true\n\n[[hooks.hooks]]\nname = \"announce\"\nevent = \"session_start\"\ncommand = \"echo 'Selfactor TUI session started'\"",
             "lang": "config.toml"
           },
           {
@@ -497,14 +497,14 @@
             "lang": "deny-shell.sh"
           },
           {
-            "p": "创建 `~/.codewhale/hooks/`，把脚本保存为其中的 `deny-shell.sh`，然后在 macOS 或 Linux 上赋予可执行权限："
+            "p": "创建 `~/.stui/hooks/`，把脚本保存为其中的 `deny-shell.sh`，然后在 macOS 或 Linux 上赋予可执行权限："
           },
           {
-            "code": "chmod +x ~/.codewhale/hooks/deny-shell.sh",
+            "code": "chmod +x ~/.stui/hooks/deny-shell.sh",
             "lang": "终端"
           },
           {
-            "code": "[[hooks.hooks]]\nname = \"deny-shell\"\nevent = \"tool_call_before\"\ncommand = \"~/.codewhale/hooks/deny-shell.sh\"\ncondition = { type = \"tool_name\", name = \"bash\" }\ncontinue_on_error = false",
+            "code": "[[hooks.hooks]]\nname = \"deny-shell\"\nevent = \"tool_call_before\"\ncommand = \"~/.stui/hooks/deny-shell.sh\"\ncondition = { type = \"tool_name\", name = \"bash\" }\ncontinue_on_error = false",
             "lang": "config.toml"
           },
           {
@@ -553,7 +553,7 @@
               ],
               [
                 "waiting_for_user",
-                "Codewhale 开始等待你的审批、回答或暂停中的目标时。"
+                "Selfactor TUI 开始等待你的审批、回答或暂停中的目标时。"
               ],
               [
                 "session_idle / session_busy",
@@ -614,11 +614,11 @@
         "title": "使用仓库自带的钩子",
         "blocks": [
           {
-            "p": "仓库可以在 `.codewhale/hooks.toml` 中附带钩子。由于它们会在你的机器上运行命令，只有在你信任该工作区，并且批准了这份文件的确切内容之后，才会加载："
+            "p": "仓库可以在 `.stui/hooks.toml` 中附带钩子。由于它们会在你的机器上运行命令，只有在你信任该工作区，并且批准了这份文件的确切内容之后，才会加载："
           },
           {
             "code": "/hooks review\n/hooks approve <digest>\n/hooks revoke",
-            "lang": "Codewhale"
+            "lang": "Selfactor TUI"
           },
           {
             "p": "`/hooks review` 会显示其中的命令以及文件摘要；批准该摘要后，从下一次会话起启用这份确切的内容。文件有任何改动都需要重新批准。命令调用的脚本也请一并审阅。"
@@ -630,10 +630,10 @@
         "title": "在脚本和 CI 中使用钩子",
         "blocks": [
           {
-            "p": "钩子在交互式会话中运行。`codewhale exec` 默认不触发任何钩子；加上 `--hooks` 后会触发 `tool_call_before` 和 `shell_env`。由于没有人可以回应，`ask` 会被当作拒绝。"
+            "p": "钩子在交互式会话中运行。`stui exec` 默认不触发任何钩子；加上 `--hooks` 后会触发 `tool_call_before` 和 `shell_env`。由于没有人可以回应，`ask` 会被当作拒绝。"
           },
           {
-            "code": "codewhale exec --auto --sandbox workspace-write --hooks \"run the test suite and fix the first failure\"",
+            "code": "stui exec --auto --sandbox workspace-write --hooks \"run the test suite and fix the first failure\"",
             "lang": "终端"
           }
         ]
@@ -659,8 +659,8 @@
     "sourceNote": "来源文档：docs/HOOKS.md（权威）、docs/CONFIGURATION.md · 修改时同步更新 docs-map.ts。"
   },
   "docs-troubleshooting": {
-    "metaTitle": "排查问题 · Codewhale 文档",
-    "metaDescription": "用一条命令诊断 Codewhale，再逐一解决常见问题：找不到命令、没有回复、密钥被拒、网络错误、回合卡住、会话无法恢复，以及 MCP 服务器问题。",
+    "metaTitle": "排查问题 · Selfactor TUI 文档",
+    "metaDescription": "用一条命令诊断 Selfactor TUI，再逐一解决常见问题：找不到命令、没有回复、密钥被拒、网络错误、回合卡住、会话无法恢复，以及 MCP 服务器问题。",
     "bodyClassName": "text-ink-soft leading-[1.9] tracking-wide",
     "title": "排查问题",
     "lede": "先运行一条诊断命令，再在下面找到你遇到的症状。每条解决办法都写明了你会看到的确切报错。",
@@ -670,11 +670,11 @@
         "title": "运行诊断",
         "blocks": [
           {
-            "code": "codewhale --version\ncodewhale doctor\ncodewhale doctor --probe-api                  # one real test call to your provider\ncodewhale auth status --provider deepseek     # which key is in use",
+            "code": "stui --version\nstui doctor\nstui doctor --probe-api                  # one real test call to your provider\nstui auth status --provider deepseek     # which key is in use",
             "lang": "终端"
           },
           {
-            "p": "`codewhale doctor --json` 会生成一份不含任何密钥的诊断包，可以直接附到 issue 上。单独运行 `doctor` 不会告诉你当前用的是哪把密钥，即使没有密钥也会正常退出；查密钥请用 `auth status`。"
+            "p": "`stui doctor --json` 会生成一份不含任何密钥的诊断包，可以直接附到 issue 上。单独运行 `doctor` 不会告诉你当前用的是哪把密钥，即使没有密钥也会正常退出；查密钥请用 `auth status`。"
           }
         ]
       },
@@ -685,7 +685,7 @@
           {
             "rows": [
               [
-                "`codewhale: command not found`",
+                "`stui: command not found`",
                 "当前终端的 PATH 中没有 `~/.local/bin`。把 `export PATH=\"$HOME/.local/bin:$PATH\"` 加入 shell 配置文件，然后打开一个新终端。"
               ],
               [
@@ -693,8 +693,8 @@
                 "你的 Node 由系统管理。不要用 sudo：用 `npm config set prefix \"$HOME/.npm-global\"` 让 npm 安装到你自己的目录，把其中的 `bin` 加入 PATH，再重新安装。"
               ],
               [
-                "`is not a Codewhale release file this installer can upgrade`",
-                "该路径上的文件是符号链接、属于其他用户，或是另一个程序；安装器没有改动它。请用 `CODEWHALE_INSTALL_DIR` 安装到一个新文件夹。"
+                "`is not a Selfactor TUI release file this installer can upgrade`",
+                "该路径上的文件是符号链接、属于其他用户，或是另一个程序；安装器没有改动它。请用 `STUI_INSTALL_DIR` 安装到一个新文件夹。"
               ],
               [
                 "`checksum mismatch`",
@@ -702,7 +702,7 @@
               ],
               [
                 "`Not updated: use the command above.`",
-                "你是通过 npm、Cargo 或 Homebrew 安装的。请运行这一行上方打印的命令，例如 `npm install -g codewhale`。`codewhale uninstall` 也以同样的方式结束：`Not removed: use the command above.`。0.10.5 之前的版本打印的是 `The package-managed executable was not changed.`。"
+                "你是通过 npm、Cargo 或 Homebrew 安装的。请运行这一行上方打印的命令，例如 `npm install -g stui`。`stui uninstall` 也以同样的方式结束：`Not removed: use the command above.`。0.10.5 之前的版本打印的是 `The package-managed executable was not changed.`。"
               ]
             ]
           }
@@ -716,19 +716,19 @@
             "rows": [
               [
                 "一直没有回复",
-                "先运行 `codewhale --version` 查看版本。未连接模型时，消息会保留在输入框并打开提供商设置，请连接模型后重新发送。如果已完成设置，先用 `codewhale auth status --provider <name>` 查看所选提供商的凭据状态，再用 `codewhale doctor --probe-api` 检查当前托管服务，或用 `codewhale doctor --probe-local` 检查本地模型；这些检查会连接相应服务。"
+                "先运行 `stui --version` 查看版本。未连接模型时，消息会保留在输入框并打开提供商设置，请连接模型后重新发送。如果已完成设置，先用 `stui auth status --provider <name>` 查看所选提供商的凭据状态，再用 `stui doctor --probe-api` 检查当前托管服务，或用 `stui doctor --probe-local` 检查本地模型；这些检查会连接相应服务。"
               ],
               [
                 "`API key not found`",
-                "哪里都找不到密钥。用 `codewhale auth set --provider <name>` 保存一把。"
+                "哪里都找不到密钥。用 `stui auth set --provider <name>` 保存一把。"
               ],
               [
                 "`Authentication Fails … is invalid`",
-                "密钥错误或已被吊销。运行 `auth status` 查看用的是哪个来源——已保存的密钥优先于环境变量——然后保存正确的密钥，或运行 `codewhale auth clear --provider <name>`。"
+                "密钥错误或已被吊销。运行 `auth status` 查看用的是哪个来源——已保存的密钥优先于环境变量——然后保存正确的密钥，或运行 `stui auth clear --provider <name>`。"
               ],
               [
                 "`Network error: SSE stream request failed …`",
-                "通常是连不上提供商。用 `curl -sI https://api.deepseek.com` 检查（返回 401 说明能连通）。在代理后面时请导出 `HTTPS_PROXY`；在 Windows 或限制严格的代理环境下，可以试试 `CODEWHALE_FORCE_HTTP1=1`。"
+                "通常是连不上提供商。用 `curl -sI https://api.deepseek.com` 检查（返回 401 说明能连通）。在代理后面时请导出 `HTTPS_PROXY`；在 Windows 或限制严格的代理环境下，可以试试 `STUI_FORCE_HTTP1=1`。"
               ]
             ]
           }
@@ -746,7 +746,7 @@
             ]
           },
           {
-            "p": "需要详细记录时，用 `RUST_LOG=codewhale_tui=debug` 启动 Codewhale（排查连接重试用 `RUST_LOG=codewhale_tui::client=debug`）。日志写在 `~/.codewhale/logs/` 下。"
+            "p": "需要详细记录时，用 `RUST_LOG=stui_tui=debug` 启动 Selfactor TUI（排查连接重试用 `RUST_LOG=stui_tui::client=debug`）。日志写在 `~/.stui/logs/` 下。"
           }
         ]
       },
@@ -755,11 +755,11 @@
         "title": "恢复会话",
         "blocks": [
           {
-            "code": "codewhale sessions            # list saved sessions\ncodewhale resume <id>         # an id or a unique prefix\ncodewhale -c                  # the latest session in this folder",
+            "code": "stui sessions            # list saved sessions\nstui resume <id>         # an id or a unique prefix\nstui -c                  # the latest session in this folder",
             "lang": "终端"
           },
           {
-            "p": "在 Codewhale 中按 Ctrl-R 可以打开会话选择器。如果 `codewhale exec --continue` 报出 `No saved sessions found for workspace`，说明之前那次是以文本或 `--json` 输出的仅作答 `exec --no-tools` 运行，它不会被保存；想接着运行的仅作答任务请加上 `--output-format stream-json`。"
+            "p": "在 Selfactor TUI 中按 Ctrl-R 可以打开会话选择器。如果 `stui exec --continue` 报出 `No saved sessions found for workspace`，说明之前那次是以文本或 `--json` 输出的仅作答 `exec --no-tools` 运行，它不会被保存；想接着运行的仅作答任务请加上 `--output-format stream-json`。"
           },
           {
             "p": "离线时发送的消息会随会话一起保存在队列中，`/queue list` 可以查看。网络恢复后，用 `/queue edit <n>` 打开其中一条，按 Enter 发送。"
@@ -774,7 +774,7 @@
             "list": [
               "修改 `mcp.json` 或服务器凭据后，运行 `/mcp reload`。`/mcp validate` 只会刷新界面上显示的内容。",
               "在 shell 中亲自运行一遍服务器命令，确认它能启动。",
-              "如果缺少 `mcp.json`，可用 `codewhale mcp init` 创建。修复现有文件前请先备份；`--force` 会替换其中的配置。"
+              "如果缺少 `mcp.json`，可用 `stui mcp init` 创建。修复现有文件前请先备份；`--force` 会替换其中的配置。"
             ]
           }
         ]
@@ -784,11 +784,11 @@
         "title": "在 Docker 中运行",
         "blocks": [
           {
-            "code": "docker volume create codewhale-home\ndocker run --rm -it \\\n  -e DEEPSEEK_API_KEY=\"$DEEPSEEK_API_KEY\" \\\n  -v codewhale-home:/home/codewhale/.codewhale \\\n  -v \"$PWD:/workspace\" -w /workspace \\\n  ghcr.io/codewhale-hq/codewhale:latest",
+            "code": "docker volume create stui-home\ndocker run --rm -it \\\n  -e DEEPSEEK_API_KEY=\"$DEEPSEEK_API_KEY\" \\\n  -v stui-home:/home/stui/.stui \\\n  -v \"$PWD:/workspace\" -w /workspace \\\n  ghcr.io/selfactor/stui:latest",
             "lang": "终端"
           },
           {
-            "p": "此处使用 [Docker 指南](https://github.com/codewhale-hq/CodeWhale/blob/main/docs/DOCKER.md) 中记录的已发布镜像（如需可复现安装，请固定到发布标签）。镜像以非 root 用户运行；请将配置保存在命名卷中，每个项目使用独立卷，不要把密钥写入镜像。"
+            "p": "此处使用 [Docker 指南](https://github.com/selfactor/stui/blob/main/docs/DOCKER.md) 中记录的已发布镜像（如需可复现安装，请固定到发布标签）。镜像以非 root 用户运行；请将配置保存在命名卷中，每个项目使用独立卷，不要把密钥写入镜像。"
           }
         ]
       }
@@ -801,7 +801,7 @@
       },
       {
         "href": "/install",
-        "label": "安装 Codewhale",
+        "label": "安装 Selfactor TUI",
         "note": "所有安装方式，以及每一步应有的输出。"
       },
       {
@@ -813,25 +813,25 @@
     "sourceNote": "来源文档：docs/INSTALL.md §13、docs/OPERATIONS_RUNBOOK.md、docs/DOCKER.md · 修改时同步更新 docs-map.ts。"
   },
   "docs-configuration": {
-    "metaTitle": "修改设置 · Codewhale 文档",
-    "metaDescription": "找到 Codewhale 的配置文件，在会话或 shell 中修改设置，只对单次运行试用某个设置，并了解仓库可以覆盖哪些设置。",
+    "metaTitle": "修改设置 · Selfactor TUI 文档",
+    "metaDescription": "找到 Selfactor TUI 的配置文件，在会话或 shell 中修改设置，只对单次运行试用某个设置，并了解仓库可以覆盖哪些设置。",
     "bodyClassName": "text-ink-soft leading-[1.9] tracking-wide",
     "title": "修改设置",
-    "lede": "大多数设置无需打开文件就能修改：在会话中用 `/config`，在 shell 中用 `codewhale config`。这一页介绍设置保存在哪里、如何修改，以及仓库能替你改什么、不能改什么。",
+    "lede": "大多数设置无需打开文件就能修改：在会话中用 `/config`，在 shell 中用 `stui config`。这一页介绍设置保存在哪里、如何修改，以及仓库能替你改什么、不能改什么。",
     "sections": [
       {
         "id": "file",
         "title": "找到配置文件",
         "blocks": [
           {
-            "p": "你的设置保存在 `~/.codewhale/config.toml`。可以打印确切路径，或直接用编辑器打开："
+            "p": "你的设置保存在 `~/.stui/config.toml`。可以打印确切路径，或直接用编辑器打开："
           },
           {
-            "code": "codewhale config path\ncodewhale config edit",
+            "code": "stui config path\nstui config edit",
             "lang": "终端"
           },
           {
-            "p": "想使用别的文件，传入 `--config <path>` 或设置 `CODEWHALE_CONFIG_PATH`；两者同时存在时以命令行参数为准。Codewhale 曾名为 DeepSeek-TUI：如果只有旧的 `~/.deepseek/` 文件夹，仍会读取它，而新设置一律写入 `~/.codewhale/`。"
+            "p": "想使用别的文件，传入 `--config <path>` 或设置 `STUI_CONFIG_PATH`；两者同时存在时以命令行参数为准。Selfactor TUI 曾名为 DeepSeek-TUI：如果只有旧的 `~/.deepseek/` 文件夹，仍会读取它，而新设置一律写入 `~/.stui/`。"
           }
         ]
       },
@@ -846,7 +846,7 @@
             "p": "在 shell 中："
           },
           {
-            "code": "codewhale config get tools\ncodewhale config set telemetry false\ncodewhale config unset telemetry\ncodewhale config dump       # the settings in effect, secrets redacted\ncodewhale config doctor     # unknown keys, empty secrets, malformed URLs",
+            "code": "stui config get tools\nstui config set telemetry false\nstui config unset telemetry\nstui config dump       # the settings in effect, secrets redacted\nstui config doctor     # unknown keys, empty secrets, malformed URLs",
             "lang": "终端"
           },
           {
@@ -862,7 +862,7 @@
             "p": "`--set KEY=VALUE` 只在这一次启动中修改设置，不保存任何内容。它支持 `provider`、`model`、`verbosity`、`approval_policy`、`sandbox_mode` 和 `telemetry`，可以重复使用。"
           },
           {
-            "code": "codewhale --set model=deepseek-flash --set sandbox_mode=read-only",
+            "code": "stui --set model=deepseek-flash --set sandbox_mode=read-only",
             "lang": "终端"
           }
         ]
@@ -872,7 +872,7 @@
         "title": "与仓库共享设置",
         "blocks": [
           {
-            "p": "仓库可以附带 `.codewhale/config.toml`，为所有在其中工作的人建议一些设置。只有少数配置项会生效，而且安全相关的设置只能更严格："
+            "p": "仓库可以附带 `.stui/config.toml`，为所有在其中工作的人建议一些设置。只有少数配置项会生效，而且安全相关的设置只能更严格："
           },
           {
             "rows": [
@@ -900,7 +900,7 @@
             "codeTerms": true
           },
           {
-            "p": "提供商密钥、服务端点及提供商选择来自你自己的配置。在用户设置中信任工作区后，MCP 服务器也可来自 `.codewhale/mcp.json`；项目条目覆盖同名的全局条目。信任仓库前，请审阅这些可执行权限。参阅 [MCP 配置](/docs/mcp#config)。"
+            "p": "提供商密钥、服务端点及提供商选择来自你自己的配置。在用户设置中信任工作区后，MCP 服务器也可来自 `.stui/mcp.json`；项目条目覆盖同名的全局条目。信任仓库前，请审阅这些可执行权限。参阅 [MCP 配置](/docs/mcp#config)。"
           },
           {
             "p": "项目说明——智能体在这个仓库里应该如何工作——请写在 `AGENTS.md` 中。运行 `/init` 即可生成一份。"
@@ -912,7 +912,7 @@
       {
         "href": "/docs/auth",
         "label": "连接模型提供商",
-        "note": "保存密钥，并查看 Codewhale 当前使用的是哪一把。"
+        "note": "保存密钥，并查看 Selfactor TUI 当前使用的是哪一把。"
       },
       {
         "href": "/docs/modes",
@@ -928,11 +928,11 @@
     "sourceNote": "来源文档：docs/CONFIGURATION.md、docs/LEGACY_PATHS.md · 修改时同步更新 docs-map.ts。"
   },
   "docs-fleet": {
-    "metaTitle": "运行工作流 · Codewhale 文档",
+    "metaTitle": "运行工作流 · Selfactor TUI 文档",
     "metaDescription": "在 Fleet 中保存角色和模型，编写可重复的工作流，把它作为可查看、可停止的 Lane 运行，并用持久的智能体批量执行任务。",
     "bodyClassName": "text-ink-soft leading-[1.9] tracking-wide",
     "title": "运行工作流",
-    "lede": "在 Work 中，你可以请 Codewhale 规划较大的任务，把独立步骤交给智能体。如果你希望重复执行包含阶段和并行分支的有序计划，并保留每次运行的记录，就编写 Workflow。",
+    "lede": "在 Work 中，你可以请 Selfactor TUI 规划较大的任务，把独立步骤交给智能体。如果你希望重复执行包含阶段和并行分支的有序计划，并保留每次运行的记录，就编写 Workflow。",
     "sections": [
       {
         "id": "fleet",
@@ -943,7 +943,7 @@
           },
           {
             "code": "/fleet setup\n/fleet\n/fleet saved",
-            "lang": "Codewhale"
+            "lang": "Selfactor TUI"
           },
           {
             "p": "`/fleet setup` 每次保存一个角色配置。选择模型或沿用会话路由，再选择当前项目或个人配置。保存前先审阅完整文件。`/fleet` 显示当前团队；`/fleet saved` 用于在已命名的现有团队之间切换。接着用自然语言交代任务，并用 `/fleet workers` 查看该会话的智能体。"
@@ -977,7 +977,7 @@
         "title": "运行",
         "blocks": [
           {
-            "code": "codewhale workflow run docs-readiness --runtime inline",
+            "code": "stui workflow run docs-readiness --runtime inline",
             "lang": "终端"
           },
           {
@@ -999,7 +999,7 @@
             "p": "每次运行都是一个 Lane。Lane 会保存到磁盘上，所以你可以在任何终端里查看："
           },
           {
-            "code": "codewhale lane list\ncodewhale lane status <lane-id>\ncodewhale lane logs <lane-id>\ncodewhale lane attach <lane-id>\ncodewhale lane interrupt <lane-id>",
+            "code": "stui lane list\nstui lane status <lane-id>\nstui lane logs <lane-id>\nstui lane attach <lane-id>\nstui lane interrupt <lane-id>",
             "lang": "终端"
           },
           {
@@ -1015,11 +1015,11 @@
             "p": "如果你手上是一串彼此独立的任务，而不是一套计划，就把它们写成任务文件，作为一次 Fleet 运行来执行。每个任务写明目标、角色和允许写入的路径。完整的 `tasks.json` 示例见[教程](/docs/workflow-tutorial)。"
           },
           {
-            "code": "codewhale fleet init\ncodewhale fleet run tasks.json --check\ncodewhale fleet run tasks.json --max-workers 4\ncodewhale fleet status\ncodewhale fleet logs <worker-id>\ncodewhale fleet resume <run-id>\ncodewhale fleet stop --all",
+            "code": "stui fleet init\nstui fleet run tasks.json --check\nstui fleet run tasks.json --max-workers 4\nstui fleet status\nstui fleet logs <worker-id>\nstui fleet resume <run-id>\nstui fleet stop --all",
             "lang": "终端"
           },
           {
-            "p": "`fleet run --check` 只验证，不创建运行；去掉 `--check` 才启动前台管理进程。运行期间，在另一个终端查看状态和操作控制。中断后，`fleet resume <run-id>` 核对过期租约并报告状态，不会重启管理进程或启动排队工作。若要明确重试某个智能体，先 inspect，再用 `codewhale fleet restart <worker-id>`，它会为该次运行启动管理进程。`/fleet workers` 和 `/subagents` 显示当前会话智能体，不显示这些持久运行。"
+            "p": "`fleet run --check` 只验证，不创建运行；去掉 `--check` 才启动前台管理进程。运行期间，在另一个终端查看状态和操作控制。中断后，`fleet resume <run-id>` 核对过期租约并报告状态，不会重启管理进程或启动排队工作。若要明确重试某个智能体，先 inspect，再用 `stui fleet restart <worker-id>`，它会为该次运行启动管理进程。`/fleet workers` 和 `/subagents` 显示当前会话智能体，不显示这些持久运行。"
           }
         ]
       }
@@ -1049,11 +1049,11 @@
     "sourceNote": "来源文档：docs/FLEET.md、docs/FLEET_WORKFLOW_TUTORIAL.md、docs/WORKFLOW_AUTHORING.md · 修改时同步更新 docs-map.ts。"
   },
   "docs-mcp": {
-    "metaTitle": "用 MCP 连接工具 · Codewhale 文档",
+    "metaTitle": "用 MCP 连接工具 · Selfactor TUI 文档",
     "metaDescription": "连接本地和远程 MCP 服务器，了解认证与插件兼容范围，并排查工具未显示的问题。",
     "bodyClassName": "text-ink-soft leading-[1.9] tracking-wide",
     "title": "用 MCP 连接工具",
-    "lede": "通过 Model Context Protocol 连接本地工具服务器或远程服务。Codewhale 会发现服务器提供的工具，并在使用时执行你的工具权限和审批规则。",
+    "lede": "通过 Model Context Protocol 连接本地工具服务器或远程服务。Selfactor TUI 会发现服务器提供的工具，并在使用时执行你的工具权限和审批规则。",
     "sections": [
       {
         "id": "add",
@@ -1063,20 +1063,20 @@
             "p": "公开的 [Cloudflare 文档服务器](https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/)提供文档搜索和 Pages 迁移到 Workers 的指南。[查看官方源码](https://github.com/cloudflare/mcp-server-cloudflare/tree/main/apps/docs-vectorize)。无需凭据即可添加："
           },
           {
-            "code": "codewhale mcp add cloudflare-docs --url \"https://docs.mcp.cloudflare.com/mcp\"\ncodewhale mcp tools cloudflare-docs",
+            "code": "stui mcp add cloudflare-docs --url \"https://docs.mcp.cloudflare.com/mcp\"\nstui mcp tools cloudflare-docs",
             "lang": "终端"
           },
           {
             "p": "工具列表应包含 `search_cloudflare_documentation` 和 `migrate_pages_to_workers_guide`。如果 TUI 会话已在运行，请在其中执行 `/mcp reload`，把新配置加载到该会话。"
           },
           {
-            "note": "2026 年 11 月 7 日使用已发布的 CLI v0.10.2 检查：两条命令均成功退出，无需凭据即可列出上述两个工具。这验证了配置和发现流程，没有执行工具。最新细节请参阅 [MCP 源码指南](https://github.com/codewhale-hq/Codewhale/blob/main/docs/MCP.md)。"
+            "note": "2026 年 11 月 7 日使用已发布的 CLI v0.10.2 检查：两条命令均成功退出，无需凭据即可列出上述两个工具。这验证了配置和发现流程，没有执行工具。最新细节请参阅 [MCP 源码指南](https://github.com/selfactor/stui/blob/main/docs/MCP.md)。"
           },
           {
             "p": "在会话中，`/mcp` 会打开 MCP 管理器：显示每个服务器的状态、传输方式、超时设置、错误信息和已发现的工具。同样的操作在那里也能完成，例如 `/mcp add stdio <name> <command>` 和 `/mcp add http <name> <url>`。"
           },
           {
-            "note": "本地 MCP 服务器以 Codewhale 进程的权限运行；远程调用使用你授予该服务的访问权限。只添加你信任的服务器。"
+            "note": "本地 MCP 服务器以 Selfactor TUI 进程的权限运行；远程调用使用你授予该服务的访问权限。只添加你信任的服务器。"
           }
         ]
       },
@@ -1088,7 +1088,7 @@
             "rows": [
               [
                 "本地 stdio",
-                "Codewhale 启动 `--command` 指定的程序，每个参数用一个 `--arg`。请先安装服务器及其所需运行时。"
+                "Selfactor TUI 启动 `--command` 指定的程序，每个参数用一个 `--arg`。请先安装服务器及其所需运行时。"
               ],
               [
                 "远程 HTTP / SSE",
@@ -1104,15 +1104,15 @@
               ],
               [
                 "工具、资源与提示词",
-                "Codewhale 发现服务器实际声明的能力。只有服务器实现了资源、模板或提示词功能，才能使用这些功能。"
+                "Selfactor TUI 发现服务器实际声明的能力。只有服务器实现了资源、模板或提示词功能，才能使用这些功能。"
               ],
               [
                 "可选扩展与 MCP Apps",
-                "Codewhale 的 main 候选版本在桌面应用与 `codewhale web` 中支持 SEP-1865 MCP Apps（`ui://` 资源与 `text/html;profile=mcp-app`），并在沙箱 iframe 中渲染。当前已发布的版本不包含 MCP Apps 宿主渲染，且支持基本 MCP 传输不等于兼容所有可选扩展。"
+                "Selfactor TUI 的 main 候选版本在桌面应用与 `stui web` 中支持 SEP-1865 MCP Apps（`ui://` 资源与 `text/html;profile=mcp-app`），并在沙箱 iframe 中渲染。当前已发布的版本不包含 MCP Apps 宿主渲染，且支持基本 MCP 传输不等于兼容所有可选扩展。"
               ],
               [
                 "服务器要求",
-                "每个服务器都有自己的操作系统、程序、浏览器、依赖和账号要求。本地服务器运行在承载 Codewhale 的电脑上；Computer Use 有其独立的平台限制。"
+                "每个服务器都有自己的操作系统、程序、浏览器、依赖和账号要求。本地服务器运行在承载 Selfactor TUI 的电脑上；Computer Use 有其独立的平台限制。"
               ]
             ]
           },
@@ -1129,14 +1129,14 @@
             "p": "直接配置 OAuth 服务器时，先添加它的真实 URL，再用你设置的服务器名称登录："
           },
           {
-            "code": "codewhale mcp login <server>\ncodewhale mcp logout <server>",
+            "code": "stui mcp login <server>\nstui mcp logout <server>",
             "lang": "终端"
           },
           {
-            "p": "使用 bearer token 时，添加服务器时指定 `--bearer-token-env-var TOKEN_NAME`，并在启动 Codewhale 的环境中设置该变量。`env_headers` 把请求头名称映射到环境变量名。字面量 `headers` 不会展开 `${TOKEN_NAME}`。插件 MCP 不能使用 OAuth；需要 OAuth 时，请直接配置该服务器。"
+            "p": "使用 bearer token 时，添加服务器时指定 `--bearer-token-env-var TOKEN_NAME`，并在启动 Selfactor TUI 的环境中设置该变量。`env_headers` 把请求头名称映射到环境变量名。字面量 `headers` 不会展开 `${TOKEN_NAME}`。插件 MCP 不能使用 OAuth；需要 OAuth 时，请直接配置该服务器。"
           },
           {
-            "p": "显式设置的 Authorization 请求头始终优先：先应用配置中的请求头，其次是 bearer token 环境变量，最后才是已保存的 OAuth 登录。`codewhale mcp logout <name>` 会删除本机保存的登录信息；提供商那边的授权可能仍然有效，需要到提供商处撤销。"
+            "p": "显式设置的 Authorization 请求头始终优先：先应用配置中的请求头，其次是 bearer token 环境变量，最后才是已保存的 OAuth 登录。`stui mcp logout <name>` 会删除本机保存的登录信息；提供商那边的授权可能仍然有效，需要到提供商处撤销。"
           }
         ]
       },
@@ -1145,7 +1145,7 @@
         "title": "编辑配置文件",
         "blocks": [
           {
-            "p": "全局服务器配置保存在 `~/.codewhale/mcp.json`；如果该文件不存在，仍会读取旧版 `~/.deepseek/mcp.json`。`codewhale mcp init` 会生成初始文件。可用绝对路径 `mcp_config_path` 或 `CODEWHALE_MCP_CONFIG` 覆盖默认位置。环境变量也接受 `DEEPSEEK_MCP_CONFIG`；两者都设置时，Codewhale 名称优先。"
+            "p": "全局服务器配置保存在 `~/.stui/mcp.json`；如果该文件不存在，仍会读取旧版 `~/.deepseek/mcp.json`。`stui mcp init` 会生成初始文件。可用绝对路径 `mcp_config_path` 或 `STUI_MCP_CONFIG` 覆盖默认位置。环境变量也接受 `DEEPSEEK_MCP_CONFIG`；两者都设置时，Selfactor TUI 名称优先。"
           },
           {
             "code": "{\n  \"servers\": {\n    \"cloudflare-docs\": {\n      \"url\": \"https://docs.mcp.cloudflare.com/mcp\"\n    }\n  }\n}",
@@ -1155,7 +1155,7 @@
             "p": "`servers` 和别名 `mcpServers` 二选一，不要在同一文件中同时使用。`env_http_headers` 是 `env_headers` 的别名。请按服务器文档调整命令、参数和认证字段，不要假定所有客户端的配置格式都能直接互换。"
           },
           {
-            "p": "受信任的工作区可以提供 `.codewhale/mcp.json`，其中同名服务器会覆盖全局配置；仓库不能自行授予信任，也不能覆盖你的全局配置路径。全局或受信任项目中的显式配置，优先于标识冲突的插件服务器。"
+            "p": "受信任的工作区可以提供 `.stui/mcp.json`，其中同名服务器会覆盖全局配置；仓库不能自行授予信任，也不能覆盖你的全局配置路径。全局或受信任项目中的显式配置，优先于标识冲突的插件服务器。"
           },
           {
             "p": "修改后在 TUI 中运行 `/mcp reload` 即可，无需重启。默认情况下，已启用且获准的服务器会在会话启动时连接。用户配置的服务器可设置 `\"lazy\": true` 按需连接；设置 `\"required\": true` 后仍会在启动时连接。插件 MCP 清单没有 lazy 选项。无界面的运行时在配置变更后需要重启。"
@@ -1167,7 +1167,7 @@
         "title": "找到这些工具",
         "blocks": [
           {
-            "p": "每个工具在模型眼中的名字是 `mcp_<server>_<tool>`。本例中的文档搜索是 `mcp_cloudflare-docs_search_cloudflare_documentation`。`codewhale mcp tools <server>` 在自己的进程中列出发现的工具，不会把连接附加到正在运行的会话。"
+            "p": "每个工具在模型眼中的名字是 `mcp_<server>_<tool>`。本例中的文档搜索是 `mcp_cloudflare-docs_search_cloudflare_documentation`。`stui mcp tools <server>` 在自己的进程中列出发现的工具，不会把连接附加到正在运行的会话。"
           },
           {
             "p": "MCP 工具遵循你的[审批设置](/docs/modes)、允许/拒绝规则及网络策略。调用前是否询问，取决于策略与权限姿态。Full Access 不会绕过仓库规则或托管策略。"
@@ -1182,7 +1182,7 @@
             "rows": [
               [
                 "检查配置",
-                "`codewhale doctor` 提供静态路径和配置诊断。终端中的 `codewhale mcp validate` 会在独立进程中连接已启用且获准的服务器，属于实际连接检查。"
+                "`stui doctor` 提供静态路径和配置诊断。终端中的 `stui mcp validate` 会在独立进程中连接已启用且获准的服务器，属于实际连接检查。"
               ],
               [
                 "刷新当前会话",
@@ -1190,11 +1190,11 @@
               ],
               [
                 "已连接但缺少工具",
-                "检查 `codewhale mcp tools <server>`、服务器声明的工具、`enabled_tools` / `disabled_tools`，以及会话的允许/拒绝规则。传输已连接不代表某个工具可用或已获准。"
+                "检查 `stui mcp tools <server>`、服务器声明的工具、`enabled_tools` / `disabled_tools`，以及会话的允许/拒绝规则。传输已连接不代表某个工具可用或已获准。"
               ],
               [
                 "需要认证",
-                "直接配置的 OAuth 服务器可运行 `/mcp login <name>`。令牌认证请检查变量是否存在于 Codewhale 的启动环境中。在一个进程中登录成功，不会把该进程的连接附加到另一个进程。"
+                "直接配置的 OAuth 服务器可运行 `/mcp login <name>`。令牌认证请检查变量是否存在于 Selfactor TUI 的启动环境中。在一个进程中登录成功，不会把该进程的连接附加到另一个进程。"
               ],
               [
                 "本地命令失败",
@@ -1210,17 +1210,17 @@
       },
       {
         "id": "serve",
-        "title": "把 Codewhale 作为 MCP 服务器运行",
+        "title": "把 Selfactor TUI 作为 MCP 服务器运行",
         "blocks": [
           {
-            "p": "支持 Codewhale 声明的 MCP 协议版本的客户端，可以把它作为 stdio 工具服务器启动。默认仅暴露只读的 `file_read` 和 `search` 工具。"
+            "p": "支持 Selfactor TUI 声明的 MCP 协议版本的客户端，可以把它作为 stdio 工具服务器启动。默认仅暴露只读的 `file_read` 和 `search` 工具。"
           },
           {
-            "code": "codewhale mcp add-self\ncodewhale mcp tools codewhale",
+            "code": "stui mcp add-self\nstui mcp tools stui",
             "lang": "终端"
           },
           {
-            "p": "`add-self` 注册 `codewhale serve --mcp`；`codewhale mcp-server` 是等价入口。这个服务器从旧版路径 `~/.deepseek/mcp_server.toml` 读取独立的 `[server]` 设置，而不是客户端的 `mcp.json`。写入或 shell 工具需要显式列出，并设置 `require_approval = false`；这里没有交互式审批通道。[Runtime API](/docs/runtime-api) HTTP 与 MCP 分开。"
+            "p": "`add-self` 注册 `stui serve --mcp`；`stui mcp-server` 是等价入口。这个服务器从旧版路径 `~/.deepseek/mcp_server.toml` 读取独立的 `[server]` 设置，而不是客户端的 `mcp.json`。写入或 shell 工具需要显式列出，并设置 `require_approval = false`；这里没有交互式审批通道。[Runtime API](/docs/runtime-api) HTTP 与 MCP 分开。"
           }
         ]
       },
@@ -1235,7 +1235,7 @@
             "p": "代码模式让模型写一段简短的 JavaScript 程序，在其中调用多个工具、循环和筛选结果，而不必把每次调用都作为单独的一步。只有程序的最终结果会返回给模型，长时间的查找因此更紧凑。它默认开启——`execute_tools` 从第一条请求起就会提供——MCP 和插件工具与内置工具一样可以在程序中组合调用。关闭它并不会移除代码模式：`execute_tools` 会恢复为延迟加载，模型仍可通过 `tool_search` 找到它。要关闭它，可以只在一次会话中关闭，也可以在配置中关闭："
           },
           {
-            "code": "codewhale --disable code_mode\n\n# ~/.codewhale/config.toml\n[features]\ncode_mode = false",
+            "code": "stui --disable code_mode\n\n# ~/.stui/config.toml\n[features]\ncode_mode = false",
             "lang": "终端 / config.toml"
           },
           {
@@ -1256,14 +1256,14 @@
             "note": "本节依据 main 候选版本的源码，可能包含比最新已发布版本更新的行为。"
           },
           {
-            "p": "实现 SEP-1865 MCP Apps 的服务器可以通过 `_meta.ui.resourceUri`（或旧版 `_meta[\"ui/resourceUri\"]`）为工具绑定交互式 HTML 视图。Codewhale 桌面应用和 `codewhale web` 会在专用的零网络 `sandbox=\"allow-scripts\"` 帧（`mcp-app-host.html`）中，于对话内联位置和侧边面板中渲染 `ui://` 资源。"
+            "p": "实现 SEP-1865 MCP Apps 的服务器可以通过 `_meta.ui.resourceUri`（或旧版 `_meta[\"ui/resourceUri\"]`）为工具绑定交互式 HTML 视图。Selfactor TUI 桌面应用和 `stui web` 会在专用的零网络 `sandbox=\"allow-scripts\"` 帧（`mcp-app-host.html`）中，于对话内联位置和侧边面板中渲染 `ui://` 资源。"
           },
           {
             "list": [
               "声明为 `visibility: [\"app\"]` 的仅限界面工具不会出现在模型的工具列表中，但仍可由所属服务器的界面帧调用。",
               "界面发起的每次工具调用都经过 `POST /v1/apps/mcp/servers/{name}/tools/call`，严格限定在所属服务器内，遵守 `enabled_tools` / `disabled_tools` 与 `permissions.toml` 的拒绝或询问规则，并拒绝需要人工确认的 Computer Use 同意或脚本操作。",
-              "资源必须使用 `ui://` 协议并返回与请求 URI 匹配的 `text/html;profile=mcp-app`。Codewhale 作为对外 MCP 服务器（`codewhale serve --mcp`）时不声明 MCP Apps。",
-              "在 `main` 分支中，[Computer Use](/computer-use) 插件通过这一能力，将其隔离的 macOS 后台容器画面（`ui://codewhale-cu/viewport.html`）实时呈现在对话和侧边面板中，并提供 Live、Refresh、Return window 和 Stop 控制（Pause 与 Stop Sharing 仍在 macOS 菜单栏中）。"
+              "资源必须使用 `ui://` 协议并返回与请求 URI 匹配的 `text/html;profile=mcp-app`。Selfactor TUI 作为对外 MCP 服务器（`stui serve --mcp`）时不声明 MCP Apps。",
+              "在 `main` 分支中，[Computer Use](/computer-use) 插件通过这一能力，将其隔离的 macOS 后台容器画面（`ui://stui-cu/viewport.html`）实时呈现在对话和侧边面板中，并提供 Live、Refresh、Return window 和 Stop 控制（Pause 与 Stop Sharing 仍在 macOS 菜单栏中）。"
             ]
           }
         ]
@@ -1283,14 +1283,14 @@
       {
         "href": "/docs/runtime-api",
         "label": "用 Runtime API 自动化",
-        "note": "通过 HTTP 从你自己的应用或脚本驱动 Codewhale。"
+        "note": "通过 HTTP 从你自己的应用或脚本驱动 Selfactor TUI。"
       }
     ],
     "sourceNote": "来源文档：docs/MCP.md、crates/engine/src/mcp.rs、crates/engine/src/tools/codemode.rs · 修改时同步更新 docs-map.ts。"
   },
   "docs-modes": {
-    "metaTitle": "设置模式与审批 · Codewhale 文档",
-    "metaDescription": "选择 Plan 或 Work，并设置 Codewhale 何时询问审批。哪些操作可以不经询问，由你决定。",
+    "metaTitle": "设置模式与审批 · Selfactor TUI 文档",
+    "metaDescription": "选择 Plan 或 Work，并设置 Selfactor TUI 何时询问审批。哪些操作可以不经询问，由你决定。",
     "bodyClassName": "text-ink-soft leading-[1.9] tracking-wide",
     "title": "设置模式与审批",
     "lede": "Plan 让你先检查情况、商定方案，再开始修改。Work 可以在你选择的权限范围内修改文件和运行命令。哪些操作可以不经询问，由你决定。",
@@ -1300,7 +1300,7 @@
         "title": "确认你使用的版本",
         "blocks": [
           {
-            "code": "codewhale --version",
+            "code": "stui --version",
             "lang": "Shell"
           },
           {
@@ -1320,11 +1320,11 @@
             "rows": [
               [
                 "Plan",
-                "Codewhale 可以阅读工作区、进行策略允许的研究，但不能修改文件或运行 shell 命令。研究可能访问外部服务，会话状态也仍可保存。"
+                "Selfactor TUI 可以阅读工作区、进行策略允许的研究，但不能修改文件或运行 shell 命令。研究可能访问外部服务，会话状态也仍可保存。"
               ],
               [
                 "Work",
-                "Codewhale 在你设置的审批、沙箱和策略边界内阅读、修改文件和运行命令，也可以把独立任务交给其他智能体。"
+                "Selfactor TUI 在你设置的审批、沙箱和策略边界内阅读、修改文件和运行命令，也可以把独立任务交给其他智能体。"
               ],
               [
                 "Operate",
@@ -1337,16 +1337,16 @@
           },
           {
             "code": "/mode plan\n/mode work\n/mode operate",
-            "lang": "Codewhale"
+            "lang": "Selfactor TUI"
           },
           {
-            "p": "Plan 成功回复后，Codewhale 会询问是否切换到带 Ask 或 Auto-Review 权限的 Work，或者继续规划。选择 Work 会把已批准的计划作为后续消息发送。"
+            "p": "Plan 成功回复后，Selfactor TUI 会询问是否切换到带 Ask 或 Auto-Review 权限的 Work，或者继续规划。选择 Work 会把已批准的计划作为后续消息发送。"
           }
         ]
       },
       {
         "id": "approvals",
-        "title": "设置 Codewhale 何时询问你",
+        "title": "设置 Selfactor TUI 何时询问你",
         "until": {
           "feature": "permission-postures",
           "describesCurrentRow": true
@@ -1359,11 +1359,11 @@
             "rows": [
               [
                 "Ask",
-                "默认设置。Codewhale 在运行命令前询问你。已保存的批准和策略规则仍然适用。"
+                "默认设置。Selfactor TUI 在运行命令前询问你。已保存的批准和策略规则仍然适用。"
               ],
               [
                 "Auto-Review",
-                "能够确证安全的调用直接执行，确定性的安全规则会阻止发布操作和破坏性的后台操作。其余被拦下的调用交给一次独立的模型审查；高风险调用和审查失败的调用会被拒绝。Codewhale 仍可能请你作出用户选择。"
+                "能够确证安全的调用直接执行，确定性的安全规则会阻止发布操作和破坏性的后台操作。其余被拦下的调用交给一次独立的模型审查；高风险调用和审查失败的调用会被拒绝。Selfactor TUI 仍可能请你作出用户选择。"
               ],
               [
                 "Full Access",
@@ -1399,7 +1399,7 @@
               ],
               [
                 "n",
-                "拒绝调用，并让 Codewhale 得知调用被拒绝。"
+                "拒绝调用，并让 Selfactor TUI 得知调用被拒绝。"
               ],
               [
                 "Esc",
@@ -1419,7 +1419,7 @@
             "lang": "config.toml"
           },
           {
-            "p": "默认用户配置文件是 `~/.codewhale/config.toml`；如果使用自定义配置路径，请参阅[修改设置](/docs/configuration)。提示设置决定已要求审批的卡片如何响应，不会向工具授予权限。"
+            "p": "默认用户配置文件是 `~/.stui/config.toml`；如果使用自定义配置路径，请参阅[修改设置](/docs/configuration)。提示设置决定已要求审批的卡片如何响应，不会向工具授予权限。"
           }
         ]
       }
@@ -1439,11 +1439,11 @@
                 "rows": [
                   [
                     "Plan",
-                    "Codewhale 可以阅读工作区、进行策略允许的研究，但不能修改文件或运行 shell 命令。研究可能访问外部服务，会话状态也仍可保存。"
+                    "Selfactor TUI 可以阅读工作区、进行策略允许的研究，但不能修改文件或运行 shell 命令。研究可能访问外部服务，会话状态也仍可保存。"
                   ],
                   [
                     "Work",
-                    "Codewhale 在你设置的审批、沙箱和策略边界内阅读、修改文件和运行命令，也可以把独立任务交给其他智能体。"
+                    "Selfactor TUI 在你设置的审批、沙箱和策略边界内阅读、修改文件和运行命令，也可以把独立任务交给其他智能体。"
                   ]
                 ]
               },
@@ -1452,10 +1452,10 @@
               },
               {
                 "code": "/mode plan\n/mode work",
-                "lang": "Codewhale"
+                "lang": "Selfactor TUI"
               },
               {
-                "p": "Plan 成功回复后，Codewhale 会询问是否切换到带 Ask、Accept Edits 或 Auto-Review 权限的 Work，或者继续规划。"
+                "p": "Plan 成功回复后，Selfactor TUI 会询问是否切换到带 Ask、Accept Edits 或 Auto-Review 权限的 Work，或者继续规划。"
               }
             ]
           }
@@ -1478,7 +1478,7 @@
                 "rows": [
                   [
                     "Ask",
-                    "Codewhale 在每次修改文件或运行命令前询问你，包括工作区内的修改。已保存的批准和策略规则仍然适用。"
+                    "Selfactor TUI 在每次修改文件或运行命令前询问你，包括工作区内的修改。已保存的批准和策略规则仍然适用。"
                   ],
                   [
                     "Accept Edits",
@@ -1486,7 +1486,7 @@
                   ],
                   [
                     "Auto-Review",
-                    "能够确证安全的调用直接执行，确定性的安全规则会阻止发布操作和破坏性的后台操作。其余被拦下的调用交给一次独立的模型审查；高风险调用和审查失败的调用会被拒绝。Codewhale 仍可能请你作出用户选择。"
+                    "能够确证安全的调用直接执行，确定性的安全规则会阻止发布操作和破坏性的后台操作。其余被拦下的调用交给一次独立的模型审查；高风险调用和审查失败的调用会被拒绝。Selfactor TUI 仍可能请你作出用户选择。"
                   ],
                   [
                     "Full Access",
@@ -1528,22 +1528,22 @@
     "sourceNote": "依据已发布版本标签下的 docs/MODES.md、docs/KEYBINDINGS.md 和 docs/CONFIGURATION.md；源码一节依据 main。"
   },
   "docs-runtime-api": {
-    "metaTitle": "用 Runtime API 自动化 · Codewhale 文档",
-    "metaDescription": "用你自己的脚本和应用驱动 Codewhale：在 CI 中运行一次性任务，或启动本地 HTTP API 来发送回合、接收事件流并回应审批。",
+    "metaTitle": "用 Runtime API 自动化 · Selfactor TUI 文档",
+    "metaDescription": "用你自己的脚本和应用驱动 Selfactor TUI：在 CI 中运行一次性任务，或启动本地 HTTP API 来发送回合、接收事件流并回应审批。",
     "bodyClassName": "text-ink-soft leading-[1.9] tracking-wide",
     "title": "用 Runtime API 自动化",
-    "lede": "单次任务可使用 `codewhale exec`；本教程演示如何通过本地 Runtime API 创建线程并读取回合事件流。[完整参考](/docs/runtime-reference)（由仓库 main 分支生成）介绍路由、请求字段、事件和兼容性限制。",
+    "lede": "单次任务可使用 `stui exec`；本教程演示如何通过本地 Runtime API 创建线程并读取回合事件流。[完整参考](/docs/runtime-reference)（由仓库 main 分支生成）介绍路由、请求字段、事件和兼容性限制。",
     "sections": [
       {
         "id": "exec",
         "title": "在脚本中运行单个任务",
         "blocks": [
           {
-            "code": "codewhale exec --no-tools \"Reply with exactly: pong\"\ncodewhale exec --auto --sandbox workspace-write \"fix the failing test and run it again\"\ncodewhale exec --auto --sandbox workspace-write --output-format stream-json \"update the changelog\"",
+            "code": "stui exec --no-tools \"Reply with exactly: pong\"\nstui exec --auto --sandbox workspace-write \"fix the failing test and run it again\"\nstui exec --auto --sandbox workspace-write --output-format stream-json \"update the changelog\"",
             "lang": "终端"
           },
           {
-            "p": "普通的 `exec` 会在你配置的沙箱和批准设置下以常规工具面运行智能体；`--no-tools` 只回答一次，不使用工具。`--auto` 默认启用 Full Access（完全访问）：工具无需批准即可运行，shell 命令没有 Codewhale 沙箱，信任模式允许文件工具写入工作区以外的路径。除 `danger-full-access` 外的任何 `--sandbox`（或配置中对应的 `sandbox_mode`）都会保持信任模式关闭。加上 `--sandbox workspace-write` 可在可用时启用 [shell 沙箱](/docs/sandbox)，并保留文件工具的工作区限制；`external-sandbox` 则依赖你自行提供的隔离。请把标志放在提示词前；提示词以 `-` 开头或包含需要按字面理解的 exec 标志时，应先加上 `--`。向模型提供工具的运行会在所有输出格式下保存。`--output-format stream-json` 每行输出一个 JSON 事件，也会保存仅作答的运行，以便之后用 `--continue` 接着运行。`--max-turns` 和 `--allowed-tools` 可以为一次运行设定限制。"
+            "p": "普通的 `exec` 会在你配置的沙箱和批准设置下以常规工具面运行智能体；`--no-tools` 只回答一次，不使用工具。`--auto` 默认启用 Full Access（完全访问）：工具无需批准即可运行，shell 命令没有 Selfactor TUI 沙箱，信任模式允许文件工具写入工作区以外的路径。除 `danger-full-access` 外的任何 `--sandbox`（或配置中对应的 `sandbox_mode`）都会保持信任模式关闭。加上 `--sandbox workspace-write` 可在可用时启用 [shell 沙箱](/docs/sandbox)，并保留文件工具的工作区限制；`external-sandbox` 则依赖你自行提供的隔离。请把标志放在提示词前；提示词以 `-` 开头或包含需要按字面理解的 exec 标志时，应先加上 `--`。向模型提供工具的运行会在所有输出格式下保存。`--output-format stream-json` 每行输出一个 JSON 事件，也会保存仅作答的运行，以便之后用 `--continue` 接着运行。`--max-turns` 和 `--allowed-tools` 可以为一次运行设定限制。"
           }
         ]
       },
@@ -1552,13 +1552,13 @@
         "title": "启动 Runtime API",
         "blocks": [
           {
-            "p": "请使用具备 `curl`、`jq` 和 `openssl` 的 bash 或 zsh，以及支持 `app-server --http` 的 Codewhale 构建。在同一个终端中完成所有步骤，才能保留令牌、服务进程 id 和线程 id。"
+            "p": "请使用具备 `curl`、`jq` 和 `openssl` 的 bash 或 zsh，以及支持 `app-server --http` 的 Selfactor TUI 构建。在同一个终端中完成所有步骤，才能保留令牌、服务进程 id 和线程 id。"
           },
           {
-            "note": "本页的命令均存在于已发布版本；请先运行 `codewhale --version` 核对版本。下方回合需要已连接的提供商，并按其正常规则计费；启动服务和检查 `/health` 不发送模型请求。"
+            "note": "本页的命令均存在于已发布版本；请先运行 `stui --version` 核对版本。下方回合需要已连接的提供商，并按其正常规则计费；启动服务和检查 `/health` 不发送模型请求。"
           },
           {
-            "code": "export CODEWHALE_RUNTIME_TOKEN=\"$(openssl rand -hex 32)\"\ncodewhale app-server --http &\nCODEWHALE_RUNTIME_PID=$!\ncurl --fail --silent --show-error --retry 10 --retry-connrefused   --retry-delay 1 http://127.0.0.1:7878/health",
+            "code": "export STUI_RUNTIME_TOKEN=\"$(openssl rand -hex 32)\"\nstui app-server --http &\nSTUI_RUNTIME_PID=$!\ncurl --fail --silent --show-error --retry 10 --retry-connrefused   --retry-delay 1 http://127.0.0.1:7878/health",
             "lang": "终端"
           },
           {
@@ -1571,7 +1571,7 @@
         "title": "发送一个回合并观察它",
         "blocks": [
           {
-            "code": "API=http://127.0.0.1:7878\nauth() { printf 'Authorization: Bearer %s\\n' \"$CODEWHALE_RUNTIME_TOKEN\"; }\n\nTHREAD=$(curl -fsS -X POST \"$API/v1/threads\" -H @<(auth) \\\n  -H \"Content-Type: application/json\" -d '{}' | jq -er .id)\n\ncurl -fsS -X POST \"$API/v1/threads/$THREAD/turns\" -H @<(auth) \\\n  -H \"Content-Type: application/json\" -d '{\"prompt\": \"Summarize README.md\"}'\n\ncurl -fN \"$API/v1/threads/$THREAD/events?since_seq=0\" -H @<(auth)",
+            "code": "API=http://127.0.0.1:7878\nauth() { printf 'Authorization: Bearer %s\\n' \"$STUI_RUNTIME_TOKEN\"; }\n\nTHREAD=$(curl -fsS -X POST \"$API/v1/threads\" -H @<(auth) \\\n  -H \"Content-Type: application/json\" -d '{}' | jq -er .id)\n\ncurl -fsS -X POST \"$API/v1/threads/$THREAD/turns\" -H @<(auth) \\\n  -H \"Content-Type: application/json\" -d '{\"prompt\": \"Summarize README.md\"}'\n\ncurl -fN \"$API/v1/threads/$THREAD/events?since_seq=0\" -H @<(auth)",
             "lang": "终端"
           },
           {
@@ -1610,7 +1610,7 @@
             "p": "按 Ctrl+C 关闭事件流，然后停止你在此终端启动的服务。仅关闭事件流不会停止服务，也不会中断正在运行的模型回合；需要时请使用上方的中断端点。"
           },
           {
-            "code": "kill \"$CODEWHALE_RUNTIME_PID\"\nunset CODEWHALE_RUNTIME_TOKEN CODEWHALE_RUNTIME_PID",
+            "code": "kill \"$STUI_RUNTIME_PID\"\nunset STUI_RUNTIME_TOKEN STUI_RUNTIME_PID",
             "lang": "终端"
           }
         ]
@@ -1622,23 +1622,23 @@
           {
             "rows": [
               [
-                "codewhale app-server --stdio",
+                "stui app-server --stdio",
                 "通过标准输入输出传输 JSON-RPC，不监听网络。适合 SDK 或本地探测。"
               ],
               [
-                "codewhale serve --acp",
+                "stui serve --acp",
                 "面向 Zed 等编辑器的 Agent Client Protocol。"
               ],
               [
-                "codewhale serve --mcp",
-                "把 Codewhale 的工具提供给其他 MCP 客户端。见[用 MCP 连接工具](/docs/mcp)。"
+                "stui serve --mcp",
+                "把 Selfactor TUI 的工具提供给其他 MCP 客户端。见[用 MCP 连接工具](/docs/mcp)。"
               ],
               [
-                "codewhale web",
+                "stui web",
                 "内置的[浏览器客户端](/docs/web)，基于同一个 API。"
               ],
               [
-                "codewhale doctor --json",
+                "stui doctor --json",
                 "以 JSON 输出健康状况和能力信息，不含任何密钥。"
               ]
             ],
@@ -1685,11 +1685,11 @@
     "sourceNote": "来源文档：docs/RUNTIME_API.md · 修改时同步更新 docs-map.ts。"
   },
   "docs-sandbox": {
-    "metaTitle": "限制命令的访问范围 · Codewhale 文档",
+    "metaTitle": "限制命令的访问范围 · Selfactor TUI 文档",
     "metaDescription": "了解 macOS、Linux 和 Windows 上用哪种操作系统沙箱包裹 shell 命令，在可选的平台上开启它，并决定命令能写到哪里。",
     "bodyClassName": "text-ink-soft leading-[1.9] tracking-wide",
     "title": "限制命令的访问范围",
-    "lede": "批准一条命令，决定的是它能不能运行；沙箱决定的是它运行之后能碰到什么。只要操作系统提供沙箱，Codewhale 就会使用它；没有沙箱时，也会如实告诉你。",
+    "lede": "批准一条命令，决定的是它能不能运行；沙箱决定的是它运行之后能碰到什么。只要操作系统提供沙箱，Selfactor TUI 就会使用它；没有沙箱时，也会如实告诉你。",
     "sections": [
       {
         "id": "execution-policy",
@@ -1697,7 +1697,7 @@
         "blocks": [
           {
             "code": "/permissions",
-            "lang": "Codewhale"
+            "lang": "Selfactor TUI"
           },
           {
             "p": "类型化权限依次按 User、Agent、BuiltinDefault 选择规则。同一来源层中，deny 优先于 ask 与 allow；匹配精度用于打破同级平局。"
@@ -1706,7 +1706,7 @@
             "p": "硬性拒绝的命令前缀不能被类型化 allow 覆盖。allow 不会移除后续安全检查、仓库限制或沙箱边界。"
           },
           {
-            "p": "[阅读授权顺序与匹配规则](https://github.com/codewhale-hq/CodeWhale/blob/main/docs/AUTHORIZATION_ORDER.md)"
+            "p": "[阅读授权顺序与匹配规则](https://github.com/selfactor/stui/blob/main/docs/AUTHORIZATION_ORDER.md)"
           }
         ]
       },
@@ -1722,11 +1722,11 @@
               ],
               [
                 "Linux",
-                "bubblewrap，安装并验证可用后自动启用（退出见下文）。不可用时，命令在没有操作系统沙箱的情况下运行，Codewhale 会把工作区限制显示为未强制执行。"
+                "bubblewrap，安装并验证可用后自动启用（退出见下文）。不可用时，命令在没有操作系统沙箱的情况下运行，Selfactor TUI 会把工作区限制显示为未强制执行。"
               ],
               [
                 "Windows",
-                "没有操作系统沙箱。Codewhale 会把工作区限制显示为未强制执行，你的审批设置和 Windows 自身的权限仍然有效。"
+                "没有操作系统沙箱。Selfactor TUI 会把工作区限制显示为未强制执行，你的审批设置和 Windows 自身的权限仍然有效。"
               ],
               [
                 "外部服务",
@@ -1735,14 +1735,14 @@
             ]
           },
           {
-            "p": "问问 Codewhale 它找到了哪一种："
+            "p": "问问 Selfactor TUI 它找到了哪一种："
           },
           {
-            "code": "codewhale doctor\ncodewhale setup --status",
+            "code": "stui doctor\nstui setup --status",
             "lang": "终端"
           },
           {
-            "p": "两条命令报告的都是应用你的设置之后实际可用的沙箱。仓库里存在但没有接入执行路径的代码，Codewhale 从不把它算作沙箱。"
+            "p": "两条命令报告的都是应用你的设置之后实际可用的沙箱。仓库里存在但没有接入执行路径的代码，Selfactor TUI 从不把它算作沙箱。"
           }
         ]
       },
@@ -1751,7 +1751,7 @@
         "title": "启用（或关闭）Linux 沙箱",
         "blocks": [
           {
-            "p": "安装 bubblewrap 后 Codewhale 默认使用它。想让 Linux 命令不被包装，在 `~/.codewhale/config.toml` 中加一行退出："
+            "p": "安装 bubblewrap 后 Selfactor TUI 默认使用它。想让 Linux 命令不被包装，在 `~/.stui/config.toml` 中加一行退出："
           },
           {
             "code": "sudo apt install bubblewrap",
@@ -1759,10 +1759,10 @@
           },
           {
             "code": "prefer_bwrap = false",
-            "lang": "~/.codewhale/config.toml — 可选：关闭 bubblewrap"
+            "lang": "~/.stui/config.toml — 可选：关闭 bubblewrap"
           },
           {
-            "p": "只有当 `/usr/bin/bwrap` 存在、可执行，且探测证明它能创建沙箱命名空间时，Codewhale 才会使用它——装了但被系统拦住的 bwrap 按不存在处理。此后，命令看到的是只读的系统视图，只能写入沙箱模式允许的位置，除非模式允许，否则无法联网。"
+            "p": "只有当 `/usr/bin/bwrap` 存在、可执行，且探测证明它能创建沙箱命名空间时，Selfactor TUI 才会使用它——装了但被系统拦住的 bwrap 按不存在处理。此后，命令看到的是只读的系统视图，只能写入沙箱模式允许的位置，除非模式允许，否则无法联网。"
           }
         ]
       },
@@ -1790,13 +1790,13 @@
               ],
               [
                 "external-sandbox",
-                "你已经运行在隔离环境里，Codewhale 不再额外加一层。"
+                "你已经运行在隔离环境里，Selfactor TUI 不再额外加一层。"
               ]
             ],
             "codeTerms": true
           },
           {
-            "p": "前两种模式只有在沙箱可用时才会真正生效——在没有 bubblewrap 的 Linux 上，以及在 Windows 上，它们只是设置，背后没有操作系统沙箱。仓库自带的配置只能让模式更严格，不能更宽松。对单次无界面运行，可以在 `codewhale exec` 的提示词前传入 `--sandbox <mode>`。`--auto` 默认启用 Full Access（完全访问）：工具无需批准即可运行，shell 命令没有 Codewhale 沙箱，信任模式允许文件工具写入工作区以外的路径。除 `danger-full-access` 外的任何 `--sandbox`（或配置中对应的 `sandbox_mode`）都会保持信任模式关闭。使用 `--sandbox workspace-write` 可在沙箱可用时启用 shell 沙箱，并保留文件工具的工作区限制；`external-sandbox` 则依赖你自行提供的隔离。"
+            "p": "前两种模式只有在沙箱可用时才会真正生效——在没有 bubblewrap 的 Linux 上，以及在 Windows 上，它们只是设置，背后没有操作系统沙箱。仓库自带的配置只能让模式更严格，不能更宽松。对单次无界面运行，可以在 `stui exec` 的提示词前传入 `--sandbox <mode>`。`--auto` 默认启用 Full Access（完全访问）：工具无需批准即可运行，shell 命令没有 Selfactor TUI 沙箱，信任模式允许文件工具写入工作区以外的路径。除 `danger-full-access` 外的任何 `--sandbox`（或配置中对应的 `sandbox_mode`）都会保持信任模式关闭。使用 `--sandbox workspace-write` 可在沙箱可用时启用 shell 沙箱，并保留文件工具的工作区限制；`external-sandbox` 则依赖你自行提供的隔离。"
           }
         ]
       },
@@ -1807,7 +1807,7 @@
           {
             "list": [
               "命令启动前会检查沙箱是否可用，但受主机策略或容器限制影响，沙箱仍可能在启动时失败。",
-              "命令报出“Permission denied”并不能证明是沙箱拦下了它。只有沙箱自己报告的拒绝，Codewhale 才会标记为沙箱拒绝。",
+              "命令报出“Permission denied”并不能证明是沙箱拦下了它。只有沙箱自己报告的拒绝，Selfactor TUI 才会标记为沙箱拒绝。",
               "任何沙箱都无法防御内核漏洞，也无法防住所有类型的资源耗尽。"
             ]
           }
@@ -1834,18 +1834,18 @@
     "sourceNote": "来源文档：docs/SANDBOX.md、docs/CONFIGURATION.md · 修改时同步更新 docs-map.ts。"
   },
   "docs-subagents": {
-    "metaTitle": "并行运行智能体 · Codewhale 文档",
-    "metaDescription": "让 Codewhale 把任务中彼此独立的部分交给子智能体，为它们选择角色，把它们的修改放在各自的工作树里，并随时查看进度。",
+    "metaTitle": "并行运行智能体 · Selfactor TUI 文档",
+    "metaDescription": "让 Selfactor TUI 把任务中彼此独立的部分交给子智能体，为它们选择角色，把它们的修改放在各自的工作树里，并随时查看进度。",
     "bodyClassName": "text-ink-soft leading-[1.9] tracking-wide",
     "title": "并行运行智能体",
-    "lede": "Codewhale 可以把一块聚焦的工作交给子智能体，自己继续往下做。当一个任务能拆成彼此独立的几部分——梳理代码库、审查改动、跑测试——时，用这种方式让它们同时进行。",
+    "lede": "Selfactor TUI 可以把一块聚焦的工作交给子智能体，自己继续往下做。当一个任务能拆成彼此独立的几部分——梳理代码库、审查改动、跑测试——时，用这种方式让它们同时进行。",
     "sections": [
       {
         "id": "ask",
         "title": "直接提出来",
         "blocks": [
           {
-            "p": "在 Work 中，用平常的话请 Codewhale 把任务中独立的部分交给子智能体。请说明你想怎么拆分："
+            "p": "在 Work 中，用平常的话请 Selfactor TUI 把任务中独立的部分交给子智能体。请说明你想怎么拆分："
           },
           {
             "code": "Use three explore agents in parallel: one maps the auth code,\none maps the billing code, one lists the tests that cover both.\nThen summarize what would break if we changed the session format.",
@@ -1861,7 +1861,7 @@
         "title": "选择角色",
         "blocks": [
           {
-            "p": "角色决定了子智能体如何做事。你可以在请求里点名，也可以让 Codewhale 自己选。子智能体拿到的权限永远不会超过你当前会话的权限。"
+            "p": "角色决定了子智能体如何做事。你可以在请求里点名，也可以让 Selfactor TUI 自己选。子智能体拿到的权限永远不会超过你当前会话的权限。"
           },
           {
             "rows": [
@@ -1910,7 +1910,7 @@
         "title": "让并行修改互不干扰",
         "blocks": [
           {
-            "p": "如果两个子智能体会修改同一个仓库，请让它们各自在自己的工作树里工作。Codewhale 会在你的仓库旁边的 `.codewhale-worktrees/` 下，为该智能体创建新的 git 工作树和分支；在你合并之前，你的工作副本保持干净。"
+            "p": "如果两个子智能体会修改同一个仓库，请让它们各自在自己的工作树里工作。Selfactor TUI 会在你的仓库旁边的 `.stui-worktrees/` 下，为该智能体创建新的 git 工作树和分支；在你合并之前，你的工作副本保持干净。"
           },
           {
             "p": "工作树只是隔离，不代表授权：写入者仍需可写角色和允许修改的路径。如果新写入声明与同一工作副本中的活动声明重叠，宿主会拒绝新申请，不会回退或暂停已在工作的写入者。"
@@ -1923,7 +1923,7 @@
         "blocks": [
           {
             "code": "/subagents",
-            "lang": "Codewhale"
+            "lang": "Selfactor TUI"
           },
           {
             "p": "`/subagents`（与 `/fleet workers` 是同一个视图）会列出挂在本次会话上的智能体，以及每个智能体正在做什么。选中一个即可阅读它的对话记录。"
@@ -1941,7 +1941,7 @@
             "rows": [
               [
                 "同时运行",
-                "默认 64 个。可在 `~/.codewhale/config.toml` 中设置 `max_subagents`（最多 128）。"
+                "默认 64 个。可在 `~/.stui/config.toml` 中设置 `max_subagents`（最多 128）。"
               ],
               [
                 "排队加运行",
@@ -1979,25 +1979,25 @@
     "sourceNote": "来源文档：docs/SUBAGENTS.md、docs/FLEET.md、docs/MODES.md · 修改时同步更新 docs-map.ts。"
   },
   "docs-web": {
-    "metaTitle": "打开浏览器客户端 · Codewhale 文档",
-    "metaDescription": "在你自己机器上的浏览器标签页里使用 Codewhale，或者用 /rc 在 Codewhale 网页应用中接着使用正在终端里运行的会话。",
+    "metaTitle": "打开浏览器客户端 · Selfactor TUI 文档",
+    "metaDescription": "在你自己机器上的浏览器标签页里使用 Selfactor TUI，或者用 /rc 在 Selfactor TUI 网页应用中接着使用正在终端里运行的会话。",
     "bodyClassName": "text-ink-soft leading-[1.9] tracking-wide",
     "title": "打开浏览器客户端",
-    "lede": "比起终端，更喜欢浏览器窗口？Codewhale 可以在你的机器上提供自己的客户端。它只是同一个本地会话的另一种视图——审批相同、沙箱相同，也不需要账号。",
+    "lede": "比起终端，更喜欢浏览器窗口？Selfactor TUI 可以在你的机器上提供自己的客户端。它只是同一个本地会话的另一种视图——审批相同、沙箱相同，也不需要账号。",
     "sections": [
       {
         "id": "start",
         "title": "启动",
         "blocks": [
           {
-            "p": "在你希望 Codewhale 工作的文件夹中运行："
+            "p": "在你希望 Selfactor TUI 工作的文件夹中运行："
           },
           {
-            "code": "codewhale web\ncodewhale web --port 8788   # if 7878 is taken",
+            "code": "stui web\nstui web --port 8788   # if 7878 is taken",
             "lang": "终端"
           },
           {
-            "p": "Codewhale 会在 `http://127.0.0.1:7878` 启动本地服务，打印一个一次性链接，并在默认浏览器中打开它。如果浏览器没有打开，请在十分钟内使用打印出来的链接。在终端按 Ctrl+C 即可停止，浏览器会话也随之结束。"
+            "p": "Selfactor TUI 会在 `http://127.0.0.1:7878` 启动本地服务，打印一个一次性链接，并在默认浏览器中打开它。如果浏览器没有打开，请在十分钟内使用打印出来的链接。在终端按 Ctrl+C 即可停止，浏览器会话也随之结束。"
           }
         ]
       },
@@ -2006,7 +2006,7 @@
         "title": "在浏览器中工作",
         "blocks": [
           {
-            "p": "浏览器客户端可以列出和搜索你的会话线程，显示对话记录及每个工具的结果，并提供输入框。你可以开始、引导或中断一个回合，回应审批，给线程改名或归档。你的提供商密钥始终留在 Codewhale 中，不会被复制到浏览器存储里。"
+            "p": "浏览器客户端可以列出和搜索你的会话线程，显示对话记录及每个工具的结果，并提供输入框。你可以开始、引导或中断一个回合，回应审批，给线程改名或归档。你的提供商密钥始终留在 Selfactor TUI 中，不会被复制到浏览器存储里。"
           }
         ]
       },
@@ -2028,14 +2028,14 @@
         "title": "在网页应用中接着使用会话",
         "blocks": [
           {
-            "p": "这是另一回事：它把已经在终端里运行的会话交给已登录的 Codewhale 网页应用，让你可以换一台设备继续。这需要一个 [Codewhale 账号](/docs/auth#account)。"
+            "p": "这是另一回事：它把已经在终端里运行的会话交给已登录的 Selfactor TUI 网页应用，让你可以换一台设备继续。这需要一个 [Selfactor TUI 账号](/docs/auth#account)。"
           },
           {
             "code": "/rc          # in the running session; approve the one-time code in your browser\n/rc status   # who controls the session now\n/rc link     # print the session link\n/rc stop     # hand control back to the terminal",
-            "lang": "Codewhale"
+            "lang": "Selfactor TUI"
           },
           {
-            "p": "网页应用接管会话期间，新的提示和审批都来自浏览器，终端仍可查看内容。任何一方都可以中断。你也可以用 `codewhale rc` 直接以这种方式启动会话。"
+            "p": "网页应用接管会话期间，新的提示和审批都来自浏览器，终端仍可查看内容。任何一方都可以中断。你也可以用 `stui rc` 直接以这种方式启动会话。"
           }
         ]
       },
@@ -2055,11 +2055,11 @@
               ],
               [
                 "链接已过期或已被使用",
-                "这是预期行为。重新运行 `codewhale web` 获取新链接。"
+                "这是预期行为。重新运行 `stui web` 获取新链接。"
               ],
               [
                 "模型没有回复",
-                "web 命令不负责配置提供商。请检查 `codewhale doctor` 和 `/provider`。"
+                "web 命令不负责配置提供商。请检查 `stui doctor` 和 `/provider`。"
               ]
             ]
           }
@@ -2086,28 +2086,28 @@
     "sourceNote": "来源文档：docs/WEB.md · 修改时同步更新 docs-map.ts。"
   },
   "docs-auth": {
-    "metaTitle": "连接模型提供商 · Codewhale 文档",
-    "metaDescription": "为 Codewhale 接上模型：保存提供商密钥、查看当前使用的是哪把密钥，或者不用密钥直接运行本地模型。Codewhale 账号是可选的。",
+    "metaTitle": "连接模型提供商 · Selfactor TUI 文档",
+    "metaDescription": "为 Selfactor TUI 接上模型：保存提供商密钥、查看当前使用的是哪把密钥，或者不用密钥直接运行本地模型。Selfactor TUI 账号是可选的。",
     "bodyClassName": "text-ink-soft leading-[1.9] tracking-wide",
     "title": "连接模型提供商",
-    "lede": "Codewhale 需要一个模型来回答问题。你可以为云端提供商保存一把密钥，也可以让它连接你本机运行的模型。费用由你直接付给提供商，不经过 Codewhale 账号。",
+    "lede": "Selfactor TUI 需要一个模型来回答问题。你可以为云端提供商保存一把密钥，也可以让它连接你本机运行的模型。费用由你直接付给提供商，不经过 Selfactor TUI 账号。",
     "sections": [
       {
         "id": "save-key",
         "title": "保存提供商密钥",
         "blocks": [
           {
-            "p": "先在提供商那里申请 API 密钥，然后保存。Codewhale 会提示你输入密钥，输入内容不会回显。DeepSeek 是默认提供商，下面以它为例。"
+            "p": "先在提供商那里申请 API 密钥，然后保存。Selfactor TUI 会提示你输入密钥，输入内容不会回显。DeepSeek 是默认提供商，下面以它为例。"
           },
           {
-            "code": "codewhale auth set --provider deepseek\ncodewhale auth status --provider deepseek",
+            "code": "stui auth set --provider deepseek\nstui auth status --provider deepseek",
             "lang": "终端"
           },
           {
             "p": "`auth status` 会说明当前密钥来自哪里——配置文件、密钥存储还是环境变量——并且只显示最后四位。在脚本里可以用 `--api-key-stdin` 通过管道传入密钥，不必手动输入。"
           },
           {
-            "p": "也可以在 Codewhale 里连接：按 F3（或输入 `/provider`），选择提供商，粘贴密钥，再选一个模型。"
+            "p": "也可以在 Selfactor TUI 里连接：按 F3（或输入 `/provider`），选择提供商，粘贴密钥，再选一个模型。"
           }
         ]
       },
@@ -2121,8 +2121,8 @@
           {
             "steps": [
               "命令行上的 `--api-key`，只对这一次运行生效。",
-              "`~/.codewhale/config.toml` 中的 `api_key`。",
-              "`codewhale auth set` 写入的密钥存储。",
+              "`~/.stui/config.toml` 中的 `api_key`。",
+              "`stui auth set` 写入的密钥存储。",
               "提供商自己的环境变量，例如 `DEEPSEEK_API_KEY`。"
             ]
           },
@@ -2130,14 +2130,14 @@
             "p": "因此，导出一个新的环境变量并不会替换你之前保存的密钥。如果换过的密钥一直报错，先用 `auth status` 看看生效的是哪个来源，再保存新密钥，或清除已存的旧密钥："
           },
           {
-            "code": "codewhale auth clear --provider deepseek",
+            "code": "stui auth clear --provider deepseek",
             "lang": "终端"
           },
           {
             "note": "显示凭据来源不代表提供商已经接受该密钥。`doctor --json` 只做离线结构检查；`doctor --probe-api` 会连接所选服务，可能产生提供商用量。"
           },
           {
-            "p": "在 Linux 上，密钥存储是 `~/.codewhale/secrets/` 下的一个私有文件（权限 0600），而不是系统钥匙串。`codewhale doctor --probe-api` 会发起一次测试调用，确认密钥和网络都正常。"
+            "p": "在 Linux 上，密钥存储是 `~/.stui/secrets/` 下的一个私有文件（权限 0600），而不是系统钥匙串。`stui doctor --probe-api` 会发起一次测试调用，确认密钥和网络都正常。"
           }
         ]
       },
@@ -2146,20 +2146,20 @@
         "title": "使用其他提供商或本地模型",
         "blocks": [
           {
-            "p": "`codewhale auth list` 会列出各提供商报告的凭据状态。API 密钥路由使用 `codewhale auth set --provider <name>` 或文档指定的环境变量；OAuth 与本地路由有各自的设置方式。"
+            "p": "`stui auth list` 会列出各提供商报告的凭据状态。API 密钥路由使用 `stui auth set --provider <name>` 或文档指定的环境变量；OAuth 与本地路由有各自的设置方式。"
           },
           {
             "p": "为其他托管提供商保存密钥，再选择它和模型："
           },
           {
-            "code": "codewhale auth set --provider anthropic\ncodewhale --provider anthropic --model claude-sonnet-5-5",
+            "code": "stui auth set --provider anthropic\nstui --provider anthropic --model claude-sonnet-5-5",
             "lang": "终端"
           },
           {
             "p": "你自己运行的服务（vLLM、SGLang、Ollama）默认无需 API 密钥。连接回环地址，再选择该服务提供的准确模型标签："
           },
           {
-            "code": "codewhale --provider vllm --model <model-tag>",
+            "code": "stui --provider vllm --model <model-tag>",
             "lang": "终端"
           },
           {
@@ -2169,30 +2169,30 @@
       },
       {
         "id": "account",
-        "title": "Codewhale 账号",
+        "title": "Selfactor TUI 账号",
         "blocks": [
           {
-            "p": "提供商密钥和 Codewhale 账号是两回事。本地使用从不需要账号。0.10.6 预览版支持使用已有账号登录。云端计算机仅限受邀使用。提供商密钥通过 `codewhale auth set` 保存在你的机器上。"
+            "p": "提供商密钥和 Selfactor TUI 账号是两回事。本地使用从不需要账号。0.10.6 预览版支持使用已有账号登录。云端计算机仅限受邀使用。提供商密钥通过 `stui auth set` 保存在你的机器上。"
           },
           {
             "rows": [
               [
-                "codewhale login",
+                "stui login",
                 "在浏览器中用一次性验证码登录。"
               ],
               [
-                "codewhale account status",
+                "stui account status",
                 "查看当前配置档登录的是哪个账号。"
               ],
               [
-                "codewhale account logout",
+                "stui account logout",
                 "移除当前配置档的登录会话。"
               ]
             ],
             "codeTerms": true
           },
           {
-            "p": "`codewhale login` 不接收提供商密钥，提供商密钥一律通过 `codewhale auth set` 保存。登录会话按配置档和服务地址保存在 Codewhale 的私有密钥文件中。每个入口的登录步骤见[登录 Codewhale](/docs/account)。"
+            "p": "`stui login` 不接收提供商密钥，提供商密钥一律通过 `stui auth set` 保存。登录会话按配置档和服务地址保存在 Selfactor TUI 的私有密钥文件中。每个入口的登录步骤见[登录 Selfactor TUI](/docs/account)。"
           }
         ]
       }
@@ -2201,12 +2201,12 @@
       {
         "href": "/docs/guide",
         "label": "开始第一个任务",
-        "note": "在项目里打开 Codewhale，交给它一件具体的事。"
+        "note": "在项目里打开 Selfactor TUI，交给它一件具体的事。"
       },
       {
         "href": "/docs/modes",
         "label": "设置模式与审批",
-        "note": "决定 Codewhale 运行命令之前是否先问你。"
+        "note": "决定 Selfactor TUI 运行命令之前是否先问你。"
       },
       {
         "href": "/docs/trust",
@@ -2214,14 +2214,14 @@
         "note": "提供商会收到什么、哪些留在本地，以及如何关闭用量统计。"
       }
     ],
-    "sourceNote": "来源文档：docs/INSTALL.md §8、docs/PROVIDERS.md、docs/CODEWHALE_AGENT.md · 修改时同步更新 docs-map.ts。"
+    "sourceNote": "来源文档：docs/INSTALL.md §8、docs/PROVIDERS.md、docs/STUI_AGENT.md · 修改时同步更新 docs-map.ts。"
   },
   "docs-trust": {
-    "metaTitle": "了解哪些数据会离开本机 · Codewhale 文档",
+    "metaTitle": "了解哪些数据会离开本机 · Selfactor TUI 文档",
     "metaDescription": "哪些内容留在本地、模型提供商会收到什么、用量统计发送什么以及如何关闭、审计日志在哪里，以及如何报告安全漏洞。",
     "bodyClassName": "text-ink-soft leading-[1.9] tracking-wide",
     "title": "了解哪些数据会离开本机",
-    "lede": "Codewhale 在你的电脑上运行，只与你选择的模型提供商通信。这一页按目前的实际实现，列出数据分别去了哪里、匿名用量统计包含什么，以及如何关闭它。",
+    "lede": "Selfactor TUI 在你的电脑上运行，只与你选择的模型提供商通信。这一页按目前的实际实现，列出数据分别去了哪里、匿名用量统计包含什么，以及如何关闭它。",
     "sections": [
       {
         "id": "preview-request",
@@ -2232,13 +2232,13 @@
           },
           {
             "code": "/preview-request\n/preview-request json\n/preview-request json --prompt explain this project",
-            "lang": "Codewhale"
+            "lang": "Selfactor TUI"
           },
           {
             "note": "未提供 --prompt 时，路由和请求体不可用。已配置的分类器、钩子或待处理运行状态也可能阻止精确预览；清单会说明原因。"
           },
           {
-            "p": "[阅读请求预览约定](https://github.com/codewhale-hq/CodeWhale/blob/main/docs/PREVIEW_REQUEST.md)"
+            "p": "[阅读请求预览约定](https://github.com/selfactor/stui/blob/main/docs/PREVIEW_REQUEST.md)"
           }
         ]
       },
@@ -2254,7 +2254,7 @@
               ],
               [
                 "发给你的提供商",
-                "每个回合所需的上下文——你的消息、Codewhale 为这一回合读取的文件和工具结果——直接发给你选定的提供商，中间没有 Codewhale 中转。"
+                "每个回合所需的上下文——你的消息、Selfactor TUI 为这一回合读取的文件和工具结果——直接发给你选定的提供商，中间没有 Selfactor TUI 中转。"
               ],
               [
                 "完全留在本地",
@@ -2262,7 +2262,7 @@
               ],
               [
                 "无需账号",
-                "在本地安装和运行 Codewhale 不需要 Codewhale 账号。"
+                "在本地安装和运行 Selfactor TUI 不需要 Selfactor TUI 账号。"
               ],
               [
                 "Plan 模式",
@@ -2280,7 +2280,7 @@
         "title": "了解用量统计会发送什么",
         "blocks": [
           {
-            "p": "Codewhale 默认开启匿名用量统计，并在你第一次启动时明确告知，由 Codewhale 第一方独立处理。它具体包含："
+            "p": "Selfactor TUI 默认开启匿名用量统计，并在你第一次启动时明确告知，由 Selfactor TUI 第一方独立处理。它具体包含："
           },
           {
             "rows": [
@@ -2294,11 +2294,11 @@
               ],
               [
                 "发往哪里",
-                "`https://telemetry.codewhale.net/v1/telemetry`，一个第一方服务，源码就在仓库中。它不存储 IP 地址、国家或位置，不保留请求日志，原始数据保存三个月；只有不含安装 id 的每日聚合总数会保留更久。"
+                "`https://telemetry.stui.net/v1/telemetry`，一个第一方服务，源码就在仓库中。它不存储 IP 地址、国家或位置，不保留请求日志，原始数据保存三个月；只有不含安装 id 的每日聚合总数会保留更久。"
               ],
               [
                 "仅第一方",
-                "计数仅保存在 Codewhale 自己的 Cloudflare Analytics Engine 采集服务中，不使用任何第三方分析处理方。"
+                "计数仅保存在 Selfactor TUI 自己的 Cloudflare Analytics Engine 采集服务中，不使用任何第三方分析处理方。"
               ]
             ]
           }
@@ -2309,14 +2309,14 @@
         "title": "关闭用量统计",
         "blocks": [
           {
-            "code": "codewhale config set telemetry false   # stop, and erase the local id and buffer\nCODEWHALE_TELEMETRY=0 codewhale        # stop for this process, erase nothing",
+            "code": "stui config set telemetry false   # stop, and erase the local id and buffer\nSTUI_TELEMETRY=0 stui        # stop for this process, erase nothing",
             "lang": "终端"
           },
           {
             "p": "配置项是持久的选择：之后的版本都会沿用，命令行参数或环境变量也无法把它重新打开。你也可以在 `/settings` 中切换。关闭后，保存在你机器上的数据会被删除；已经发送的记录只与刚被删除的那个随机 id 关联，并会在三个月后过期。"
           },
           {
-            "p": "想确切看到会发送什么、但又不真的发送，可以在 `~/.codewhale/config.toml` 中设置 `telemetry_endpoint = \"\"`。此后每一批数据都会逐字节写入本机的 `$CODEWHALE_HOME/telemetry/dryrun.jsonl`，不会建立任何网络连接。"
+            "p": "想确切看到会发送什么、但又不真的发送，可以在 `~/.stui/config.toml` 中设置 `telemetry_endpoint = \"\"`。此后每一批数据都会逐字节写入本机的 `$STUI_HOME/telemetry/dryrun.jsonl`，不会建立任何网络连接。"
           }
         ]
       },
@@ -2325,7 +2325,7 @@
         "title": "查看本地审计日志",
         "blocks": [
           {
-            "p": "凭据、审批和提权相关的事件会追加写入 `$CODEWHALE_HOME/audit.log`（默认是 `~/.codewhale/audit.log`）。写入是尽力而为的：写入失败时会记录失败，而不是隐瞒。这份日志从不离开你的机器。"
+            "p": "凭据、审批和提权相关的事件会追加写入 `$STUI_HOME/audit.log`（默认是 `~/.stui/audit.log`）。写入是尽力而为的：写入失败时会记录失败，而不是隐瞒。这份日志从不离开你的机器。"
           }
         ]
       },
@@ -2334,7 +2334,7 @@
         "title": "报告安全漏洞",
         "blocks": [
           {
-            "p": "请把安全问题发送到下方邮箱，不要公开提交 issue。请附上你的 Codewhale 版本（`codewhale --version`），如有复现步骤也请一并提供。"
+            "p": "请把安全问题发送到下方邮箱，不要公开提交 issue。请附上你的 Selfactor TUI 版本（`stui --version`），如有复现步骤也请一并提供。"
           }
         ]
       }
@@ -2348,7 +2348,7 @@
       {
         "href": "/docs/modes",
         "label": "设置模式与审批",
-        "note": "决定 Codewhale 不经询问可以做什么。"
+        "note": "决定 Selfactor TUI 不经询问可以做什么。"
       },
       {
         "href": "/docs/auth",
@@ -2359,11 +2359,11 @@
     "sourceNote": "来源文档：docs/public-surface-facts.json（trust）、docs/TELEMETRY.md、docs/SANDBOX.md · 修改时同步更新 docs-map.ts。"
   },
   "docs-first-time": {
-    "metaTitle": "第一次使用 Codewhale · Codewhale 文档",
-    "metaDescription": "下载桌面应用或安装终端应用、选择 Codewhale 工作的文件夹、连接模型并完成第一个任务，不需要任何终端经验。",
+    "metaTitle": "第一次使用 Selfactor TUI · Selfactor TUI 文档",
+    "metaDescription": "下载桌面应用或安装终端应用、选择 Selfactor TUI 工作的文件夹、连接模型并完成第一个任务，不需要任何终端经验。",
     "bodyClassName": "text-ink-soft leading-[1.9] tracking-wide",
-    "title": "第一次使用 Codewhale",
-    "lede": "这一页带你从下载桌面应用或第一次打开终端开始，一直到用 Codewhale 完成一个小任务。它还会说明应该从哪个文件夹启动，因为这个文件夹决定了 Codewhale 能修改什么。",
+    "title": "第一次使用 Selfactor TUI",
+    "lede": "这一页带你从下载桌面应用或第一次打开终端开始，一直到用 Selfactor TUI 完成一个小任务。它还会说明应该从哪个文件夹启动，因为这个文件夹决定了 Selfactor TUI 能修改什么。",
     "sections": [
       {
         "id": "what-you-need",
@@ -2376,7 +2376,7 @@
             "p": "桌面应用和终端应用都不需要账号。托管提供商会按你的用量直接向你收费；你自己运行的模型不需要密钥。"
           },
           {
-            "note": "Codewhale Desktop 没有 Windows 版下载。在 Windows 上，请安装终端应用。"
+            "note": "Selfactor TUI Desktop 没有 Windows 版下载。在 Windows 上，请安装终端应用。"
           }
         ]
       },
@@ -2389,18 +2389,18 @@
           },
           {
             "steps": [
-              "打开 Codewhale，选择你要工作的文件夹。",
-              "Codewhale 询问能否使用这个文件夹中的文件时，如果这是你了解的文件夹，请选择 Trust folder。",
+              "打开 Selfactor TUI，选择你要工作的文件夹。",
+              "Selfactor TUI 询问能否使用这个文件夹中的文件时，如果这是你了解的文件夹，请选择 Trust folder。",
               "选择一个模型提供商并用它的 API 密钥连接，或者在你的电脑上运行着 Ollama 时选择 Ollama。",
               "在消息框中输入任务。模型名称旁边的 Permissions 决定智能体无需询问就能做什么：Ask、Accept Edits、Plan、Auto-Review 或 Full Access。",
-              "Codewhale 请求运行命令时，选择 Allow 或 Deny。"
+              "Selfactor TUI 请求运行命令时，选择 Allow 或 Deny。"
             ]
           },
           {
-            "p": "Codewhale 修改文件后，在 Review 面板中打开这次改动，可以暂存、丢弃或提交它。"
+            "p": "Selfactor TUI 修改文件后，在 Review 面板中打开这次改动，可以暂存、丢弃或提交它。"
           },
           {
-            "note": "桌面应用不会在你的终端里添加 `codewhale` 命令。如需该命令，请按下文安装终端应用。"
+            "note": "桌面应用不会在你的终端里添加 `stui` 命令。如需该命令，请按下文安装终端应用。"
           }
         ]
       },
@@ -2446,27 +2446,27 @@
       },
       {
         "id": "install",
-        "title": "安装 Codewhale",
+        "title": "安装 Selfactor TUI",
         "blocks": [
           {
-            "p": "在 Mac 或 Linux 上，粘贴下面这条命令并按回车键。它会下载 Codewhale、校验下载内容，并把 Codewhale 加入 PATH，也就是终端查找命令时会搜索的文件夹列表。"
+            "p": "在 Mac 或 Linux 上，粘贴下面这条命令并按回车键。它会下载 Selfactor TUI、校验下载内容，并把 Selfactor TUI 加入 PATH，也就是终端查找命令时会搜索的文件夹列表。"
           },
           {
-            "code": "curl -fsSL https://codewhale.net/install.sh | sh",
+            "code": "curl -fsSL https://stui.net/install.sh | sh",
             "lang": "macOS · Linux"
           },
           {
             "p": "在 Windows 上，粘贴下面这条命令并按回车键："
           },
           {
-            "code": "winget install --id HunterBown.CodeWhale --exact --source winget",
+            "code": "winget install --id HunterBown.Stui --exact --source winget",
             "lang": "Windows"
           },
           {
-            "p": "安装完成后，打开一个新的终端窗口，让它读取新的 PATH。然后确认安装成功：显示版本号就说明 Codewhale 已经安装好了。"
+            "p": "安装完成后，打开一个新的终端窗口，让它读取新的 PATH。然后确认安装成功：显示版本号就说明 Selfactor TUI 已经安装好了。"
           },
           {
-            "code": "codewhale --version",
+            "code": "stui --version",
             "lang": "终端"
           },
           {
@@ -2479,16 +2479,16 @@
         "title": "选择工作的文件夹",
         "blocks": [
           {
-            "p": "Codewhale 在你启动它时终端所在的文件夹里工作。这个文件夹就是它的工作区：Codewhale 在这里读取和修改文件，除非你允许，它的文件工具无法访问其他文件夹。"
+            "p": "Selfactor TUI 在你启动它时终端所在的文件夹里工作。这个文件夹就是它的工作区：Selfactor TUI 在这里读取和修改文件，除非你允许，它的文件工具无法访问其他文件夹。"
           },
           {
-            "p": "在 Mac 上，操作系统沙箱还会阻止它的命令写入工作区以外的位置（临时文件除外）。在 Linux 上，安装 bubblewrap 后也有同样的沙箱。Windows 目前还没有这种沙箱，因此 Codewhale 依靠先征求你的同意。"
+            "p": "在 Mac 上，操作系统沙箱还会阻止它的命令写入工作区以外的位置（临时文件除外）。在 Linux 上，安装 bubblewrap 后也有同样的沙箱。Windows 目前还没有这种沙箱，因此 Selfactor TUI 依靠先征求你的同意。"
           },
           {
             "rows": [
               [
                 "只放一个项目的文件夹",
-                "大多数情况下的最佳选择。Codewhale 只看到这个项目，`/undo` 可以撤回它做的修改。"
+                "大多数情况下的最佳选择。Selfactor TUI 只看到这个项目，`/undo` 可以撤回它做的修改。"
               ],
               [
                 "一个新的空文件夹",
@@ -2496,22 +2496,22 @@
               ],
               [
                 "包含多个项目的文件夹",
-                "让一个任务可以读取和修改所有这些项目里的文件。请选择能装下任务所需全部内容的最小文件夹；文件夹非常大时，Codewhale 会关闭快照并告诉你。"
+                "让一个任务可以读取和修改所有这些项目里的文件。请选择能装下任务所需全部内容的最小文件夹；文件夹非常大时，Selfactor TUI 会关闭快照并告诉你。"
               ],
               [
                 "你的主文件夹、桌面、文稿或下载",
-                "Codewhale 可以在这里运行，但在这些文件夹本身中 `/undo` 和快照是关闭的，因为它们范围太大，无法安全地做快照。它们里面的子文件夹可以正常使用。"
+                "Selfactor TUI 可以在这里运行，但在这些文件夹本身中 `/undo` 和快照是关闭的，因为它们范围太大，无法安全地做快照。它们里面的子文件夹可以正常使用。"
               ]
             ]
           },
           {
-            "note": "快照是 Codewhale 为它修改的文件保存的副本。它们保存在 Codewhale 的设置文件夹里，而不是你的项目里，并且不需要 git。"
+            "note": "快照是 Selfactor TUI 为它修改的文件保存的副本。它们保存在 Selfactor TUI 的设置文件夹里，而不是你的项目里，并且不需要 git。"
           },
           {
-            "p": "要让 Codewhale 多访问一个文件夹，请在 Codewhale 中输入 `/trust add` 和该文件夹的路径。Full Access 模式可以访问所有文件夹，并且在没有沙箱的情况下运行命令，所以只有在你希望 Codewhale 在整台电脑范围内工作时才使用它。"
+            "p": "要让 Selfactor TUI 多访问一个文件夹，请在 Selfactor TUI 中输入 `/trust add` 和该文件夹的路径。Full Access 模式可以访问所有文件夹，并且在没有沙箱的情况下运行命令，所以只有在你希望 Selfactor TUI 在整台电脑范围内工作时才使用它。"
           },
           {
-            "p": "默认情况下，在 git 仓库中 Codewhale 会直接修改文件，并向你展示改了什么。在没有 git 的文件夹中，它会在每次修改前询问你。"
+            "p": "默认情况下，在 git 仓库中 Selfactor TUI 会直接修改文件，并向你展示改了什么。在没有 git 的文件夹中，它会在每次修改前询问你。"
           }
         ]
       },
@@ -2535,7 +2535,7 @@
               ],
               [
                 "不切换文件夹",
-                "启动 Codewhale 时加上 `-C` 和文件夹路径，例如在 Mac 上输入 `codewhale -C ~/Projects/my-site`。"
+                "启动 Selfactor TUI 时加上 `-C` 和文件夹路径，例如在 Mac 上输入 `stui -C ~/Projects/my-site`。"
               ]
             ]
           },
@@ -2574,20 +2574,20 @@
       },
       {
         "id": "connect",
-        "title": "在终端中启动 Codewhale 并连接模型",
+        "title": "在终端中启动 Selfactor TUI 并连接模型",
         "blocks": [
           {
-            "code": "codewhale",
+            "code": "stui",
             "lang": "终端"
           },
           {
-            "p": "Codewhale 会立即打开一个输入框。你发送第一条消息时，它会询问模型在哪里运行：选择一个托管提供商并粘贴它的 API 密钥，或者在你的电脑上运行着 Ollama 时选择 Ollama。"
+            "p": "Selfactor TUI 会立即打开一个输入框。你发送第一条消息时，它会询问模型在哪里运行：选择一个托管提供商并粘贴它的 API 密钥，或者在你的电脑上运行着 Ollama 时选择 Ollama。"
           },
           {
-            "p": "你输入的密钥保存在你自己的电脑上，位于 Codewhale 的设置文件夹 `~/.codewhale` 中。之后可以用 `/provider` 更换提供商。"
+            "p": "你输入的密钥保存在你自己的电脑上，位于 Selfactor TUI 的设置文件夹 `~/.stui` 中。之后可以用 `/provider` 更换提供商。"
           },
           {
-            "p": "如果 Codewhale 询问是否使用这个文件夹中的说明和文件，对于你自己创建的文件夹，回答“是”即可。"
+            "p": "如果 Selfactor TUI 询问是否使用这个文件夹中的说明和文件，对于你自己创建的文件夹，回答“是”即可。"
           }
         ]
       },
@@ -2602,7 +2602,7 @@
             "p": "然后试一个会创建文件的任务，例如：`创建一个名为 packing-list.md 的文件，写一份周末出游的行李清单。`"
           },
           {
-            "p": "默认情况下，Codewhale 在运行非只读命令前会先询问你。在允许之前，请先看清审批里写明要运行什么。"
+            "p": "默认情况下，Selfactor TUI 在运行非只读命令前会先询问你。在允许之前，请先看清审批里写明要运行什么。"
           }
         ]
       },
@@ -2627,14 +2627,14 @@
               ],
               [
                 "/receipts",
-                "列出 Codewhale 做过的事：文件、命令和审批。"
+                "列出 Selfactor TUI 做过的事：文件、命令和审批。"
               ],
               [
                 "/exit",
-                "退出 Codewhale。输入框为空时，按 Ctrl+D 也会退出。"
+                "退出 Selfactor TUI。输入框为空时，按 Ctrl+D 也会退出。"
               ],
               [
-                "codewhale --continue",
+                "stui --continue",
                 "在同一个文件夹中运行它，可以继续你在那里的上一次对话。"
               ]
             ]
@@ -2646,7 +2646,7 @@
         "title": "获取帮助",
         "blocks": [
           {
-            "p": "在终端应用中输入 `/help` 可以列出它的命令。你也可以[在 Codewhale Discord 中提问](https://discord.gg/37gfS3ksug)，或阅读[出现问题时怎么办](/docs/troubleshooting)。"
+            "p": "在终端应用中输入 `/help` 可以列出它的命令。你也可以[在 Selfactor TUI Discord 中提问](https://discord.gg/37gfS3ksug)，或阅读[出现问题时怎么办](/docs/troubleshooting)。"
           }
         ]
       }
@@ -2699,8 +2699,8 @@
     "lastChecked": "上次检查 {time}"
   },
   "changelog": {
-    "metaTitle": "更新日志 · Codewhale",
-    "metaDescription": "Codewhale 与 Computer Use 插件的发布说明、已发布版本和后续改动。",
+    "metaTitle": "更新日志 · Selfactor TUI",
+    "metaDescription": "Selfactor TUI 与 Computer Use 插件的发布说明、已发布版本和后续改动。",
     "kicker": "发布记录",
     "title": "改了什么，在哪个版本。",
     "lead": "正式发布与即将推出的改动。",
@@ -2719,25 +2719,25 @@
     "releaseNotesLink": "{version} 完整说明 ↗",
     "emptyTitle": "没有解析出发布说明",
     "emptyBody": "构建时没有找到可解析的 CHANGELOG.md。GitHub 的发布列表仍然是权威记录。",
-    "versionMetaTitle": "Codewhale {version} 发布说明",
-    "versionMetaDescription": "Codewhale {version} 的全部改动，按章节列出，取自仓库中的 CHANGELOG.md。",
+    "versionMetaTitle": "Selfactor TUI {version} 发布说明",
+    "versionMetaDescription": "Selfactor TUI {version} 的全部改动，按章节列出，取自仓库中的 CHANGELOG.md。",
     "versionKicker": "发布说明",
     "versionLead": "发布于 {date}。以下是该版本的全部条目，取自仓库中的 CHANGELOG.md，条目原文为英文。",
     "versionLeadUndated": "以下是该版本的全部条目，取自仓库中的 CHANGELOG.md，条目原文为英文。",
     "allReleasesLink": "全部版本"
   },
   "computer-use": {
-    "metaTitle": "Computer Use · macOS 与 Windows · Codewhale",
-    "metaDescription": "让智能体在 macOS 和 Windows 应用中工作。在 Mac 上，它工作时你可以继续使用电脑。下载 Computer Use 助手，或在 Codewhale 桌面应用中直接启用。",
+    "metaTitle": "Computer Use · macOS 与 Windows · Selfactor TUI",
+    "metaDescription": "让智能体在 macOS 和 Windows 应用中工作。在 Mac 上，它工作时你可以继续使用电脑。下载 Computer Use 助手，或在 Selfactor TUI 桌面应用中直接启用。",
     "title": "Computer Use",
     "lead": "让智能体在 macOS 和 Windows 应用中工作。在 Mac 上，它工作时你可以继续使用电脑。",
-    "publisher": "由 Codewhale 开发",
+    "publisher": "由 Selfactor TUI 开发",
     "download": "下载 Mac 版",
     "downloadZip": "ZIP 压缩包（供应用内更新使用）",
     "downloadWindows": "下载 Windows 版（x64 预览版）",
     "windowsReceipt": "Windows SHA-256 校验和",
     "requirements": "macOS 13.5+（Apple 芯片与 Intel）· Windows 11 x64 预览版",
-    "included": "各平台助手均自带 Node 运行环境。Codewhale 桌面应用也已内置 Computer Use，你也可以将独立助手连接到任意兼容的 MCP 宿主。",
+    "included": "各平台助手均自带 Node 运行环境。Selfactor TUI 桌面应用也已内置 Computer Use，你也可以将独立助手连接到任意兼容的 MCP 宿主。",
     "pendingTitle": "下载包准备中",
     "pendingBody": "完成 Apple 公证和发布检查后，正式安装包将在此提供。",
     "unavailableTitle": "暂时无法查询下载状态",
@@ -2748,7 +2748,7 @@
     "steps": [
       {
         "title": "安装助手",
-        "body": "在 macOS 上，打开磁盘映像将 Codewhale Computer Use 拖入“应用程序”并启动。在 Windows 上，解压 x64 预览版 ZIP 并启动 Codewhale Computer Use.exe。"
+        "body": "在 macOS 上，打开磁盘映像将 Selfactor TUI Computer Use 拖入“应用程序”并启动。在 Windows 上，解压 x64 预览版 ZIP 并启动 Selfactor TUI Computer Use.exe。"
       },
       {
         "title": "检查权限",
@@ -2762,14 +2762,14 @@
     "controlsTitle": "随时掌握控制权",
     "controlsBody": "标准模式无需逐个应用询问。你禁用的应用仍不可访问；Pause 暂停电脑操作，Stop computer use 结束当前会话，也可选择严格审批模式。",
     "updateTitle": "由你决定何时更新",
-    "updateBody": "在 macOS 上可在应用中选择 Check for updates，校验下载、Codewhale 签名和 Apple 公证后再替换并保留旧版备份。在 Windows 上可下载最新 x64 预览版压缩包并核对 SHA-256 校验和。",
+    "updateBody": "在 macOS 上可在应用中选择 Check for updates，校验下载、Selfactor TUI 签名和 Apple 公证后再替换并保留旧版备份。在 Windows 上可下载最新 x64 预览版压缩包并核对 SHA-256 校验和。",
     "help": "设置与故障排查",
     "notes": "版本说明",
     "demo": "查看后台检查演示",
     "source": "在 GitHub 上查看",
     "platforms": "macOS 应用已公证。Windows 11 x64 预览版未签名。Linux 为实验性支持，需从源码或 Docker 使用。在 Windows 和 Linux 上，部分操作会使用你真实的鼠标和键盘。",
-    "connectTitle": "连接 Codewhale",
-    "connectVersion": "Codewhale 0.10.2 内置较旧的 Computer Use 插件，安装目录中的同名条目不会将其升级。请通过 MCP 直接连接已安装的桌面助手。",
+    "connectTitle": "连接 Selfactor TUI",
+    "connectVersion": "Selfactor TUI 0.10.2 内置较旧的 Computer Use 插件，安装目录中的同名条目不会将其升级。请通过 MCP 直接连接已安装的桌面助手。",
     "connectLimit": "直接连接 MCP 只添加工具，不包含插件技能。请勿与旧版内置插件同时使用；如果该插件已启用，请先运行 /plugin disable computer-use。",
     "connectRuntime": "macOS 应用和 Windows 预览版均自带 Node，无需另行安装。如果安装在其他位置，请将 APP 设为实际助手目录。",
     "connectReload": "在正在运行的终端会话中执行 /mcp reload，然后输入：",

@@ -1,5 +1,5 @@
 /**
- * docs-tasks.ts — the task-based index of codewhale.net documentation.
+ * docs-tasks.ts — the task-based index of stui.net documentation.
  *
  * `docs-map.ts` answers "what topics exist"; this registry answers "I am
  * trying to do X — where do I go". Every task points at a first-party route
@@ -51,7 +51,7 @@ export const DOC_TASKS: DocTask[] = [
   ...(HAS_DESKTOP ? DESKTOP_TASKS : []),
   {
     id: "install",
-    label: HAS_DESKTOP ? { en: "Install the terminal app", zh: "安装终端应用" } : { en: "Install Codewhale", zh: "安装 Codewhale" },
+    label: HAS_DESKTOP ? { en: "Install the terminal app", zh: "安装终端应用" } : { en: "Install Selfactor TUI", zh: "安装 Selfactor TUI" },
     description: {
       en: "One command on macOS or Linux; npm, Cargo, release binaries, and the Homebrew tap on Linux also work.",
       zh: "在 macOS 或 Linux 上只需一条命令；也可以用 npm、Cargo、发布版二进制文件，或在 Linux 上用 Homebrew tap 安装。",
@@ -64,8 +64,8 @@ export const DOC_TASKS: DocTask[] = [
     id: "first-task",
     label: { en: "Start your first task", zh: "开始第一个任务" },
     description: {
-      en: "Open Codewhale in a project, look around in Plan, then let it edit in Work.",
-      zh: "在项目中打开 Codewhale，先在 Plan 里了解项目，再让它在 Work 里动手修改。",
+      en: "Open Selfactor TUI in a project, look around in Plan, then let it edit in Work.",
+      zh: "在项目中打开 Selfactor TUI，先在 Plan 里了解项目，再让它在 Work 里动手修改。",
     },
     href: "/docs/guide",
     topicId: "guide",
@@ -84,7 +84,7 @@ export const DOC_TASKS: DocTask[] = [
   },
   {
     id: "sign-in",
-    label: { en: "Sign in to Codewhale", zh: "登录 Codewhale" },
+    label: { en: "Sign in to Selfactor TUI", zh: "登录 Selfactor TUI" },
     description: {
       en: "Sign in to an existing account from the web, the desktop app, or the terminal, and sign out again.",
       zh: "在网页、桌面应用或终端登录已有账户，并在需要时退出登录。",
@@ -259,8 +259,8 @@ export const DOC_TASKS: DocTask[] = [
     id: "mcp-server",
     label: { en: "Connect tools with MCP", zh: "用 MCP 连接工具" },
     description: {
-      en: "Add a local or remote MCP server, sign in with OAuth, or serve Codewhale over MCP.",
-      zh: "添加本地或远程 MCP 服务器、用 OAuth 登录，或把 Codewhale 作为 MCP 服务器提供。",
+      en: "Add a local or remote MCP server, sign in with OAuth, or serve Selfactor TUI over MCP.",
+      zh: "添加本地或远程 MCP 服务器、用 OAuth 登录，或把 Selfactor TUI 作为 MCP 服务器提供。",
     },
     href: "/docs/mcp",
     topicId: "mcp",
@@ -281,8 +281,8 @@ export const DOC_TASKS: DocTask[] = [
     id: "hooks",
     label: { en: "Run commands on events", zh: "在事件发生时运行命令" },
     description: {
-      en: "Block a risky command, add context, or get notified when Codewhale waits for you.",
-      zh: "拦下危险命令、补充上下文，或在 Codewhale 等你回应时收到提醒。",
+      en: "Block a risky command, add context, or get notified when Selfactor TUI waits for you.",
+      zh: "拦下危险命令、补充上下文，或在 Selfactor TUI 等你回应时收到提醒。",
     },
     href: "/docs/hooks",
     topicId: "hooks",

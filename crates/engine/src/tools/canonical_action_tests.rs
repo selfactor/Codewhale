@@ -1,5 +1,5 @@
 use super::canonical_action_test_support::*;
-use codewhale_execpolicy::canonical_action::*;
+use stui_execpolicy::canonical_action::*;
 use serde_json::json;
 
 #[test]

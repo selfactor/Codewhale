@@ -26,11 +26,11 @@ use crate::tool_inspection::TurnStopReason;
 use crate::tools::tool_call_budget::ToolCallBudget;
 #[cfg(any(test, feature = "test-support"))]
 use anyhow::anyhow;
-use codewhale_core::request::{PrimaryTurnRequest, prepare_primary_turn_request};
-use codewhale_execpolicy::canonical_action::canonical_action_alias;
-use codewhale_models::Role;
-use codewhale_runtime::prompt_zones::PinnedPrefix;
-use codewhale_tools::names::PRUNE_CONTEXT_NAME;
+use stui_core::request::{PrimaryTurnRequest, prepare_primary_turn_request};
+use stui_execpolicy::canonical_action::canonical_action_alias;
+use stui_models::Role;
+use stui_runtime::prompt_zones::PinnedPrefix;
+use stui_tools::names::PRUNE_CONTEXT_NAME;
 
 const MAX_APPROVAL_INTENT_SUMMARY_CHARS: usize = 2_000;
 const MAX_IMAGE_COUNT_RECOVERIES: u8 = 3;
@@ -51,7 +51,7 @@ struct TurnLoopProgress {
     image_rejection_recovered: bool,
     image_count_recoveries: u8,
     mode: AppMode,
-    tool_catalog: Vec<codewhale_models::Tool>,
+    tool_catalog: Vec<stui_models::Tool>,
     active_tool_names: std::collections::HashSet<String>,
     fleet_denial_guard: Option<FleetDenialGuard>,
     tool_call_budget: ToolCallBudget,
@@ -79,7 +79,7 @@ struct PreparedModelStep {
     request_nudge: Option<String>,
     harness_meter: Option<String>,
     prefix_check: serde_json::Value,
-    request: codewhale_models::MessageRequest,
+    request: stui_models::MessageRequest,
     zero_tool_turn: bool,
     fleet_report_response: bool,
 }
@@ -126,13 +126,13 @@ mod model_step;
 mod preparation;
 mod tool_batch;
 
-type ExecutionRecord = Option<Box<codewhale_protocol::ToolExecutionRecord>>;
+type ExecutionRecord = Option<Box<stui_protocol::ToolExecutionRecord>>;
 
 struct PlannedToolCalls {
     executions: Vec<ExecutionRecord>,
     plans: Vec<ToolExecutionPlan>,
     hook_contexts: std::collections::HashMap<String, String>,
-    batch_sandbox_policy: codewhale_sandbox::SandboxPolicy,
+    batch_sandbox_policy: stui_sandbox::SandboxPolicy,
 }
 
 /// Who proposed a tool call being planned. Every source goes through the same
@@ -174,7 +174,7 @@ struct StreamOutcome {
     current_text_visible: String,
     current_thinking: String,
     current_thinking_signature: Option<String>,
-    current_thinking_state: Option<codewhale_models::OpaqueReasoningState>,
+    current_thinking_state: Option<stui_models::OpaqueReasoningState>,
     /// Thinking blocks already terminated by a `content_block_stop`, in wire
     /// order. Adaptive/interleaved thinking emits several per assistant turn;
     /// Anthropic requires the whole sequence replayed unmodified, so finished
@@ -210,7 +210,7 @@ pub(super) fn initial_stream_error_user_message(
 ) -> String {
     // Like preview and child failures, keep anyhow's actionable source chain.
     // Reuse the log/persistence scrubber before it reaches transcript state.
-    codewhale_config::persistence::redact_secrets(&format!("{error:#}"))
+    stui_config::persistence::redact_secrets(&format!("{error:#}"))
 }
 
 pub(super) fn preview_request_error_user_message(
@@ -231,7 +231,7 @@ pub(super) fn preview_request_error_user_message(
 fn flush_thinking_block(
     thinking: &mut String,
     signature: &mut Option<String>,
-    state: &mut Option<codewhale_models::OpaqueReasoningState>,
+    state: &mut Option<stui_models::OpaqueReasoningState>,
     completed: &mut Vec<ContentBlock>,
 ) {
     let placeholder_only = crate::client::is_reasoning_replay_placeholder(thinking);
@@ -254,7 +254,7 @@ pub(super) async fn preserve_tool_output_before_fanout(
     result: Result<RichToolResult, ToolError>,
     provider: ProviderKind,
     model: &str,
-    route_budget: (Option<codewhale_config::route::RouteLimits>, Option<u32>),
+    route_budget: (Option<stui_config::route::RouteLimits>, Option<u32>),
     session_id: &str,
     tool_call: (&str, &str),
     child_output_cap: Option<std::num::NonZeroU32>,
@@ -626,8 +626,8 @@ pub(super) fn repo_law_must_block_without_prompt(
 pub(super) fn requested_sandbox_escalation(
     tool_name: &str,
     input: &serde_json::Value,
-    effective: &codewhale_sandbox::SandboxPolicy,
-) -> Result<Option<(codewhale_sandbox::SandboxPolicy, String)>, ToolError> {
+    effective: &stui_sandbox::SandboxPolicy,
+) -> Result<Option<(stui_sandbox::SandboxPolicy, String)>, ToolError> {
     let requested = input.get("sandbox_permissions");
     let justification = input.get("justification");
     if !matches!(
@@ -669,19 +669,19 @@ pub(super) fn requested_sandbox_escalation(
         .to_string();
 
     let policy = match (effective, requested) {
-        (codewhale_sandbox::SandboxPolicy::ReadOnly { .. }, "workspace-write") => {
-            codewhale_sandbox::SandboxPolicy::default()
+        (stui_sandbox::SandboxPolicy::ReadOnly { .. }, "workspace-write") => {
+            stui_sandbox::SandboxPolicy::default()
         }
         (
-            codewhale_sandbox::SandboxPolicy::ReadOnly { .. }
-            | codewhale_sandbox::SandboxPolicy::WorkspaceWrite { .. },
+            stui_sandbox::SandboxPolicy::ReadOnly { .. }
+            | stui_sandbox::SandboxPolicy::WorkspaceWrite { .. },
             "danger-full-access",
-        ) => codewhale_sandbox::SandboxPolicy::DangerFullAccess,
+        ) => stui_sandbox::SandboxPolicy::DangerFullAccess,
         (_, "workspace-write" | "danger-full-access") => {
             return Err(sandbox_escalation_denial(
                 requested,
                 effective,
-                codewhale_sandbox::process_hardening::no_new_privs_active(),
+                stui_sandbox::process_hardening::no_new_privs_active(),
             ));
         }
         (_, other) => {
@@ -704,7 +704,7 @@ pub(super) fn requested_sandbox_escalation(
 /// turns on escalation shapes that cannot work.
 pub(super) fn sandbox_escalation_denial(
     requested: &str,
-    effective: &codewhale_sandbox::SandboxPolicy,
+    effective: &stui_sandbox::SandboxPolicy,
     no_new_privs_active: Option<bool>,
 ) -> ToolError {
     let base = format!(
@@ -715,7 +715,7 @@ pub(super) fn sandbox_escalation_denial(
         ToolError::permission_denied(format!(
             "{base}; sudo/setuid remain blocked by the no-new-privileges kernel flag set at \
              startup — relaunch with sandbox_mode = \"danger-full-access\" in the config file \
-             or CODEWHALE_NO_NEW_PRIVS=0 to relax it"
+             or STUI_NO_NEW_PRIVS=0 to relax it"
         ))
     } else {
         ToolError::permission_denied(base)
@@ -910,7 +910,7 @@ pub(super) fn extract_verified_plugin_change(
 /// withhold it. Inline fences and nested RLM rounds share this rule.
 fn code_execution_offered(
     mode: AppMode,
-    tool_catalog: &[codewhale_models::Tool],
+    tool_catalog: &[stui_models::Tool],
     tool_policy: &ToolSurfacePolicy,
 ) -> bool {
     let name = super::tool_catalog::CODE_EXECUTION_TOOL_NAME;
@@ -931,7 +931,7 @@ impl Engine {
     #[allow(clippy::too_many_arguments)] // mirrors `gate_nested_call`
     async fn repl_fence_blocked_reason(
         &mut self,
-        blocks: &[codewhale_repl::ReplBlock],
+        blocks: &[stui_repl::ReplBlock],
         // What the approval card says would run, e.g. "a recursive RLM
         // round's Python in a child kernel".
         what_runs: &str,
@@ -939,7 +939,7 @@ impl Engine {
         client: &dyn crate::core::model_client::ModelClient,
         turn: &mut TurnContext,
         tool_policy: &ToolSurfacePolicy,
-        tool_catalog: &[codewhale_models::Tool],
+        tool_catalog: &[stui_models::Tool],
         tool_registry: Option<&crate::tools::ToolRegistry>,
         active_tool_names: &mut std::collections::HashSet<String>,
         tool_call_budget: &mut ToolCallBudget,
@@ -1084,7 +1084,7 @@ impl Engine {
         })
     }
 
-    /// Tell the transcript why a turn stopped on one of Codewhale's own
+    /// Tell the transcript why a turn stopped on one of Selfactor TUI's own
     /// ceilings (step count, wall clock). Without an error event the TUI adds
     /// its own hard-coded amber warning for a failed turn (#6843); this card
     /// is a budget error that leaves the session online. A child run reports
@@ -1277,9 +1277,9 @@ impl Engine {
                     let tool_call_id =
                         format!("background-shell-completion-{}", completion.event.task_id);
                     let artifact_id =
-                        codewhale_runtime::artifacts::artifact_id_for_tool_call(&tool_call_id);
+                        stui_runtime::artifacts::artifact_id_for_tool_call(&tool_call_id);
                     let bytes = completion.artifact_bytes();
-                    match codewhale_runtime::artifacts::write_session_artifact_immutable(
+                    match stui_runtime::artifacts::write_session_artifact_immutable(
                         &self.session.id,
                         &artifact_id,
                         &bytes,
@@ -1833,11 +1833,11 @@ impl Engine {
         // registry-derived field as unknown rather than guessing.
         inspection_surface: Option<crate::tool_inspection::ToolSurfaceContext>,
     ) -> (TurnOutcomeStatus, Option<String>) {
-        let _timing = codewhale_runtime::logging::PhaseTimer::start("turn_loop");
+        let _timing = stui_runtime::logging::PhaseTimer::start("turn_loop");
         // R1: restart the cumulative per-turn wall-clock budget. This is the
         // only place it is started, so exactly one turn owns it at a time.
         self.turn_wall_clock =
-            codewhale_runtime::turn_budget::TurnWallClock::start(self.config.turn_wall_clock);
+            stui_runtime::turn_budget::TurnWallClock::start(self.config.turn_wall_clock);
         self.turn_heartbeat.begin_turn(&turn.id);
 
         // Only interactive TUI hosts own terminal chrome. Headless exec,
@@ -1846,13 +1846,13 @@ impl Engine {
         // The sleep guard rides the same gate: a turn that outlives the host's
         // idle timer is lost work, and an interactive host is the only one
         // that owns a human's machine. Bound to this function, so it releases
-        // on every return path. See `codewhale_runtime::sleep_guard` for its limits.
+        // on every return path. See `stui_runtime::sleep_guard` for its limits.
         let _sleep_guard = self
             .config
             .terminal_chrome_enabled
-            .then(codewhale_runtime::sleep_guard::SleepGuard::hold);
+            .then(stui_runtime::sleep_guard::SleepGuard::hold);
         if self.config.terminal_chrome_enabled {
-            codewhale_runtime::host_terminal::host().begin_turn_chrome();
+            stui_runtime::host_terminal::host().begin_turn_chrome();
         }
 
         let client = self
@@ -1980,10 +1980,10 @@ impl Engine {
                 &active_tool_names,
                 tool_policy.strict_tool_mode,
             );
-            let admitted = codewhale_core::prefix_cache::PrefixFingerprint::compute_with_tool_cache(
+            let admitted = stui_core::prefix_cache::PrefixFingerprint::compute_with_tool_cache(
                 "",
                 admitted_tools.as_deref(),
-                &mut codewhale_core::prefix_cache::ToolCatalogCache::new(),
+                &mut stui_core::prefix_cache::ToolCatalogCache::new(),
             );
             if pinned.tools_sha256 != admitted.tools_sha256 {
                 self.session.pending_prefix_change_reason = Some("tool_surface".into());
@@ -2253,7 +2253,7 @@ impl Engine {
         turn: &mut TurnContext,
         tool_policy: &ToolSurfacePolicy,
         tool_uses: &mut [ToolUseState],
-        tool_catalog: &[codewhale_models::Tool],
+        tool_catalog: &[stui_models::Tool],
         tool_registry: Option<&crate::tools::ToolRegistry>,
         active_tool_names: &mut std::collections::HashSet<String>,
         tool_call_budget: &mut ToolCallBudget,
@@ -2262,7 +2262,7 @@ impl Engine {
         source: ToolCallSource,
         extension_caller: Option<&crate::tools::codemode::ExtensionCaller>,
     ) -> PlannedToolCalls {
-        let _timing = codewhale_runtime::logging::PhaseTimer::start("tool_planning");
+        let _timing = stui_runtime::logging::PhaseTimer::start("tool_planning");
         // Definitions and services remain captured, while preparation reads
         // the same current Engine posture as dispatch. A retained registry's
         // spawn-time approval bit cannot override a later permission change.
@@ -2300,7 +2300,7 @@ impl Engine {
         );
         let mut batch_sandbox_read_only = matches!(
             &batch_sandbox_policy,
-            codewhale_sandbox::SandboxPolicy::ReadOnly { .. }
+            stui_sandbox::SandboxPolicy::ReadOnly { .. }
         );
         for (index, tool) in tool_uses.iter_mut().enumerate() {
             let tool_id = tool.execution_id.clone();
@@ -2308,8 +2308,8 @@ impl Engine {
             let mut tool_input = tool.input.clone();
             crate::tools::web::consent::strip_consent_marker(&mut tool_input);
             let tool_caller = tool.caller.clone();
-            if codewhale_runtime::logging::is_verbose() {
-                codewhale_runtime::logging::info(tool_input_log_line(
+            if stui_runtime::logging::is_verbose() {
+                stui_runtime::logging::info(tool_input_log_line(
                     "Planning tool",
                     &tool_name,
                     &tool.id,
@@ -2322,7 +2322,7 @@ impl Engine {
                 &mut tool_name,
                 tool_catalog,
                 tool_registry,
-                matches!(self.api_provider, codewhale_config::ProviderKind::Moonshot),
+                matches!(self.api_provider, stui_config::ProviderKind::Moonshot),
             );
             if requested_tool_name != tool_name {
                 tool.name = tool_name.clone();
@@ -2560,7 +2560,7 @@ impl Engine {
                     self.extension_host.as_ref().filter(|_| {
                         self.config
                             .features
-                            .enabled(codewhale_runtime::features::Feature::ExtensionHost)
+                            .enabled(stui_runtime::features::Feature::ExtensionHost)
                     }),
                     &tool_name,
                     &tool_id,
@@ -2580,7 +2580,7 @@ impl Engine {
                                 && let Some(Some(record)) = executions.get_mut(index)
                             {
                                 let mut sanitized =
-                                    codewhale_sanitize::redact::redact_json_secrets(&updated);
+                                    stui_sanitize::redact::redact_json_secrets(&updated);
                                 crate::tools::web::consent::strip_consent_marker(&mut sanitized);
                                 let safe =
                                     self.redact_tool_output_for_transcript(&sanitized.to_string());
@@ -3330,7 +3330,7 @@ impl Engine {
                             );
                             batch_sandbox_read_only = matches!(
                                 &batch_sandbox_policy,
-                                codewhale_sandbox::SandboxPolicy::ReadOnly { .. }
+                                stui_sandbox::SandboxPolicy::ReadOnly { .. }
                             );
                         }
                     }
@@ -3683,7 +3683,7 @@ impl Engine {
         &mut self,
         plan: ToolExecutionPlan,
         nested_gate_env: &mut NestedGateEnv<'_>,
-        tool_catalog: &mut Vec<codewhale_models::Tool>,
+        tool_catalog: &mut Vec<stui_models::Tool>,
         active_tool_names: &mut std::collections::HashSet<String>,
     ) -> ToolExecOutcome {
         let started_at = Instant::now();
@@ -3696,7 +3696,7 @@ impl Engine {
         let activity = super::tool_execution::OperationSpanGuard::start(
             &activity_tx,
             &plan.id,
-            codewhale_protocol::engine_owner::OwnerActivityKind::Searching,
+            stui_protocol::engine_owner::OwnerActivityKind::Searching,
             Some(crate::tools::activity::action_id(&plan.name, &plan.input)),
             Some(self.cancel_token.clone()),
         )
@@ -3773,7 +3773,7 @@ impl Engine {
         let activity = super::tool_execution::OperationSpanGuard::start(
             &activity_tx,
             id,
-            codewhale_protocol::engine_owner::OwnerActivityKind::Tool,
+            stui_protocol::engine_owner::OwnerActivityKind::Tool,
             Some(crate::tools::activity::action_id(PRUNE_CONTEXT_NAME, input)),
             Some(self.cancel_token.clone()),
         )
@@ -3956,12 +3956,12 @@ impl Engine {
         executions: &mut [ExecutionRecord],
         origin_turn_id: &str,
         current_text_visible: &str,
-        tool_catalog: &mut Vec<codewhale_models::Tool>,
+        tool_catalog: &mut Vec<stui_models::Tool>,
         active_tool_names: &mut std::collections::HashSet<String>,
         tool_registry: Option<&crate::tools::ToolRegistry>,
         tool_exec_lock: Arc<RwLock<()>>,
         mcp_pool: Option<Arc<AsyncMutex<McpPool>>>,
-        batch_sandbox_policy: &codewhale_sandbox::SandboxPolicy,
+        batch_sandbox_policy: &stui_sandbox::SandboxPolicy,
         mode: &mut AppMode,
         nested_gate_env: &mut NestedGateEnv<'_>,
     ) -> (Vec<Option<ToolExecOutcome>>, bool) {
@@ -4451,7 +4451,7 @@ impl Engine {
                                 let activity = super::tool_execution::OperationSpanGuard::start(
                                     &activity_tx,
                                     &tool_id,
-                                    codewhale_protocol::engine_owner::OwnerActivityKind::Tool,
+                                    stui_protocol::engine_owner::OwnerActivityKind::Tool,
                                     Some("request_user_input".into()),
                                     Some(self.cancel_token.clone()),
                                 )
@@ -4842,7 +4842,7 @@ impl Engine {
                     {
                         tool_restore_point = self
                             .take_restore_point(
-                                codewhale_snapshot::WorkspaceSnapshotKind::Tool,
+                                stui_snapshot::WorkspaceSnapshotKind::Tool,
                                 format!("tool:{tool_id}"),
                                 Some(tool_id.as_str()),
                                 super::file_write_tool_target_paths(&tool_name, &tool_input),
@@ -4886,7 +4886,7 @@ impl Engine {
                                 && live_authority.approval_mode() == ApprovalMode::Bypass =>
                             {
                                 Ok(crate::extension_host::creator_policy::CreatorDecider::Agent(
-                                    codewhale_plugins::host_services::AgentPosture::FullAccess,
+                                    stui_plugins::host_services::AgentPosture::FullAccess,
                                 ))
                             }
                             None if live_authority.mode() == AppMode::Agent
@@ -4894,7 +4894,7 @@ impl Engine {
                                 && live_authority.approval_mode() == ApprovalMode::Auto =>
                             {
                                 Ok(crate::extension_host::creator_policy::CreatorDecider::Agent(
-                                    codewhale_plugins::host_services::AgentPosture::AutoReview,
+                                    stui_plugins::host_services::AgentPosture::AutoReview,
                                 ))
                             }
                             _ => Err(ToolError::permission_denied(
@@ -5066,7 +5066,7 @@ impl Engine {
                     // Close the span the call ran in (recording hosts only).
                     if tool_restore_point && self.config.record_restore_points {
                         self.take_restore_point(
-                            codewhale_snapshot::WorkspaceSnapshotKind::PostTool,
+                            stui_snapshot::WorkspaceSnapshotKind::PostTool,
                             format!("post-tool:{tool_id}"),
                             Some(tool_id.as_str()),
                             None,
@@ -5180,7 +5180,7 @@ impl Engine {
         tool_id: &str,
         tool_input: serde_json::Value,
         tool_exec_lock: Arc<RwLock<()>>,
-        tool_catalog: &mut Vec<codewhale_models::Tool>,
+        tool_catalog: &mut Vec<stui_models::Tool>,
         active_tool_names: &mut std::collections::HashSet<String>,
         tool_registry: Option<&crate::tools::ToolRegistry>,
         mcp_pool: Option<Arc<AsyncMutex<McpPool>>>,
@@ -5410,7 +5410,7 @@ impl Engine {
         seq: usize,
         name: String,
         input: serde_json::Value,
-        tool_catalog: &[codewhale_models::Tool],
+        tool_catalog: &[stui_models::Tool],
         active_tool_names: &mut std::collections::HashSet<String>,
         tool_registry: Option<&crate::tools::ToolRegistry>,
         mode: AppMode,
@@ -5444,7 +5444,7 @@ impl Engine {
         if !code_execution_offered(mode, tool_catalog, nested_gate_env.tool_policy) {
             return refused("code execution is not available on this turn".to_string());
         }
-        let block = codewhale_repl::ReplBlock {
+        let block = stui_repl::ReplBlock {
             code,
             start_offset: 0,
             end_offset: 0,
@@ -5494,7 +5494,7 @@ impl Engine {
         seq: usize,
         name: String,
         input: serde_json::Value,
-        tool_catalog: &mut Vec<codewhale_models::Tool>,
+        tool_catalog: &mut Vec<stui_models::Tool>,
         active_tool_names: &mut std::collections::HashSet<String>,
         tool_registry: Option<&crate::tools::ToolRegistry>,
         mode: AppMode,
@@ -5862,7 +5862,7 @@ impl Engine {
             let activity = super::tool_execution::OperationSpanGuard::start(
                 &activity_tx,
                 &nested_id,
-                codewhale_protocol::engine_owner::OwnerActivityKind::Searching,
+                stui_protocol::engine_owner::OwnerActivityKind::Searching,
                 Some(crate::tools::activity::action_id(&plan.name, &plan.input)),
                 Some(self.cancel_token.clone()),
             )
@@ -5946,7 +5946,7 @@ impl Engine {
             &plan.input,
         ) {
             self.take_restore_point(
-                codewhale_snapshot::WorkspaceSnapshotKind::Tool,
+                stui_snapshot::WorkspaceSnapshotKind::Tool,
                 format!("tool:{nested_id}"),
                 Some(nested_id.as_str()),
                 super::file_write_tool_target_paths(&plan.name, &plan.input),
@@ -6021,7 +6021,7 @@ impl Engine {
         outcomes: Vec<Option<ToolExecOutcome>>,
         mut executions: Vec<ExecutionRecord>,
         turn: &mut TurnContext,
-        tool_catalog: &mut Vec<codewhale_models::Tool>,
+        tool_catalog: &mut Vec<stui_models::Tool>,
         active_tool_names: &mut std::collections::HashSet<String>,
         hook_contexts: &std::collections::HashMap<String, String>,
         mut fleet_denial_guard: Option<&mut FleetDenialGuard>,
@@ -6049,7 +6049,7 @@ impl Engine {
             if let Some(extension_host) = self.extension_host.as_ref().filter(|_| {
                 self.config
                     .features
-                    .enabled(codewhale_runtime::features::Feature::ExtensionHost)
+                    .enabled(stui_runtime::features::Feature::ExtensionHost)
             }) {
                 let is_error = result.as_ref().map_or(true, |output| !output.success);
                 extension_host.spawn_tool_after_hooks(
@@ -6293,7 +6293,7 @@ impl Engine {
                         if action_kind != crate::core::authority::auto_review::ToolActionKind::Read
                         {
                             let redacted_input =
-                                codewhale_sanitize::redact::redact_json_model_bound_secrets(
+                                stui_sanitize::redact::redact_json_model_bound_secrets(
                                     &tool_input,
                                 );
                             let raw_summary = if let Some(cmd) = redacted_input
@@ -6377,7 +6377,7 @@ impl Engine {
                             &outcome.name,
                             &tool_input,
                         )
-                        && let Some(client) = self.codewhale_client.as_ref()
+                        && let Some(client) = self.stui_client.as_ref()
                     {
                         crate::image_attach::bind_screen_images(
                             &mut content_blocks,
@@ -6643,7 +6643,7 @@ impl Engine {
     async fn process_stream(
         &mut self,
         stream: crate::llm_client::StreamEventBox,
-        stream_request: &codewhale_models::MessageRequest,
+        stream_request: &stui_models::MessageRequest,
         request_dispatched_at: Instant,
         mut request_receipt: Option<PendingProviderRequestReceipt>,
     ) -> StreamOutcome {
@@ -6660,7 +6660,7 @@ impl Engine {
         // #3014: Anthropic signed-thinking signature for the current
         // thinking block; must be replayed verbatim in tool loops.
         let mut current_thinking_signature: Option<String> = None;
-        let mut current_thinking_state: Option<codewhale_models::OpaqueReasoningState> = None;
+        let mut current_thinking_state: Option<stui_models::OpaqueReasoningState> = None;
         // Thinking blocks the stream already terminated (stop event seen or a
         // new block started), in wire order: adaptive/interleaved thinking
         // emits several per turn, and a redacted block parks here the moment
@@ -6754,11 +6754,11 @@ impl Engine {
                                 timeout_secs: chunk_timeout_secs,
                             }
                             .into_envelope();
-                            codewhale_runtime::logging::warn(&envelope.message);
+                            stui_runtime::logging::warn(&envelope.message);
                             // #6184: every silent provider wait leaves a
                             // `crashes/` stall record, not only a toast.
-                            codewhale_runtime::stall_report::report_stall(
-                                &codewhale_runtime::stall_report::StallReport {
+                            stui_runtime::stall_report::report_stall(
+                                &stui_runtime::stall_report::StallReport {
                                     source: "engine",
                                     phase: "while waiting for the next stream event".to_string(),
                                     detail: Some(format!(
@@ -6802,7 +6802,7 @@ impl Engine {
                     limit_secs: max_duration_secs,
                 }
                 .into_envelope();
-                codewhale_runtime::logging::warn(&envelope.message);
+                stui_runtime::logging::warn(&envelope.message);
                 stream_error.get_or_insert(envelope.message.clone());
                 stream_cause.get_or_insert_with(|| {
                     crate::llm_error_envelope::ProviderFailureCause::from_envelope(
@@ -6880,7 +6880,7 @@ impl Engine {
                     limit_bytes: max_content_bytes,
                 }
                 .into_envelope();
-                codewhale_runtime::logging::warn(&envelope.message);
+                stui_runtime::logging::warn(&envelope.message);
                 stream_error.get_or_insert(envelope.message.clone());
                 stream_cause.get_or_insert_with(|| {
                     crate::llm_error_envelope::ProviderFailureCause::from_envelope(
@@ -7023,7 +7023,7 @@ impl Engine {
                             // contract-violating block (missing `data`). It
                             // still parks so the failure surfaces at replay
                             // with a diagnosable shape.
-                            codewhale_runtime::logging::warn(
+                            stui_runtime::logging::warn(
                                 "Captured a redacted thinking block with an empty payload; it will replay verbatim and the API may reject the request",
                             );
                         }
@@ -7044,7 +7044,7 @@ impl Engine {
                         // and so a stale kind cannot emit a ThinkingComplete
                         // for a provider that skips stops.
                         current_block_kind = None;
-                        codewhale_runtime::logging::info(
+                        stui_runtime::logging::info(
                             "Captured redacted thinking block for verbatim replay",
                         );
                     }
@@ -7055,8 +7055,8 @@ impl Engine {
                         caller,
                         thought_signature,
                     } => {
-                        if codewhale_runtime::logging::is_verbose() {
-                            codewhale_runtime::logging::info(tool_input_log_line(
+                        if stui_runtime::logging::is_verbose() {
+                            stui_runtime::logging::info(tool_input_log_line(
                                 "Tool block start",
                                 &name,
                                 &id,
@@ -7104,8 +7104,8 @@ impl Engine {
                                 },
                             ));
                         } else {
-                            if codewhale_runtime::logging::is_verbose() {
-                                codewhale_runtime::logging::info(tool_input_log_line(
+                            if stui_runtime::logging::is_verbose() {
+                                stui_runtime::logging::info(tool_input_log_line(
                                     "Server tool block start",
                                     &name,
                                     &id,
@@ -7239,8 +7239,8 @@ impl Engine {
                             // whole accumulated buffer on every JSON delta
                             // (O(n²) per tool call) for a log that is
                             // usually disabled.
-                            if codewhale_runtime::logging::is_verbose() {
-                                codewhale_runtime::logging::info(format!(
+                            if stui_runtime::logging::is_verbose() {
+                                stui_runtime::logging::info(format!(
                                     "Tool '{}' (id='{}') input delta: {} bytes (buffer now: {} bytes)",
                                     tool_state.name,
                                     tool_state.id,
@@ -7379,8 +7379,8 @@ impl Engine {
                     if let Some(tool_idx) = current_tool_indices.remove(&index)
                         && let Some(tool_state) = tool_uses.get_mut(tool_idx)
                     {
-                        if codewhale_runtime::logging::is_verbose() {
-                            codewhale_runtime::logging::info(format!(
+                        if stui_runtime::logging::is_verbose() {
+                            stui_runtime::logging::info(format!(
                                 "Tool '{}' (id='{}') block stop ({} bytes)",
                                 tool_state.name,
                                 tool_state.id,
@@ -7437,9 +7437,9 @@ impl Engine {
                         .unwrap_or("provider stream error");
                     // A bare placeholder ("ERROR") says nothing about the
                     // cause; the transcript states that instead (#6843).
-                    let unreadable = codewhale_error_taxonomy::unreadable_error_notice(raw_message);
+                    let unreadable = stui_error_taxonomy::unreadable_error_notice(raw_message);
                     let message = unreadable.as_deref().unwrap_or(raw_message);
-                    codewhale_runtime::logging::warn(format!(
+                    stui_runtime::logging::warn(format!(
                         "Provider stream error event: {message}"
                     ));
                     stream_errors = stream_errors.saturating_add(1);
@@ -7561,7 +7561,7 @@ impl Engine {
     /// `structure_synthesized` is rejected.
     async fn finalize_streamed_tool_input(&self, tool_state: &mut ToolUseState) {
         if tool_state.input_buffer.trim().is_empty() {
-            codewhale_runtime::logging::warn(format!(
+            stui_runtime::logging::warn(format!(
                 "Tool '{}' (id='{}') input buffer is empty, using initial input",
                 tool_state.name, tool_state.id
             ));
@@ -7571,8 +7571,8 @@ impl Engine {
             .filter(|parsed| !parsed.structure_synthesized);
         if let Some(parsed) = final_parse {
             tool_state.input = parsed.value;
-            if codewhale_runtime::logging::is_verbose() {
-                codewhale_runtime::logging::info(format!(
+            if stui_runtime::logging::is_verbose() {
+                stui_runtime::logging::info(format!(
                     "Tool '{}' (id='{}') finalized input ({} bytes)",
                     tool_state.name,
                     tool_state.id,
@@ -7581,7 +7581,7 @@ impl Engine {
             }
             return;
         }
-        codewhale_runtime::logging::warn(format!(
+        stui_runtime::logging::warn(format!(
             "Tool '{}' (id='{}') failed to parse final input buffer ({} bytes)",
             tool_state.name,
             tool_state.id,
@@ -7632,19 +7632,19 @@ impl Engine {
             return None;
         }
         let snapshot = self.goal_snapshot_with_current_turn_usage(current_turn_usage)?;
-        let decision = codewhale_runtime::goal_loop::decide_continuation(
-            codewhale_runtime::goal_loop::GoalRunStatus::Active,
-            codewhale_runtime::goal_loop::GoalProgress {
+        let decision = stui_runtime::goal_loop::decide_continuation(
+            stui_runtime::goal_loop::GoalRunStatus::Active,
+            stui_runtime::goal_loop::GoalProgress {
                 tokens_used: snapshot.tokens_used,
                 continuations: snapshot.continuation_count,
             },
-            codewhale_runtime::goal_loop::GoalBudget {
+            stui_runtime::goal_loop::GoalBudget {
                 token_budget: snapshot.token_budget.map(u64::from),
                 enforce_token_budget: self.config.goal_enforce_token_budget,
                 max_continuations: self.config.goal_max_continuations,
             },
         );
-        if let codewhale_runtime::goal_loop::ContinuationDecision::Stop(reason) = decision {
+        if let stui_runtime::goal_loop::ContinuationDecision::Stop(reason) = decision {
             let message = format!("Goal continuation stopped: {reason:?}.");
             let _ = self.send_event(Event::status(message)).await;
             return None;
@@ -7676,12 +7676,12 @@ impl Engine {
         // cross-turn re-arm for host-managed engines, which never
         // self-continue. The configured between-continuation quiet period is
         // awaited right here unconditionally — non-host-managed sessions
-        // (e.g. `codewhale resume --last`) must honor the delay too.
+        // (e.g. `stui resume --last`) must honor the delay too.
         // The wait is cancellable: the cancel token (Esc) wins biased over the
         // timer, and a pause/clear or terminal update_goal observed after the
         // wait cancels the pending pass before anything is recorded or
         // dispatched.
-        let wait = codewhale_runtime::goal_loop::continuation_wait(
+        let wait = stui_runtime::goal_loop::continuation_wait(
             self.config.goal_continuation_delay_seconds,
         );
         let was_delayed = wait.is_some();
@@ -7692,8 +7692,8 @@ impl Engine {
                 })
                 .await;
         }
-        if codewhale_runtime::goal_loop::await_continuation_wait(wait, &self.cancel_token).await
-            == codewhale_runtime::goal_loop::ContinuationWaitOutcome::Cancelled
+        if stui_runtime::goal_loop::await_continuation_wait(wait, &self.cancel_token).await
+            == stui_runtime::goal_loop::ContinuationWaitOutcome::Cancelled
         {
             let _ = self
                 .send_event(Event::GoalContinuationWaitEnded { interrupted: true })
@@ -7847,7 +7847,7 @@ fn turn_detached_child_count(session_running: usize, turn_owned_running: usize) 
 
 fn turn_owned_child_background_runtime_text(running: usize) -> String {
     format!(
-        "<codewhale:runtime_event kind=\"turn_owned_children_background\" visibility=\"internal\">\nThis is an internal runtime event, not user input. The parent answered while {running} owned sub-agent(s) remain active. They keep running with their existing identities and report through <codewhale:subagent.done> sentinels. No continuation is needed for healthy running work.\n</codewhale:runtime_event>"
+        "<stui:runtime_event kind=\"turn_owned_children_background\" visibility=\"internal\">\nThis is an internal runtime event, not user input. The parent answered while {running} owned sub-agent(s) remain active. They keep running with their existing identities and report through <stui:subagent.done> sentinels. No continuation is needed for healthy running work.\n</stui:runtime_event>"
     )
 }
 
@@ -7876,7 +7876,7 @@ pub const INTERACTIVE_STREAM_CHUNK_TIMEOUT: Duration = Duration::from_secs(300);
 fn stream_chunk_timeout_budget(config: &EngineConfig) -> (u64, Duration) {
     let configured = config.stream_chunk_timeout;
     let default_budget =
-        Duration::from_secs(codewhale_runtime::config::DEFAULT_STREAM_CHUNK_TIMEOUT_SECS);
+        Duration::from_secs(stui_runtime::config::DEFAULT_STREAM_CHUNK_TIMEOUT_SECS);
     let effective = if config.terminal_chrome_enabled && configured == default_budget {
         INTERACTIVE_STREAM_CHUNK_TIMEOUT
     } else {
@@ -7996,7 +7996,7 @@ fn code_mode_refusal(error: ToolError, name: &str, catalog: &[Tool]) -> ToolErro
         ToolError::MissingField { field } => invalid(format!("missing required field '{field}'")),
         ToolError::NotAvailable { message } if catalog.iter().all(|tool| tool.name != name) => {
             let message = message.replace(
-                &format!("use {} ", codewhale_tools::names::TOOL_SEARCH_NAME),
+                &format!("use {} ", stui_tools::names::TOOL_SEARCH_NAME),
                 "use tools.search ",
             );
             let signatures = super::tool_catalog::suggest_tools_for_codemode(catalog, name, 3)
@@ -8303,7 +8303,7 @@ mod stream_timeout_tests {
     #[test]
     fn stall_interactive_chunk_timeout_is_well_under_default_budget() {
         let default_budget =
-            Duration::from_secs(codewhale_runtime::config::DEFAULT_STREAM_CHUNK_TIMEOUT_SECS);
+            Duration::from_secs(stui_runtime::config::DEFAULT_STREAM_CHUNK_TIMEOUT_SECS);
         let interactive = EngineConfig {
             stream_chunk_timeout: default_budget,
             terminal_chrome_enabled: true,
@@ -8339,8 +8339,8 @@ mod stream_timeout_tests {
     fn awaiting_model_bound_covers_the_http1_fallback() {
         for (open, idle) in [
             (
-                codewhale_config::resolve_stream_open_timeout(None),
-                Duration::from_secs(codewhale_runtime::config::DEFAULT_STREAM_CHUNK_TIMEOUT_SECS),
+                stui_config::resolve_stream_open_timeout(None),
+                Duration::from_secs(stui_runtime::config::DEFAULT_STREAM_CHUNK_TIMEOUT_SECS),
             ),
             (Duration::from_secs(300), Duration::from_secs(60)),
         ] {
@@ -8588,10 +8588,10 @@ pub async fn run_tool_call_before_hooks(
     let mut hook_results = Vec::new();
     let mut lost = ToolCallHookFold::default();
     if let Some(hook_executor) = hook_executor
-        && hook_executor.has_hooks_for_event(codewhale_config::hooks::HookEvent::ToolCallBefore)
+        && hook_executor.has_hooks_for_event(stui_config::hooks::HookEvent::ToolCallBefore)
     {
         if hook_executor
-            .has_background_hooks_for_event(codewhale_config::hooks::HookEvent::ToolCallBefore)
+            .has_background_hooks_for_event(stui_config::hooks::HookEvent::ToolCallBefore)
         {
             tracing::warn!("background ToolCallBefore hooks cannot decide admission");
         }
@@ -8605,12 +8605,12 @@ pub async fn run_tool_call_before_hooks(
             .with_session_id(hook_executor.session_id());
         let executor = hook_executor.clone();
         let strict_gates = hook_executor.matched_strict_gate_labels(
-            codewhale_config::hooks::HookEvent::ToolCallBefore,
+            stui_config::hooks::HookEvent::ToolCallBefore,
             &hook_context,
         );
         match tokio::task::spawn_blocking(move || {
             executor.execute(
-                codewhale_config::hooks::HookEvent::ToolCallBefore,
+                stui_config::hooks::HookEvent::ToolCallBefore,
                 &hook_context,
             )
         })
@@ -8674,7 +8674,7 @@ pub async fn run_tool_call_before_hooks(
 
 #[cfg(test)]
 fn command_denies_tool(disallowed_tools: Option<&[String]>, tool_name: &str) -> bool {
-    codewhale_execpolicy::tool_rules::tool_denied(disallowed_tools, tool_name)
+    stui_execpolicy::tool_rules::tool_denied(disallowed_tools, tool_name)
 }
 
 /// The registry spelling a Moonshot minted wire name recovers to, or `None`
@@ -8702,8 +8702,8 @@ fn tool_execution_record(
     name: &str,
     definition: Option<&Tool>,
     spec: Option<&dyn crate::tools::spec::ToolSpec>,
-) -> codewhale_protocol::ToolExecutionRecord {
-    codewhale_protocol::ToolExecutionRecord {
+) -> stui_protocol::ToolExecutionRecord {
+    stui_protocol::ToolExecutionRecord {
         hook_input: None,
         resolved_name: (definition.is_some() || spec.is_some()).then(|| name.to_owned()),
         native_user_input: name == REQUEST_USER_INPUT_NAME
@@ -8761,7 +8761,7 @@ fn resolve_tool_definition<'a>(
         && let Some(canonical) = registry.resolve(tool_name.as_str())
     {
         let exact_hidden_handler = registry.get(tool_name.as_str()).is_some();
-        codewhale_runtime::logging::info(format!(
+        stui_runtime::logging::info(format!(
             "Resolved hallucinated tool name '{tool_name}' -> '{canonical}'"
         ));
         let catalog_name = match canonical {
@@ -8965,7 +8965,7 @@ pub(super) const REASONING_EFFORT_AUTO: &str = "auto";
 /// the user's wording. Non-`"auto"` values pass through unchanged.
 pub fn resolve_auto_effort(
     reasoning_effort: Option<&str>,
-    provider: codewhale_config::ProviderKind,
+    provider: stui_config::ProviderKind,
     base_url: &str,
     wire_model: &str,
 ) -> Option<String> {
@@ -9089,31 +9089,31 @@ mod tests {
     fn prune_context_protects_active_turn_and_parses_ops() {
         let messages = vec![
             Message {
-                role: codewhale_models::Role::User,
+                role: stui_models::Role::User,
                 content: vec![ContentBlock::Text {
                     text: "earlier prompt".to_string(),
                     cache_control: None,
                 }],
             },
             Message {
-                role: codewhale_models::Role::Assistant,
+                role: stui_models::Role::Assistant,
                 content: vec![ContentBlock::Text {
                     text: "earlier reply".to_string(),
                     cache_control: None,
                 }],
             },
             Message {
-                role: codewhale_models::Role::User,
+                role: stui_models::Role::User,
                 content: vec![ContentBlock::Text {
                     text: "current prompt".to_string(),
                     cache_control: None,
                 }],
             },
             Message {
-                role: codewhale_models::Role::Assistant,
+                role: stui_models::Role::Assistant,
                 content: vec![ContentBlock::ToolUse {
                     id: "call_prune".to_string(),
-                    name: codewhale_tools::names::PRUNE_CONTEXT_NAME.to_string(),
+                    name: stui_tools::names::PRUNE_CONTEXT_NAME.to_string(),
                     input: json!({"action": "inspect"}),
                     execution_id: None,
                     caller: None,
@@ -9121,7 +9121,7 @@ mod tests {
                 }],
             },
             Message {
-                role: codewhale_models::Role::User,
+                role: stui_models::Role::User,
                 content: vec![ContentBlock::ToolResult {
                     execution: None,
                     tool_use_id: "call_prune".to_string(),
@@ -9220,7 +9220,7 @@ mod tests {
         assert_eq!(engine.drain_subagent_completion_events("queued").await, 0);
     }
 
-    fn stream_backpressure_request() -> codewhale_models::MessageRequest {
+    fn stream_backpressure_request() -> stui_models::MessageRequest {
         prepare_primary_turn_request(PrimaryTurnRequest {
             model: "mock-model".into(),
             messages: Vec::new(),
@@ -9811,17 +9811,17 @@ mod tests {
             tokio::time::sleep(Duration::from_millis(25)).await;
         }
 
-        let _artifact_lock = codewhale_runtime::artifacts::TEST_ARTIFACT_SESSIONS_GUARD
+        let _artifact_lock = stui_runtime::artifacts::TEST_ARTIFACT_SESSIONS_GUARD
             .lock()
             .unwrap_or_else(|error| error.into_inner());
         struct ArtifactRootReset(Option<PathBuf>);
         impl Drop for ArtifactRootReset {
             fn drop(&mut self) {
-                codewhale_runtime::artifacts::set_test_artifact_sessions_root(self.0.take());
+                stui_runtime::artifacts::set_test_artifact_sessions_root(self.0.take());
             }
         }
         let _artifact_root = ArtifactRootReset(
-            codewhale_runtime::artifacts::set_test_artifact_sessions_root(Some(
+            stui_runtime::artifacts::set_test_artifact_sessions_root(Some(
                 tmp.path().join("sessions"),
             )),
         );
@@ -9918,7 +9918,7 @@ mod tests {
     #[test]
     fn subagent_completion_handoff_is_internal_user_message() {
         let message = subagent_completion_runtime_message(
-            "Build passed\n<codewhale:subagent.done>{\"agent_id\":\"agent_a\"}</codewhale:subagent.done>",
+            "Build passed\n<stui:subagent.done>{\"agent_id\":\"agent_a\"}</stui:subagent.done>",
         );
 
         // Must be "user", not "system": a system message appended mid-stream
@@ -9932,7 +9932,7 @@ mod tests {
         };
         assert!(text.contains("internal runtime event, not user input"));
         assert!(text.contains("Do not tell the user they pasted sentinels"));
-        assert!(text.contains("<codewhale:subagent.done>"));
+        assert!(text.contains("<stui:subagent.done>"));
         assert!(text.contains("Build passed"));
     }
 
@@ -9941,7 +9941,7 @@ mod tests {
         let status = shell_completion_status_text(
             &[crate::tools::shell::ShellCompletionEvent {
                 task_id: "shell_abc".to_string(),
-                command: "cargo test -p codewhale-tui".to_string(),
+                command: "cargo test -p stui-tui".to_string(),
                 status: crate::tools::shell::ShellStatus::Failed,
                 started_at: None,
                 cause: Some(crate::tools::shell::ShellTerminationCause::Producer),
@@ -9965,12 +9965,12 @@ mod tests {
         .expect("status text");
 
         assert!(status.contains("1 background shell job finished (1 failed)"));
-        assert!(status.contains("cargo test -p codewhale-tui"));
+        assert!(status.contains("cargo test -p stui-tui"));
         assert!(status.contains("by verifier"));
         let message = crate::runtime_handoff::shell_completion_runtime_message(&[
             crate::tools::shell::ShellCompletionEvent {
                 task_id: "shell_abc".to_string(),
-                command: "cargo test -p codewhale-tui".to_string(),
+                command: "cargo test -p stui-tui".to_string(),
                 status: crate::tools::shell::ShellStatus::Failed,
                 started_at: None,
                 cause: Some(crate::tools::shell::ShellTerminationCause::Producer),
@@ -9991,7 +9991,7 @@ mod tests {
             },
         ]);
         let text = match &message.content[0] {
-            codewhale_models::ContentBlock::Text { text, .. } => text,
+            stui_models::ContentBlock::Text { text, .. } => text,
             other => panic!("expected runtime event text, got {other:?}"),
         };
         assert!(text.contains("background_shell_completion"));
@@ -9999,7 +9999,7 @@ mod tests {
         assert!(text.contains("call retrieve_tool_result"));
         assert!(!text.contains("tool details view"));
         assert!(text.contains("art_shell_abc"));
-        assert!(text.contains("cargo test -p codewhale-tui"));
+        assert!(text.contains("cargo test -p stui-tui"));
         assert!(text.contains("test failed"));
         assert!(text.contains(r#""origin_tool_call_id":"tool_abc""#));
         assert!(text.contains(r#""origin_turn_id":"turn_abc""#));
@@ -10130,7 +10130,7 @@ mod tests {
         assert!(stream_event_has_actionable_content(
             &StreamEvent::ContentBlockStart {
                 index: 0,
-                content_block: codewhale_models::ContentBlockStart::RedactedThinking {
+                content_block: stui_models::ContentBlockStart::RedactedThinking {
                     data: "ENC".to_string(),
                 },
             }
@@ -10182,7 +10182,7 @@ mod tests {
         flush_thinking_block(
             &mut String::new(),
             &mut None,
-            &mut Some(codewhale_models::OpaqueReasoningState {
+            &mut Some(stui_models::OpaqueReasoningState {
                 provider: "openai-codex".to_string(),
                 api: "openai-responses".to_string(),
                 model: "gpt-5-codex".to_string(),
@@ -10201,7 +10201,7 @@ mod tests {
         assert_eq!(
             stream_event_content_bytes(&StreamEvent::ContentBlockStart {
                 index: 0,
-                content_block: codewhale_models::ContentBlockStart::RedactedThinking {
+                content_block: stui_models::ContentBlockStart::RedactedThinking {
                     data: "ENC".to_string(),
                 },
             }),
@@ -10215,7 +10215,7 @@ mod tests {
             serde_json::json!([{"url": "https://example.com", "body": "x".repeat(4096)}]);
         let web_bytes = stream_event_content_bytes(&StreamEvent::ContentBlockDelta {
             index: 0,
-            delta: codewhale_models::Delta::WebSearchCallDelta {
+            delta: stui_models::Delta::WebSearchCallDelta {
                 status: Some("completed".to_string()),
                 kind: None,
                 action: None,
@@ -10230,7 +10230,7 @@ mod tests {
         let steps = vec![serde_json::json!({"tool": "search", "output": "y".repeat(2048)})];
         let step_bytes = stream_event_content_bytes(&StreamEvent::ContentBlockDelta {
             index: 1,
-            delta: codewhale_models::Delta::ServerToolCallsDelta { steps },
+            delta: stui_models::Delta::ServerToolCallsDelta { steps },
         });
         assert!(step_bytes > 2048, "server tool delta bytes={step_bytes}");
     }
@@ -10539,8 +10539,8 @@ mod tests {
         assert_eq!(
             resolve_auto_effort(
                 Some("auto"),
-                codewhale_config::ProviderKind::Deepseek,
-                codewhale_config::descriptors::defaults::DEFAULT_DEEPSEEK_BASE_URL,
+                stui_config::ProviderKind::Deepseek,
+                stui_config::descriptors::defaults::DEFAULT_DEEPSEEK_BASE_URL,
                 "deepseek-v4-pro",
             ),
             Some("high".to_string()),
@@ -10552,9 +10552,9 @@ mod tests {
     fn resolve_auto_effort_selects_a_concrete_kimi_code_tier() {
         let resolved = resolve_auto_effort(
             Some("auto"),
-            codewhale_config::ProviderKind::Moonshot,
-            codewhale_config::descriptors::defaults::DEFAULT_KIMI_CODE_BASE_URL,
-            codewhale_config::catalog::reviewed::constants::KIMI_CODE_K3_MODEL,
+            stui_config::ProviderKind::Moonshot,
+            stui_config::descriptors::defaults::DEFAULT_KIMI_CODE_BASE_URL,
+            stui_config::catalog::reviewed::constants::KIMI_CODE_K3_MODEL,
         )
         .expect("Auto dispatch must select a concrete tier");
 
@@ -10565,9 +10565,9 @@ mod tests {
         assert_eq!(
             resolve_auto_effort(
                 None,
-                codewhale_config::ProviderKind::Moonshot,
-                codewhale_config::descriptors::defaults::DEFAULT_KIMI_CODE_BASE_URL,
-                codewhale_config::catalog::reviewed::constants::KIMI_CODE_K3_MODEL,
+                stui_config::ProviderKind::Moonshot,
+                stui_config::descriptors::defaults::DEFAULT_KIMI_CODE_BASE_URL,
+                stui_config::catalog::reviewed::constants::KIMI_CODE_K3_MODEL,
             ),
             None,
             "only an omitted reasoning setting leaves the provider default in control"
@@ -10652,7 +10652,7 @@ mod tests {
 
     #[test]
     fn execution_record_distinguishes_native_alias_dynamic_name_and_unresolved_call() {
-        let dynamic = codewhale_app_server_protocol::runtime::DynamicToolSpec {
+        let dynamic = stui_app_server_protocol::runtime::DynamicToolSpec {
             namespace: None,
             name: "RequestUserInput".into(),
             description: "External question".into(),
@@ -10702,8 +10702,8 @@ mod tests {
         assert!(command_allows_tool(Some(&allowed), &tool_name));
     }
 
-    fn named_catalog_tool(name: &str) -> codewhale_models::Tool {
-        codewhale_models::Tool {
+    fn named_catalog_tool(name: &str) -> stui_models::Tool {
+        stui_models::Tool {
             tool_type: None,
             name: name.to_string(),
             description: "d".to_string(),
@@ -10804,7 +10804,7 @@ mod tests {
         let tmp = tempfile::tempdir().expect("tempdir");
         std::fs::write(tmp.path().join("legacy.txt"), "before\n").expect("fixture");
         let context = crate::tools::spec::ToolContext::new(tmp.path().to_path_buf())
-            .with_shell_policy(codewhale_agent_contract::worker_profile::ShellPolicy::Full);
+            .with_shell_policy(stui_agent_contract::worker_profile::ShellPolicy::Full);
         let registry = crate::tools::ToolRegistryBuilder::new()
             .with_file_tools()
             .with_foreground_shell_tools()
@@ -10862,7 +10862,7 @@ mod tests {
     #[test]
     fn hook_gate_denies_with_exit_code_2() {
         use crate::hooks::{HookContext, HookExecutor};
-        use codewhale_config::hooks::{Hook, HookEvent, HooksConfig};
+        use stui_config::hooks::{Hook, HookEvent, HooksConfig};
 
         let deny_cmd = if cfg!(windows) { "exit /b 2" } else { "exit 2" };
         let config = HooksConfig {
@@ -10883,7 +10883,7 @@ mod tests {
     #[test]
     fn hook_gate_allows_with_exit_code_0() {
         use crate::hooks::{HookContext, HookExecutor};
-        use codewhale_config::hooks::{Hook, HookEvent, HooksConfig};
+        use stui_config::hooks::{Hook, HookEvent, HooksConfig};
 
         let allow_cmd = if cfg!(windows) { "exit /b 0" } else { "exit 0" };
         let config = HooksConfig {
@@ -10905,7 +10905,7 @@ mod tests {
     #[test]
     fn hook_gate_failure_exit_code_1_is_not_denial() {
         use crate::hooks::{HookContext, HookExecutor};
-        use codewhale_config::hooks::{Hook, HookEvent, HooksConfig};
+        use stui_config::hooks::{Hook, HookEvent, HooksConfig};
 
         let fail_cmd = if cfg!(windows) { "exit /b 1" } else { "exit 1" };
         let config = HooksConfig {
@@ -10927,7 +10927,7 @@ mod tests {
     #[test]
     fn hook_gate_no_hooks_returns_no_results() {
         use crate::hooks::{HookContext, HookExecutor};
-        use codewhale_config::hooks::{HookEvent, HooksConfig};
+        use stui_config::hooks::{HookEvent, HooksConfig};
 
         let config = HooksConfig {
             enabled: true,
@@ -10944,7 +10944,7 @@ mod tests {
     #[test]
     fn hook_gate_captures_legacy_stdout_but_receipt_does_not_persist_it() {
         use crate::hooks::{HookContext, HookExecutor};
-        use codewhale_config::hooks::{Hook, HookEvent, HooksConfig};
+        use stui_config::hooks::{Hook, HookEvent, HooksConfig};
 
         let deny_cmd = if cfg!(windows) {
             "echo Tool blocked by security policy & exit /b 2"
@@ -11182,7 +11182,7 @@ mod tests {
     #[test]
     fn timed_out_strict_gate_produces_a_bounded_receipt_from_the_executor() {
         use crate::hooks::{HookContext, HookExecutor};
-        use codewhale_config::hooks::{Hook, HookEvent, HooksConfig};
+        use stui_config::hooks::{Hook, HookEvent, HooksConfig};
 
         let dir = tempfile::tempdir().expect("tempdir");
         let secret_path = dir.path().join("s3cret-token-dir");
@@ -11363,7 +11363,7 @@ mod tests {
     #[test]
     fn hook_gate_denies_with_json_decision_from_executor() {
         use crate::hooks::{HookContext, HookExecutor};
-        use codewhale_config::hooks::{Hook, HookEvent, HooksConfig};
+        use stui_config::hooks::{Hook, HookEvent, HooksConfig};
 
         let deny_cmd = if cfg!(windows) {
             r#"echo {"decision":"deny","reason":"blocked by project policy"}"#
@@ -11390,7 +11390,7 @@ mod tests {
     #[test]
     fn hook_gate_ask_forces_approval_from_executor() {
         use crate::hooks::{HookContext, HookExecutor};
-        use codewhale_config::hooks::{Hook, HookEvent, HooksConfig};
+        use stui_config::hooks::{Hook, HookEvent, HooksConfig};
 
         let ask_cmd = if cfg!(windows) {
             r#"echo {"decision":"ask"}"#
@@ -11537,7 +11537,7 @@ mod tests {
 
     #[tokio::test]
     async fn runtime_goal_controls_stop_within_turn_even_with_a_full_mailbox() {
-        use codewhale_protocol::{ThreadGoal, ThreadGoalStatus};
+        use stui_protocol::{ThreadGoal, ThreadGoalStatus};
         for action in ["clear", "complete", "block", "replace"] {
             let tmp = tempdir().expect("tempdir");
             let (engine, handle) = goal_continuation_cadence_engine(&tmp, 1, true);
@@ -11690,7 +11690,7 @@ pub async fn run_tool_call_before_hooks_for_context(
     model: &str,
 ) -> Result<ToolCallBeforeHookOutcome, ToolError> {
     if context.is_none()
-        && codewhale_plugins::activation::extension_host_policy_enabled()
+        && stui_plugins::activation::extension_host_policy_enabled()
         && (hooks.is_some() || attachment.is_some())
     {
         return Err(ToolError::not_available(

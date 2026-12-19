@@ -39,8 +39,8 @@ main:
             fi
 
             LIGHTHOUSE_SSH_PORT="${LIGHTHOUSE_SSH_PORT:-22}"
-            CODEWHALE_REPO_BRANCH="${CODEWHALE_REPO_BRANCH:-main}"
-            CODEWHALE_REPO_URL="${CODEWHALE_REPO_URL:-https://cnb.cool/codewhale.net/codewhale.git}"
+            STUI_REPO_BRANCH="${STUI_REPO_BRANCH:-main}"
+            STUI_REPO_URL="${STUI_REPO_URL:-https://cnb.cool/stui.net/stui.git}"
 
             install -m 700 -d ~/.ssh
             printf '%s\n' "$LIGHTHOUSE_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
@@ -48,40 +48,40 @@ main:
             ssh-keyscan -p "$LIGHTHOUSE_SSH_PORT" -H "$LIGHTHOUSE_HOST" >> ~/.ssh/known_hosts
 
             ssh -p "$LIGHTHOUSE_SSH_PORT" "$LIGHTHOUSE_SSH_TARGET" \
-              "CODEWHALE_REPO_BRANCH='$CODEWHALE_REPO_BRANCH' CODEWHALE_REPO_URL='$CODEWHALE_REPO_URL' bash -s" <<'REMOTE'
+              "STUI_REPO_BRANCH='$STUI_REPO_BRANCH' STUI_REPO_URL='$STUI_REPO_URL' bash -s" <<'REMOTE'
             set -euo pipefail
 
-            if [ ! -d /opt/whalebro/codewhale/.git ]; then
-              sudo -u codewhale git clone --branch "$CODEWHALE_REPO_BRANCH" "$CODEWHALE_REPO_URL" /opt/whalebro/codewhale
+            if [ ! -d /opt/whalebro/stui/.git ]; then
+              sudo -u stui git clone --branch "$STUI_REPO_BRANCH" "$STUI_REPO_URL" /opt/whalebro/stui
             fi
 
-            cd /opt/whalebro/codewhale
-            if [ -n "$(sudo -u codewhale git status --porcelain)" ]; then
-              echo "Refusing to deploy over a dirty /opt/whalebro/codewhale checkout." >&2
-              sudo -u codewhale git status --short
+            cd /opt/whalebro/stui
+            if [ -n "$(sudo -u stui git status --porcelain)" ]; then
+              echo "Refusing to deploy over a dirty /opt/whalebro/stui checkout." >&2
+              sudo -u stui git status --short
               exit 1
             fi
 
-            sudo -u codewhale git fetch --all --tags
-            if sudo -u codewhale git rev-parse --verify --quiet "refs/remotes/origin/$CODEWHALE_REPO_BRANCH" >/dev/null; then
-              sudo -u codewhale git checkout -B "$CODEWHALE_REPO_BRANCH" "origin/$CODEWHALE_REPO_BRANCH"
-            elif sudo -u codewhale git rev-parse --verify --quiet "refs/tags/$CODEWHALE_REPO_BRANCH" >/dev/null; then
-              sudo -u codewhale git checkout --detach "$CODEWHALE_REPO_BRANCH"
+            sudo -u stui git fetch --all --tags
+            if sudo -u stui git rev-parse --verify --quiet "refs/remotes/origin/$STUI_REPO_BRANCH" >/dev/null; then
+              sudo -u stui git checkout -B "$STUI_REPO_BRANCH" "origin/$STUI_REPO_BRANCH"
+            elif sudo -u stui git rev-parse --verify --quiet "refs/tags/$STUI_REPO_BRANCH" >/dev/null; then
+              sudo -u stui git checkout --detach "$STUI_REPO_BRANCH"
             else
-              sudo -u codewhale git checkout "$CODEWHALE_REPO_BRANCH"
-              sudo -u codewhale git pull --ff-only
+              sudo -u stui git checkout "$STUI_REPO_BRANCH"
+              sudo -u stui git pull --ff-only
             fi
 
-            sudo -iu codewhale bash -lc '
+            sudo -iu stui bash -lc '
               set -euo pipefail
               . "$HOME/.cargo/env"
-              cd /opt/whalebro/codewhale
+              cd /opt/whalebro/stui
               cargo install --path crates/cli --locked --force
-              ln -sf codewhale "$HOME/.cargo/bin/codew"
+              ln -sf stui "$HOME/.cargo/bin/codew"
             '
 
             sudo bash scripts/tencent-lighthouse/install-services.sh
-            sudo systemctl restart codewhale-runtime
-            sudo systemctl restart codewhale-feishu-bridge
+            sudo systemctl restart stui-runtime
+            sudo systemctl restart stui-feishu-bridge
             sudo bash scripts/tencent-lighthouse/doctor.sh
             REMOTE

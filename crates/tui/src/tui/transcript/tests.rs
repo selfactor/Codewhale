@@ -3,9 +3,9 @@ use crate::tui::history::{
     CellFoldAction, CellFoldActionTarget, ExecCell, ExecSource, HistoryCell, PlanUpdateCell,
     ToolCell, ToolStatus, TranscriptActionOwner, TranscriptFold,
 };
-use codewhale_engine::tools::plan::PlanSnapshot;
-use codewhale_localization::Locale;
-use codewhale_palette as palette;
+use stui_engine::tools::plan::PlanSnapshot;
+use stui_localization::Locale;
+use stui_palette as palette;
 
 impl TranscriptViewCache {
     pub(crate) fn fold_action_target(&self) -> Option<CellFoldActionTarget> {
@@ -922,7 +922,7 @@ fn consecutive_system_notes_stay_readable_without_separating_each_event() {
         .collect();
     cells.push(HistoryCell::Error {
         message: "Approval required to continue.".into(),
-        severity: codewhale_error_taxonomy::ErrorSeverity::Warning,
+        severity: stui_error_taxonomy::ErrorSeverity::Warning,
         code: None,
     });
     cells.push(user_cell("Proceed"));
@@ -1114,7 +1114,7 @@ fn transcript_rhythm_is_width_and_reduced_motion_invariant() {
             duration_secs: Some(0.8),
         },
         assistant_cell("I will start with the locked test suite.", false),
-        exec_tool_cell("cargo test -p codewhale-tui --bins --locked"),
+        exec_tool_cell("cargo test -p stui-tui --bins --locked"),
         durable_work_cell(),
         assistant_cell("The focused checks passed.", false),
         user_cell("Proceed to the final verification."),
@@ -1591,7 +1591,7 @@ fn overlay_and_streaming_entries_share_the_prose_measure() {
         .max()
         .unwrap_or(0);
 
-    let mut cache = codewhale_tui_kit::markdown_render::IncrementalMarkdownRenderCache::default();
+    let mut cache = stui_tui_kit::markdown_render::IncrementalMarkdownRenderCache::default();
     let mut streaming_lines = Vec::new();
     let mut links = Vec::new();
     let mut separators = Vec::new();
@@ -2861,12 +2861,12 @@ fn cached_transcript_matches_a_cold_render_after_every_mutation() {
 #[test]
 fn truncate_spans_to_width_preserves_zwj_grapheme_clusters() {
     let input = "ab 👨‍👩‍👧‍👦 cd";
-    let full_width = codewhale_tui_kit::ui_text::text_display_width(input);
+    let full_width = stui_tui_kit::ui_text::text_display_width(input);
     for max_width in 4..=full_width {
         let out = truncate_spans_to_width(vec![Span::raw(input)], max_width);
         let text: String = out.iter().map(|span| span.content.as_ref()).collect();
         assert!(
-            codewhale_tui_kit::ui_text::text_display_width(&text) <= max_width,
+            stui_tui_kit::ui_text::text_display_width(&text) <= max_width,
             "width {max_width} exceeded: {text:?}"
         );
         assert!(
@@ -2876,11 +2876,11 @@ fn truncate_spans_to_width_preserves_zwj_grapheme_clusters() {
     }
 
     let keycap = "ab 1\u{20e3} cd";
-    let keycap_width = codewhale_tui_kit::ui_text::text_display_width(keycap);
+    let keycap_width = stui_tui_kit::ui_text::text_display_width(keycap);
     let truncated = truncate_spans_to_width(vec![Span::raw(keycap)], keycap_width - 1);
     let text: String = truncated.iter().map(|span| span.content.as_ref()).collect();
     assert!(
-        codewhale_tui_kit::ui_text::text_display_width(&text) < keycap_width,
+        stui_tui_kit::ui_text::text_display_width(&text) < keycap_width,
         "keycap span overflowed: {text:?}"
     );
     assert!(text.ends_with("..."), "expected ellipsis: {text:?}");

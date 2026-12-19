@@ -1,7 +1,7 @@
 //! Portable command shapes and shared formatting for command implementations.
 //!
 //! Host registration and adapters remain with their clients. Decoupled command
-//! groups move into `codewhale-commands` with all consumers migrated per slice.
+//! groups move into `stui-commands` with all consumers migrated per slice.
 
 pub mod config;
 pub mod config_policy;

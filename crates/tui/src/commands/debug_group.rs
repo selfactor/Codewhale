@@ -5,10 +5,10 @@
 use super::CommandResult;
 use super::traits::{Command, CommandGroup, ContextualCommand};
 use crate::tui::app::AppAction;
-use codewhale_command_contract::handler::CommandHandler;
-use codewhale_command_contract::metadata::{CommandInfo, RegisterCommand};
-use codewhale_command_contract::outcome::{DebugAction, DebugCommandResult};
-use codewhale_commands::debug::*;
+use stui_command_contract::handler::CommandHandler;
+use stui_command_contract::metadata::{CommandInfo, RegisterCommand};
+use stui_command_contract::outcome::{DebugAction, DebugCommandResult};
+use stui_commands::debug::*;
 use std::marker::PhantomData;
 
 pub(super) struct DebugCommands;
@@ -67,7 +67,7 @@ impl CommandGroup for DebugCommands {
     }
 }
 
-fn sync_session(sync: codewhale_command_contract::facets::SessionSyncPayload) -> AppAction {
+fn sync_session(sync: stui_command_contract::facets::SessionSyncPayload) -> AppAction {
     AppAction::SyncSession {
         session_id: sync.session_id,
         messages: sync.messages,

@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale, slug } = await params;
   if (!isDocsPreviewSlug(slug)) return {};
   const entry = DOCS_PREVIEW_ENTRIES.find((page) => page.slug === slug)!;
-  return buildPageMetadata({ path: `/docs-preview/${slug}`, locale, title: `${getDocsPreviewPage(slug, locale).title} · Codewhale`, description: pickText(entry.description, locale), robots: { index: false, follow: false } });
+  return buildPageMetadata({ path: `/docs-preview/${slug}`, locale, title: `${getDocsPreviewPage(slug, locale).title} · Selfactor TUI`, description: pickText(entry.description, locale), robots: { index: false, follow: false } });
 }
 
 export default async function DocsPreviewPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {

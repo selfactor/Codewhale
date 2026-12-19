@@ -112,10 +112,10 @@ use crate::tui::history::text::{history_cell_to_clipboard_text, history_cell_to_
 use crate::tui::selection::{SelectionAutoscroll, TranscriptSelectionPoint};
 use crate::tui::tideline::InteractionAction;
 use crate::tui::views::{ContextMenuAction, HelpView, ModalKind, ViewEvent};
-use codewhale_localization::{MessageId, tr};
-use codewhale_models::{ContentBlock, Message};
-use codewhale_tui_kit::scrolling::{ScrollDirection, TranscriptScroll};
-use codewhale_tui_kit::ui_text::{
+use stui_localization::{MessageId, tr};
+use stui_models::{ContentBlock, Message};
+use stui_tui_kit::scrolling::{ScrollDirection, TranscriptScroll};
+use stui_tui_kit::ui_text::{
     line_to_plain, slice_visible_columns, text_display_width, text_visible_width,
     truncate_line_to_width,
 };
@@ -167,7 +167,7 @@ fn toggle_tool_run_expand(app: &mut App, mouse: MouseEvent) -> bool {
 /// in the composer input string. Uses the canonical prompt-adjusted text rect
 /// for coordinate mapping, and accounts for vertical padding and scroll offset.
 fn mouse_pos_to_char_index(app: &App, col: u16, row: u16, text_area: Rect) -> Option<usize> {
-    Some(codewhale_ratatui::native_composer_source_at(
+    Some(stui_ratatui::native_composer_source_at(
         &app.input,
         usize::from(text_area.width.max(1)),
         usize::from(col.saturating_sub(text_area.x)),
@@ -180,12 +180,12 @@ fn mouse_pos_to_char_index(app: &App, col: u16, row: u16, text_area: Rect) -> Op
 /// Wheel dispatch stays with the existing editor; row projection is shared
 /// with painting and caret geometry, preserving its scalar-column policy.
 fn move_composer_cursor_by_wrapped_rows(app: &mut App, text_area: Rect, rows: isize) -> bool {
-    let Some(cursor) = codewhale_ratatui::native_composer_step_row(
+    let Some(cursor) = stui_ratatui::native_composer_step_row(
         &app.input,
         app.cursor_position,
         usize::from(text_area.width.max(1)),
         rows,
-        codewhale_ratatui::NativeComposerRowColumn::SourceScalars,
+        stui_ratatui::NativeComposerRowColumn::SourceScalars,
     ) else {
         return false;
     };
@@ -1048,7 +1048,7 @@ pub(crate) fn apply_sidebar_row_action(app: &mut App, action: SidebarRowAction) 
 }
 
 pub(crate) fn resolve_agent_transcript_text(app: &App, agent_id: &str) -> Option<String> {
-    use codewhale_engine::tools::handle::{HandleValue, VarHandle};
+    use stui_engine::tools::handle::{HandleValue, VarHandle};
 
     let lookup = VarHandle {
         kind: "var_handle".to_string(),
@@ -1078,7 +1078,7 @@ pub(crate) fn resolve_agent_transcript_text(app: &App, agent_id: &str) -> Option
     // no process-local handle (for example after restart), the validated
     // artifact remains the durable source of truth.
     if let Ok(display) =
-        codewhale_engine::tools::subagent::load_subagent_transcript_display_artifact(
+        stui_engine::tools::subagent::load_subagent_transcript_display_artifact(
             &app.workspace,
             agent_id,
         )
@@ -1190,7 +1190,7 @@ fn agent_message_text(message: &Message) -> String {
                     Some(false) => "← tool result",
                     None => {
                         tracing::warn!(
-                            target: "codewhale_tui::mouse_ui",
+                            target: "stui_tui::mouse_ui",
                             %tool_use_id,
                             "worker tool result missing is_error flag"
                         );
@@ -1408,7 +1408,7 @@ pub(crate) fn push_context_menu(
 fn transcript_link_at_point(
     app: &App,
     point: crate::tui::selection::TranscriptSelectionPoint,
-) -> Option<codewhale_tui_kit::osc8::LineLink> {
+) -> Option<stui_tui_kit::osc8::LineLink> {
     app.viewport
         .transcript_cache
         .line_links()
@@ -1489,7 +1489,7 @@ fn transcript_token_at_column(line: &str, target_col: usize) -> Option<String> {
 
 fn activate_transcript_link(
     app: &mut App,
-    link: &codewhale_tui_kit::osc8::LineLink,
+    link: &stui_tui_kit::osc8::LineLink,
 ) -> Vec<ViewEvent> {
     if link.target.starts_with("http://") || link.target.starts_with("https://") {
         return vec![ViewEvent::ContextMenuSelected {
@@ -2020,7 +2020,7 @@ fn push_work_row_entries(app: &App, mouse: MouseEvent, entries: &mut Vec<Context
                 agent.agent_id == agent_id
                     && matches!(
                         agent.status,
-                        codewhale_engine::tools::subagent::SubAgentStatus::Running
+                        stui_engine::tools::subagent::SubAgentStatus::Running
                     )
             });
             if running {
@@ -2227,8 +2227,8 @@ pub(crate) fn apply_context_menu_action(
             crate::tui::window_control::toggle_pin(app);
         }
         ContextMenuAction::OpenCommandPalette => {
-            codewhale_telemetry::session_counters()
-                .bump(codewhale_telemetry::Counter::CommandPaletteOpen);
+            stui_telemetry::session_counters()
+                .bump(stui_telemetry::Counter::CommandPaletteOpen);
             app.view_stack.push(CommandPaletteView::new_for_locale(
                 app.ui_locale,
                 build_command_palette_entries(
@@ -2255,7 +2255,7 @@ pub(crate) fn apply_context_menu_action(
         }
         ContextMenuAction::OpenExternalUrl { url } => {
             if url.starts_with("http://") || url.starts_with("https://") {
-                match codewhale_runtime::browser::open_url(&url) {
+                match stui_runtime::browser::open_url(&url) {
                     Ok(()) => {
                         app.push_status_toast(
                             app.tr(MessageId::CtxMenuLinkOpened)
@@ -2296,7 +2296,7 @@ pub(crate) fn apply_context_menu_action(
                 .unwrap_or(&target.path)
                 .display()
                 .to_string();
-            match codewhale_runtime::browser::open_path(&target.path) {
+            match stui_runtime::browser::open_path(&target.path) {
                 Ok(()) => {
                     app.push_status_toast(
                         app.tr(MessageId::CtxMenuLinkOpened)
@@ -2336,7 +2336,7 @@ pub(crate) fn apply_context_menu_action(
                 .unwrap_or(&target.path)
                 .display()
                 .to_string();
-            match codewhale_runtime::browser::reveal_path(&target.path) {
+            match stui_runtime::browser::reveal_path(&target.path) {
                 Ok(()) => {
                     app.push_status_toast(
                         app.tr(MessageId::CtxMenuLinkOpened)
@@ -2967,9 +2967,9 @@ mod tests {
         InteractionTarget, InteractionTargetId,
     };
     use crate::tui::views::{ContextMenuAction, ModalKind, ViewEvent};
-    use codewhale_models::Role;
-    use codewhale_models::{ContentBlock, Message};
-    use codewhale_runtime::config::Config;
+    use stui_models::Role;
+    use stui_models::{ContentBlock, Message};
+    use stui_runtime::config::Config;
     use crossterm::event::{
         KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
     };
@@ -2997,7 +2997,7 @@ mod tests {
         let _lock = crate::test_support::lock_test_env();
         let root = tempdir().unwrap();
         let _home =
-            crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", root.path().join("home"));
+            crate::test_support::EnvVarGuard::set("STUI_HOME", root.path().join("home"));
         let mut app = App::new(
             crate::tui::test_support::test_tui_options(root.path()),
             &Config::default(),
@@ -3849,7 +3849,7 @@ mod tests {
             .transcript_cache
             .lines()
             .iter()
-            .position(|line| codewhale_tui_kit::ui_text::line_to_plain(line).contains(needle))
+            .position(|line| stui_tui_kit::ui_text::line_to_plain(line).contains(needle))
             .expect("rendered line");
         u16::try_from(index).unwrap()
     }
@@ -4015,9 +4015,9 @@ mod tests {
         );
 
         // The refusal the user sees names the file and why.
-        let refusal = codewhale_localization::tr(
-            codewhale_localization::Locale::En,
-            codewhale_localization::MessageId::CtxMenuEditorRefused,
+        let refusal = stui_localization::tr(
+            stui_localization::Locale::En,
+            stui_localization::MessageId::CtxMenuEditorRefused,
         )
         .replace("{path}", "src/a.rs");
         assert_eq!(
@@ -4216,7 +4216,7 @@ mod tests {
 
     #[test]
     fn sidebar_and_context_menu_status_messages_respect_ui_locale() {
-        use codewhale_localization::{Locale, MessageId, tr};
+        use stui_localization::{Locale, MessageId, tr};
 
         let mut app = create_test_app();
         app.ui_locale = Locale::Fr;
@@ -4310,7 +4310,7 @@ mod tests {
             },
         ];
         let artifact =
-            codewhale_engine::tools::subagent::write_subagent_transcript_artifact_for_test(
+            stui_engine::tools::subagent::write_subagent_transcript_artifact_for_test(
                 tmp.path(),
                 agent_id,
                 &messages,

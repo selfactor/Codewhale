@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { siteCss } from "./site-css";
 
-// The whale-road (codewhale-design/DIRECTION.md): one character drawn from
+// The whale-road (stui-design/DIRECTION.md): one character drawn from
 // the v2 kit, a footer on the page's own ground, and a header that stays
 // usable in every locale.
 const CSS = siteCss();

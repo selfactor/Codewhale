@@ -7,13 +7,13 @@ import type { DocsWorkDict } from "../types";
  * and the `/workbar`, `/goal`, and `/relay` command definitions.
  */
 export const docsWork: DocsWorkDict = {
-  metaTitle: "Track progress · Codewhale Docs",
+  metaTitle: "Track progress · Selfactor TUI Docs",
   metaDescription:
     "Follow a multi-step task in the workbar: the goal, the To-do list, and sub-agents. Set a goal that lasts across turns, and hand the work to a fresh session without losing your place.",
   bodyClassName: "text-ink-soft leading-relaxed",
   title: "Track progress",
   lede:
-    "When a task takes more than one step, Codewhale keeps a To-do list and shows it in the workbar, next to the goal and any sub-agents. You can see what is done, what is in progress, and what is left, while the transcript keeps scrolling.",
+    "When a task takes more than one step, Selfactor TUI keeps a To-do list and shows it in the workbar, next to the goal and any sub-agents. You can see what is done, what is in progress, and what is left, while the transcript keeps scrolling.",
   sections: [
     {
       id: "workbar",
@@ -25,13 +25,13 @@ export const docsWork: DocsWorkDict = {
         {
           rows: [
             ["pending", "Not started yet."],
-            ["in progress", "What Codewhale is doing now — one item at a time."],
+            ["in progress", "What Selfactor TUI is doing now — one item at a time."],
             ["completed", "Done."],
             ["cancelled", "Dropped, and kept in the list so you can see it was."],
           ],
         },
         { p: "Move it or change what it shows:" },
-        { code: "/workbar left\n/workbar bottom --save\n/workbar off", lang: "Codewhale" },
+        { code: "/workbar left\n/workbar bottom --save\n/workbar off", lang: "Selfactor TUI" },
         {
           p: "Positions are `bottom`, `top`, `left`, `right`, and `off`. `--save` keeps your choice for future sessions.",
         },
@@ -42,7 +42,7 @@ export const docsWork: DocsWorkDict = {
       title: "Set a goal that lasts across turns",
       blocks: [
         {
-          p: "A goal keeps one objective in view until it is met. Set it yourself, or let Codewhale set one when you ask for a clear end state, such as “until the tests pass.” It then shows one line saying so, and you stay in control:",
+          p: "A goal keeps one objective in view until it is met. Set it yourself, or let Selfactor TUI set one when you ask for a clear end state, such as “until the tests pass.” It then shows one line saying so, and you stay in control:",
         },
         {
           code: `/goal make the CLI tests pass on Windows budget: 200000
@@ -51,7 +51,7 @@ export const docsWork: DocsWorkDict = {
 /goal resume
 /goal done
 /goal clear`,
-          lang: "Codewhale",
+          lang: "Selfactor TUI",
         },
         {
           p: "The optional `budget:` is a token limit for the goal. A goal does not change your mode, approval setting, or model.",
@@ -65,7 +65,7 @@ export const docsWork: DocsWorkDict = {
         {
           p: "When a session gets long, `/relay` writes a handoff for a new thread, including the current To-do list exactly as it stands, so the next session starts from the actual state of the work rather than a summary of it. Add a focus to steer the handoff:",
         },
-        { code: "/relay finish the Windows test fixes", lang: "Codewhale" },
+        { code: "/relay finish the Windows test fixes", lang: "Selfactor TUI" },
         {
           p: "Sub-agents started with the parent's context receive the same list, so they also know what is already done.",
         },
@@ -76,10 +76,10 @@ export const docsWork: DocsWorkDict = {
       title: "Know which list counts",
       blocks: [
         {
-          p: "There is exactly one progress list: the To-do. A plan Codewhale writes out — its approach, risks, and checks — explains how it will work but does not track progress, and the workbar does not show it as a second list.",
+          p: "There is exactly one progress list: the To-do. A plan Selfactor TUI writes out — its approach, risks, and checks — explains how it will work but does not track progress, and the workbar does not show it as a second list.",
         },
         {
-          p: "The list in the workbar is for you. Codewhale sees its own updates as ordinary results in the conversation; the list is not re-sent to the model on every step.",
+          p: "The list in the workbar is for you. Selfactor TUI sees its own updates as ordinary results in the conversation; the list is not re-sent to the model on every step.",
         },
       ],
     },
@@ -93,7 +93,7 @@ export const docsWork: DocsWorkDict = {
     {
       href: "/docs/modes",
       label: "Set modes and approvals",
-      note: "Choose a mode and decide when Codewhale asks for approval.",
+      note: "Choose a mode and decide when Selfactor TUI asks for approval.",
     },
     {
       href: "/docs/review",

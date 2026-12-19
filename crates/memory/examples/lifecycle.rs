@@ -1,11 +1,11 @@
-use codewhale_memory::*;
+use stui_memory::*;
 fn main() -> Result<()> {
-    let scope = Scope::user("local", "developer").workspace("codewhale");
+    let scope = Scope::user("local", "developer").workspace("stui");
     let access = Access::operator(vec![scope.clone()])?;
     let mut memory = Store::in_memory()?;
     let evidence = Evidence {
         kind: SourceKind::User,
-        uri: "codewhale://session/demo/message/1".into(),
+        uri: "stui://session/demo/message/1".into(),
         locator: "user decision".into(),
         sha256: None,
         observed_at: 0,

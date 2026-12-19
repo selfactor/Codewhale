@@ -1,13 +1,13 @@
-use codewhale_config::{EntryRef, PluginAuthority};
-use codewhale_plugins::PluginRegistry;
-use codewhale_plugins::composition_scope::SelectionRevision;
-use codewhale_skills::{NativeSkillRef, NativeSkillRoots, SkillHostPort};
+use stui_config::{EntryRef, PluginAuthority};
+use stui_plugins::PluginRegistry;
+use stui_plugins::composition_scope::SelectionRevision;
+use stui_skills::{NativeSkillRef, NativeSkillRoots, SkillHostPort};
 
 struct HostPort;
 static PORT: HostPort = HostPort;
 
 pub(super) fn install() {
-    codewhale_skills::install_skill_host(&PORT);
+    stui_skills::install_skill_host(&PORT);
 }
 
 impl SkillHostPort for HostPort {

@@ -69,7 +69,7 @@
       },
       "tools": {
         "envelope": "namespace_wrapped",
-        "namespace": "codewhale",
+        "namespace": "stui",
         "parallel_calls": "disallow"
       },
       "stream": {

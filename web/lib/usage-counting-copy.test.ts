@@ -80,8 +80,8 @@ describe("usage-counting copy", () => {
 
   it("names the program's off switches exactly", () => {
     for (const text of [privacy, USAGE_COUNTING_COPY.elsewhere.en, USAGE_COUNTING_COPY.elsewhere.zh]) {
-      expect(text).toContain("codewhale config set telemetry false");
-      expect(text).toContain("CODEWHALE_TELEMETRY=0");
+      expect(text).toContain("stui config set telemetry false");
+      expect(text).toContain("STUI_TELEMETRY=0");
     }
   });
 });

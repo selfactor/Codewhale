@@ -1,5 +1,5 @@
 {
-  "format": "codewhale.features.v1",
+  "format": "stui.features.v1",
   "source": {
     "path": "docs/features.toml",
     "sha256": "57479003ccadaaecc15ef0dd8f5373a7f606a6dff04b92a6693bd6e1febdde8a"
@@ -487,7 +487,7 @@
     {
       "id": "slash-command-discovery",
       "name": "Slash command discovery",
-      "summary": "Slash completion, /help and codewhale docs-manifest expose registered commands, aliases and supported command forms.",
+      "summary": "Slash completion, /help and stui docs-manifest expose registered commands, aliases and supported command forms.",
       "status": "stable",
       "surfaces": {
         "tui": "stable"
@@ -717,7 +717,7 @@
     {
       "id": "clipboard-image-prune",
       "name": "Pasted image cleanup",
-      "summary": "codewhale sessions prune-images reports pasted clipboard images no saved session still names; --apply deletes them.",
+      "summary": "stui sessions prune-images reports pasted clipboard images no saved session still names; --apply deletes them.",
       "status": "experimental",
       "surfaces": {
         "tui": "preview"
@@ -730,7 +730,7 @@
     {
       "id": "sessions-migrate",
       "name": "Workspace session migration",
-      "summary": "codewhale sessions migrate updates saved sessions, checkpoints, and Runtime thread bindings after a workspace rename.",
+      "summary": "stui sessions migrate updates saved sessions, checkpoints, and Runtime thread bindings after a workspace rename.",
       "status": "stable",
       "surfaces": {
         "tui": "stable"
@@ -801,7 +801,7 @@
     {
       "id": "script-tools",
       "name": "Script tools",
-      "summary": "Scripts in ~/.codewhale/tools become approval-gated tools; [tools.overrides] disables built-ins, never replaces them.",
+      "summary": "Scripts in ~/.stui/tools become approval-gated tools; [tools.overrides] disables built-ins, never replaces them.",
       "status": "stable",
       "surfaces": {
         "tui": "stable"
@@ -920,7 +920,7 @@
     {
       "id": "headless-exec",
       "name": "Headless exec",
-      "summary": "codewhale exec runs one headless turn from a script and ends every JSON run with a usage receipt.",
+      "summary": "stui exec runs one headless turn from a script and ends every JSON run with a usage receipt.",
       "status": "stable",
       "surfaces": {
         "tui": "stable"
@@ -933,7 +933,7 @@
     {
       "id": "github-review",
       "name": "GitHub PR review",
-      "summary": "codewhale review --pr N writes an advisory review; posting to GitHub is opt-in.",
+      "summary": "stui review --pr N writes an advisory review; posting to GitHub is opt-in.",
       "status": "stable",
       "surfaces": {
         "tui": "stable"
@@ -946,7 +946,7 @@
     {
       "id": "web-client",
       "name": "Local browser client",
-      "summary": "codewhale web opens the embedded browser client on 127.0.0.1 over the Runtime API.",
+      "summary": "stui web opens the embedded browser client on 127.0.0.1 over the Runtime API.",
       "status": "stable",
       "surfaces": {
         "web": "stable"
@@ -1104,7 +1104,7 @@
     {
       "id": "account-login",
       "name": "Account login",
-      "summary": "Sign in with codewhale login or /login. Opt in to device approval for short-lived access to account models.",
+      "summary": "Sign in with stui login or /login. Opt in to device approval for short-lived access to account models.",
       "status": "stable",
       "surfaces": {
         "tui": "stable"
@@ -1263,7 +1263,7 @@
     {
       "id": "docker",
       "name": "Docker image",
-      "summary": "Runs Codewhale in a container, with an opt-in toolbox image.",
+      "summary": "Runs Selfactor TUI in a container, with an opt-in toolbox image.",
       "status": "stable",
       "surfaces": {
         "tui": "stable"
@@ -1390,7 +1390,7 @@
     {
       "id": "plugin-shell-install",
       "name": "Plugin shell installation",
-      "summary": "codewhale install uses the reviewed bundle installer with local, GitHub and version-pinned npm sources.",
+      "summary": "stui install uses the reviewed bundle installer with local, GitHub and version-pinned npm sources.",
       "status": "experimental",
       "surfaces": {
         "tui": "preview"

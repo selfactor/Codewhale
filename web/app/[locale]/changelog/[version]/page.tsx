@@ -56,7 +56,7 @@ export default async function ReleaseNotesPage({ params }: { params: PageParams 
     <FallbackRegion path="/changelog" locale={locale}>
       <PageHeader
         kicker={t.versionKicker}
-        title={`Codewhale ${release.version}`}
+        title={`Selfactor TUI ${release.version}`}
         lede={date ? fill(t.versionLead, { date }) : t.versionLeadUndated}
         pose="write"
         actions={

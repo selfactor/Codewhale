@@ -1,9 +1,9 @@
 import type { DocsModesDict } from "../types";
 
 export const docsModes: DocsModesDict = {
-  metaTitle: "设置模式与审批 · Codewhale 文档",
+  metaTitle: "设置模式与审批 · Selfactor TUI 文档",
   metaDescription:
-    "选择 Plan 或 Work，并设置 Codewhale 何时询问审批。哪些操作可以不经询问，由你决定。",
+    "选择 Plan 或 Work，并设置 Selfactor TUI 何时询问审批。哪些操作可以不经询问，由你决定。",
   bodyClassName: "text-ink-soft leading-[1.9] tracking-wide",
   title: "设置模式与审批",
   lede:
@@ -13,7 +13,7 @@ export const docsModes: DocsModesDict = {
       id: "versions",
       title: "确认你使用的版本",
       blocks: [
-        { code: "codewhale --version", lang: "Shell" },
+        { code: "stui --version", lang: "Shell" },
         {
           p: "本页描述页面顶部标明的已发布版本。仅存在于项目源码中的行为，列在页面末尾带标注的一节。",
         },
@@ -28,11 +28,11 @@ export const docsModes: DocsModesDict = {
           rows: [
             [
               "Plan",
-              "Codewhale 可以阅读工作区、进行策略允许的研究，但不能修改文件或运行 shell 命令。研究可能访问外部服务，会话状态也仍可保存。",
+              "Selfactor TUI 可以阅读工作区、进行策略允许的研究，但不能修改文件或运行 shell 命令。研究可能访问外部服务，会话状态也仍可保存。",
             ],
             [
               "Work",
-              "Codewhale 在你设置的审批、沙箱和策略边界内阅读、修改文件和运行命令，也可以把独立任务交给其他智能体。",
+              "Selfactor TUI 在你设置的审批、沙箱和策略边界内阅读、修改文件和运行命令，也可以把独立任务交给其他智能体。",
             ],
             [
               "Operate",
@@ -43,15 +43,15 @@ export const docsModes: DocsModesDict = {
         {
           p: "输入框为空时，按 Tab 按 Plan → Work → Operate 切换模式。输入 `/mode` 打开模式选择器，或使用以下命令：",
         },
-        { code: "/mode plan\n/mode work\n/mode operate", lang: "Codewhale" },
+        { code: "/mode plan\n/mode work\n/mode operate", lang: "Selfactor TUI" },
         {
-          p: "Plan 成功回复后，Codewhale 会询问是否切换到带 Ask 或 Auto-Review 权限的 Work，或者继续规划。选择 Work 会把已批准的计划作为后续消息发送。",
+          p: "Plan 成功回复后，Selfactor TUI 会询问是否切换到带 Ask 或 Auto-Review 权限的 Work，或者继续规划。选择 Work 会把已批准的计划作为后续消息发送。",
         },
       ],
     },
     {
       id: "approvals",
-      title: "设置 Codewhale 何时询问你",
+      title: "设置 Selfactor TUI 何时询问你",
       until: { feature: "permission-postures", describesCurrentRow: true },
       blocks: [
         {
@@ -61,11 +61,11 @@ export const docsModes: DocsModesDict = {
           rows: [
             [
               "Ask",
-              "默认设置。Codewhale 在运行命令前询问你。已保存的批准和策略规则仍然适用。",
+              "默认设置。Selfactor TUI 在运行命令前询问你。已保存的批准和策略规则仍然适用。",
             ],
             [
               "Auto-Review",
-              "能够确证安全的调用直接执行，确定性的安全规则会阻止发布操作和破坏性的后台操作。其余被拦下的调用交给一次独立的模型审查；高风险调用和审查失败的调用会被拒绝。Codewhale 仍可能请你作出用户选择。",
+              "能够确证安全的调用直接执行，确定性的安全规则会阻止发布操作和破坏性的后台操作。其余被拦下的调用交给一次独立的模型审查；高风险调用和审查失败的调用会被拒绝。Selfactor TUI 仍可能请你作出用户选择。",
             ],
             [
               "Full Access",
@@ -90,7 +90,7 @@ export const docsModes: DocsModesDict = {
             ["y", "只允许这一次调用。"],
             ["a", "在提供会话批准选项时，选择卡片显示的该选项。"],
             ["p", "在提供精确仓库允许规则时，保存卡片显示的该规则。"],
-            ["n", "拒绝调用，并让 Codewhale 得知调用被拒绝。"],
+            ["n", "拒绝调用，并让 Selfactor TUI 得知调用被拒绝。"],
             ["Esc", "在当前回合自己的审批卡片上停止回合；在子智能体的卡片上隐藏卡片，审批仍保持待处理状态。"],
           ],
           codeTerms: true,
@@ -106,7 +106,7 @@ export const docsModes: DocsModesDict = {
           lang: "config.toml",
         },
         {
-          p: "默认用户配置文件是 `~/.codewhale/config.toml`；如果使用自定义配置路径，请参阅[修改设置](/docs/configuration)。提示设置决定已要求审批的卡片如何响应，不会向工具授予权限。",
+          p: "默认用户配置文件是 `~/.stui/config.toml`；如果使用自定义配置路径，请参阅[修改设置](/docs/configuration)。提示设置决定已要求审批的卡片如何响应，不会向工具授予权限。",
         },
       ],
     },
@@ -123,20 +123,20 @@ export const docsModes: DocsModesDict = {
               rows: [
                 [
                   "Plan",
-                  "Codewhale 可以阅读工作区、进行策略允许的研究，但不能修改文件或运行 shell 命令。研究可能访问外部服务，会话状态也仍可保存。",
+                  "Selfactor TUI 可以阅读工作区、进行策略允许的研究，但不能修改文件或运行 shell 命令。研究可能访问外部服务，会话状态也仍可保存。",
                 ],
                 [
                   "Work",
-                  "Codewhale 在你设置的审批、沙箱和策略边界内阅读、修改文件和运行命令，也可以把独立任务交给其他智能体。",
+                  "Selfactor TUI 在你设置的审批、沙箱和策略边界内阅读、修改文件和运行命令，也可以把独立任务交给其他智能体。",
                 ],
               ],
             },
             {
               p: "Plan 和 Work 是仅有的两种模式。`/mode operate` 仍可作为 Work 的别名使用，并会说明 Operate 已退役。Tab 只补全命令、文件提及和建议，既不切换模式，也不发送文本。",
             },
-            { code: "/mode plan\n/mode work", lang: "Codewhale" },
+            { code: "/mode plan\n/mode work", lang: "Selfactor TUI" },
             {
-              p: "Plan 成功回复后，Codewhale 会询问是否切换到带 Ask、Accept Edits 或 Auto-Review 权限的 Work，或者继续规划。",
+              p: "Plan 成功回复后，Selfactor TUI 会询问是否切换到带 Ask、Accept Edits 或 Auto-Review 权限的 Work，或者继续规划。",
             },
           ],
         },
@@ -156,7 +156,7 @@ export const docsModes: DocsModesDict = {
               rows: [
                 [
                   "Ask",
-                  "Codewhale 在每次修改文件或运行命令前询问你，包括工作区内的修改。已保存的批准和策略规则仍然适用。",
+                  "Selfactor TUI 在每次修改文件或运行命令前询问你，包括工作区内的修改。已保存的批准和策略规则仍然适用。",
                 ],
                 [
                   "Accept Edits",
@@ -164,7 +164,7 @@ export const docsModes: DocsModesDict = {
                 ],
                 [
                   "Auto-Review",
-                  "能够确证安全的调用直接执行，确定性的安全规则会阻止发布操作和破坏性的后台操作。其余被拦下的调用交给一次独立的模型审查；高风险调用和审查失败的调用会被拒绝。Codewhale 仍可能请你作出用户选择。",
+                  "能够确证安全的调用直接执行，确定性的安全规则会阻止发布操作和破坏性的后台操作。其余被拦下的调用交给一次独立的模型审查；高风险调用和审查失败的调用会被拒绝。Selfactor TUI 仍可能请你作出用户选择。",
                 ],
                 [
                   "Full Access",

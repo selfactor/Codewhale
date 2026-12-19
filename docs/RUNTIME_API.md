@@ -1,71 +1,71 @@
-# Codewhale Engine Runtime API & Integration Contract
+# Selfactor TUI Engine Runtime API & Integration Contract
 
 > 阅读简体中文版：[zh_hans/RUNTIME_API.md](zh_hans/RUNTIME_API.md)。
 
-`codewhale app-server --http` exposes the [Codewhale Engine](ARCHITECTURE.md) through
+`stui app-server --http` exposes the [Selfactor TUI Engine](ARCHITECTURE.md) through
 its canonical local Runtime API and control plane.
 Local SDKs, mobile/remote-control clients, and editor integrations talk to it
 instead of screen-scraping terminal output. It serves the full HTTP/SSE runtime
 API (`/v1/*`), a JSON-RPC control transport over stdio, and the phone-friendly
-mobile page. `codewhale doctor --json` provides machine-readable health, and
-`codewhale serve --acp` speaks the Agent Client Protocol over stdio for editors
+mobile page. `stui doctor --json` provides machine-readable health, and
+`stui serve --acp` speaks the Agent Client Protocol over stdio for editors
 such as Zed.
 
-`codewhale serve --http` / `serve --mobile` remain as **compatibility aliases**
-for `codewhale app-server --http` / `--mobile`; both launch the identical
+`stui serve --http` / `serve --mobile` remain as **compatibility aliases**
+for `stui app-server --http` / `--mobile`; both launch the identical
 server. Desktop, web, SDK and custom integrations should target
 `app-server --http`. `--stdio` and `--socket` expose compatibility controls.
 Bare `app-server` selects initialized JSONL control over stdio. Local stdio,
 socket and ACP owners do not bind a hidden TCP listener. Explicit `--http`
 retains HTTP/SSE and compatibility routes on the same Runtime owner.
 
-`codewhale exec` is the separate one-shot headless worker path (stream-json,
+`stui exec` is the separate one-shot headless worker path (stream-json,
 fleet worker subprocess, CI primitive). It is not part of this API, but it
 shares the same runtime, provider/model resolution, permission profiles, and
 event vocabulary.
 
 This document is the stable integration contract for native workbench
-applications (and other local supervisors) that embed the Codewhale Engine.
+applications (and other local supervisors) that embed the Selfactor TUI Engine.
 
 ## Architecture
 
 ```
 local supervisor / SDK / automation harness
         │
-        ├─ codewhale app-server --http     → HTTP/SSE runtime API (/v1/*)        [canonical]
-        ├─ codewhale app-server --mobile   → runtime API + mobile control page
-        ├─ codewhale app-server --stdio    → JSON-RPC control transport over stdio
-        ├─ codewhale app-server --socket   → same JSON-RPC over a unix domain socket (desktop daemon)
-        ├─ codewhale doctor --json         → machine-readable health & capability
-        ├─ codewhale serve --acp           → ACP stdio agent for editors such as Zed
-        ├─ codewhale serve --mcp           → MCP stdio server
-        ├─ codewhale serve --http/--mobile → legacy aliases for `app-server --http/--mobile`
-        └─ codewhale exec [args]           → one-shot headless worker (stream-json)
+        ├─ stui app-server --http     → HTTP/SSE runtime API (/v1/*)        [canonical]
+        ├─ stui app-server --mobile   → runtime API + mobile control page
+        ├─ stui app-server --stdio    → JSON-RPC control transport over stdio
+        ├─ stui app-server --socket   → same JSON-RPC over a unix domain socket (desktop daemon)
+        ├─ stui doctor --json         → machine-readable health & capability
+        ├─ stui serve --acp           → ACP stdio agent for editors such as Zed
+        ├─ stui serve --mcp           → MCP stdio server
+        ├─ stui serve --http/--mobile → legacy aliases for `app-server --http/--mobile`
+        └─ stui exec [args]           → one-shot headless worker (stream-json)
 ```
 
 The engine runs as a local-only process. All APIs bind to `localhost` by
 default. No hosted relay, no provider-token custody, no secret leakage.
 
 For the read-only record of what a thread or turn did, see
-[`docs/RECEIPTS.md`](RECEIPTS.md): `codewhale receipts` on the CLI and the
+[`docs/RECEIPTS.md`](RECEIPTS.md): `stui receipts` on the CLI and the
 `/receipt` routes under **Threads** below.
 
 ## Runtime API entrypoints
 
 | Entry | Transport | Use |
 |---|---|---|
-| `codewhale web [--port 7878]` | HTTP/SSE on `127.0.0.1:7878` + embedded client | First-class loopback-only browser client; opens the default browser. Can serve the shared app build via `CODEWHALE_WEB_DIST` ([WEB.md](WEB.md#serving-the-shared-app-build)) |
-| `codewhale app-server --http` | HTTP/SSE on `127.0.0.1:7878` | Full `/v1/*` runtime API (canonical) |
-| `codewhale app-server --mobile` | HTTP/SSE on loopback + `/mobile` | Runtime API + local mobile control page |
-| `codewhale app-server --stdio` | Initialized JSONL over stdio | Compatibility controls and explicit tool-free turns through the held manager; no hidden TCP listener or full Codex interaction channel. |
-| `codewhale app-server --socket [--socket-path P]` | RPC text messages over WebSocket on a `0600` Unix domain socket (macOS/Linux) or an owner-only named pipe (Windows) | Desktop daemon: multi-client, kernel peer identity checked, `daemon/attach` claim handshake. Windows native-app qualification remains open. |
-| `codewhale app-server` | Initialized JSONL over stdio | Same selection as `--stdio`; HTTP requires explicit `--http`. |
-| `codewhale serve --http` / `--mobile` | same server as `app-server --http`/`--mobile` | Compatibility aliases |
+| `stui web [--port 7878]` | HTTP/SSE on `127.0.0.1:7878` + embedded client | First-class loopback-only browser client; opens the default browser. Can serve the shared app build via `STUI_WEB_DIST` ([WEB.md](WEB.md#serving-the-shared-app-build)) |
+| `stui app-server --http` | HTTP/SSE on `127.0.0.1:7878` | Full `/v1/*` runtime API (canonical) |
+| `stui app-server --mobile` | HTTP/SSE on loopback + `/mobile` | Runtime API + local mobile control page |
+| `stui app-server --stdio` | Initialized JSONL over stdio | Compatibility controls and explicit tool-free turns through the held manager; no hidden TCP listener or full Codex interaction channel. |
+| `stui app-server --socket [--socket-path P]` | RPC text messages over WebSocket on a `0600` Unix domain socket (macOS/Linux) or an owner-only named pipe (Windows) | Desktop daemon: multi-client, kernel peer identity checked, `daemon/attach` claim handshake. Windows native-app qualification remains open. |
+| `stui app-server` | Initialized JSONL over stdio | Same selection as `--stdio`; HTTP requires explicit `--http`. |
+| `stui serve --http` / `--mobile` | same server as `app-server --http`/`--mobile` | Compatibility aliases |
 
 `app-server --http` and `--mobile` launch the same mature runtime API server
 historically reached through `serve --http` — no routes or behavior changed, so
 every endpoint documented below is identical across both entrypoints. The
-runtime API token is read from `--auth-token`, then `CODEWHALE_RUNTIME_TOKEN`,
+runtime API token is read from `--auth-token`, then `STUI_RUNTIME_TOKEN`,
 then `DEEPSEEK_RUNTIME_TOKEN`; use `--insecure-no-auth` only with a loopback
 bind. The `serve` compatibility aliases keep their `--insecure` flag.
 Bare `app-server` does not open an HTTP port. Selected attached HTTP listeners
@@ -395,8 +395,8 @@ Fleet receipt artifacts keep their own route
 
 ### Runtime and account identity
 
-`GET /v1/runtime/info` reports `codewhale_version` plus the full 40-character
-`codewhale_commit` embedded by the shared CLI/TUI build. A source archive that
+`GET /v1/runtime/info` reports `stui_version` plus the full 40-character
+`stui_commit` embedded by the shared CLI/TUI build. A source archive that
 cannot provide an exact commit reports `unknown`, allowing compatibility
 clients to fail closed rather than accepting an ambiguous binary pair.
 
@@ -433,7 +433,7 @@ The response also includes a token-free account receipt:
   "account": {
     "schema_version": 1,
     "state": "authenticated",
-    "api_base": "https://api.codewhale.net",
+    "api_base": "https://api.stui.net",
     "account_id": "acct_...",
     "session_id": "session_...",
     "scopes": [],
@@ -443,7 +443,7 @@ The response also includes a token-free account receipt:
 ```
 
 The Runtime reads this receipt from the exact profile- and API-origin-scoped
-secure record written by `codewhale account login`; it does not run a second
+secure record written by `stui account login`; it does not run a second
 login flow. States are `signed_out`, `authenticated`, `offline_cached`,
 `expired`, or `revoked`. Scopes are copied only from explicit stored session
 grants and are never inferred from account identity. Access/refresh tokens,
@@ -493,7 +493,7 @@ printf '%s\n' \
   '{"jsonrpc":"2.0","id":1,"method":"healthz"}' \
   '{"jsonrpc":"2.0","id":2,"method":"capabilities"}' \
   '{"jsonrpc":"2.0","id":3,"method":"shutdown"}' \
-  | codewhale app-server --stdio
+  | stui app-server --stdio
 ```
 
 Local control and ACP frames have an 8 MiB encoded body limit, excluding the
@@ -515,18 +515,18 @@ local integration clients can rely on it not changing silently. The permanently
 refused compatibility goal setter is omitted from discovery while
 `goal_execution` is false; goal reads and clears remain advertised.
 
-### Daemon socket: `codewhale app-server --socket`
+### Daemon socket: `stui app-server --socket`
 
 The socket transport exposes compatibility controls on a long-lived daemon.
 The same dispatcher consumes RPC objects over private-channel WebSocket text
 messages. Process stdio uses JSONL; the private channel upgrades before its
 attachment handshake.
 
-**Endpoint.** `--socket-path` if given; else `$CODEWHALE_HOME/run/daemon.sock`
-when `CODEWHALE_HOME` is set (an explicit home is an isolation boundary); else
-`$XDG_RUNTIME_DIR/codewhale/daemon.sock`; else
-`~/Library/Application Support/codewhale/daemon.sock` on macOS or
-`~/.codewhale/run/daemon.sock` elsewhere. On Unix, an implicit endpoint that
+**Endpoint.** `--socket-path` if given; else `$STUI_HOME/run/daemon.sock`
+when `STUI_HOME` is set (an explicit home is an isolation boundary); else
+`$XDG_RUNTIME_DIR/stui/daemon.sock`; else
+`~/Library/Application Support/stui/daemon.sock` on macOS or
+`~/.stui/run/daemon.sock` elsewhere. On Unix, an implicit endpoint that
 leaves insufficient room for the store-specific socket automatically uses a
 private deterministic short temporary directory; the data home stays in place.
 Explicit socket selections remain exact, and an overlong explicit path is
@@ -536,7 +536,7 @@ On start, a socket file nobody answers on is removed; a live one makes the new
 daemon exit with `a live listener already answers on <path>; refusing to
 replace it`; a non-socket file at the path is never touched. On Windows the owner-private named-pipe transport uses the same dispatcher;
 its native application qualification remains open. There is no TCP fallback. The daemon prints
-`codewhale daemon: listening on <path>` to stderr once it is accepting.
+`stui daemon: listening on <path>` to stderr once it is accepting.
 
 **Handshake.** After kernel peer admission, upgrade the private connection to
 WebSocket. Upgrade headers are limited to 16 KiB and five seconds; any Origin
@@ -554,7 +554,7 @@ text messages. Named-pipe ACLs and peer-process checks remain mandatory.
 
 ```json
 {"id":1,"method":"daemon/attach","params":{
-  "client":{"name":"codewhale-desktop","version":"1.2.3","pid":4242},
+  "client":{"name":"stui-desktop","version":"1.2.3","pid":4242},
   "mode":"claim",
   "expect_daemon_version":"0.9.11"}}
 ```
@@ -587,7 +587,7 @@ last-seen `seq` is not part of this transport yet.
 
 The compatibility HTTP, stdio and socket interfaces advertise
 `interactive_execution: false`, `goal_execution: false`, `tool_free_turns: true` and
-`full_api_entrypoint: "codewhale app-server --http"`. Clients must require
+`full_api_entrypoint: "stui app-server --http"`. Clients must require
 `tool_free_turns: true` before relying on an empty allowlist: older compatibility
 servers may ignore the field. Every `thread/message`,
 `thread/request` message, `prompt/run`, `prompt/request` and HTTP `/prompt` or
@@ -738,7 +738,7 @@ credentials, endpoints or a different owner. A missing, changed, busy or
 incompatible bound store is an explicit failure. A missing canonical target
 does not start an empty replacement conversation.
 
-`codewhale thread resume` and `codewhale thread fork` perform the durable
+`stui thread resume` and `stui thread fork` perform the durable
 owner control and print its committed thread, session and operation receipt.
 They do not launch an interactive frontend.
 
@@ -759,7 +759,7 @@ Runtime before using them. With a retained `--operation-key`, newly supplied
 model, provider, policy or sandbox proposals are refused; recovery observes
 the original admitted intent.
 
-Interactive `codewhale resume` and `codewhale fork` use the same canonical
+Interactive `stui resume` and `stui fork` use the same canonical
 history operation. An inactive local owner is shut down and joined before the
 existing TUI acquires the saved-session lease and store. A live owner or an
 uncertain handoff refuses attachment. `--operation-key <KEY>` recovers the
@@ -792,11 +792,11 @@ The compatibility control transport cannot accept that reply.
 `error: "user_input_reply_unsupported"`. Compatibility turns require an empty
 tool catalog and refuse interactive execution at admission, so this limitation
 cannot leave a supported turn waiting for an answer. The fixed catalog and
-response limitation are Codewhale implementation choices.
+response limitation are Selfactor TUI implementation choices.
 
 ## SDK contract
 
-The `@codewhale/runtime-sdk` package currently supplies Fleet helpers and
+The `@stui/runtime-sdk` package currently supplies Fleet helpers and
 read-only thread event streaming. It does not wrap thread creation, turn
 start/steer/interrupt, approval decisions, clarification answers or model
 discovery. Use authenticated raw HTTP for these operations; the package guide
@@ -819,7 +819,7 @@ this; the table maps each integration need to where a local client reads it.
 | Token usage | `TurnRecord.usage`; aggregate via `GET /v1/usage` | available |
 | Action receipt (files, commands, web/MCP calls, agents, approvals and who decided, failures) | `GET /v1/threads/{id}/receipt`, `GET /v1/threads/{id}/turns/{turn_id}/receipt` | available ([RECEIPTS.md](RECEIPTS.md)) |
 
-For one-shot/headless automation, prefer `codewhale exec` with explicit
+For one-shot/headless automation, prefer `stui exec` with explicit
 `--provider <id> --model <id>` so a failure identifies the exact provider/model
 pair. Use `app-server --http` when a local integration needs to start, resume, steer,
 or interrupt turns, list models/capabilities, follow the event stream, or read
@@ -837,7 +837,7 @@ scripts/release/app-server-smoke.sh --matrix --real # + exec a cheap sentinel pe
 ```
 
 The stdio probe runs against a throwaway config, so it never reads real keys.
-The matrix discovers configured providers from `codewhale auth list`, skips
+The matrix discovers configured providers from `stui auth list`, skips
 unconfigured providers, and maps a provider to a cheap sentinel model only when
 it has a built-in cheap default. That built-in set is deliberately conservative
 (currently `deepseek`, `zai`, `moonshot`, and `openai`); every other provider —
@@ -846,13 +846,13 @@ unmapped on purpose and must be given a model per run via `SMOKE_MODEL_<SLUG>`
 rather than a guessed default (#3205). Any configured-but-unmapped provider
 fails loudly in `--real` mode. `auth list` reports presence flags only and exec
 output is passed through a redactor, so secrets are never printed. The parser is
-covered by `scripts/release/app-server-smoke.test.sh` against a fake `codewhale`
+covered by `scripts/release/app-server-smoke.test.sh` against a fake `stui`
 binary.
 
-## ACP stdio adapter: `codewhale serve --acp`
+## ACP stdio adapter: `stui serve --acp`
 
 For editor setup (including Zed), permissions and limits, see
-[Use Codewhale from your editor](ACP.md).
+[Use Selfactor TUI from your editor](ACP.md).
 
 ACP JSON-RPC over newline-delimited stdio is a transport over the existing
 RuntimeThreadManager and Engine. It has no provider/tool round loop, executable
@@ -875,7 +875,7 @@ Full histories, tool pairs, signatures, media and partial-effect receipts are
 saved under the same checkpoint guard and session write lease used by HTTP.
 ACP display text may be shortened; the saved history is the full Core snapshot.
 
-Codewhale implements a partial ACP v1 adapter. Both `session/new`
+Selfactor TUI implements a partial ACP v1 adapter. Both `session/new`
 and `session/load` reject a nonempty client-supplied `mcpServers` list with
 `-32602` before creating, resuming or returning a cached session. The field may
 be omitted or `[]`; null and other non-array values are invalid. No supplied
@@ -883,11 +883,11 @@ command is executed during this validation. [ACP v1 requires stdio MCP support](
 `mcpCapabilities.http: false` and `sse: false` only describe optional transports
 and do not establish full conformance. Use the full Runtime API and its existing
 MCP management for those integrations. The restricted tool catalog below is a
-Codewhale host profile, not an ACP protocol restriction.
+Selfactor TUI host profile, not an ACP protocol restriction.
 
 The trusted local ACP profile narrows Core to file/search/git/patch and admitted
 foreground shell tools, plus reviewed plugin tools (`extension_host` feature) and
-the tools of MCP servers configured in Codewhale (`mcp` feature), under the same
+the tools of MCP servers configured in Selfactor TUI (`mcp` feature), under the same
 permission setting. Shell requires both editor terminal support and operator
 `allow_shell`; a requested external sandbox that is unavailable removes shell.
 Reviewed plugin tools and configured MCP servers are available on this transport.
@@ -908,7 +908,7 @@ posture are server-owned read-only options; the editor cannot widen them.
 `approval_policy = "never"` is not an ACP posture, so the server refuses to
 start with it instead of serving it as Ask.
 
-Full Access is `yolo`. Start it with `codewhale serve --acp --full-access`
+Full Access is `yolo`. Start it with `stui serve --acp --full-access`
 (the flag may also come before `serve`; `--yolo` is an alias) or set
 `yolo = true` in config. A configured `sandbox_mode = "danger-full-access"` does
 not turn it on: that value can only narrow the sandbox the permission picks, so
@@ -961,19 +961,19 @@ existing operation cleanup; they do not report truncated success.
 
 When no process owns the Runtime store, ACP claims its own exclusive canonical
 Runtime owner. When a non-ACP Runtime host already owns it (the desktop app,
-`codewhale app-server --http` or `codewhale serve --http`), ACP attaches to that
+`stui app-server --http` or `stui serve --http`), ACP attaches to that
 owner as an authenticated guest over its local control socket and serves the
 editor from the owner's store. If that owner exits, the ACP process ends with
 an error naming the exit; pending operation outcomes may be uncertain and are
-not replayed. A second `codewhale serve --acp` in a store another ACP server
+not replayed. A second `stui serve --acp` in a store another ACP server
 already owns refuses at startup and leaves the first serving. A saved
 conversation bound to another Runtime store also refuses; ACP does not copy a
 live conversation into a random store. This does not expose every `/v1/*`
 steering, job or control method to an ACP editor. Use
-`codewhale app-server --http` for that full runtime API.
+`stui app-server --http` for that full runtime API.
 
 
-## Capability endpoint: `codewhale doctor --json`
+## Capability endpoint: `stui doctor --json`
 
 Returns a JSON object describing the current installation's readiness state.
 Suitable for health-check polling from a macOS workbench. This command is
@@ -982,7 +982,7 @@ strictly structural and offline: it does not load workspace credential
 probe an OS keyring, contact providers, or start MCP processes.
 
 ```bash
-codewhale doctor --json
+stui doctor --json
 ```
 
 ### Response schema (key fields)
@@ -995,7 +995,7 @@ codewhale doctor --json
 | `paths` | object | Canonical config, settings, state, sessions, logs, automations, and secrets paths |
 | `secret_backend` | object | Metadata-only file-store shape, or literal `unknown` / `not_probed` for system and unsupported backends |
 | `workspace` | string | Default workspace directory |
-| `legacy_state.primary_root` | string | Primary Codewhale state root inspected for known state paths |
+| `legacy_state.primary_root` | string | Primary Selfactor TUI state root inspected for known state paths |
 | `legacy_state.legacy_root` | string | Legacy `.deepseek` state root inspected for known state paths |
 | `legacy_state.needs_attention` | bool | Whether known `~/.deepseek` state paths need review or the read-only session recovery diagnostic found missing destination filenames / could not complete |
 | `legacy_state.legacy_only_count` | number | Count of known state paths present only under the legacy root |
@@ -1008,12 +1008,12 @@ codewhale doctor --json
 | `legacy_state.session_recovery.recoverable_files` | array | Bounded sample of up to 100 missing destination filenames with source and destination paths; no chat payloads |
 | `legacy_state.session_recovery.recoverable_file_count` | number | Total missing destination filename count, including entries beyond the bounded sample |
 | `legacy_state.session_recovery.recoverable_files_truncated` | bool | Whether more than 100 recoverable filenames were found |
-| `legacy_state.session_recovery.recovery_command` | string or null | `codewhale sessions` when additive automatic recovery is available; null for isolated, complete, empty, or failed scans |
+| `legacy_state.session_recovery.recovery_command` | string or null | `stui sessions` when additive automatic recovery is available; null for isolated, complete, empty, or failed scans |
 | `api_key.source` | string | Structural source state: `config_declared`, `env_declared`, `external_auth_declared`, `secret_store_unprobed`, `secret_store_unavailable`, `oauth_unprobed`, `external_consent`, `none`, `local_runtime`, or `unknown`; declarations are not availability proof |
 | `api_key.availability` | string | Literal `present`, `not_required`, `not_probed`, `unavailable`, or `unknown`; only `present` and `not_required` certify structural Setup/Fleet credential readiness |
 | `base_url` | string | Provider URL authority only (`scheme://host[:explicit-port]`); userinfo, path, query, and fragment are omitted |
 | `default_text_model` | string | Default model |
-| `memory.enabled` | bool | Whether the memory feature is on, from `[memory]` in config or `CODEWHALE_MEMORY` |
+| `memory.enabled` | bool | Whether the memory feature is on, from `[memory]` in config or `STUI_MEMORY` |
 | `memory.path` | string | Path to memory file |
 | `memory.file_present` | bool | Whether memory file exists |
 | `mcp.config_path` | string | MCP config file path |
@@ -1022,7 +1022,7 @@ codewhale doctor --json
 | `mcp.live_health_checked` | bool | Always false for doctor JSON |
 | `mcp.servers` | array | Per-server structural result and counts plus separate `checks`; URL userinfo/path/query/fragment and command argv, environment, header, and token values are never emitted, and all live stages are `not_checked` |
 | `skills.selected` | string | Resolved skills directory |
-| `skills.global.path` / `.present` / `.count` | — | Codewhale global skills dir (`~/.codewhale/skills`, with legacy `~/.deepseek/skills` support) |
+| `skills.global.path` / `.present` / `.count` | — | Selfactor TUI global skills dir (`~/.stui/skills`, with legacy `~/.deepseek/skills` support) |
 | `skills.agents.path` / `.present` / `.count` | — | Workspace `.agents/skills/` dir |
 | `skills.agents_global.path` / `.present` / `.count` | — | agentskills.io global skills dir (`~/.agents/skills`) |
 | `skills.local.path` / `.present` / `.count` | — | `skills/` dir |
@@ -1030,7 +1030,7 @@ codewhale doctor --json
 | `skills.claude.path` / `.present` / `.count` | — | `.claude/skills/` dir |
 | `tools.path` / `.present` / `.count` | — | Global tools directory |
 | `plugins.path` / `.present` | — | Global plugins directory |
-| `plugins.bundles` | array | Discovered plugin bundles, one row each in the `codewhale plugins status --json` shape (`name`, `scope`, `state`, `trust`, `enabled`, `active`, …) |
+| `plugins.bundles` | array | Discovered plugin bundles, one row each in the `stui plugins status --json` shape (`name`, `scope`, `state`, `trust`, `enabled`, `active`, …) |
 | `sandbox.available` | bool | Whether sandbox is supported on this OS |
 | `sandbox.kind` | string or null | Sandbox kind (e.g. `"macos_seatbelt"`) |
 | `storage.spillover.path` / `.present` / `.count` | — | Tool output spillover dir |
@@ -1041,9 +1041,9 @@ codewhale doctor --json
 ```json
 {
   "version": "0.8.9",
-  "config_path": "/Users/you/.codewhale/config.toml",
+  "config_path": "/Users/you/.stui/config.toml",
   "config_present": true,
-  "workspace": "/Users/you/projects/codewhale-tui",
+  "workspace": "/Users/you/projects/stui-tui",
   "api_key": {
     "source": "secret_store_unprobed",
     "availability": "not_probed"
@@ -1052,11 +1052,11 @@ codewhale doctor --json
   "default_text_model": "deepseek-v4-pro",
   "memory": {
     "enabled": false,
-    "path": "/Users/you/.codewhale/memory.md",
+    "path": "/Users/you/.stui/memory.md",
     "file_present": true
   },
   "mcp": {
-    "config_path": "/Users/you/.codewhale/mcp.json",
+    "config_path": "/Users/you/.stui/mcp.json",
     "present": true,
     "servers": [
       {"name": "filesystem", "enabled": true, "transport": "stdio", "args_count": 2, "env_count": 0, "status": "ok"}
@@ -1073,23 +1073,23 @@ The mechanically checked [HTTP route inventory](RUNTIME_ROUTES.md) lists literal
 paths and methods registered by current source, including native-client routes
 whose payload contracts are specific to that client.
 
-## HTTP/SSE runtime API: `codewhale app-server --http`
+## HTTP/SSE runtime API: `stui app-server --http`
 
 ```bash
-codewhale app-server --http [--host 127.0.0.1] [--port 7878] [--workers 2] [--auth-token TOKEN] [--insecure-no-auth]
-codewhale app-server --mobile [--host 127.0.0.1] [--port 7878] [--auth-token TOKEN]
-codewhale app-server --mobile --host ::1 [--port 7878] [--insecure-no-auth]
-codewhale web [--port 7878]
+stui app-server --http [--host 127.0.0.1] [--port 7878] [--workers 2] [--auth-token TOKEN] [--insecure-no-auth]
+stui app-server --mobile [--host 127.0.0.1] [--port 7878] [--auth-token TOKEN]
+stui app-server --mobile --host ::1 [--port 7878] [--insecure-no-auth]
+stui web [--port 7878]
 
 # Compatibility aliases — identical server, serve flag names:
-codewhale serve --http   [...] [--insecure]
-codewhale serve --mobile [...] [--insecure]
+stui serve --http   [...] [--insecure]
+stui serve --mobile [...] [--insecure]
 ```
 
 Defaults: host `127.0.0.1`, port `7878`, 2 workers (clamped 1–8).
 
 A Unix supervisor may pass a listening TCP socket as descriptor 3 and set
-`CODEWHALE_RUNTIME_LISTEN_FD=3` for `serve --http` or `app-server --http`.
+`STUI_RUNTIME_LISTEN_FD=3` for `serve --http` or `app-server --http`.
 The Engine captures ownership before config discovery or child execution,
 sets close-on-exec, and validates TCP/listening state, disabled port sharing,
 and the exact numeric loopback host and nonzero port requested on the CLI.
@@ -1108,12 +1108,12 @@ does not itself validate a supervisor's systemd PID or descriptor-count metadata
 The server binds to `localhost` by default. Configuration is via CLI flags —
 there is no `[app_server]` config section.
 
-`/v1/*` routes require a bearer token unless `codewhale app-server` is started
+`/v1/*` routes require a bearer token unless `stui app-server` is started
 with `--insecure-no-auth` on a loopback bind such as `127.0.0.1`. Mobile mode
 is loopback-only: non-loopback hosts are rejected until Runtime has a TLS or
-verified-overlay transport boundary. The `codewhale serve` compatibility aliases
+verified-overlay transport boundary. The `stui serve` compatibility aliases
 use `--insecure` for the same loopback escape hatch.
-Set `CODEWHALE_RUNTIME_TOKEN=TOKEN` in the server's environment before starting
+Set `STUI_RUNTIME_TOKEN=TOKEN` in the server's environment before starting
 it; `DEEPSEEK_RUNTIME_TOKEN` remains a compatibility alias. `--auth-token TOKEN`
 also works, but a command-line argument is visible to other local users in the
 process list, so do not use it in a service unit, a runbook or a shared
@@ -1124,20 +1124,20 @@ authentication. `/mobile` returns 404 when mobile mode is disabled and serves
 the unchanged static shell when it is enabled.
 
 Authenticated clients can provide the token as `Authorization: Bearer TOKEN`,
-`X-Codewhale-Runtime-Token: TOKEN`, the legacy
+`X-Selfactor TUI-Runtime-Token: TOKEN`, the legacy
 `X-DeepSeek-Runtime-Token: TOKEN`. Query-string and raw Runtime-token cookie
 authentication are not supported.
 
 ### Local browser client
 
-`codewhale web` starts the canonical Runtime API on `127.0.0.1`, serves
+`stui web` starts the canonical Runtime API on `127.0.0.1`, serves
 dependency-free assets embedded in the binary, prints a single-use launch URL,
 and asks the operating system to open that URL in the default browser. If the
 browser does not open, the printed URL remains usable for ten minutes. The
 command cannot bind to a non-loopback host and cannot run with Runtime auth
 disabled.
 
-By default the embedded client is served. Setting `CODEWHALE_WEB_DIST` to a
+By default the embedded client is served. Setting `STUI_WEB_DIST` to a
 built `apps/web` directory serves the shared app build instead; an invalid
 value is refused at startup with the reason. See
 [Serving the shared app build](WEB.md#serving-the-shared-app-build).
@@ -1145,7 +1145,7 @@ value is refused at startup with the reason. See
 The browser-launch URL contains a random, short-lived, one-time bootstrap
 capability, never the Runtime token. A loopback request exchanges that
 capability for a
-`codewhale_web_session=…; HttpOnly; SameSite=Strict; Path=/` cookie backed by a
+`stui_web_session=…; HttpOnly; SameSite=Strict; Path=/` cookie backed by a
 single process-local server session that expires 12 hours after the server
 process starts, consumes the capability immediately, and redirects to `/`.
 Reused, expired, malformed, or
@@ -1165,7 +1165,7 @@ the proof in a page: the session cookie is host-scoped, not port-scoped, so a
 listener on another loopback port can receive it, and the cookie alone must
 not be enough to recover the proof. A new tab opened by typing the address
 therefore has no proof; use the original tab, duplicate it, or restart
-`codewhale web` for a fresh one-time session. The page uses `no-store`,
+`stui web` for a fresh one-time session. The page uses `no-store`,
 disallows framing, and grants no cross-origin read access. Nothing extends the
 server session or replaces an expired cookie.
 Cross-origin Fetch Metadata or a mismatched Origin is rejected on web API
@@ -1197,7 +1197,7 @@ workspace-restore routes documented here.
 
 ### Mobile control page
 
-`codewhale serve --mobile` starts the same HTTP/SSE runtime API and serves a
+`stui serve --mobile` starts the same HTTP/SSE runtime API and serves a
 phone-friendly control page at `/mobile`. It binds only to loopback
 (`127.0.0.1` or `::1`); a non-loopback host is rejected because this Runtime
 surface does not yet provide TLS or a verified overlay transport. The static
@@ -1230,7 +1230,7 @@ redemption over existing HTTP/SSE transport (no separate listener or WebSocket):
   `expires_in_seconds`. No pairing secret or client token is ever included.
 - `POST /v1/dsh/remote/pairings/{grant}/present` — master bearer only. Mints
   and returns `{ "grant", "url", "expires_in_seconds" }` (`Cache-Control: no-store`)
-  where `url` is `http://<bind>/__codewhale/mobile/pair/<secret>`. Calling this
+  where `url` is `http://<bind>/__stui/mobile/pair/<secret>`. Calling this
   again replaces and invalidates the prior link; callers must only invoke it on
   explicit human action, never by polling. Returns `404` with no detail when
   unknown or already paired, and `409 Conflict` without minting a secret when
@@ -1239,7 +1239,7 @@ redemption over existing HTTP/SSE transport (no separate listener or WebSocket):
 - `DELETE /v1/dsh/remote/pairings/{grant}` — master bearer only. Ends a waiting
   pairing or paired device session, returning `204 No Content` identically for
   known and unknown grants.
-- `GET /__codewhale/mobile/pair/{secret}` — unauthenticated single-use loopback
+- `GET /__stui/mobile/pair/{secret}` — unauthenticated single-use loopback
   redemption (`403` for non-loopback peers ignoring `X-Forwarded-For`; uniform
   `401` fixed text for unknown, expired, replayed, withdrawn, or malformed
   links). Issues a grant-backed mobile session (`HttpOnly; SameSite=Strict`
@@ -1257,7 +1257,7 @@ sending/steering/interrupting turns in their single bound conversation
 (`GET /v1/threads` and `GET /v1/threads/summary` are filtered to that thread,
 `GET /v1/threads/{id}`, `GET /v1/threads/{id}/events`,
 `POST /v1/threads/{id}/turns`, `/steer`, `/interrupt`, and
-`POST /__codewhale/mobile/stream-ticket`). On `POST /v1/threads/{id}/turns`,
+`POST /__stui/mobile/stream-ticket`). On `POST /v1/threads/{id}/turns`,
 paired device sessions cannot override `mode`, `permission_posture`,
 `allowed_tools`, `dynamic_tools`, `model`, `model_provider`,
 `model_provider_id`, `account_model_owner`, `profile_constitution`,
@@ -1362,22 +1362,22 @@ never chosen by `--continue` or by auto-resume. The route is the same writer
 the TUI picker (`e`) and `/sessions archive <id>` use — there is no second
 archive notion.
 
-While a session is open in an interactive Codewhale process, that process holds
+While a session is open in an interactive Selfactor TUI process, that process holds
 the authoritative copy in memory and rewrites the whole document on its next
 autosave. `PATCH`, `PUT` and `DELETE` therefore fail closed on it with
 `409 Conflict` rather than writing something that would be silently reverted.
 Change it in the terminal instead. The open process holds a lock on the
 session (`sessions/.late-usage/<id>.live`), so this holds whether the request
-reaches the API inside that process or a separate `codewhale serve`.
+reaches the API inside that process or a separate `stui serve`.
 
 The session store is repaired in the background at each launch and each
-`codewhale serve` start. The repair gives a "Recovered:" session to each thread
+`stui serve` start. The repair gives a "Recovered:" session to each thread
 in a Runtime store that no session is bound to. It unbinds threads whose session
 document is gone; they then load from their own turns. It moves unreadable
 documents, empty unbound stores, and old artifact directories that no session
 names to `sessions/.set-aside/<run>/`, and writes a `MANIFEST.jsonl` there.
-Nothing is deleted. `GET /v1/sessions/repair` and `codewhale doctor` report the
-last run; `codewhale doctor --repair-sessions [--dry-run]` runs one on demand.
+Nothing is deleted. `GET /v1/sessions/repair` and `stui doctor` report the
+last run; `stui doctor --repair-sessions [--dry-run]` runs one on demand.
 
 `GET /v1/sessions/{id}?peek=true` returns a bounded, redacted, read-only view
 instead of the transcript: 12 entries by default, of at most 400 characters
@@ -1468,11 +1468,11 @@ returns the original thread if the route has since changed.
 ### Sessions on other agents (external agent threads)
 
 For installation, sign-in and a runnable example, see
-[Run other agents in Codewhale](OTHER_AGENTS.md).
+[Run other agents in Selfactor TUI](OTHER_AGENTS.md).
 
 `POST /v1/threads` with `executor` runs the thread's turns on an agent CLI
 already installed and signed in on this computer, over Agent Client Protocol,
-instead of Codewhale's own agent:
+instead of Selfactor TUI's own agent:
 
 ```json
 {
@@ -1484,12 +1484,12 @@ instead of Codewhale's own agent:
 
 `agent_id` is an `id` from `GET /v1/agents/external` whose row says
 `runnable: true`; `kind` is always `acp`; `config.model` is optional and is the
-agent's own config value, never a Codewhale provider route. When the agent cannot be driven the
+agent's own config value, never a Selfactor TUI provider route. When the agent cannot be driven the
 request is refused with a sentence and a stable `error.code`:
 `unknown_agent`, `not_installed`, `adapter_missing`, `below_min_version` or
 `no_acp` (`424`), and `needs_sign_in` (`409`) when the agent refuses to start a
 session because the person is not signed in to it. Turn starts and `resume`
-use the same codes. Codewhale never
+use the same codes. Selfactor TUI never
 downloads an agent or adapter.
 
 The thread record carries the executor; native threads have none:
@@ -1537,8 +1537,8 @@ A card's Allow selects `allow_once` (`allow_always` when `remember` is set and
 offered); Deny selects `reject_once` (`reject_always` when `remember`); an
 answer the agent offered no option for, a withdrawn card and a stopped turn
 answer `cancelled`. Automatic answers are recorded with `auto: true` and
-`decided_by: "policy"`. Codewhale sees only what the agent routes through
-ACP: its own tools are not sandboxed by Codewhale.
+`decided_by: "policy"`. Selfactor TUI sees only what the agent routes through
+ACP: its own tools are not sandboxed by Selfactor TUI.
 
 `POST .../interrupt` sends `session/cancel`, withdraws pending approvals as
 cancelled and, if the agent has not stopped after 10 s, ends its process; the
@@ -1549,7 +1549,7 @@ not re-recorded); an agent that supports neither says so instead of starting
 a new session. `steer`, `compact`, `fork`, images, dynamic tools and a
 per-turn provider, model, reasoning setting, output allowance or tool allowlist
 are refused on an external thread. Thread creation uses only
-`executor.config.model` for the agent's model; Codewhale provider settings,
+`executor.config.model` for the agent's model; Selfactor TUI provider settings,
 tool allowlists and system prompts are refused. `PATCH` cannot change its
 model, provider, system prompt or workspace. Usage is what the agent itself reports, labelled
 `agent reported`; cost is `unknown` because the agent bills through its own
@@ -1571,9 +1571,9 @@ written by a later build never runs here by mistake: `executor.kind:
 "engine"` (a child session run by another environment's own Engine), and
 `environment: {"id", "provider_kind"}` on `POST /v1/threads` and on the
 session record (absent means this computer; the names follow
-`codewhale_protocol::placement`). Summary rows carry `environment` when set.
+`stui_protocol::placement`). Summary rows carry `environment` when set.
 
-`CODEWHALE_ACP_FIXTURE_AGENT=<absolute path to a Node ACP script>` in the
+`STUI_ACP_FIXTURE_AGENT=<absolute path to a Node ACP script>` in the
 Engine's environment adds a `fixture` agent for end-to-end proofs.
 
 `GET /v1/threads/summary` is the read-only summary surface used by the VS Code
@@ -1605,7 +1605,7 @@ included alongside these fields:
   "branch": "feature/runtime-api",
   "head": "abc1234",
   "dirty": false,
-  "workspace": "/Users/you/projects/codewhale",
+  "workspace": "/Users/you/projects/stui",
   "archived": false,
   "updated_at": "2026-06-06T05:43:00Z",
   "latest_turn_id": "turn_...",
@@ -1719,8 +1719,8 @@ a conversation:
 {
   "default": "standard",
   "modes": [
-    {"id": "standard", "name": "Standard", "description": "The everyday Codewhale agent with its normal tools and skills.", "source": "builtin", "available": true},
-    {"id": "creator", "name": "Creator", "description": "Build, inspect and test Codewhale plugins in this conversation, with the plugin authoring tools and guides loaded.", "source": "builtin", "available": true}
+    {"id": "standard", "name": "Standard", "description": "The everyday Selfactor TUI agent with its normal tools and skills.", "source": "builtin", "available": true},
+    {"id": "creator", "name": "Creator", "description": "Build, inspect and test Selfactor TUI plugins in this conversation, with the plugin authoring tools and guides loaded.", "source": "builtin", "available": true}
   ]
 }
 ```
@@ -1867,7 +1867,7 @@ stays `auto`). The override is always preflighted and is part of the
 
 Account-owned model turns require `capabilities.account_model_owner: true` before
 submission. Set `account_model_owner` to the signed-in account ID, both
-`model_provider` and `model_provider_id` to `codewhale`, and `model` to the exact
+`model_provider` and `model_provider_id` to `stui`, and `model` to the exact
 `provider/model` account route. The Runtime requires current model access for
 that same secure account session and uses only that account credential; missing,
 expired or revoked access is refused. Local keys and other configured routes are
@@ -2227,7 +2227,7 @@ bounded durable replay from its last accepted cursor.
 `progress=true` adds `stream.progress` transport frames
 (`{schema_version, event, kind, thread_id, seq, state}`, `state` is
 `replaying` or `live`) at the current cursor and advertises them with
-`x-codewhale-event-progress: 1`. The stream reports `live` only after durable
+`x-stui-event-progress: 1`. The stream reports `live` only after durable
 history and the already-queued live tail are both drained; broadcast-lag
 recovery returns it to `replaying`. Progress frames never carry a new sequence
 number.
@@ -2579,7 +2579,7 @@ a positive number, or `null` (unbounded). Status is
 throttles, under-target widens, no wallet-cap stop. Idle-blocked only
 for empty direction, awaiting lead plan, missing credentials, or a
 human gate. Auto-merge is `scripts/check-auto-merge.py --repo … --pr …
---agent …` from codewhale-ops `origin/main` (exit 0), then
+--agent …` from stui-ops `origin/main` (exit 0), then
 `scripts/auto-merge-pr.py`. Do not invent a second checker.
 
 **Workspace trust** (the persisted project decision)
@@ -2588,7 +2588,7 @@ human gate. Auto-merge is `scripts/check-auto-merge.py --repo … --pr …
 
 The handler reuses `config::set_workspace_trust`, the writer behind `/trust on|off --save`, and reads the decision back through `is_workspace_trusted`. The request accepts no path; it applies only to the server’s admitted workspace. `config_path` identifies the document written. Both read and write use default config discovery, including configured environment overrides; a runtime’s explicit `--config` argument does not select this trust document.
 
-Project skills and commands consult trust at their existing load or turn boundaries. Project hooks and project MCP servers (when `.codewhale/mcp.json` is already approved) also need their separate digest approval and recheck authority before execution; once approved, restart the engine or reload the pool to rebuild project MCP connections, as this request does not disconnect an existing pool or interrupt a running turn. Project instruction files such as `AGENTS.md` and project rules are loaded by the existing context loader independently of this flag, so revoking workspace trust does not remove those instructions or their persisted history.
+Project skills and commands consult trust at their existing load or turn boundaries. Project hooks and project MCP servers (when `.stui/mcp.json` is already approved) also need their separate digest approval and recheck authority before execution; once approved, restart the engine or reload the pool to rebuild project MCP connections, as this request does not disconnect an existing pool or interrupt a running turn. Project instruction files such as `AGENTS.md` and project rules are loaded by the existing context loader independently of this flag, so revoking workspace trust does not remove those instructions or their persisted history.
 
 This persisted project decision is separate from a thread’s `trust_mode` / Full Access and from `/trust add <path>` external-path grants. `/trust on|off --save` changes session file-tool trust and the persisted project record. This HTTP route changes only the persisted project record. Its POST requires the same Runtime write authority as other state-changing routes; watch device tokens can read status but cannot write trust.
 
@@ -2639,14 +2639,14 @@ This persisted project decision is separate from a thread’s `trust_mode` / Ful
   scoped to that server and enforce `enabled_tools` / `disabled_tools`,
   `permissions.toml` deny and ask rules, and Computer Use user-consent/script
   gates (including hidden `run_actions` sub-steps).
-- `GET /mcp-app-host.html` (served by `codewhale web`) — dedicated zero-network
+- `GET /mcp-app-host.html` (served by `stui web`) — dedicated zero-network
   sandboxed host document with a zero-network Content Security Policy including
   `sandbox allow-scripts`, isolating rendered MCP App HTML frames from the app
   origin.
 
 Skill activation toggles are persisted under a cross-process transaction lock.
 Each mutation reloads and merges the latest exact-name state before an atomic
-write, and `GET /v1/skills` refreshes that shared state so another Codewhale
+write, and `GET /v1/skills` refreshes that shared state so another Selfactor TUI
 process's successful toggle is visible without restarting the Runtime API.
 
 Skill rows on `GET /v1/skills` carry `invocation`, `aliases`, and
@@ -2656,9 +2656,9 @@ a picker, autocomplete, or activation gate without a second request per row.
 **Desktop side browser.** A desktop host registers its side-browser MCP server
 with `POST /v1/apps/mcp/desktop-browser` (`{url, bearer, signature}`, signed by
 the host key the Engine was launched with). Agent calls to that server are
-fenced by the Codewhale account that admitted the turn. When a person's turn
+fenced by the Selfactor TUI account that admitted the turn. When a person's turn
 starts, the Engine records who is signed in (the account and its login
-session, or signed out). A later `codewhale-browser` tool call from that turn,
+session, or signed out). A later `stui-browser` tool call from that turn,
 its sub-agents or its programs is refused with a permission error saying
 nothing was sent once the signed-in account differs: after a sign-out, a
 sign-in, a replaced account or a new login session. A turn whose account could
@@ -2801,7 +2801,7 @@ reader would otherwise assume them: there is no `wait_ms` long poll (poll the
 cursor), scrollback dropped by the ring is gone with the process, shells
 started outside a runtime thread (the TUI dock, headless runs) have no route
 here, deleting a thread does not end its shells (they run until the Engine
-exits), and the `@codewhale/runtime-sdk` package has no terminal client
+exits), and the `@stui/runtime-sdk` package has no terminal client
 wrapper yet — the raw routes are the contract for now.
 
 **Jobs** (operator-scoped shell jobs; the terminal surface)
@@ -3096,7 +3096,7 @@ thread deletion.
   (the server workspace, or the named thread's). Per entry: `name`, `event`,
   `command` (credential-shaped values masked; every URL keeps only its scheme and host), `background`, `timeout_secs`,
   and `source` (`global` user config, `plugin` reviewed plugin, `project`
-  trusted and approved `.codewhale/hooks.toml`). `problems` lists hooks
+  trusted and approved `.stui/hooks.toml`). `problems` lists hooks
   rejected or warned about at load, one line each.
 
   Every Runtime thread builds its engine with this set: `tool_call_before`
@@ -3283,13 +3283,13 @@ LFS, keep working.
 - `GET /v1/worktrees?thread_id=` — `{repository, worktrees[]}` with
   `{path, branch, head, main, managed, locked, prunable}` from
   `git worktree list --porcelain`; `managed` marks the ones under
-  `<repository>/.codewhale/worktrees/`. Capability `worktrees`.
+  `<repository>/.stui/worktrees/`. Capability `worktrees`.
 - `POST /v1/worktrees?thread_id=` `{ "branch", "base"? }` — validates the
   branch with `check-ref-format`, refuses a branch already checked out
   elsewhere (`409 branch_checked_out`) or an existing folder
-  (`409 worktree_exists`), adds `/.codewhale/worktrees/` to the repository's
+  (`409 worktree_exists`), adds `/.stui/worktrees/` to the repository's
   `info/exclude` so the main checkout stays clean, and runs
-  `git worktree add -b <branch> -- <repository>/.codewhale/worktrees/<slug> <base>`
+  `git worktree add -b <branch> -- <repository>/.stui/worktrees/<slug> <base>`
   (`base` defaults to the main checkout's `HEAD`). Answers `201`
   `{path, branch, base, head, repository}`. A client then creates a thread
   with `workspace: path`.
@@ -3396,7 +3396,7 @@ windows; a second concurrent write answers `409` with
 `error.code: "git_busy"` rather than queueing behind a long commit hook.
 Push is not serialized: it only moves a remote ref and can wait on the
 network for up to 120 s. The lock does not cover processes outside this
-runtime — a terminal, an editor, or Codewhale's own agent tools — which can
+runtime — a terminal, an editor, or Selfactor TUI's own agent tools — which can
 still change the repository in the moment between the check and git taking
 `index.lock`; a truly concurrent git write then fails on git's own
 `index.lock` (a `400` carrying git's message). A compare-and-swap commit via
@@ -3405,7 +3405,7 @@ repository's hooks, which a Review-sheet commit must run, so it is not used.
 
 **Diagnostics** (read-only logs, crashes, process — APPS-103)
 - `GET /v1/logs` → `{sources: [{dir, files: [{name, size, modified}]}]}` —
-  the runtime's log directory plus `audit.log[.1]` from the codewhale home,
+  the runtime's log directory plus `audit.log[.1]` from the stui home,
   newest first, capped
 - `GET /v1/logs/{name}?offset=<bytes>&limit=<bytes>&tail=<bytes>` →
   `{name, size, modified, offset, bytes, truncated, encoding, content}` —
@@ -3413,7 +3413,7 @@ repository's hooks, which a Review-sheet commit must run, so it is not used.
   with `offset`; `truncated` means bytes remain after the returned window
   (a tail read at EOF is `false`), `encoding` is `utf-8` or `base64`
 - `GET /v1/crashes`, `GET /v1/crashes/{name}` — the same list/read contract
-  over the crash-dump directories (`~/.codewhale/crashes`, legacy
+  over the crash-dump directories (`~/.stui/crashes`, legacy
   `~/.deepseek/crashes` merged)
 - `GET /v1/process` → `{pid, version, commit, started_at, uptime_seconds,
   executable, rss_bytes}` — `rss_bytes` only where the platform reports it
@@ -3440,19 +3440,19 @@ files itself.
 - `POST /v1/remote/connect` `{ "endpoint": "http://host:port" }` — probes a
   candidate remote's unauthenticated `GET /v1/runtime/info` (origin only;
   any pasted path is discarded). Answers `{ok, remote: {endpoint,
-  runtime_api_version, codewhale_version, auth_required, …}, attach:
+  runtime_api_version, stui_version, auth_required, …}, attach:
   "client"}` on success, and `{ok: false, reason: "unreachable" |
-  "not a Codewhale runtime" | …}` as data on failure. URLs carrying
+  "not a Selfactor TUI runtime" | …}` as data on failure. URLs carrying
   credentials are refused with 400 — the remote's token is configured
   client-side, and a connect route that forwarded one would be an
   exfiltration primitive
 - `GET /v1/ssh`, `GET /v1/cloud` → `{supported: false, owner:
-  "codewhale-control-plane", reason}`; `POST /v1/ssh/connect` and
+  "stui-control-plane", reason}`; `POST /v1/ssh/connect` and
   `POST /v1/cloud/attach` → `501`: SSH workspace provisioning and hosted
   cloud computers belong to the Apps control plane (ASCII Box for Managed
   Computer), not to a second authority inside Core
 
-A remote Codewhale is an `app-server --http` runtime with a token — that is the
+A remote Selfactor TUI is an `app-server --http` runtime with a token — that is the
 whole attach model. These routes describe and probe it; they never execute
 a remote request on the local machine.
 
@@ -3498,7 +3498,7 @@ missing file a 404.
   composer context was never seen
 - `POST /v1/voice/transcribe` `{ "audio_base64", "mime_type", "mode",
   "composer", "language" }` — transcribe client-uploaded WAV/OGG audio without
-  requiring a host microphone (`CODEWHALE_DISABLE_VOICE=1` does not block
+  requiring a host microphone (`STUI_DISABLE_VOICE=1` does not block
   uploaded audio)
 - `POST /v1/voice/tts` `{ "text", "voice", "voice_id", "format",
   "filter_markdown" }` — synthesize speech audio via the active Xiaomi MiMo or
@@ -3518,7 +3518,7 @@ backend: the runtime never retries the recording or composer text with the
 active model provider. Select provider ASR explicitly to use that route.
 Failure is data: `no_recorder`, `no_speech`, `no_provider_auth`,
 `invalid_input`, `transcription_failed`, `synthesis_failed`.
-`CODEWHALE_DISABLE_VOICE=1` is an operator kill-switch for host microphone
+`STUI_DISABLE_VOICE=1` is an operator kill-switch for host microphone
 recording (`available: false`), while uploaded audio continues to follow
 `upload_available`.
 
@@ -3688,7 +3688,7 @@ live runtime threads (returning `400` for other providers or unknown route ids,
 and `409` when StepFun uses a custom or environment-controlled endpoint or when
 a session-scoped write attempts to change the active billing route).
 Durable scope stores a provider API key through the same transactional write as
-`codewhale auth set --provider <id> --api-key-stdin`: the secret store under
+`stui auth set --provider <id> --api-key-stdin`: the secret store under
 the provider write lock, plus the `[providers.<id>] auth_mode` metadata
 marker persisted to the config document and mirrored into the live runtime
 config so `GET /v1/providers` reports the new state immediately. `backend`
@@ -3714,7 +3714,7 @@ reload removes incompatible bindings; rejected reloads leave the live overlay
 unchanged. Lookups through older config snapshots cannot remove newer keys. It never applies to `auth_mode = "none"` or remote
 custom endpoints, and session writes to those routes are refused. Within those
 limits it overrides other credential sources, except a route bound to a
-required Codewhale account owner retains that requirement without fallback.
+required Selfactor TUI account owner retains that requirement without fallback.
 It is never serialized or written to the secret store or config document, and
 does not change the live provider settings. It survives config reloads within
 the Engine process while the endpoint remains the same, but does not persist
@@ -3724,13 +3724,13 @@ clearing the overlay takes effect from the next turn. The response omits
 Request bodies reject unknown fields, so an older Engine that does not support
 `scope` rejects a session request instead of silently storing its key.
 
-Set `CODEWHALE_RUNTIME_KEY_SCOPE=session` before HTTP startup to require
+Set `STUI_RUNTIME_KEY_SCOPE=session` before HTTP startup to require
 session-only provider keys. A durable request, including one that omits
 `scope`, returns `409`. The policy is fixed for the process and preserved
 through reloads. An unset or empty variable preserves normal behavior; any
 other value refuses server startup. Strict mode does not use stored, environment,
 subscription OAuth or configured alternate-auth headers as a fallback. Explicit
-keyless routes remain keyless. Required Codewhale account ownership remains a
+keyless routes remain keyless. Required Selfactor TUI account ownership remains a
 separate restriction and cannot be overridden with a session key.
 
 `GET /v1/runtime/info` advertises `capabilities.session_provider_keys: true`
@@ -3824,7 +3824,7 @@ installed agent with no available route, and `null` for a missing binary.
 Unavailable rows include `reason` and `reason_code`, for example
 `below_min_version`, `adapter_missing` or `not_installed`.
 
-### `DELETE /v1/providers/{id}/key` — clear a Codewhale-owned credential
+### `DELETE /v1/providers/{id}/key` — clear a Selfactor TUI-owned credential
 
 ```json
 // response
@@ -3833,15 +3833,15 @@ Unavailable rows include `reason` and `reason_code`, for example
 
 Removes any session key for the exact provider identity before attempting a
 durable clear, even when the durable operation subsequently fails. Unless
-`CODEWHALE_RUNTIME_KEY_SCOPE=session`, it also clears the durable credential
+`STUI_RUNTIME_KEY_SCOPE=session`, it also clears the durable credential
 through the same shared owner as
-`codewhale auth clear`: the config document is snapshotted and restored if
+`stui auth clear`: the config document is snapshotted and restored if
 its save fails, the secret store is only touched once that save has landed,
 and the cleared markers are mirrored into the live runtime config so
 `GET /v1/providers` reports `missing` on the next read rather than after a
 restart.
 
-Under `CODEWHALE_RUNTIME_KEY_SCOPE=session`, DELETE removes only the memory
+Under `STUI_RUNTIME_KEY_SCOPE=session`, DELETE removes only the memory
 overlay and does not touch the durable secret store or config document:
 
 ```json
@@ -3865,14 +3865,14 @@ would be a lie about a security action.
 ### Credential ownership: `credentialSource` and `credentialWritable`
 
 Durable PUT and the durable portion of DELETE refuse a route whose credential
-Codewhale does not own, independently of any session key. `GET /v1/providers`
+Selfactor TUI does not own, independently of any session key. `GET /v1/providers`
 classifies that underlying durable owner so a client can disable its durable
 credential control *before* submitting instead of failing late:
 
 | `credentialSource` | `credentialWritable` | Meaning |
 | --- | --- | --- |
-| `secret_store` | `true` | A Codewhale-owned durable credential slot. |
-| `account_session` | `false` | Codewhale account model access owns the credential; disconnect through account sign-out. |
+| `secret_store` | `true` | A Selfactor TUI-owned durable credential slot. |
+| `account_session` | `false` | Selfactor TUI account model access owns the credential; disconnect through account sign-out. |
 | `config` | `false` | A literal key in a config file, which wins at request time when no session key is present. |
 | `external_auth` | `false` | An active external consent (OAuth) owns the credential. |
 | `none` | `false` | The route sends no credential, or has no credential slot. |
@@ -3897,7 +3897,7 @@ environment variable name.
   "expiresIn": 900 }
 ```
 
-Runs the same OrcaRouter OAuth 2.0 + PKCE sign-in as `codewhale auth orcarouter`
+Runs the same OrcaRouter OAuth 2.0 + PKCE sign-in as `stui auth orcarouter`
 for a client that has no terminal. The Engine binds its loopback callback
 (`http://127.0.0.1:<port>/callback`), returns the consent URL, and waits on a
 worker for up to `expiresIn` seconds. The client opens `authorizeUrl` in the
@@ -3931,7 +3931,7 @@ carries a `reason`: `authorization_error` (the browser came back with another
 error), `callback_failed`, `not_writable` (the route's endpoint or credential authority changed before
 local activation), `exchange_failed`,
 `scope_refused` or `key_not_saved`. After `scope_refused` or `key_not_saved`,
-OrcaRouter created a key that Codewhale did not keep; the user should revoke
+OrcaRouter created a key that Selfactor TUI did not keep; the user should revoke
 it under Authorized Apps in OrcaRouter. `exchange_failed` can follow a key
 OrcaRouter created before the response was lost.
 
@@ -3998,7 +3998,7 @@ answer, or rendering the consent card.
 - `search_third_party`: the effective `[search] third_party` value, `ask`, `on`
   or `off`.
 - `search_third_party_source`: `config` (the key is set), `implied` (unset, but
-  search was already set up with a pinned provider, `CODEWHALE_SEARCH_PROVIDER`,
+  search was already set up with a pinned provider, `STUI_SEARCH_PROVIDER`,
   a Tavily key, `[search] api_key` or `FIRECRAWL_API_KEY`, which reads as `on`)
   or `default` (unset, reads as `ask`).
 - `search_providers[]`: `{ id, label, keyless }` choices, starting with
@@ -4195,7 +4195,7 @@ data: {"schema_version":1,"event":"stream.end","kind":"stream.end","thread_id":"
 | `runtime_shutdown` | The Runtime API server is stopping (SIGINT, SIGTERM, or SIGHUP; Ctrl+C or Ctrl+Break on Windows). Open streams get this frame within a bounded drain window before the process exits | `true` |
 | `remote_access_revoked` | A grant-backed paired remote device session ended because the pairing was withdrawn, the plugin was revoked, the session TTL expired, or the bound conversation was archived/deleted | `false` |
 
-Every `200` response carries `x-codewhale-stream-end: 1`. With that header, an
+Every `200` response carries `x-stui-stream-end: 1`. With that header, an
 EOF **without** `stream.end` means the connection or the Runtime process died
 without the server choosing to end the stream: a network or proxy drop, a
 crash, or a kill that allows no drain (for example `SIGKILL`). A Runtime that
@@ -4358,7 +4358,7 @@ refusal.
   `--mobile` is also loopback-only and rejects a non-loopback host until a TLS
   or verified-overlay transport boundary exists. The runtime does not provide
   user isolation or TLS.
-- **Optional token guard**. `CODEWHALE_RUNTIME_TOKEN` (or the
+- **Optional token guard**. `STUI_RUNTIME_TOKEN` (or the
   `DEEPSEEK_RUNTIME_TOKEN` alias, or `--auth-token`, which other local users can
   read in the process list) requires a matching bearer token for `/v1/*` routes. This is a local
   convenience guard, not a replacement for TLS, VPN, or a trusted reverse
@@ -4378,9 +4378,9 @@ The runtime API ships with a built-in dev-origin allow-list:
 `http://127.0.0.1:1420`. To add additional origins (e.g.
 when developing a UI on Vite's default `:5173`), use any of:
 
-- CLI flag (repeatable): `codewhale app-server --http --cors-origin http://localhost:5173`
+- CLI flag (repeatable): `stui app-server --http --cors-origin http://localhost:5173`
 - Env var (comma-separated): `DEEPSEEK_CORS_ORIGINS="http://localhost:5173,http://localhost:8080"`
-- Config (`~/.codewhale/config.toml`):
+- Config (`~/.stui/config.toml`):
   ```toml
   [runtime_api]
   cors_origins = ["http://localhost:5173"]
@@ -4389,7 +4389,7 @@ when developing a UI on Vite's default `:5173`), use any of:
 User-supplied origins **stack on top of** the built-in defaults; they do not
 replace them. Wildcard origins are not supported — the explicit allow-list
 model is preserved. Cross-origin preflights advertise only `Authorization`,
-`Content-Type`, `Accept`, `X-Codewhale-Runtime-Token`, and the compatibility
+`Content-Type`, `Accept`, `X-Selfactor TUI-Runtime-Token`, and the compatibility
 `X-DeepSeek-Runtime-Token` request header; custom request headers are not
 allowed (#561, #4454).
 
@@ -4413,16 +4413,16 @@ permission or a live-roster adoption receipt. Watch clients may read these
 resources under the existing workspace and authentication boundaries.
 
 The Runtime SDK lives in `npm/runtime-sdk` and is exposed as
-the `@codewhale/runtime-sdk` workspace package. It is deliberately thin: every
-helper calls the local Rust Runtime API and therefore cannot bypass Codewhale's
+the `@stui/runtime-sdk` workspace package. It is deliberately thin: every
+helper calls the local Rust Runtime API and therefore cannot bypass Selfactor TUI's
 sandbox, approval prompts, provider configuration, or fleet ledger authority.
 
 ```js
-import { createRuntimeClient } from "@codewhale/runtime-sdk";
+import { createRuntimeClient } from "@stui/runtime-sdk";
 
 const client = createRuntimeClient({
   baseUrl: "http://127.0.0.1:7878",
-  token: process.env.CODEWHALE_RUNTIME_TOKEN,
+  token: process.env.STUI_RUNTIME_TOKEN,
 });
 
 const created = await client.createFleetRun({
@@ -4455,7 +4455,7 @@ persists the run and queue without starting a worker. A separate authenticated
 `POST /start` activates it and schedules the executor driver; its `202` response
 reports `leased: 0` because the driver performs all leasing after it owns the
 run. Creation requires named roles, one task owner per role, a `parallel`
-Workflow, and an explicit Runtime target. Codewhale currently executes
+Workflow, and an explicit Runtime target. Selfactor TUI currently executes
 only `this_computer`; `another_computer` and `cloud` return `501` rather than
 silently executing locally. Worker IDs are generated per run; caller-assigned
 `worker_specs` return `501` until custom workers can be given collision-free
@@ -4532,7 +4532,7 @@ Use the `fleet_mission_board` capability in `GET /v1/runtime/info` to select the
 Verification:
 
 ```bash
-npm test --workspace @codewhale/runtime-sdk
+npm test --workspace @stui/runtime-sdk
 ```
 
 ## Thread Fleet members
@@ -4590,7 +4590,7 @@ refused by the existing session-name rule; follow up with that child instead.
 ## Agent Run Receipts
 
 Sub-agent lanes persist compact run receipts in
-`.codewhale/state/subagents.v1.json`. The Runtime API exposes those receipts as
+`.stui/state/subagents.v1.json`. The Runtime API exposes those receipts as
 a read-only inspection surface:
 
 | Operation | Endpoint |
@@ -4647,7 +4647,7 @@ its result rather than dropped. It answers with the worker record:
 Contract snapshots live in `crates/protocol/tests/`. Run:
 
 ```bash
-cargo test -p codewhale-protocol --test parity_protocol --locked
+cargo test -p stui-protocol --test parity_protocol --locked
 ```
 
 This validates that the app-server's event schema hasn't drifted from the
@@ -4657,7 +4657,7 @@ The app-server stdio control surface has its own drift guard — the advertised
 `capabilities` method set is pinned in `crates/app-server/src/tests.rs`:
 
 ```bash
-cargo test -p codewhale-app-server capabilities
+cargo test -p stui-app-server capabilities
 ```
 
 Before a release, run the headless smoke (stdio probe + optional provider

@@ -162,7 +162,7 @@ const HOME_PROSE_KEYS = [
   "mapCloudSentence",
   "mapOneSession",
   "mapOneSessionSentence",
-  "getCodewhale",
+  "getSelfactor TUI",
   "heroInstallAria",
   "shotPreview",
   "frameSummaryPrompt",
@@ -534,7 +534,7 @@ describe("website dictionaries", () => {
       const home = getHome(locale);
       expect(home.heroTitle.startsWith(home.heroTitleLead), `${locale} heroTitle`).toBe(true);
       expect(home.heroTitle.length, `${locale} heroTitle has a second sentence`).toBeGreaterThan(home.heroTitleLead.length);
-      expect(home.metaTitle, `${locale} metaTitle`).toBe(`Codewhale · ${home.heroTitle}`);
+      expect(home.metaTitle, `${locale} metaTitle`).toBe(`Selfactor TUI · ${home.heroTitle}`);
     }
   });
 

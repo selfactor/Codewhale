@@ -1,7 +1,7 @@
 use crate::extension_host::{ExtensionHostManager, ExtensionHostOptions};
-use codewhale_config::ProviderKind;
-use codewhale_runtime::config::Config;
-use codewhale_runtime::features::FeaturesToml;
+use stui_config::ProviderKind;
+use stui_runtime::config::Config;
+use stui_runtime::features::FeaturesToml;
 use serde_json::json;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -10,7 +10,7 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 
 pub fn manager(node: PathBuf, home: &Path) -> Arc<ExtensionHostManager> {
     Arc::new(ExtensionHostManager::new(ExtensionHostOptions {
-        runtime: codewhale_config::extension_host::ExtensionHostRuntime::Node,
+        runtime: stui_config::extension_host::ExtensionHostRuntime::Node,
         node_override: Some(node),
         root: Some(home.join("host")),
         ..ExtensionHostOptions::default()

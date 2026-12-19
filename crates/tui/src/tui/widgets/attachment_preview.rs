@@ -19,7 +19,7 @@ use ratatui::style::{Color, Style};
 
 use crate::tui::app::App;
 use crate::tui::widgets::Renderable;
-use codewhale_palette as palette;
+use stui_palette as palette;
 
 /// Upper half block: foreground paints the top pixel, background the bottom.
 const UPPER_HALF: &str = "\u{2580}";
@@ -32,7 +32,7 @@ const MIN_SLOT_COLS: u16 = 6;
 /// The image files the draft currently attaches, in attachment order.
 #[must_use]
 pub fn attached_image_paths(app: &App) -> Vec<PathBuf> {
-    codewhale_core::media_attachment_references(&app.input)
+    stui_core::media_attachment_references(&app.input)
         .into_iter()
         .filter(|reference| reference.kind == "image")
         .map(|reference| PathBuf::from(reference.path))
@@ -187,7 +187,7 @@ mod tests {
     fn app_with_attachments(paths: &[&str]) -> App {
         let mut app = App::new(
             test_tui_options("."),
-            &codewhale_runtime::config::Config::default(),
+            &stui_runtime::config::Config::default(),
         );
         app.input = paths
             .iter()
@@ -210,7 +210,7 @@ mod tests {
     fn a_draft_without_an_attachment_has_no_widget() {
         let app = App::new(
             test_tui_options("."),
-            &codewhale_runtime::config::Config::default(),
+            &stui_runtime::config::Config::default(),
         );
         assert!(AttachmentPreviewWidget::for_app(&app).is_none());
     }

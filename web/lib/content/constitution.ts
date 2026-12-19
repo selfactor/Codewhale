@@ -11,7 +11,7 @@ export const CONSTITUTION_LAYERS = [
   {
     n: "02",
     name: { en: "/constitution — your standing rules", zh: "/constitution——你的常备规则" },
-    path: { en: "$CODEWHALE_HOME/constitution.json", zh: "$CODEWHALE_HOME/constitution.json" },
+    path: { en: "$STUI_HOME/constitution.json", zh: "$STUI_HOME/constitution.json" },
     body: {
       en: "Structured data, not a raw prompt editor: guided setup renders it into a model-facing prose block. Drafted with your model's help, ratified by you, and carried across every project.",
       zh: "结构化数据，不是裸的提示词编辑器：引导式设置把它渲染成面向模型的 prose 区块。可由模型协助起草，经你批准生效，跨项目随身携带。",
@@ -20,7 +20,7 @@ export const CONSTITUTION_LAYERS = [
   {
     n: "03",
     name: { en: "Your repo's rules", zh: "仓库自己的规则" },
-    path: { en: ".codewhale/constitution.json", zh: ".codewhale/constitution.json" },
+    path: { en: ".stui/constitution.json", zh: ".stui/constitution.json" },
     body: {
       en: "Protected invariants, branch policy, verification requirements, escalation conditions — loaded as a repo-local authority block above project instructions, memory, and handoffs.",
       zh: "受保护的不变量、分支策略、验证要求、升级条件——作为仓库本地的权威区块加载，位阶高于项目说明、记忆与交接。",

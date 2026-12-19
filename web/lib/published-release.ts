@@ -3,8 +3,8 @@ import type { PublishedReleaseFact } from "./facts";
 import { withPublicFallback } from "./github-auth";
 
 const REPOSITORIES = {
-  terminal: "codewhale-hq/CodeWhale",
-  computerUse: "codewhale-hq/codewhale-cu-plugin",
+  terminal: "selfactor/stui",
+  computerUse: "selfactor/stui-cu-plugin",
 } as const;
 
 export async function fetchLatestPublishedRelease(
@@ -20,7 +20,7 @@ export async function fetchLatestPublishedRelease(
         {
           headers: {
             Accept: "application/vnd.github+json",
-            "User-Agent": "codewhale-web",
+            "User-Agent": "stui-web",
             "X-GitHub-Api-Version": "2022-11-28",
             ...auth,
           },

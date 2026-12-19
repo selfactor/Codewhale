@@ -7,7 +7,7 @@
  *   - <repo>/Cargo.toml                         → version, workspace crates
  *   - <repo>/crates/sandbox/src/lib.rs           → enforced sandbox markers
  * *   - <repo>/crates/config/assets/provider_descriptors.json → provider labels and default model
- *   - <repo>/npm/codewhale/package.json         → node engines
+ *   - <repo>/npm/stui/package.json         → node engines
  *   - <repo>/crates/engine/src/tools/*.rs          → tool count (ToolSpec impls)
  *   - <repo>/LICENSE                            → license
  *   - <repo>/web/data/latest-published-release.json → latest published release
@@ -70,7 +70,7 @@ export function deriveDefaultModel() {
 }
 
 export function deriveNodeEngines() {
-  const pkg = read("npm/codewhale/package.json");
+  const pkg = read("npm/stui/package.json");
   if (!pkg) return null;
   try {
     return JSON.parse(pkg).engines?.node ?? null;
@@ -154,7 +154,7 @@ export function deriveLatestPublishedRelease() {
       typeof release.publishedAt !== "string" ||
       !Number.isFinite(Date.parse(release.publishedAt)) ||
       typeof release.url !== "string" ||
-      release.url !== `https://github.com/codewhale-hq/CodeWhale/releases/tag/${release.tag}` ||
+      release.url !== `https://github.com/selfactor/stui/releases/tag/${release.tag}` ||
       (release.readAt !== undefined && !(typeof release.readAt === "string" && Number.isFinite(Date.parse(release.readAt)))) ||
       (release.assets !== undefined && !(Array.isArray(release.assets) && release.assets.every((asset) =>
         asset && typeof asset.name === "string" && Number.isSafeInteger(asset.size) && asset.size >= 0 &&
@@ -212,7 +212,7 @@ export function deriveFeatures() {
       surfaces: row.surfaces, since: row.since ?? null, flag: row.flag ?? null,
       docs: documentation, registryLine: line };
   });
-  return { format: "codewhale.features.v1", source: { path: "docs/features.toml", sha256: createHash("sha256").update(source).digest("hex") }, features };
+  return { format: "stui.features.v1", source: { path: "docs/features.toml", sha256: createHash("sha256").update(source).digest("hex") }, features };
 }
 
 /**

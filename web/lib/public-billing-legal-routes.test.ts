@@ -42,7 +42,7 @@ describe("public legal routes and retired pricing", () => {
 
   it("pins the single publication authority and fails on vendored metadata drift", () => {
     const pin = JSON.parse(readFileSync(new URL("vendor/legal-documents/PIN.json", webRoot), "utf8"));
-    expect(pin.sourceRepository).toBe("codewhale-hq/codewhale-platform");
+    expect(pin.sourceRepository).toBe("selfactor/stui-platform");
     expect(pin.sourceCommit).toBe("405446d18787499be640d8e0d31c490fb9214848");
     expect(pin.files.map((row: { path: string }) => row.path).sort()).toEqual(["legal-content.tsx", "legal-documents.d.ts", "legal-documents.js"]);
     expect(pin.files.find((row: { path: string }) => row.path === "legal-content.tsx")).toEqual({
@@ -72,7 +72,7 @@ describe("public legal routes and retired pricing", () => {
         expect(document).toContain(locale === "en" ? "October 4, 2026" : "2026年10月4日");
         expect(document).not.toMatch(/Not yet in effect|尚未生效|\[SELLER|\[SUPPORT/);
         expect(document).toContain("Shannon Labs, Inc.");
-        expect(document).toContain('href="mailto:help@codewhale.net"');
+        expect(document).toContain('href="mailto:help@stui.net"');
         expect(document).toContain(`href="/${locale}/legal/terms"`);
         expect(document).toContain(`href="/${locale}/legal/privacy"`);
       }

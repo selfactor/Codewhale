@@ -1,5 +1,5 @@
 [package]
-name = "codewhale-sanitize"
+name = "stui-sanitize"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

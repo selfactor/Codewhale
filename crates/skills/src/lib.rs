@@ -8,8 +8,8 @@ pub use host_port::{NativeSkillRef, NativeSkillRoots, SkillHostPort, install_ski
 #[cfg(test)]
 mod catalog_matrix;
 #[cfg(test)]
-use codewhale_skill_install::skill_parse::is_valid_skill_name;
-use codewhale_skill_install::skill_parse::{
+use stui_skill_install::skill_parse::is_valid_skill_name;
+use stui_skill_install::skill_parse::{
     self, SkillInvocation, normalize_skill_name_for_lookup, normalize_skill_name_segment,
 };
 pub mod mutation;
@@ -36,7 +36,7 @@ use std::hash::{Hash, Hasher};
 use std::io::{self, Read};
 use std::sync::{OnceLock, RwLock};
 
-use codewhale_runtime::{
+use stui_runtime::{
     config::{BundledSkillsConfig, SkillsConfig},
     logging,
 };
@@ -121,7 +121,7 @@ impl SkillListingConfig {
         budget_fraction: SKILL_BUDGET_CONTEXT_PERCENT / 100.0,
     };
 
-    pub fn from_config(config: &codewhale_runtime::config::SkillsConfig) -> Self {
+    pub fn from_config(config: &stui_runtime::config::SkillsConfig) -> Self {
         Self {
             max_description_chars: config
                 .listing_max_description_chars
@@ -247,15 +247,15 @@ fn record_skill_md_read_attempt() {
 pub fn default_skills_dir() -> PathBuf {
     #[cfg(any(test, feature = "test-support"))]
     {
-        if !codewhale_runtime::test_support::guarded_environment_provides_state_paths() {
-            return codewhale_runtime::test_support::unsealed_test_state_root()
-                .join(".codewhale")
+        if !stui_runtime::test_support::guarded_environment_provides_state_paths() {
+            return stui_runtime::test_support::unsealed_test_state_root()
+                .join(".stui")
                 .join("skills");
         }
     }
-    codewhale_paths::user_home().map_or_else(
+    stui_paths::user_home().map_or_else(
         || unavailable_home_root().join("skills"),
-        |p| p.join(".codewhale").join("skills"),
+        |p| p.join(".stui").join("skills"),
     )
 }
 
@@ -263,7 +263,7 @@ pub fn default_skills_dir() -> PathBuf {
 // a predictable shared temporary path when the user's home is unavailable.
 fn unavailable_home_root() -> PathBuf {
     std::env::temp_dir().join(format!(
-        ".codewhale-home-unavailable-{}",
+        ".stui-home-unavailable-{}",
         uuid::Uuid::new_v4().simple()
     ))
 }
@@ -273,15 +273,15 @@ fn unavailable_home_root() -> PathBuf {
 pub fn agents_global_skills_dir() -> Option<PathBuf> {
     #[cfg(any(test, feature = "test-support"))]
     {
-        if !codewhale_runtime::test_support::guarded_environment_provides_state_paths() {
+        if !stui_runtime::test_support::guarded_environment_provides_state_paths() {
             return Some(
-                codewhale_runtime::test_support::unsealed_test_state_root()
+                stui_runtime::test_support::unsealed_test_state_root()
                     .join(".agents")
                     .join("skills"),
             );
         }
     }
-    codewhale_paths::user_home().map(|p| p.join(".agents").join("skills"))
+    stui_paths::user_home().map(|p| p.join(".agents").join("skills"))
 }
 
 // === Types ===
@@ -289,21 +289,21 @@ pub fn agents_global_skills_dir() -> Option<PathBuf> {
 /// Session-time skill discovery scope.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SkillDiscoveryMode {
-    /// Preserve the existing broad compatibility scan across CodeWhale,
+    /// Preserve the existing broad compatibility scan across Stui,
     /// agentskills.io, Claude, OpenCode, Cursor, and legacy DeepSeek roots.
     Compatible,
     /// Compatible discovery including an explicitly opted-in flat workspace root.
     CompatibleWithFlatWorkspace,
-    /// Scan only CodeWhale-owned roots. Callers that also pass an explicit
+    /// Scan only Stui-owned roots. Callers that also pass an explicit
     /// `skills_dir` still get that directory because it is user configuration.
-    CodeWhaleOnly,
+    StuiOnly,
 }
 
 impl SkillDiscoveryMode {
     #[must_use]
-    pub fn from_config(config: &codewhale_runtime::config::SkillsConfig) -> Self {
-        if config.scan_codewhale_only() {
-            Self::CodeWhaleOnly
+    pub fn from_config(config: &stui_runtime::config::SkillsConfig) -> Self {
+        if config.scan_stui_only() {
+            Self::StuiOnly
         } else if config.flat_workspace_root() {
             Self::CompatibleWithFlatWorkspace
         } else {
@@ -334,7 +334,7 @@ pub struct Skill {
     /// loaded after an explicit user request. Missing metadata preserves the
     /// historical model-and-user behavior.
     pub invocation: SkillInvocation,
-    pub dependencies: codewhale_skill_install::frontmatter::SkillDependencies,
+    pub dependencies: stui_skill_install::frontmatter::SkillDependencies,
     /// Alternate names accepted by `load_skill`; aliases never become extra
     /// prompt entries, so they do not inflate the catalogue or create a
     /// second instruction surface.
@@ -356,7 +356,7 @@ pub enum SkillSource {
     Plugin {
         plugin_id: String,
         plugin_name: String,
-        authority: Box<codewhale_config::PluginAuthority>,
+        authority: Box<stui_config::PluginAuthority>,
         native_registration: Option<NativeSkillRef>,
     },
 }
@@ -367,24 +367,24 @@ pub enum SkillSource {
 #[serde(untagged)]
 pub enum SkillProvenance {
     NativeRoot(NativeSkillProvenance),
-    Plugin(codewhale_config::PluginAuthority),
+    Plugin(stui_config::PluginAuthority),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct NativeSkillProvenance {
-    pub authority: codewhale_config::PluginAuthority,
+    pub authority: stui_config::PluginAuthority,
     pub registration: NativeSkillRef,
 }
 
-impl From<codewhale_config::PluginAuthority> for SkillProvenance {
-    fn from(authority: codewhale_config::PluginAuthority) -> Self {
+impl From<stui_config::PluginAuthority> for SkillProvenance {
+    fn from(authority: stui_config::PluginAuthority) -> Self {
         Self::Plugin(authority)
     }
 }
 
 impl SkillProvenance {
-    pub fn authority(&self) -> &codewhale_config::PluginAuthority {
+    pub fn authority(&self) -> &stui_config::PluginAuthority {
         match self {
             Self::Plugin(authority) => authority,
             Self::NativeRoot(source) => &source.authority,
@@ -393,7 +393,7 @@ impl SkillProvenance {
     pub fn verify_for(
         &self,
         workspace: &Path,
-        plugins: Option<&codewhale_plugins::PluginRegistry>,
+        plugins: Option<&stui_plugins::PluginRegistry>,
     ) -> Result<(), String> {
         if self.authority().workspace != workspace {
             return Err("plugin skill belongs to a different workspace".to_string());
@@ -420,9 +420,9 @@ impl SkillProvenance {
             )?;
         }
         match self {
-            Self::Plugin(_) => codewhale_plugins::registry::verify_plugin_component_authority(
+            Self::Plugin(_) => stui_plugins::registry::verify_plugin_component_authority(
                 &authority,
-                codewhale_plugins::activation::PluginActivationCapability::Skills,
+                stui_plugins::activation::PluginActivationCapability::Skills,
             ),
             Self::NativeRoot(source) => {
                 host_port::verify_native_skill(&authority, &source.registration)
@@ -574,9 +574,9 @@ fn confined_path_stamp(path: &Path, workspace: Option<&Path>) -> Option<WatchedP
                     canonical_root = fs::canonicalize(root).ok()?;
                     &canonical_root
                 };
-                codewhale_util::fs_confined::open_read(root, path)
+                stui_util::fs_confined::open_read(root, path)
             }
-            None => codewhale_util::fs_confined::open_user_read(path),
+            None => stui_util::fs_confined::open_user_read(path),
         }
         .ok()?;
         file.metadata().ok()?
@@ -603,9 +603,9 @@ fn confined_path_stamp(path: &Path, workspace: Option<&Path>) -> Option<WatchedP
 fn local_codex_skill_metadata(
     root: &Path,
     path: &Path,
-) -> io::Result<codewhale_skill_install::frontmatter::CodexSkillMetadata> {
+) -> io::Result<stui_skill_install::frontmatter::CodexSkillMetadata> {
     const MAX_POLICY_BYTES: u64 = 16 * 1024;
-    let file = match codewhale_util::fs_confined::open_read(root, path) {
+    let file = match stui_util::fs_confined::open_read(root, path) {
         Ok(file) => file,
         Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Default::default()),
         Err(error) => return Err(error),
@@ -618,7 +618,7 @@ fn local_codex_skill_metadata(
             "Skill policy is too large",
         ));
     }
-    codewhale_skill_install::frontmatter::codex_skill_metadata(&yaml)
+    stui_skill_install::frontmatter::codex_skill_metadata(&yaml)
         .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))
 }
 
@@ -629,7 +629,7 @@ impl SkillRegistry {
     /// `skills_dir` at `~`) without artificially limiting realistic
     /// vendored layouts like `<root>/<org>/<repo>/<skill>/SKILL.md`.
     pub const MAX_DISCOVERY_DEPTH: usize =
-        codewhale_skill_install::skill_parse::MAX_DISCOVERY_DEPTH;
+        stui_skill_install::skill_parse::MAX_DISCOVERY_DEPTH;
 
     /// Discover skills from the given directory.
     ///
@@ -681,7 +681,7 @@ impl SkillRegistry {
         let mut registry = Self::default();
         let mut watched = WatchedPaths::default();
         if let Some(workspace) = confine_to
-            && let Err(error) = codewhale_util::files::reject_linked_path(workspace, dir)
+            && let Err(error) = stui_util::files::reject_linked_path(workspace, dir)
         {
             registry.push_warning(format!(
                 "{error}: workspace skills must stay inside the workspace."
@@ -808,10 +808,10 @@ impl SkillRegistry {
                     } else {
                         fs::canonicalize(workspace).unwrap_or_else(|_| workspace.to_path_buf())
                     };
-                    codewhale_util::fs_confined::open_read(&root, &skill_path)
+                    stui_util::fs_confined::open_read(&root, &skill_path)
                         .and_then(read_skill_text)
                 }
-                None => codewhale_util::fs_confined::open_user_read(&skill_path)
+                None => stui_util::fs_confined::open_user_read(&skill_path)
                     .and_then(read_skill_text),
             };
             match read_result {
@@ -1028,14 +1028,14 @@ impl SkillRegistry {
     #[must_use]
     pub fn into_enabled(self) -> Self {
         self.into_enabled_with_state(
-            codewhale_runtime::skill_state::SkillStateStore::load_default(),
+            stui_runtime::skill_state::SkillStateStore::load_default(),
         )
     }
 
     #[must_use]
     fn into_enabled_with_state(
         mut self,
-        state: anyhow::Result<codewhale_runtime::skill_state::SkillStateStore>,
+        state: anyhow::Result<stui_runtime::skill_state::SkillStateStore>,
     ) -> Self {
         match state {
             Ok(state) => {
@@ -1093,9 +1093,9 @@ impl SkillRegistry {
 /// Precedence is defined once in [`roots::SkillRootCatalog`] (first
 /// match wins on name conflicts):
 ///
-/// Owned `.codewhale/skills` wins in each scope. Project order is
-/// `.codewhale`, `.agents`, `.claude`, `.opencode`, `.cursor`, followed by
-/// an opted-in flat `skills` root. Global order is `.codewhale`, `.agents`,
+/// Owned `.stui/skills` wins in each scope. Project order is
+/// `.stui`, `.agents`, `.claude`, `.opencode`, `.cursor`, followed by
+/// an opted-in flat `skills` root. Global order is `.stui`, `.agents`,
 /// `.claude`, then legacy `.deepseek`. Project roots outrank global roots.
 /// Workspace roots load only once the workspace is trusted. A flat root
 /// requires `[skills] flat_workspace_root = true` or an explicit `skills_dir`.
@@ -1107,7 +1107,7 @@ impl SkillRegistry {
 /// installed (the system-prompt skills block is then suppressed).
 #[must_use]
 pub fn skills_directories_for_mode(workspace: &Path, mode: SkillDiscoveryMode) -> Vec<PathBuf> {
-    let home = codewhale_paths::user_home();
+    let home = stui_paths::user_home();
     skills_directories_with_home_and_mode(workspace, home.as_deref(), mode)
 }
 
@@ -1119,7 +1119,7 @@ fn skills_directories_with_home_and_mode(
     roots::skills_directories_with_home_and_mode(workspace, home_dir, mode)
 }
 
-pub use roots::codewhale_workspace_skills_dir;
+pub use roots::stui_workspace_skills_dir;
 #[cfg(any(test, feature = "test-support"))]
 pub use roots::existing_skill_dirs;
 
@@ -1151,7 +1151,7 @@ pub fn discover_in_workspace_with_mode(
 pub fn discover_in_workspace_with_mode_and_plugins(
     workspace: &Path,
     mode: SkillDiscoveryMode,
-    plugins: Option<&codewhale_plugins::PluginRegistry>,
+    plugins: Option<&stui_plugins::PluginRegistry>,
 ) -> SkillRegistry {
     let registry = discover_from_directories_in_workspace(
         skills_directories_for_mode(workspace, mode),
@@ -1168,7 +1168,7 @@ pub fn skill_root_catalog_for_workspace(
     config: &SkillsConfig,
 ) -> (SkillRootCatalog, Option<PathBuf>) {
     let mode = SkillDiscoveryMode::from_config(config);
-    let home = codewhale_paths::user_home();
+    let home = stui_paths::user_home();
     let catalog = SkillRootCatalog::build(workspace, home.as_deref(), skills_dir)
         .with_flat_workspace_root(mode.flat_workspace_root());
     (catalog, home)
@@ -1178,7 +1178,7 @@ pub fn discover_for_workspace(
     workspace: &Path,
     skills_dir: Option<&Path>,
     config: &SkillsConfig,
-    plugins: Option<&codewhale_plugins::PluginRegistry>,
+    plugins: Option<&stui_plugins::PluginRegistry>,
 ) -> SkillRegistry {
     let mode = SkillDiscoveryMode::from_config(config);
     let dirs = match skills_dir {
@@ -1212,7 +1212,7 @@ pub fn untrusted_project_skills_warning(
     configured_skills_dir: Option<&Path>,
     mode: SkillDiscoveryMode,
 ) -> Option<String> {
-    let home = codewhale_paths::user_home();
+    let home = stui_paths::user_home();
     let skipped = roots::untrusted_project_skill_dirs(
         workspace,
         home.as_deref(),
@@ -1243,7 +1243,7 @@ pub fn discover_for_workspace_and_dir_with_mode_and_plugins(
     workspace: &Path,
     skills_dir: &Path,
     mode: SkillDiscoveryMode,
-    plugins: Option<&codewhale_plugins::PluginRegistry>,
+    plugins: Option<&stui_plugins::PluginRegistry>,
 ) -> SkillRegistry {
     let dirs = skill_directories_for_workspace_and_dir(workspace, skills_dir, mode);
     let registry = discover_from_directories_in_workspace(dirs, Some(workspace), plugins);
@@ -1256,7 +1256,7 @@ pub fn skill_directories_for_workspace_and_dir(
     skills_dir: &Path,
     mode: SkillDiscoveryMode,
 ) -> Vec<PathBuf> {
-    let home = codewhale_paths::user_home();
+    let home = stui_paths::user_home();
     let mut dirs = skills_directories_with_home_and_mode(workspace, home.as_deref(), mode);
     insert_configured_skills_dir(&mut dirs, workspace, home.as_deref(), skills_dir);
     dirs
@@ -1265,7 +1265,7 @@ pub fn skill_directories_for_workspace_and_dir(
 /// Whether a resolved or configured skills dir may load for `workspace`; see
 /// [`roots::skills_dir_allowed_by_workspace_trust`].
 pub fn skills_dir_allowed_by_workspace_trust(workspace: &Path, skills_dir: &Path) -> bool {
-    let home = codewhale_paths::user_home();
+    let home = stui_paths::user_home();
     roots::skills_dir_allowed_by_workspace_trust(workspace, home.as_deref(), skills_dir)
 }
 
@@ -1297,7 +1297,7 @@ fn insert_configured_skills_dir(
 
 #[cfg(any(test, feature = "test-support"))]
 pub fn install_project_cordis_skill_fixture(workspace: &Path) {
-    let dir = workspace.join(".codewhale/skills/cordis-plugin-development");
+    let dir = workspace.join(".stui/skills/cordis-plugin-development");
     let template = dir.join("templates/decoration");
     std::fs::create_dir_all(&template).expect("create Cordis fixture");
     std::fs::write(
@@ -1311,7 +1311,7 @@ pub fn install_project_cordis_skill_fixture(workspace: &Path) {
 #[cfg(any(test, feature = "test-support"))]
 pub fn discover_from_directories_with_plugins(
     dirs: impl IntoIterator<Item = PathBuf>,
-    plugins: Option<&codewhale_plugins::PluginRegistry>,
+    plugins: Option<&stui_plugins::PluginRegistry>,
 ) -> SkillRegistry {
     discover_from_directories_in_workspace(dirs, None, plugins)
 }
@@ -1323,7 +1323,7 @@ pub fn discover_from_directories_with_plugins(
 pub fn discover_from_directories_in_workspace(
     dirs: impl IntoIterator<Item = PathBuf>,
     workspace: Option<&Path>,
-    plugins: Option<&codewhale_plugins::PluginRegistry>,
+    plugins: Option<&stui_plugins::PluginRegistry>,
 ) -> SkillRegistry {
     let dirs: Vec<PathBuf> = dirs.into_iter().collect();
     // The watched-validated cache covers the disk-walk merge. Plugin skills
@@ -1339,7 +1339,7 @@ pub fn discover_from_directories_in_workspace(
 
 fn merge_plugin_skills(
     mut merged: SkillRegistry,
-    plugins: Option<&codewhale_plugins::PluginRegistry>,
+    plugins: Option<&stui_plugins::PluginRegistry>,
 ) -> SkillRegistry {
     if let Some(plugins) = plugins {
         merge_active_plugin_skills(&mut merged, plugins);
@@ -1365,23 +1365,23 @@ fn merge_cached_roots(
 ) -> SkillRegistry {
     let mut merged = SkillRegistry::default();
     let mut seen_files = HashSet::new();
-    // A home workspace is not a repository, but only its own Codewhale state
-    // directory is exempt: the user may keep `~/.codewhale` behind a junction,
+    // A home workspace is not a repository, but only its own Selfactor TUI state
+    // directory is exempt: the user may keep `~/.stui` behind a junction,
     // or put one of its skills directories on another volume, while every other
     // directory under home stays workspace content and goes on refusing links
     // that escape it. The state directory is matched by its literal spelling as
     // well, so a linked directory *inside* the user's own state root keeps the
     // exemption that root exists for.
     let home = workspace
-        .filter(|workspace| codewhale_util::files::workspace_is_user_home(workspace))
+        .filter(|workspace| stui_util::files::workspace_is_user_home(workspace))
         .map(|workspace| {
             (
-                workspace.join(codewhale_paths::CODEWHALE_APP_DIR),
-                codewhale_util::files::workspace_state_dir(workspace),
+                workspace.join(stui_paths::STUI_APP_DIR),
+                stui_util::files::workspace_state_dir(workspace),
             )
         });
     let system_root =
-        codewhale_runtime::config::owned_skills_dir().map(|root| root.join(".system"));
+        stui_runtime::config::owned_skills_dir().map(|root| root.join(".system"));
     for dir in dirs {
         let owned_state_dir = home.as_ref().is_some_and(|(literal, resolved)| {
             dir.starts_with(literal)
@@ -1498,7 +1498,7 @@ impl RootSnapshot {
     fn is_current(&self) -> bool {
         !self.watched.is_empty()
             && self.key.confinement.as_ref().is_none_or(|workspace| {
-                codewhale_util::files::reject_linked_path(workspace, &self.key.dir).is_ok()
+                stui_util::files::reject_linked_path(workspace, &self.key.dir).is_ok()
             })
             && self.watched.iter().all(|(path, stamp)| {
                 confined_path_stamp(path, self.key.confinement.as_deref()) == *stamp
@@ -1593,14 +1593,14 @@ fn cached_merged_discovery(
         .iter()
         .any(|names| names.as_ref().is_some_and(|names| !names.is_empty()));
     let owned = has_policy
-        .then(codewhale_runtime::config::owned_skills_dir)
+        .then(stui_runtime::config::owned_skills_dir)
         .flatten();
     merge_cached_roots(dirs, workspace.as_deref(), policy, owned.as_deref())
 }
 
 fn merge_active_plugin_skills(
     registry: &mut SkillRegistry,
-    plugins: &codewhale_plugins::PluginRegistry,
+    plugins: &stui_plugins::PluginRegistry,
 ) {
     if plugins.state_path().is_none() {
         return;
@@ -1621,18 +1621,18 @@ fn merge_plugin_skills_from_plugins(
     registry: &mut SkillRegistry,
     plugins: impl IntoIterator<
         Item = (
-            codewhale_plugins::types::LoadedPlugin,
-            codewhale_config::PluginAuthority,
+            stui_plugins::types::LoadedPlugin,
+            stui_config::PluginAuthority,
         ),
     >,
 ) {
     for (plugin, authority) in plugins {
         // Keep the adapter independently fail-closed for headless callers.
         if !plugin
-            .component_active(codewhale_plugins::activation::PluginActivationCapability::Skills)
-            || codewhale_plugins::registry::verify_plugin_component_authority(
+            .component_active(stui_plugins::activation::PluginActivationCapability::Skills)
+            || stui_plugins::registry::verify_plugin_component_authority(
                 &authority,
-                codewhale_plugins::activation::PluginActivationCapability::Skills,
+                stui_plugins::activation::PluginActivationCapability::Skills,
             )
             .is_err()
         {
@@ -1654,8 +1654,8 @@ fn merge_plugin_skill_snapshots(
     registry: &mut SkillRegistry,
     plugin_id: &str,
     plugin_name: &str,
-    authority: &codewhale_config::PluginAuthority,
-    snapshots: Vec<codewhale_plugins::types::PluginSkillSnapshot>,
+    authority: &stui_config::PluginAuthority,
+    snapshots: Vec<stui_plugins::types::PluginSkillSnapshot>,
     native_registration: Option<NativeSkillRef>,
 ) {
     for snapshot in snapshots {
@@ -1727,7 +1727,7 @@ pub fn discover_for_workspace_and_dir_with_home_and_mode_and_plugins(
     skills_dir: &Path,
     home_dir: Option<&Path>,
     mode: SkillDiscoveryMode,
-    plugins: Option<&codewhale_plugins::PluginRegistry>,
+    plugins: Option<&stui_plugins::PluginRegistry>,
 ) -> SkillRegistry {
     let mut dirs = skills_directories_with_home_and_mode(workspace, home_dir, mode);
     insert_configured_skills_dir(&mut dirs, workspace, home_dir, skills_dir);
@@ -1749,7 +1749,7 @@ pub fn render_available_skills_context_for_workspace_with_mode_and_plugins(
     workspace: &Path,
     mode: SkillDiscoveryMode,
     locale: &str,
-    plugins: Option<&codewhale_plugins::PluginRegistry>,
+    plugins: Option<&stui_plugins::PluginRegistry>,
     listing_config: SkillListingConfig,
     budget_chars: usize,
 ) -> Option<String> {
@@ -1789,7 +1789,7 @@ pub fn render_available_skills_context_for_workspace_and_dir_with_mode_and_plugi
     skills_dir: &Path,
     mode: SkillDiscoveryMode,
     locale: &str,
-    plugins: Option<&codewhale_plugins::PluginRegistry>,
+    plugins: Option<&stui_plugins::PluginRegistry>,
     listing_config: SkillListingConfig,
     budget_chars: usize,
 ) -> Option<String> {
@@ -1799,7 +1799,7 @@ pub fn render_available_skills_context_for_workspace_and_dir_with_mode_and_plugi
         plugins,
     )
     .into_enabled();
-    let home = codewhale_paths::user_home();
+    let home = stui_paths::user_home();
     let configured_skills_root = matches!(
         classify_configured_skills_dir(workspace, home.as_deref(), skills_dir).0,
         SkillRootKind::Configured
@@ -1820,11 +1820,11 @@ pub fn render_index(
     skills_dir: Option<&Path>,
     config: &SkillsConfig,
     locale: &str,
-    plugins: Option<&codewhale_plugins::PluginRegistry>,
+    plugins: Option<&stui_plugins::PluginRegistry>,
     window_tokens: Option<u32>,
 ) -> Option<String> {
     let registry = discover_for_workspace(workspace, skills_dir, config, plugins).into_enabled();
-    let home = codewhale_paths::user_home();
+    let home = stui_paths::user_home();
     let configured = skills_dir.filter(|dir| {
         matches!(
             classify_configured_skills_dir(workspace, home.as_deref(), dir).0,
@@ -1877,7 +1877,7 @@ fn sanitize_prompt_path_text(
     {
         out = out.replace(ws, ".");
     }
-    if let Some(home) = codewhale_paths::user_home()
+    if let Some(home) = stui_paths::user_home()
         && let Some(home_str) = home.to_str()
         && !home_str.is_empty()
     {
@@ -1958,7 +1958,7 @@ fn privacy_safe_skill_path(path: &Path, workspace: &Path) -> String {
     if let Ok(rel) = path.strip_prefix(workspace) {
         return prompt_display(rel);
     }
-    if let Some(home) = codewhale_paths::user_home()
+    if let Some(home) = stui_paths::user_home()
         && let Ok(rel) = path.strip_prefix(&home)
     {
         return format!("~/{}", prompt_display(rel));

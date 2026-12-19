@@ -2,7 +2,7 @@
 
 > 阅读简体中文版：[zh_hans/AUTO_REVIEW.md](zh_hans/AUTO_REVIEW.md)。
 
-Auto-Review is the permission setting where Codewhale reviews each tool call
+Auto-Review is the permission setting where Selfactor TUI reviews each tool call
 itself instead of asking you. Safe calls run, dangerous calls are blocked with
 a reason, and uncertain calls go to a second model that judges that one call.
 You are asked only for the few things that need a person.
@@ -55,7 +55,7 @@ flags, or anything your own block rules name.
   loaded instruction file.
 - File or shell writes that target a protected repository, credential,
   IDE or agent, workflow, shell-startup or autostart path: `.git`,
-  `.codewhale/`, `.vscode/`, `.claude/`, `.mcp.json`, `.claude.json`,
+  `.stui/`, `.vscode/`, `.claude/`, `.mcp.json`, `.claude.json`,
   `.github/workflows/`, `.gitconfig`, `.config/gh/hosts.yml`, shell rc and
   profile files, `Library/LaunchAgents/`, `.config/autostart/`,
   `.cargo/config.toml`, `.config/fish/`, `.config/systemd/user/` and the
@@ -113,7 +113,7 @@ else:
 | Deterministic observations | Includes `person_approved_retry` and any triggering `soft_rule`. |
 | `recent_actions` | Earlier non-read actions from the current turn, redacted. |
 | `approved_plan` | When there is one. |
-| `environment` | Scope entries from user or managed config. A project `.codewhale/config.toml` cannot set or change `auto_review.environment`. |
+| `environment` | Scope entries from user or managed config. A project `.stui/config.toml` cannot set or change `auto_review.environment`. |
 | `project_instructions` | Captured at session start with separate user and repository labels and SHA-256 hashes; never re-read from disk during the session. |
 | `person_messages` | What the conversation owner typed, newest first. On a sub-agent turn these come from the root conversation, not from the child's brief. Empty on an agent-created background thread. On runtime threads the owner composer is the signed-in web client or a runtime-token caller that names `"client": "desktop"` (or `tui`/`web`) on the turn or steer request; other Runtime API callers record nothing. |
 
@@ -128,7 +128,7 @@ earliest typed limit and the latest request.
 
 ## When a call is blocked
 
-Every block names the rule and the reason. Codewhale then either takes
+Every block names the rule and the reason. Selfactor TUI then either takes
 another route or, in an interactive session with you present, offers a
 one-use approval of that exact call:
 
@@ -184,7 +184,7 @@ and a repository-rule hold that needs a person is blocked.
 applies the deterministic unattended rules to destructive work.
 
 **ACP** turns use the deterministic rules only and refuse a call that only
-the reviewer could decide. See [Runtime API: ACP stdio adapter](RUNTIME_API.md#acp-stdio-adapter-codewhale-serve---acp).
+the reviewer could decide. See [Runtime API: ACP stdio adapter](RUNTIME_API.md#acp-stdio-adapter-stui-serve---acp).
 
 **Plugin calls** that are held go to the reviewer with their host-minted
 plugin identity. They are never cleared by routine tiers or allow rules.
@@ -238,7 +238,7 @@ The LLM reviewer is closest to OpenAI Codex's experimental Auto-Review at
 commit [`6fc6b9d6d2580d62622fc9884b5f5707f6505a5e`](https://github.com/openai/codex/tree/6fc6b9d6d2580d62622fc9884b5f5707f6505a5e).
 Codex's [guardian entry point](https://github.com/openai/codex/blob/6fc6b9d6d2580d62622fc9884b5f5707f6505a5e/codex-rs/core/src/guardian/mod.rs)
 reconstructs full conversation transcripts and runs a dedicated review session.
-Codewhale passes only Rust-recorded owner `person_messages`, optional approved
+Selfactor TUI passes only Rust-recorded owner `person_messages`, optional approved
 plan text, redacted earlier non-read actions, session-pinned instructions,
 deterministic observations, and the exact `proposed_tool_call` within a 64 KiB
 cap, paired with a 90-second deadline, fail-closed result, and per-turn denial
@@ -252,7 +252,7 @@ also has no LLM reviewer. Its ordered
 [permission policy](https://github.com/MoonshotAI/kimi-code/blob/1414d4602898f406e540b23342cb18db23ff9efc/packages/agent-core-v2/src/agent/permissionPolicy/permissionPolicyService.ts)
 applies explicit deny rules and then its
 [Auto policy](https://github.com/MoonshotAI/kimi-code/blob/1414d4602898f406e540b23342cb18db23ff9efc/packages/agent-core-v2/src/agent/permissionPolicy/policies/auto-mode-approve.ts)
-returns `approve` directly. Codewhale uses the deterministic floor and reviewer
+returns `approve` directly. Selfactor TUI uses the deterministic floor and reviewer
 described above, while keeping deliberate user questions available.
 
 The sandbox and escalation baseline is grounded in DeepSeek Harness
@@ -267,6 +267,6 @@ unavailable answerer; and its
 [sandbox result contract](https://github.com/deepseek-ai/deepseek-harness/blob/47f943859bef60e4160492346772ded9b24f765a/packages/shell/bash-sandbox/README.md)
 tells the model to retry a denied command exactly once with the narrowest wider
 mode plus a justification. DeepSeek Harness does not add an LLM reviewer to
-that path. Codewhale's autonomous posture adds only the single stateless
+that path. Selfactor TUI's autonomous posture adds only the single stateless
 reviewer request described above; deterministic hard blocks remain
 non-bypassable in the reviewing postures.

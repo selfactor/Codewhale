@@ -1,13 +1,13 @@
 //! Automatic updates for release-binary installs: the mode setting, the
 //! organization policy that can override it, and the on-disk state under
-//! `<CODEWHALE_HOME>/updates/`.
+//! `<STUI_HOME>/updates/`.
 //!
 //! - `staged/` holds one downloaded, checksum-verified release binary and
-//!   `staged.json`. It is applied at the start of the next `codewhale` process,
+//!   `staged.json`. It is applied at the start of the next `stui` process,
 //!   never while a session runs. An unsigned stage applies only after the
 //!   person says yes once; a signed one applies by itself.
 //! - `previous/` holds the binary that the last update or rollback replaced, so
-//!   `codewhale update --rollback` can swap it back.
+//!   `stui update --rollback` can swap it back.
 //! - `state.json` remembers a rolled-back version so it is not staged again,
 //!   and the last staging attempt so offline or rate-limited machines retry at
 //!   the check interval, not on every launch.
@@ -24,8 +24,8 @@ use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
 pub const UPDATES_DIR: &str = "updates";
-pub const MODE_ENV: &str = "CODEWHALE_UPDATE_MODE";
-pub const POLICY_PATH_ENV: &str = "CODEWHALE_UPDATE_POLICY_PATH";
+pub const MODE_ENV: &str = "STUI_UPDATE_MODE";
+pub const POLICY_PATH_ENV: &str = "STUI_UPDATE_POLICY_PATH";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UpdateMode {
@@ -87,15 +87,15 @@ fn policy_paths() -> Vec<PathBuf> {
     }
     if cfg!(windows) {
         std::env::var_os("ProgramData")
-            .map(|root| vec![PathBuf::from(root).join("Codewhale").join("policy.toml")])
+            .map(|root| vec![PathBuf::from(root).join("Selfactor TUI").join("policy.toml")])
             .unwrap_or_default()
     } else if cfg!(target_os = "macos") {
         vec![
-            PathBuf::from("/Library/Application Support/Codewhale/policy.toml"),
-            PathBuf::from("/etc/codewhale/policy.toml"),
+            PathBuf::from("/Library/Application Support/Selfactor TUI/policy.toml"),
+            PathBuf::from("/etc/stui/policy.toml"),
         ]
     } else {
-        vec![PathBuf::from("/etc/codewhale/policy.toml")]
+        vec![PathBuf::from("/etc/stui/policy.toml")]
     }
 }
 
@@ -234,7 +234,7 @@ pub fn previous_dir(home: &Path) -> PathBuf {
 
 #[must_use]
 pub fn binary_name() -> String {
-    format!("codewhale{}", std::env::consts::EXE_SUFFIX)
+    format!("stui{}", std::env::consts::EXE_SUFFIX)
 }
 
 fn load_json<T: for<'de> Deserialize<'de>>(path: &Path) -> Option<T> {
@@ -273,7 +273,7 @@ pub fn load_previous(home: &Path) -> Option<PreviousBinary> {
     load_json(&previous_dir(home).join("previous.json"))
 }
 
-/// Why `codewhale update --rollback` would refuse to go from `current` back
+/// Why `stui update --rollback` would refuse to go from `current` back
 /// to `previous`, or `None` when it would roll back. Workspace state migrated
 /// by v0.10.3 cannot be verified against earlier releases.
 #[must_use]
@@ -309,8 +309,8 @@ pub fn changelog_url_for_locale(site_locale: &str, version: Option<&str>) -> Str
         .map(|value| value.trim().trim_start_matches('v'))
         .filter(|value| !value.is_empty())
     {
-        Some(version) => format!("https://codewhale.net/{site_locale}/changelog/{version}"),
-        None => format!("https://codewhale.net/{site_locale}/changelog"),
+        Some(version) => format!("https://stui.net/{site_locale}/changelog/{version}"),
+        None => format!("https://stui.net/{site_locale}/changelog"),
     }
 }
 

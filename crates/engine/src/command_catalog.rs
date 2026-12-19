@@ -1,5 +1,5 @@
-use codewhale_command_contract::CommandDiscovery;
-use codewhale_localization::MessageId;
+use stui_command_contract::CommandDiscovery;
+use stui_localization::MessageId;
 use std::path::Path;
 use std::sync::{Arc, OnceLock};
 
@@ -54,7 +54,7 @@ pub trait CommandCatalog: Send + Sync {
     fn user_commands_with_plugins(
         &self,
         workspace: &Path,
-        _plugins: &codewhale_plugins::PluginRegistry,
+        _plugins: &stui_plugins::PluginRegistry,
     ) -> Vec<UserCommand> {
         self.user_commands(workspace)
     }
@@ -64,7 +64,7 @@ pub trait CommandCatalog: Send + Sync {
     fn expand_user_command(
         &self,
         workspace: &Path,
-        plugins: &codewhale_plugins::PluginRegistry,
+        plugins: &stui_plugins::PluginRegistry,
         input: &str,
     ) -> Option<Result<ExpandedUserCommand, String>> {
         let _ = (workspace, plugins, input);
@@ -101,17 +101,17 @@ pub trait CommandCatalog: Send + Sync {
 /// them into the facet envelope, and the capability mask each portable
 /// handler declares decides which commands this snapshot can honestly serve.
 pub struct BuiltinCommandHostSnapshot {
-    pub mode: codewhale_command_contract::types::CommandMode,
+    pub mode: stui_command_contract::types::CommandMode,
     /// The host's own label for `mode` ("WORK", "PLAN"), the same string the
     /// terminal footer shows.
     pub mode_label: String,
-    pub locale: codewhale_localization::Locale,
+    pub locale: stui_localization::Locale,
     pub model: String,
-    pub system_prompt: codewhale_command_contract::facets::DebugSystemPrompt,
+    pub system_prompt: stui_command_contract::facets::DebugSystemPrompt,
     /// Published usage telemetry and the host's cost breakdown for the
     /// thread — the complete data source the portable `/tokens` and `/cost`
     /// renderers consume.
-    pub tokens: codewhale_command_contract::facets::DebugTokenProjection,
+    pub tokens: stui_command_contract::facets::DebugTokenProjection,
 }
 
 /// One remote built-in execution's outcome.

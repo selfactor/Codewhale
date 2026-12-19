@@ -2,9 +2,9 @@ use super::CommandResult;
 use super::groups::core::navigation::portable_handlers;
 use super::traits::{Command, ContextualCommand};
 use crate::tui::app::{App, AppAction};
-use codewhale_command_contract::handler::CommandHandler;
-use codewhale_command_contract::metadata::{CommandInfo, RegisterCommand};
-use codewhale_command_contract::outcome::{CoreNavigationAction, CoreNavigationCommandResult};
+use stui_command_contract::handler::CommandHandler;
+use stui_command_contract::metadata::{CommandInfo, RegisterCommand};
+use stui_command_contract::outcome::{CoreNavigationAction, CoreNavigationCommandResult};
 
 struct Registration<const INDEX: usize>;
 

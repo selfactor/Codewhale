@@ -10,7 +10,7 @@ use crate::tools::spec::{
     ApprovalRequirement, ToolAuthorityEnvelope, ToolCapability, ToolContext, ToolError,
     ToolMutationAuthority, ToolResult, ToolSpec, required_str,
 };
-use codewhale_runtime::config::ToolOverride;
+use stui_runtime::config::ToolOverride;
 
 use super::{
     MCP_IMAGE_TEXT_PLACEHOLDER, ToolRegistry, enforce_tool_authority,
@@ -73,7 +73,7 @@ async fn shell_denial_reaches_registry_and_direct_delegation_sinks() {
 #[test]
 fn shell_denial_keeps_the_existing_bounded_child_read_only_exception() {
     use crate::tools::execution_envelope::enforce_tool_denial;
-    use codewhale_agent_contract::worker_profile::ShellPolicy;
+    use stui_agent_contract::worker_profile::ShellPolicy;
     let tmp = tempdir().unwrap();
     let mut context = ToolContext::new(tmp.path()).with_shell_policy(ShellPolicy::ReadOnly);
     context.disallowed_tools = vec!["Bash".into()];
@@ -156,7 +156,7 @@ fn mcp_image_result_uses_typed_block_without_base64_in_text() {
     assert!(!rich.result.content.contains(image_data));
     assert_eq!(
         rich.content_blocks,
-        vec![codewhale_tools::ToolResultContentBlock::Image {
+        vec![stui_tools::ToolResultContentBlock::Image {
             mime_type: "image/png".to_string(),
             data: image_data.to_string(),
         }]
@@ -245,7 +245,7 @@ fn mcp_image_limits_keep_one_valid_block_and_report_the_rest() {
 
     assert_eq!(
         rich.content_blocks,
-        vec![codewhale_tools::ToolResultContentBlock::Image {
+        vec![stui_tools::ToolResultContentBlock::Image {
             mime_type: "image/png".to_string(),
             data: image_data.to_string(),
         }]
@@ -279,7 +279,7 @@ fn mcp_error_text_and_typed_image_are_both_preserved() {
     );
     assert_eq!(
         rich.content_blocks,
-        vec![codewhale_tools::ToolResultContentBlock::Image {
+        vec![stui_tools::ToolResultContentBlock::Image {
             mime_type: "image/png".to_string(),
             data: image_data.to_string(),
         }]
@@ -764,7 +764,7 @@ fn builder_registers_speech_without_the_tts_alias() {
 #[test]
 fn agent_runtime_surface_skips_speech_without_a_client() {
     use super::AgentToolSurfaceOptions;
-    use codewhale_agent_contract::worker_profile::ShellPolicy;
+    use stui_agent_contract::worker_profile::ShellPolicy;
     let tmp = tempdir().expect("tempdir");
     let ctx = ToolContext::new(tmp.path().to_path_buf());
     let registry = ToolRegistryBuilder::new()
@@ -781,7 +781,7 @@ fn agent_runtime_surface_skips_speech_without_a_client() {
 #[test]
 fn model_visible_tool_descriptions_name_no_vendor() {
     use super::AgentToolSurfaceOptions;
-    use codewhale_agent_contract::worker_profile::ShellPolicy;
+    use stui_agent_contract::worker_profile::ShellPolicy;
     let tmp = tempdir().expect("tempdir");
     let ctx = ToolContext::new(tmp.path().to_path_buf());
     let mut options = AgentToolSurfaceOptions::new(ShellPolicy::Full);
@@ -1093,7 +1093,7 @@ fn machine_verifier_catalog_and_dispatch_add_only_bounded_run() {
     let tmp = tempdir().expect("tempdir");
     let registry = ToolRegistryBuilder::new()
         .with_agent_tools_policy(
-            codewhale_agent_contract::worker_profile::ShellPolicy::None,
+            stui_agent_contract::worker_profile::ShellPolicy::None,
             crate::tools::user_input::UserInputLimits::default(),
         )
         .with_web_tools()
@@ -1135,7 +1135,7 @@ fn machine_verifier_catalog_and_dispatch_add_only_bounded_run() {
     let run = registry.get("Run").expect("bounded Run registered");
     enforce_tool_authority(
         "Run",
-        &json!({"action": "tests", "args": "-p codewhale-tui ordinary_scout"}),
+        &json!({"action": "tests", "args": "-p stui-tui ordinary_scout"}),
         run.as_ref(),
         registry.context(),
     )
@@ -1753,7 +1753,7 @@ fn read_only_file_surface_does_not_advertise_write_actions() {
 #[test]
 fn agent_runtime_surface_gates_request_plugin_install_on_option() {
     use super::AgentToolSurfaceOptions;
-    use codewhale_agent_contract::worker_profile::ShellPolicy;
+    use stui_agent_contract::worker_profile::ShellPolicy;
 
     // Policy rule 11: hosts without the TUI (exec, runtime API) and sessions
     // with contextual tips off get no plugin-offer tool in any mode.
@@ -1783,7 +1783,7 @@ fn agent_tools_with_shell_policy_none_excludes_shell_tools() {
 
     let registry = ToolRegistryBuilder::new()
         .with_agent_tools_policy(
-            codewhale_agent_contract::worker_profile::ShellPolicy::None,
+            stui_agent_contract::worker_profile::ShellPolicy::None,
             crate::tools::user_input::UserInputLimits::default(),
         )
         .build(ctx);
@@ -1811,7 +1811,7 @@ fn agent_tools_with_shell_policy_readonly_exposes_only_run_only_bash() {
 
     let registry = ToolRegistryBuilder::new()
         .with_agent_tools_policy(
-            codewhale_agent_contract::worker_profile::ShellPolicy::ReadOnly,
+            stui_agent_contract::worker_profile::ShellPolicy::ReadOnly,
             crate::tools::user_input::UserInputLimits::default(),
         )
         .build(ctx);
@@ -1870,7 +1870,7 @@ fn machine_readonly_catalog_is_exactly_the_evidence_profile() {
     let tmp = tempdir().expect("tempdir");
     let registry = ToolRegistryBuilder::new()
         .with_agent_tools_policy(
-            codewhale_agent_contract::worker_profile::ShellPolicy::ReadOnly,
+            stui_agent_contract::worker_profile::ShellPolicy::ReadOnly,
             crate::tools::user_input::UserInputLimits::default(),
         )
         .with_web_tools()
@@ -1967,7 +1967,7 @@ fn agent_tools_with_shell_policy_full_includes_shell_tools() {
 
     let registry = ToolRegistryBuilder::new()
         .with_agent_tools_policy(
-            codewhale_agent_contract::worker_profile::ShellPolicy::Full,
+            stui_agent_contract::worker_profile::ShellPolicy::Full,
             crate::tools::user_input::UserInputLimits::default(),
         )
         .build(ctx);
@@ -2271,7 +2271,7 @@ fn runtime_surface_hardening_plugin_collisions_preserve_registered_tools() {
     )));
     let plugin_origin = format!(
         "plugin script tool.sh ({})",
-        codewhale_runtime::safe_label::SafeLabel::identifier(
+        stui_runtime::safe_label::SafeLabel::identifier(
             &tmp.path().join("tool.sh").to_string_lossy()
         )
     );
@@ -2297,7 +2297,7 @@ fn runtime_surface_hardening_plugin_collisions_preserve_registered_tools() {
     let builtins = std::collections::HashSet::from(["read".to_string()]);
     let overrides = std::collections::HashMap::from([(
         "custom-reader".to_string(),
-        codewhale_runtime::config::ToolOverride::Command {
+        stui_runtime::config::ToolOverride::Command {
             command: "my-reader".to_string(),
             args: None,
         },
@@ -2317,7 +2317,7 @@ fn runtime_surface_hardening_plugin_collisions_preserve_registered_tools() {
 fn registration_adapter_origins_are_bounded_and_exclude_execution_payloads() {
     use crate::tools::dynamic::RuntimeDynamicTool;
     use crate::tools::plugin::tool_from_override;
-    use codewhale_app_server_protocol::runtime::DynamicToolSpec;
+    use stui_app_server_protocol::runtime::DynamicToolSpec;
     let tmp = tempdir().unwrap();
     let hostile = format!(
         "\u{1b}[31m\nhttps://private.invalid/token?{}",
@@ -2350,7 +2350,7 @@ fn registration_adapter_origins_are_bounded_and_exclude_execution_payloads() {
                     meta: None,
                 },
                 pool: Arc::new(tokio::sync::Mutex::new(crate::mcp::McpPool::new(
-                    codewhale_mcp::config::McpConfig::default(),
+                    stui_mcp::config::McpConfig::default(),
                 ))),
             }),
             "MCP server plugin-4-demo-server_with_underscores, tool sha256:",
@@ -2465,7 +2465,7 @@ fn fleet_readonly_reviewer_wire_catalog_carries_no_null_schema_fields() {
 
 #[test]
 fn read_media_is_not_offered_to_a_text_only_route() {
-    use codewhale_config::route::CapabilityState;
+    use stui_config::route::CapabilityState;
     let tmp = tempdir().unwrap();
     for (state, offered) in [
         (CapabilityState::Unsupported, false),
@@ -2486,7 +2486,7 @@ fn read_media_is_not_offered_to_a_text_only_route() {
 /// model-facing name from another namespace cannot replace the first.
 #[test]
 fn dynamic_tools_never_replace_registered_tools() {
-    use codewhale_app_server_protocol::runtime::DynamicToolSpec;
+    use stui_app_server_protocol::runtime::DynamicToolSpec;
     let tmp = tempdir().unwrap();
     let spec = |namespace: &str, name: &str, description: &str| DynamicToolSpec {
         namespace: Some(namespace.to_string()),
@@ -2582,7 +2582,7 @@ async fn scoped_worker_convert_output_is_judged_on_the_field_it_writes() {
 
 #[tokio::test]
 async fn subagent_mcp_tools_survive_a_busy_parent_pool() {
-    let mut pool = crate::mcp::McpPool::new(codewhale_mcp::config::McpConfig::default());
+    let mut pool = crate::mcp::McpPool::new(stui_mcp::config::McpConfig::default());
     pool.insert_test_connection("linear", &["list_issues"], None);
     let pool = Arc::new(tokio::sync::Mutex::new(pool));
     let held = pool.lock().await;

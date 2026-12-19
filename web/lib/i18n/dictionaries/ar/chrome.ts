@@ -6,7 +6,7 @@ import type { ChromeDict } from "../types";
  * إعادة صياغة أصلية باتجاه الإنجليزية الحالي — «أي نموذج، على جهازك»،
  * لا تموضع «local-first» المتقاعد.
  *
- * أسماء الأوامر والمنتجات تبقى كما هي: Codewhale و GitHub و Issues
+ * أسماء الأوامر والمنتجات تبقى كما هي: Selfactor TUI و GitHub و Issues
  * و `Runtime` و `fleet` و TUI. الأسهم تشير إلى الأمام في سياق RTL (←).
  *
  * التسميات الثانوية للتنقل تقارن التسمية العربية بنظيرة إنجليزية
@@ -25,7 +25,7 @@ export const chrome: ChromeDict = {
   skipToContent: "الانتقال إلى المحتوى الرئيسي",
 
   navPrimaryAria: "التنقل الرئيسي",
-  navHomeAria: "الصفحة الرئيسية لـ Codewhale",
+  navHomeAria: "الصفحة الرئيسية لـ Selfactor TUI",
 
   installCta: "ثبّت ←",
 
@@ -83,7 +83,7 @@ export const chrome: ChromeDict = {
   downloadSigned: "موقّع وموثّق",
   downloadLinux: "Linux",
   downloadAptTitle: "التثبيت باستخدام apt",
-  downloadAptTrust: "مستودع apt موقّع بمفتاح Codewhale، وتُثبَّت التحديثات عبر apt.",
+  downloadAptTrust: "مستودع apt موقّع بمفتاح Selfactor TUI، وتُثبَّت التحديثات عبر apt.",
   downloadAppImage: "تنزيل AppImage",
   downloadAppImageTrust: "تحقق من AppImage باستخدام المجموع الاختباري SHA-256 المعروض. لا يحدّث نفسه بعد.",
   downloadAptFingerprint: "يجب أن تكون بصمة مفتاح التوقيع {fingerprint}. قارنها بالمفتاح الذي نزّلته.",

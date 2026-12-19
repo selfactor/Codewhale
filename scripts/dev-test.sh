@@ -18,7 +18,7 @@
 #   scripts/dev-test.sh crates/command-contract/src/elapsed.rs
 #
 # Environment:
-#   CODEWHALE_DEV_NEXTEST  auto|1|0  (default auto: use cargo-nextest when
+#   STUI_DEV_NEXTEST  auto|1|0  (default auto: use cargo-nextest when
 #                          it is on PATH; 0 forces cargo test)
 #   Cache knobs are documented in scripts/dev-cache.sh.
 set -eu
@@ -39,55 +39,55 @@ list_areas() {
   cat <<'EOF'
 area              command
 ----              -------
-account-cli       cargo test -p codewhale-account-cli --lib --locked
-agent-contract    cargo test -p codewhale-agent-contract --lib --locked
-app-server        cargo test -p codewhale-app-server --lib --locked
-build-support     cargo test -p codewhale-build-support --lib --locked
-cli               cargo test -p codewhale-cli --lib --locked
-command-contract  cargo test -p codewhale-command-contract --lib --locked
-commands          cargo test -p codewhale-commands --lib --locked
-config            cargo test -p codewhale-config --lib --locked
-core              cargo test -p codewhale-core --lib --locked
-engine            cargo test -p codewhale-engine --lib --locked
-error-taxonomy    cargo test -p codewhale-error-taxonomy --lib --locked
-execpolicy        cargo test -p codewhale-execpolicy --lib --locked
-hooks             cargo test -p codewhale-hooks --lib --locked
-lane              cargo test -p codewhale-lane --lib --locked
-mcp               cargo test -p codewhale-mcp --lib --locked
-models            cargo test -p codewhale-models --lib --locked
-net               cargo test -p codewhale-net --lib --locked
-notify            cargo test -p codewhale-notify --lib --locked
-paths             cargo test -p codewhale-paths --lib --locked
-portable-config cargo test -p codewhale-portable-config --lib --locked
-portable-core-navigation cargo test -p codewhale-portable-core-navigation --lib --locked
-protocol          cargo test -p codewhale-protocol --lib --locked
-release           cargo test -p codewhale-release --lib --locked
-runtime           cargo test -p codewhale-runtime --lib --locked
-sanitize          cargo test -p codewhale-sanitize --lib --locked
-secrets           cargo test -p codewhale-secrets --lib --locked
-state             cargo test -p codewhale-state --lib --locked
-telemetry         cargo test -p codewhale-telemetry --lib --locked
-tools             cargo test -p codewhale-tools --lib --locked
-tui               cargo test -p codewhale-tui --lib --locked
-tui-kit           cargo test -p codewhale-tui-kit --lib --locked
-skill-install     cargo test -p codewhale-skill-install --lib --locked
-sandbox           cargo test -p codewhale-sandbox --lib --locked
-palette           cargo test -p codewhale-palette --lib --locked
-localization      cargo test -p codewhale-localization --lib --locked
-memory            cargo test -p codewhale-memory --lib --locked
-cloud-facts       cargo test -p codewhale-cloud-facts --lib --locked
-app-server-protocolcargo test -p codewhale-app-server-protocol --lib --locked
-skills            cargo test -p codewhale-skills --lib --locked
-plugins           cargo test -p codewhale-plugins --lib --locked
-util              cargo test -p codewhale-util --lib --locked
-dependencies      cargo test -p codewhale-dependencies --lib --locked
-snapshot          cargo test -p codewhale-snapshot --lib --locked
-lsp               cargo test -p codewhale-lsp --lib --locked
-repl              cargo test -p codewhale-repl --lib --locked
-tui-integration   cargo test -p codewhale-tui --test integration --locked
-tui-cucumber      cargo test -p codewhale-tui --test cucumber --locked
-workflow          cargo test -p codewhale-workflow --lib --locked
-workflow-py       cargo test -p codewhale-workflow-py --lib --locked
+account-cli       cargo test -p stui-account-cli --lib --locked
+agent-contract    cargo test -p stui-agent-contract --lib --locked
+app-server        cargo test -p stui-app-server --lib --locked
+build-support     cargo test -p stui-build-support --lib --locked
+cli               cargo test -p stui-cli --lib --locked
+command-contract  cargo test -p stui-command-contract --lib --locked
+commands          cargo test -p stui-commands --lib --locked
+config            cargo test -p stui-config --lib --locked
+core              cargo test -p stui-core --lib --locked
+engine            cargo test -p stui-engine --lib --locked
+error-taxonomy    cargo test -p stui-error-taxonomy --lib --locked
+execpolicy        cargo test -p stui-execpolicy --lib --locked
+hooks             cargo test -p stui-hooks --lib --locked
+lane              cargo test -p stui-lane --lib --locked
+mcp               cargo test -p stui-mcp --lib --locked
+models            cargo test -p stui-models --lib --locked
+net               cargo test -p stui-net --lib --locked
+notify            cargo test -p stui-notify --lib --locked
+paths             cargo test -p stui-paths --lib --locked
+portable-config cargo test -p stui-portable-config --lib --locked
+portable-core-navigation cargo test -p stui-portable-core-navigation --lib --locked
+protocol          cargo test -p stui-protocol --lib --locked
+release           cargo test -p stui-release --lib --locked
+runtime           cargo test -p stui-runtime --lib --locked
+sanitize          cargo test -p stui-sanitize --lib --locked
+secrets           cargo test -p stui-secrets --lib --locked
+state             cargo test -p stui-state --lib --locked
+telemetry         cargo test -p stui-telemetry --lib --locked
+tools             cargo test -p stui-tools --lib --locked
+tui               cargo test -p stui-tui --lib --locked
+tui-kit           cargo test -p stui-tui-kit --lib --locked
+skill-install     cargo test -p stui-skill-install --lib --locked
+sandbox           cargo test -p stui-sandbox --lib --locked
+palette           cargo test -p stui-palette --lib --locked
+localization      cargo test -p stui-localization --lib --locked
+memory            cargo test -p stui-memory --lib --locked
+cloud-facts       cargo test -p stui-cloud-facts --lib --locked
+app-server-protocolcargo test -p stui-app-server-protocol --lib --locked
+skills            cargo test -p stui-skills --lib --locked
+plugins           cargo test -p stui-plugins --lib --locked
+util              cargo test -p stui-util --lib --locked
+dependencies      cargo test -p stui-dependencies --lib --locked
+snapshot          cargo test -p stui-snapshot --lib --locked
+lsp               cargo test -p stui-lsp --lib --locked
+repl              cargo test -p stui-repl --lib --locked
+tui-integration   cargo test -p stui-tui --test integration --locked
+tui-cucumber      cargo test -p stui-tui --test cucumber --locked
+workflow          cargo test -p stui-workflow --lib --locked
+workflow-py       cargo test -p stui-workflow-py --lib --locked
 
 path prefix                         area / extra filter
 -----------                         -------------------
@@ -104,7 +104,7 @@ crates/tui/tests/                  tui-integration
 
 When cargo-nextest is on PATH, the run stage is `cargo nextest run`
 instead of `cargo test` (same binaries; process per test). Set
-CODEWHALE_DEV_NEXTEST=0 to force libtest. New worktrees get an isolated
+STUI_DEV_NEXTEST=0 to force libtest. New worktrees get an isolated
 Cargo build-dir via scripts/dev-cache.sh; sccache wraps rustc only when
 incremental is already off. Test HOME and config paths are isolated by
 scripts/with-hermetic-test-home.sh. Do not use cargo test --workspace for a
@@ -205,60 +205,60 @@ fi
 pkg=
 target=--lib
 case $area in
-  account-cli) pkg=codewhale-account-cli ;;
-  agent-contract) pkg=codewhale-agent-contract ;;
-  app-server) pkg=codewhale-app-server ;;
-  build-support) pkg=codewhale-build-support ;;
-  cli) pkg=codewhale-cli ;;
-  command-contract) pkg=codewhale-command-contract ;;
-  commands) pkg=codewhale-commands ;;
-  config) pkg=codewhale-config ;;
-  core) pkg=codewhale-core ;;
-  engine) pkg=codewhale-engine ;;
-  error-taxonomy) pkg=codewhale-error-taxonomy ;;
-  execpolicy) pkg=codewhale-execpolicy ;;
-  hooks) pkg=codewhale-hooks ;;
-  lane) pkg=codewhale-lane ;;
-  mcp) pkg=codewhale-mcp ;;
-  models) pkg=codewhale-models ;;
-  net) pkg=codewhale-net ;;
-  notify) pkg=codewhale-notify ;;
-  paths) pkg=codewhale-paths ;;
-  portable-config) pkg=codewhale-portable-config ;;
-  portable-core-navigation) pkg=codewhale-portable-core-navigation ;;
-  protocol) pkg=codewhale-protocol ;;
-  release) pkg=codewhale-release ;;
-  runtime) pkg=codewhale-runtime ;;
-  sanitize) pkg=codewhale-sanitize ;;
-  secrets) pkg=codewhale-secrets ;;
-  state) pkg=codewhale-state ;;
-  telemetry) pkg=codewhale-telemetry ;;
-  tools) pkg=codewhale-tools ;;
-  tui) pkg=codewhale-tui ;;
-  tui-kit) pkg=codewhale-tui-kit ;;
-  skill-install) pkg=codewhale-skill-install ;;
-  sandbox) pkg=codewhale-sandbox ;;
-  palette) pkg=codewhale-palette ;;
-  localization) pkg=codewhale-localization ;;
-  memory) pkg=codewhale-memory ;;
-  cloud-facts) pkg=codewhale-cloud-facts ;;
-  app-server-protocol) pkg=codewhale-app-server-protocol ;;
-  skills) pkg=codewhale-skills ;;
-  plugins) pkg=codewhale-plugins ;;
-  util) pkg=codewhale-util ;;
-  dependencies) pkg=codewhale-dependencies ;;
-  snapshot) pkg=codewhale-snapshot ;;
-  lsp) pkg=codewhale-lsp ;;
-  repl) pkg=codewhale-repl ;;
-  workflow) pkg=codewhale-workflow ;;
-  workflow-py) pkg=codewhale-workflow-py ;;
+  account-cli) pkg=stui-account-cli ;;
+  agent-contract) pkg=stui-agent-contract ;;
+  app-server) pkg=stui-app-server ;;
+  build-support) pkg=stui-build-support ;;
+  cli) pkg=stui-cli ;;
+  command-contract) pkg=stui-command-contract ;;
+  commands) pkg=stui-commands ;;
+  config) pkg=stui-config ;;
+  core) pkg=stui-core ;;
+  engine) pkg=stui-engine ;;
+  error-taxonomy) pkg=stui-error-taxonomy ;;
+  execpolicy) pkg=stui-execpolicy ;;
+  hooks) pkg=stui-hooks ;;
+  lane) pkg=stui-lane ;;
+  mcp) pkg=stui-mcp ;;
+  models) pkg=stui-models ;;
+  net) pkg=stui-net ;;
+  notify) pkg=stui-notify ;;
+  paths) pkg=stui-paths ;;
+  portable-config) pkg=stui-portable-config ;;
+  portable-core-navigation) pkg=stui-portable-core-navigation ;;
+  protocol) pkg=stui-protocol ;;
+  release) pkg=stui-release ;;
+  runtime) pkg=stui-runtime ;;
+  sanitize) pkg=stui-sanitize ;;
+  secrets) pkg=stui-secrets ;;
+  state) pkg=stui-state ;;
+  telemetry) pkg=stui-telemetry ;;
+  tools) pkg=stui-tools ;;
+  tui) pkg=stui-tui ;;
+  tui-kit) pkg=stui-tui-kit ;;
+  skill-install) pkg=stui-skill-install ;;
+  sandbox) pkg=stui-sandbox ;;
+  palette) pkg=stui-palette ;;
+  localization) pkg=stui-localization ;;
+  memory) pkg=stui-memory ;;
+  cloud-facts) pkg=stui-cloud-facts ;;
+  app-server-protocol) pkg=stui-app-server-protocol ;;
+  skills) pkg=stui-skills ;;
+  plugins) pkg=stui-plugins ;;
+  util) pkg=stui-util ;;
+  dependencies) pkg=stui-dependencies ;;
+  snapshot) pkg=stui-snapshot ;;
+  lsp) pkg=stui-lsp ;;
+  repl) pkg=stui-repl ;;
+  workflow) pkg=stui-workflow ;;
+  workflow-py) pkg=stui-workflow-py ;;
   tui-integration)
-    pkg=codewhale-tui
+    pkg=stui-tui
     target=--test
     harness=integration
     ;;
   tui-cucumber)
-    pkg=codewhale-tui
+    pkg=stui-tui
     target=--test
     harness=cucumber
     ;;
@@ -269,13 +269,13 @@ case $area in
 esac
 
 use_nextest=0
-_cw_nextest=${CODEWHALE_DEV_NEXTEST:-auto}
-if codewhale_dev_cache_falsey "$_cw_nextest"; then
+_cw_nextest=${STUI_DEV_NEXTEST:-auto}
+if stui_dev_cache_falsey "$_cw_nextest"; then
   use_nextest=0
 elif command -v cargo-nextest >/dev/null 2>&1; then
   use_nextest=1
-elif codewhale_dev_cache_truthy "$_cw_nextest"; then
-  printf '%s\n' "dev-test: CODEWHALE_DEV_NEXTEST=${_cw_nextest} but cargo-nextest is not on PATH" >&2
+elif stui_dev_cache_truthy "$_cw_nextest"; then
+  printf '%s\n' "dev-test: STUI_DEV_NEXTEST=${_cw_nextest} but cargo-nextest is not on PATH" >&2
   exit 2
 fi
 
@@ -296,13 +296,13 @@ fi
 printf '+ cargo %s\n' "$*"
 # Resolve the persistent cache before replacing HOME; dev-cargo applies the
 # topology once, retaining Cargo's build-dir template and any caller overrides.
-CODEWHALE_CACHE_ROOT=$(codewhale_dev_cache_root)
-export CODEWHALE_CACHE_ROOT
+STUI_CACHE_ROOT=$(stui_dev_cache_root)
+export STUI_CACHE_ROOT
 # Engine acceptance launches the canonical CLI, which is not a binary target
 # of the Engine library package. Build it with the same cache/lock topology.
 if [ "$target" = "--test" ]; then
   "$repo_root/scripts/with-hermetic-test-home.sh" "$repo_root/scripts/dev-cargo.sh" \
-    build -p codewhale-cli --bin codewhale --locked
+    build -p stui-cli --bin stui --locked
 fi
 # libtest exits 0 when a filter matches nothing, which has been mistaken for
 # a pass. With an explicit filter, refuse that green. (nextest already fails

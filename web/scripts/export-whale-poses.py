@@ -2,7 +2,7 @@
 """Export the v2 whale character's still poses as web SVGs.
 
 Source: `handoff/posters.json` from the whale-character-v2 kit (vendored in
-codewhale-app under vendor/whale-character-v2/). Each poster is the one-ink,
+stui-app under vendor/whale-character-v2/). Each poster is the one-ink,
 reduced-motion pose of one of the 17 actions. This keeps only the visible
 paths, rounds coordinates to 0.01, and fills everything with the logo
 gradient (#1E8FD8 -> #0B48BB), so the files work as plain <img> sources in

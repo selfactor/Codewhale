@@ -1,9 +1,9 @@
 use std::sync::OnceLock;
 
-use codewhale_config::{EntryRef, PluginAuthority};
-use codewhale_plugins::PluginRegistry;
-use codewhale_plugins::composition_scope::SelectionRevision;
-use codewhale_plugins::types::PluginSkillSnapshot;
+use stui_config::{EntryRef, PluginAuthority};
+use stui_plugins::PluginRegistry;
+use stui_plugins::composition_scope::SelectionRevision;
+use stui_plugins::types::PluginSkillSnapshot;
 use serde::{Deserialize, Serialize};
 
 /// Public receipt reuses the existing process and host/owner lifetimes. The

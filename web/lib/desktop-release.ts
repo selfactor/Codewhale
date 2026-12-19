@@ -73,7 +73,7 @@ export interface DesktopDownload {
   url: string;
 }
 
-const DOWNLOAD_ORIGINS = ["https://github.com/codewhale-hq/", "https://downloads.codewhale.net/"];
+const DOWNLOAD_ORIGINS = ["https://github.com/selfactor/", "https://downloads.stui.net/"];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -91,7 +91,7 @@ const SAFE_URL = /^https:\/\/[A-Za-z0-9.-]+(?::\d+)?(?:\/[A-Za-z0-9._~%+\-/]*)?$
 const APT_TOKEN = /^[a-z0-9][a-z0-9+.-]*$/;
 const KEY_FILE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const KEY_FINGERPRINT = /^[0-9A-F]{40}$/;
-const REPOSITORY_ORIGIN = "https://downloads.codewhale.net/";
+const REPOSITORY_ORIGIN = "https://downloads.stui.net/";
 
 function hasExactKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {
   const actual = Object.keys(value);
@@ -205,8 +205,8 @@ export function linuxDownloads(release: DesktopReleaseFact | null = DESKTOP_RELE
   for (const asset of release.assets) {
     if (asset.platform !== "linux") continue;
     const published = asset.kind === "deb"
-      ? /^codewhale-desktop_(\d+\.\d+\.\d+)_amd64\.deb$/.exec(asset.name)
-      : /^Codewhale-(\d+\.\d+\.\d+)-(?:x86_64|x64)\.AppImage$/.exec(asset.name);
+      ? /^stui-desktop_(\d+\.\d+\.\d+)_amd64\.deb$/.exec(asset.name)
+      : /^Selfactor TUI-(\d+\.\d+\.\d+)-(?:x86_64|x64)\.AppImage$/.exec(asset.name);
     if (!published || !asset.url.endsWith(`/${asset.name}`) || (version && version !== published[1])) return null;
     version = published[1];
     if (asset.kind === "deb") apt ??= asset.apt;
@@ -226,7 +226,7 @@ export function aptInstallLines(apt: NonNullable<LinuxDownloads["apt"]>): string
   return [
     `sudo install -d -m 0755 ${KEYRING_DIR}`,
     `curl -fsSL ${apt.keyUrl} | sudo tee ${keyPath} >/dev/null`,
-    `echo "deb [arch=${apt.architecture} signed-by=${keyPath}] ${apt.repository} ${apt.suite} ${apt.component}" | sudo tee /etc/apt/sources.list.d/codewhale.list >/dev/null`,
+    `echo "deb [arch=${apt.architecture} signed-by=${keyPath}] ${apt.repository} ${apt.suite} ${apt.component}" | sudo tee /etc/apt/sources.list.d/stui.list >/dev/null`,
     `sudo apt update && sudo apt install ${apt.package}`,
   ].join("\n");
 }

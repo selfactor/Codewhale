@@ -1,22 +1,22 @@
 use super::SharedCommandHost;
 use crate::tui::app::{App, AppAction};
-use codewhale_command_contract::config::CommandWorkflowSummary;
-use codewhale_command_contract::workflow::*;
-use codewhale_config::AppMode;
-use codewhale_models::ContentBlock;
+use stui_command_contract::config::CommandWorkflowSummary;
+use stui_command_contract::workflow::*;
+use stui_config::AppMode;
+use stui_models::ContentBlock;
 
 pub(super) struct WorkflowAdapter<'a> {
     pub(super) host: SharedCommandHost<'a>,
 }
 
-impl From<codewhale_commands::workflow::OpenWorkflowsManager> for AppAction {
-    fn from(_: codewhale_commands::workflow::OpenWorkflowsManager) -> Self {
+impl From<stui_commands::workflow::OpenWorkflowsManager> for AppAction {
+    fn from(_: stui_commands::workflow::OpenWorkflowsManager) -> Self {
         Self::OpenWorkflowsManager
     }
 }
 
-impl From<codewhale_commands::workflow::WorkflowInstruction> for AppAction {
-    fn from(intent: codewhale_commands::workflow::WorkflowInstruction) -> Self {
+impl From<stui_commands::workflow::WorkflowInstruction> for AppAction {
+    fn from(intent: stui_commands::workflow::WorkflowInstruction) -> Self {
         let (display, instruction) = intent.into_parts();
         Self::WorkflowInstruction {
             display,
@@ -34,7 +34,7 @@ impl CommandWorkflowReviewContext for WorkflowAdapter<'_> {
 impl CommandWorkflowContext for WorkflowAdapter<'_> {
     fn runs(&self) -> Vec<HostWorkflowRunLine> {
         let app = self.host.app.borrow();
-        codewhale_engine::tools::workflow::host_workflow_runs(
+        stui_engine::tools::workflow::host_workflow_runs(
             &app.workspace,
             app.current_session_id.as_deref(),
         )
@@ -42,7 +42,7 @@ impl CommandWorkflowContext for WorkflowAdapter<'_> {
 
     fn cancel(&mut self, run_id: &str) -> Result<HostWorkflowRunLine, String> {
         let app = self.host.app.borrow();
-        codewhale_engine::tools::workflow::host_cancel_workflow(
+        stui_engine::tools::workflow::host_cancel_workflow(
             &app.workspace,
             run_id,
             app.current_session_id.as_deref(),
@@ -63,7 +63,7 @@ impl CommandAutoReviewContext for WorkflowAdapter<'_> {
         })
     }
 }
-fn user_instruction(message: &codewhale_models::Message) -> Option<&str> {
+fn user_instruction(message: &stui_models::Message) -> Option<&str> {
     if message.role != "user" {
         return None;
     }

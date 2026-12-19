@@ -6,9 +6,9 @@
 
 use std::fmt::Write as _;
 
-use codewhale_engine::tools::subagent::CoordinationDetailProjection;
-use codewhale_engine::tools::subagent::coord::{DecisionStatus, ReconciliationReceipt};
-use codewhale_localization::{Locale, MessageId, tr};
+use stui_engine::tools::subagent::CoordinationDetailProjection;
+use stui_engine::tools::subagent::coord::{DecisionStatus, ReconciliationReceipt};
+use stui_localization::{Locale, MessageId, tr};
 
 #[must_use]
 pub(crate) fn summary(locale: Locale, projection: &CoordinationDetailProjection) -> String {
@@ -278,7 +278,7 @@ mod tests {
     use serde_json::json;
 
     use super::*;
-    use codewhale_engine::tools::subagent::coord::{
+    use stui_engine::tools::subagent::coord::{
         ContextProjectionReceipt, CoordinationDetailMetrics, CoordinationHotPath, DecisionRecord,
         PersistedWriteClaim, WriteContentionDisposition, WriteContentionReceipt, WriteScopeClaim,
     };

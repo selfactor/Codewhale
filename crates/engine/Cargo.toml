@@ -1,11 +1,11 @@
 [package]
-name = "codewhale-engine"
+name = "stui-engine"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Codewhale engine: turn loop, tools, agents, context, sessions and model clients"
+description = "Selfactor TUI engine: turn loop, tools, agents, context, sessions and model clients"
 # Test sources, extension-host build inputs and dev-only assets are kept for
 # CI and local runs; the published package omits them (crates.io 10 MiB cap).
 exclude = [
@@ -48,27 +48,27 @@ default = []
 # Test-only behavior (sealed homes, mock model client, no keychain) for this
 # crate's own tests and for dependents' tests that drive engine code.
 test-support = [
-    "codewhale-runtime/test-support",
-    "codewhale-runtime/test-thread-scoped-state",
-    "codewhale-config/test-support",
-    "codewhale-agent-contract/test-support",
-    "codewhale-dependencies/test-support",
-    "codewhale-error-taxonomy/test-support",
-    "codewhale-lsp/test-support",
-    "codewhale-models/test-support",
-    "codewhale-plugins/test-support",
-    "codewhale-sandbox/test-support",
-    "codewhale-skill-install/test-support",
-    "codewhale-skills/test-support",
-    "codewhale-snapshot/test-support",
-    "codewhale-util/test-support",
+    "stui-runtime/test-support",
+    "stui-runtime/test-thread-scoped-state",
+    "stui-config/test-support",
+    "stui-agent-contract/test-support",
+    "stui-dependencies/test-support",
+    "stui-error-taxonomy/test-support",
+    "stui-lsp/test-support",
+    "stui-models/test-support",
+    "stui-plugins/test-support",
+    "stui-sandbox/test-support",
+    "stui-skill-install/test-support",
+    "stui-skills/test-support",
+    "stui-snapshot/test-support",
+    "stui-util/test-support",
     "dep:wiremock",
 ]
 long-running-tests = []
 test-thread-scoped-state = []
 
 [lib]
-name = "codewhale_engine"
+name = "stui_engine"
 path = "src/lib.rs"
 doctest = false
 
@@ -76,40 +76,40 @@ doctest = false
 rusqlite.workspace = true
 agent-client-protocol.workspace = true
 http = "1.5"
-codewhale-account-cli = { path = "../account-cli", version = "0.10.6" }
-codewhale-app-server-protocol = { path = "../app-server-protocol", version = "0.10.6" }
-codewhale-sanitize = { path = "../sanitize", version = "0.10.6" }
-codewhale-memory = { path = "../memory", version = "0.10.6" }
+stui-account-cli = { path = "../account-cli", version = "0.10.6" }
+stui-app-server-protocol = { path = "../app-server-protocol", version = "0.10.6" }
+stui-sanitize = { path = "../sanitize", version = "0.10.6" }
+stui-memory = { path = "../memory", version = "0.10.6" }
 anyhow.workspace = true
-codewhale-agent-contract = { path = "../agent-contract", version = "0.10.6" }
-codewhale-config = { path = "../config", version = "0.10.6" }
-codewhale-command-contract = { path = "../command-contract", version = "0.10.6" }
-codewhale-commands = { path = "../commands", version = "0.10.6" }
-codewhale-core = { path = "../core", version = "0.10.6" }
-codewhale-execpolicy = { path = "../execpolicy", version = "0.10.6" }
-codewhale-lane = { path = "../lane", version = "0.10.6" }
-codewhale-mcp = { path = "../mcp", version = "0.10.6" }
-codewhale-models = { path = "../models", version = "0.10.6" }
-codewhale-net = { path = "../net", version = "0.10.6" }
-codewhale-paths = { path = "../paths", version = "0.10.6" }
-codewhale-protocol = { path = "../protocol", version = "0.10.6" }
-codewhale-release = { path = "../release", version = "0.10.6" }
-codewhale-runtime = { path = "../runtime", version = "0.10.6" }
-codewhale-sandbox = { path = "../sandbox", version = "0.10.6" }
-codewhale-secrets = { path = "../secrets", version = "0.10.6" }
-codewhale-telemetry = { path = "../telemetry", version = "0.10.6" }
-codewhale-dependencies = { path = "../dependencies", version = "0.10.6" }
-codewhale-lsp = { path = "../lsp", version = "0.10.6" }
-codewhale-repl = { path = "../repl", version = "0.10.6" }
-codewhale-snapshot = { path = "../snapshot", version = "0.10.6" }
-codewhale-plugins = { path = "../plugins", version = "0.10.6" }
-codewhale-skill-install = { path = "../skill-install", version = "0.10.6" }
-codewhale-skills = { path = "../skills", version = "0.10.6" }
-codewhale-util = { path = "../util", version = "0.10.6" }
-codewhale-error-taxonomy = { path = "../error-taxonomy", version = "0.10.6" }
-codewhale-tools = { path = "../tools", version = "0.10.6" }
-codewhale-workflow = { path = "../workflow", version = "0.10.6" }
-codewhale-workflow-py = { path = "../workflow-py", version = "0.10.6" }
+stui-agent-contract = { path = "../agent-contract", version = "0.10.6" }
+stui-config = { path = "../config", version = "0.10.6" }
+stui-command-contract = { path = "../command-contract", version = "0.10.6" }
+stui-commands = { path = "../commands", version = "0.10.6" }
+stui-core = { path = "../core", version = "0.10.6" }
+stui-execpolicy = { path = "../execpolicy", version = "0.10.6" }
+stui-lane = { path = "../lane", version = "0.10.6" }
+stui-mcp = { path = "../mcp", version = "0.10.6" }
+stui-models = { path = "../models", version = "0.10.6" }
+stui-net = { path = "../net", version = "0.10.6" }
+stui-paths = { path = "../paths", version = "0.10.6" }
+stui-protocol = { path = "../protocol", version = "0.10.6" }
+stui-release = { path = "../release", version = "0.10.6" }
+stui-runtime = { path = "../runtime", version = "0.10.6" }
+stui-sandbox = { path = "../sandbox", version = "0.10.6" }
+stui-secrets = { path = "../secrets", version = "0.10.6" }
+stui-telemetry = { path = "../telemetry", version = "0.10.6" }
+stui-dependencies = { path = "../dependencies", version = "0.10.6" }
+stui-lsp = { path = "../lsp", version = "0.10.6" }
+stui-repl = { path = "../repl", version = "0.10.6" }
+stui-snapshot = { path = "../snapshot", version = "0.10.6" }
+stui-plugins = { path = "../plugins", version = "0.10.6" }
+stui-skill-install = { path = "../skill-install", version = "0.10.6" }
+stui-skills = { path = "../skills", version = "0.10.6" }
+stui-util = { path = "../util", version = "0.10.6" }
+stui-error-taxonomy = { path = "../error-taxonomy", version = "0.10.6" }
+stui-tools = { path = "../tools", version = "0.10.6" }
+stui-workflow = { path = "../workflow", version = "0.10.6" }
+stui-workflow-py = { path = "../workflow-py", version = "0.10.6" }
 async-stream = "0.3.6"
 async-trait.workspace = true
 base64 = "0.23.1"
@@ -155,7 +155,7 @@ shlex = "2.0.1"
 globset = "0.4"
 ignore = "0.4"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
-# Already a regular dependency of codewhale-workflow-py (so already linked into
+# Already a regular dependency of stui-workflow-py (so already linked into
 # this binary); the extension host validates tool input against the schema the
 # plugin registered with it.
 jsonschema.workspace = true
@@ -172,38 +172,38 @@ liblzma = { version = "0.4", features = ["static"] }
 sha2.workspace = true
 # Reuse the locked cryptographic implementation for exact-call user decisions.
 ring = "0.17"
-codewhale-localization = { path = "../localization", version = "0.10.6" }
-codewhale-ratatui = { path = "../../vendor/codewhale-ratatui", version = "0.2.2" }
+stui-localization = { path = "../localization", version = "0.10.6" }
+stui-ratatui = { path = "../../vendor/stui-ratatui", version = "0.2.2" }
 shell-words = "1.1.1"
 
 wiremock = { version = "0.6", optional = true }
 
 [build-dependencies]
-codewhale-build-support = { path = "../build-support", version = "0.10.6" }
+stui-build-support = { path = "../build-support", version = "0.10.6" }
 
 [dev-dependencies]
 agent-client-protocol-schema.workspace = true
 tokio = { workspace = true, features = ["test-util"] }
-codewhale-app-server-protocol = { path = "../app-server-protocol", version = "0.10.6", features = ["schema"] }
-codewhale-skills = { path = "../skills", version = "0.10.6", features = ["test-support"] }
-codewhale-dependencies = { path = "../dependencies", version = "0.10.6", features = ["test-support"] }
-codewhale-error-taxonomy = { path = "../error-taxonomy", version = "0.10.6", features = ["test-support"] }
-codewhale-lsp = { path = "../lsp", version = "0.10.6", features = ["test-support"] }
-codewhale-snapshot = { path = "../snapshot", version = "0.10.6", features = ["test-support"] }
-codewhale-config = { path = "../config", version = "0.10.6", features = ["schema", "test-support"] }
-codewhale-agent-contract = { path = "../agent-contract", version = "0.10.6", features = [
+stui-app-server-protocol = { path = "../app-server-protocol", version = "0.10.6", features = ["schema"] }
+stui-skills = { path = "../skills", version = "0.10.6", features = ["test-support"] }
+stui-dependencies = { path = "../dependencies", version = "0.10.6", features = ["test-support"] }
+stui-error-taxonomy = { path = "../error-taxonomy", version = "0.10.6", features = ["test-support"] }
+stui-lsp = { path = "../lsp", version = "0.10.6", features = ["test-support"] }
+stui-snapshot = { path = "../snapshot", version = "0.10.6", features = ["test-support"] }
+stui-config = { path = "../config", version = "0.10.6", features = ["schema", "test-support"] }
+stui-agent-contract = { path = "../agent-contract", version = "0.10.6", features = [
     "test-support",
 ] }
-codewhale-runtime = { path = "../runtime", version = "0.10.6", features = [
+stui-runtime = { path = "../runtime", version = "0.10.6", features = [
     "test-support",
     "test-thread-scoped-state",
 ] }
-codewhale-sandbox = { path = "../sandbox", version = "0.10.6", features = ["test-support"] }
-codewhale-repl = { path = "../repl", version = "0.10.6", features = ["test-support"] }
-codewhale-plugins = { path = "../plugins", version = "0.10.6", features = ["test-support"] }
-codewhale-skill-install = { path = "../skill-install", version = "0.10.6", features = ["test-support"] }
-codewhale-util = { path = "../util", version = "0.10.6", features = ["test-support"] }
-codewhale-models = { path = "../models", version = "0.10.6", features = [
+stui-sandbox = { path = "../sandbox", version = "0.10.6", features = ["test-support"] }
+stui-repl = { path = "../repl", version = "0.10.6", features = ["test-support"] }
+stui-plugins = { path = "../plugins", version = "0.10.6", features = ["test-support"] }
+stui-skill-install = { path = "../skill-install", version = "0.10.6", features = ["test-support"] }
+stui-util = { path = "../util", version = "0.10.6", features = ["test-support"] }
+stui-models = { path = "../models", version = "0.10.6", features = [
     "test-support",
 ] }
 wiremock = "0.6"

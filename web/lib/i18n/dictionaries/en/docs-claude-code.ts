@@ -1,7 +1,7 @@
 import type { DocsPageDict } from "../types";
 
 export const docsClaudeCode: DocsPageDict = {
-  metaTitle: "Bring your settings from another coding agent · Codewhale Docs",
+  metaTitle: "Bring your settings from another coding agent · Selfactor TUI Docs",
   metaDescription: "Keep the project instructions and skill folders you already have, and review a settings and MCP import plan before applying it.",
   bodyClassName: "text-ink-soft leading-relaxed",
   title: "Bring your settings from another coding agent",
@@ -12,7 +12,7 @@ export const docsClaudeCode: DocsPageDict = {
       "title": "Keep your project instructions",
       "blocks": [
         {
-          "p": "AGENTS.md is the canonical project instruction file. If a project has only `CLAUDE.md` or `.claude/instructions.md`, Codewhale reads it as a compatibility fallback; neither overrides Codewhale security controls."
+          "p": "AGENTS.md is the canonical project instruction file. If a project has only `CLAUDE.md` or `.claude/instructions.md`, Selfactor TUI reads it as a compatibility fallback; neither overrides Selfactor TUI security controls."
         },
         {
           "p": "Plain `.claude/skills/<name>/SKILL.md` folders are discovered through the normal [skills registry](/docs/skills), with workspace trust and invocation controls."
@@ -25,7 +25,7 @@ export const docsClaudeCode: DocsPageDict = {
       "blocks": [
         {
           "code": "/import-claude",
-          "lang": "Codewhale"
+          "lang": "Selfactor TUI"
         },
         {
           "p": "The command reads settings from an existing `.claude` folder and writes a reviewable report and unapplied config bundle. MCP servers use the existing import consent flow; permissions and hooks need separate review."
@@ -41,16 +41,16 @@ export const docsClaudeCode: DocsPageDict = {
       "blocks": [
         {
           "code": "/plugin install <spec>",
-          "lang": "Codewhale"
+          "lang": "Selfactor TUI"
         },
         {
-          "p": "The declarative `.claude-plugin/plugin.json` subset supports skills, commands, agent profiles and MCP declarations. Codewhale review hashes and explicit trust and enablement still apply."
+          "p": "The declarative `.claude-plugin/plugin.json` subset supports skills, commands, agent profiles and MCP declarations. Selfactor TUI review hashes and explicit trust and enablement still apply."
         },
         {
-          "note": "Codewhale does not run plugin runtimes from other agents. Hooks, plugin LSP declarations, build steps and TypeScript agents are outside this importer."
+          "note": "Selfactor TUI does not run plugin runtimes from other agents. Hooks, plugin LSP declarations, build steps and TypeScript agents are outside this importer."
         },
         {
-          "p": "[Read the compatibility limits](https://github.com/codewhale-hq/CodeWhale/blob/main/docs/CLAUDE_PLUGIN_COMPAT.md). Choose credentials and endpoints in [model setup](/models)."
+          "p": "[Read the compatibility limits](https://github.com/selfactor/stui/blob/main/docs/CLAUDE_PLUGIN_COMPAT.md). Choose credentials and endpoints in [model setup](/models)."
         }
       ]
     }

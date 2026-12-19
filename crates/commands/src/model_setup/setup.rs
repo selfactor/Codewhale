@@ -1,10 +1,10 @@
 //! `/setup` command. `/setup fleet` opens the fleet readiness step.
 
-use codewhale_command_contract::handler::CommandHandler;
-use codewhale_command_contract::metadata::{CommandInfo, RegisterCommand};
-use codewhale_command_contract::model_setup::resolve_action;
-use codewhale_command_contract::model_setup::{SetupAction, SetupStep};
-use codewhale_command_contract::outcome::CommandResult;
+use stui_command_contract::handler::CommandHandler;
+use stui_command_contract::metadata::{CommandInfo, RegisterCommand};
+use stui_command_contract::model_setup::resolve_action;
+use stui_command_contract::model_setup::{SetupAction, SetupStep};
+use stui_command_contract::outcome::CommandResult;
 
 const COMMAND_INFO: CommandInfo = CommandInfo {
     name: "setup",

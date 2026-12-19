@@ -180,7 +180,7 @@ the active or deferred catalog only when their implementation and host
 dependencies are available.
 
 MCP tools are dynamic. Successfully connected servers register names such as
-`mcp_<server>_<tool>` from `~/.codewhale/mcp.json`; a failed or disabled server
+`mcp_<server>_<tool>` from `~/.stui/mcp.json`; a failed or disabled server
 must not be presented as available. MCP and plugin tools are normally deferred. When the composition VM is eager and the turn admits exactly one compact named batch schema, `execute_tools` also accepts the data-only `{batch:{tool,arguments}}` form. The VM forwards the data through the same nested gate, bounds and receipts; the server tool stays deferred unless explicitly requested. The current server routes and turn permissions narrow the shortcut’s member names; its nested dispatch checks the offered members after hooks. The server supplies a bounded guide to their arguments. Other tools stay searchable; `[tools].always_load` still makes individual schemas eager.
 
 For an unstarted configured server, an MCP-focused search (`tools.search` or
@@ -511,10 +511,10 @@ catalog and alias visibility at the exact candidate SHA:
 
 ```bash
 python3 scripts/measure-runtime-contract.py
-cargo test -p codewhale-tui --lib --locked core::engine::tests::default_active_contract_keeps_discovery_and_core_tools_eager -- --exact
-cargo test -p codewhale-tui --lib --locked tools::file_tool::tests::primitive_schemas_are_separate_and_small_contract_shaped -- --exact
-cargo test -p codewhale-tui --lib --locked tools::shell::tests::lowercase_bash_schema_is_small_contract -- --exact
-cargo test --locked -p codewhale-tui --lib core::engine::tests::print_mode_tool_catalog_metrics -- --ignored --exact --nocapture
+cargo test -p stui-tui --lib --locked core::engine::tests::default_active_contract_keeps_discovery_and_core_tools_eager -- --exact
+cargo test -p stui-tui --lib --locked tools::file_tool::tests::primitive_schemas_are_separate_and_small_contract_shaped -- --exact
+cargo test -p stui-tui --lib --locked tools::shell::tests::lowercase_bash_schema_is_small_contract -- --exact
+cargo test --locked -p stui-tui --lib core::engine::tests::print_mode_tool_catalog_metrics -- --ignored --exact --nocapture
 ```
 
 Check the test names against the source before trusting a green run: `cargo test`

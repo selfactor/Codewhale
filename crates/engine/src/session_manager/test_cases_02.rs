@@ -143,7 +143,7 @@
 
     #[tokio::test]
     async fn cleanup_in_another_process_preserves_runtime_without_a_snapshot() {
-        const PROBE: &str = "CODEWHALE_RUNTIME_RETENTION_PROBE";
+        const PROBE: &str = "STUI_RUNTIME_RETENTION_PROBE";
         if let Some(directory) = std::env::var_os(PROBE) {
             let manager = SessionManager::new(PathBuf::from(directory)).expect("child manager");
             manager.cleanup_old_sessions().expect("child retention");
@@ -326,7 +326,7 @@
                     execution_id: Some(execution.to_string()),
                     name: "read".to_string(),
                     input: serde_json::json!({"path": "README.md"}),
-                    caller: Some(codewhale_models::ToolCaller {
+                    caller: Some(stui_models::ToolCaller {
                         caller_type: "code_execution".to_string(),
                         tool_id: Some("provider-parent".to_string()),
                     }),
@@ -763,7 +763,7 @@
         );
         assert!(loaded.messages.iter().any(|message| {
             (message.role == "assistant"
-                || message.role == codewhale_models::INTERRUPTED_ASSISTANT_ROLE)
+                || message.role == stui_models::INTERRUPTED_ASSISTANT_ROLE)
                 && message.content.iter().any(|block| {
                     matches!(
                         block,
@@ -787,7 +787,7 @@
                     execution_id: None,
                     id: "call-big".to_string(),
                     name: "exec_shell".to_string(),
-                    input: serde_json::json!({"command": "cargo test -p codewhale-tui"}),
+                    input: serde_json::json!({"command": "cargo test -p stui-tui"}),
                     caller: None,
                     thought_signature: None,
                 }],
@@ -805,9 +805,9 @@
             },
         ];
         let mut session = create_saved_session(&messages, "test-model", tmp.path(), 100, None);
-        session.artifacts.push(codewhale_runtime::artifacts::ArtifactRecord {
+        session.artifacts.push(stui_runtime::artifacts::ArtifactRecord {
             id: "art_call-big".to_string(),
-            kind: codewhale_runtime::artifacts::ArtifactKind::ToolOutput,
+            kind: stui_runtime::artifacts::ArtifactKind::ToolOutput,
             session_id: session.metadata.id.clone(),
             tool_call_id: "call-big".to_string(),
             tool_name: "exec_shell".to_string(),
@@ -861,9 +861,9 @@
             },
         ];
         let mut session = create_saved_session(&messages, "test-model", tmp.path(), 100, None);
-        session.artifacts.push(codewhale_runtime::artifacts::ArtifactRecord {
+        session.artifacts.push(stui_runtime::artifacts::ArtifactRecord {
             id: "art_call-legacy".to_string(),
-            kind: codewhale_runtime::artifacts::ArtifactKind::ToolOutput,
+            kind: stui_runtime::artifacts::ArtifactKind::ToolOutput,
             session_id: session.metadata.id.clone(),
             tool_call_id: "call-legacy".to_string(),
             tool_name: "exec_shell".to_string(),
@@ -917,9 +917,9 @@
         let tmp = tempdir().expect("tempdir");
         let home = tmp.path().join("home");
         let _home = crate::test_support::EnvVarGuard::set("HOME", &home);
-        let _codewhale_home = crate::test_support::EnvVarGuard::remove("CODEWHALE_HOME");
+        let _stui_home = crate::test_support::EnvVarGuard::remove("STUI_HOME");
 
-        let primary_sessions = home.join(".codewhale").join("sessions");
+        let primary_sessions = home.join(".stui").join("sessions");
         let legacy_sessions = home.join(".deepseek").join("sessions");
         fs::create_dir_all(&primary_sessions).expect("primary sessions");
         fs::create_dir_all(&legacy_sessions).expect("legacy sessions");
@@ -962,9 +962,9 @@
         let tmp = tempdir().expect("tempdir");
         let home = tmp.path().join("home");
         let _home = crate::test_support::EnvVarGuard::set("HOME", &home);
-        let _codewhale_home = crate::test_support::EnvVarGuard::remove("CODEWHALE_HOME");
+        let _stui_home = crate::test_support::EnvVarGuard::remove("STUI_HOME");
 
-        let primary_sessions = home.join(".codewhale").join("sessions");
+        let primary_sessions = home.join(".stui").join("sessions");
         let legacy_sessions = home.join(".deepseek").join("sessions");
         fs::create_dir_all(&primary_sessions).expect("primary sessions");
         fs::create_dir_all(&legacy_sessions).expect("legacy sessions");
@@ -986,14 +986,14 @@
     }
 
     #[test]
-    fn explicit_codewhale_home_disables_legacy_session_copy() {
+    fn explicit_stui_home_disables_legacy_session_copy() {
         let _lock = crate::test_support::lock_test_env();
         let tmp = tempdir().expect("tempdir");
         let home = tmp.path().join("home");
-        let explicit_home = tmp.path().join("explicit-codewhale");
+        let explicit_home = tmp.path().join("explicit-stui");
         let _home = crate::test_support::EnvVarGuard::set("HOME", &home);
-        let _codewhale_home =
-            crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", &explicit_home);
+        let _stui_home =
+            crate::test_support::EnvVarGuard::set("STUI_HOME", &explicit_home);
 
         let legacy_sessions = home.join(".deepseek").join("sessions");
         fs::create_dir_all(&legacy_sessions).expect("legacy sessions");
@@ -1006,18 +1006,18 @@
 
     #[cfg(unix)]
     #[test]
-    fn non_unicode_codewhale_home_is_still_an_explicit_session_boundary() {
+    fn non_unicode_stui_home_is_still_an_explicit_session_boundary() {
         use std::os::unix::ffi::OsStringExt;
 
         let _lock = crate::test_support::lock_test_env();
         let tmp = tempdir().expect("tempdir");
         let home = tmp.path().join("home");
         let explicit_home = tmp.path().join(std::ffi::OsString::from_vec(
-            b"codewhale-\xff-home".to_vec(),
+            b"stui-\xff-home".to_vec(),
         ));
         let _home = crate::test_support::EnvVarGuard::set("HOME", &home);
-        let _codewhale_home =
-            crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", &explicit_home);
+        let _stui_home =
+            crate::test_support::EnvVarGuard::set("STUI_HOME", &explicit_home);
 
         let legacy_sessions = home.join(".deepseek").join("sessions");
         fs::create_dir_all(&legacy_sessions).expect("legacy sessions");
@@ -1400,7 +1400,7 @@
         let session = create_saved_session(&messages, "test-model", tmp.path(), 100, None);
         assert_eq!(session.metadata.title, "Ship the session-title fix");
         assert!(
-            !session.metadata.title.contains("codewhale:runtime"),
+            !session.metadata.title.contains("stui:runtime"),
             "internal envelope leaked into the session title: {}",
             session.metadata.title
         );
@@ -1427,7 +1427,7 @@
         let session = create_saved_session(&messages, "test-model", tmp.path(), 100, None);
         assert_eq!(session.metadata.title, DEFAULT_SESSION_TITLE);
         assert!(
-            !session.metadata.title.contains("codewhale:runtime"),
+            !session.metadata.title.contains("stui:runtime"),
             "internal envelope leaked into the session title: {}",
             session.metadata.title
         );
@@ -1454,7 +1454,7 @@
         .expect("import succeeds");
         assert_eq!(imported.metadata.title, "Fix the session picker");
         assert!(
-            !imported.metadata.title.contains("codewhale:runtime"),
+            !imported.metadata.title.contains("stui:runtime"),
             "internal envelope leaked into the imported session title: {}",
             imported.metadata.title
         );

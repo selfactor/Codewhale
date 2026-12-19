@@ -45,7 +45,7 @@ async function checkAuth(req: Request, env: CommunityAgentEnv): Promise<{ ok: bo
   return { ok: true };
 }
 
-const ALLOWED_ORIGINS = new Set(["https://codewhale.net", "https://www.codewhale.net"]);
+const ALLOWED_ORIGINS = new Set(["https://stui.net", "https://www.stui.net"]);
 const MAX_BODY_BYTES = 65_536;
 
 /** Refresh the ISR copy of /digest after its published set changes. */
@@ -231,7 +231,7 @@ export async function POST(req: Request) {
     // unknown, the post it may have created is looked for (from shortly
     // before that attempt) instead of posting blind a second time.
     const identity = await reviewedBodyHash(JSON.stringify({
-      repo: env.GITHUB_REPO ?? "codewhale-hq/CodeWhale", type: draft.type,
+      repo: env.GITHUB_REPO ?? "selfactor/stui", type: draft.type,
       target: draft.targetNumber, body: commentBody,
     }));
     let unknownAt: string | null;
@@ -344,7 +344,7 @@ export async function POST(req: Request) {
       const firstLine = digestBody.split("\n")[0].replace(/^#+\s*/, "").trim();
       const title = firstLine || `Weekly Digest ${draft.id}`;
 
-      const digestRepo = env.GITHUB_REPO ?? "codewhale-hq/CodeWhale";
+      const digestRepo = env.GITHUB_REPO ?? "selfactor/stui";
       const issuesUrl = `https://api.github.com/repos/${digestRepo}/issues`;
 
       let issue: { number?: number; html_url?: string } | undefined;
@@ -410,7 +410,7 @@ export async function POST(req: Request) {
       });
     }
 
-    const repo = env.GITHUB_REPO ?? "codewhale-hq/CodeWhale";
+    const repo = env.GITHUB_REPO ?? "selfactor/stui";
     const commentUrl = `https://api.github.com/repos/${repo}/issues/${draft.targetNumber}/comments`;
 
     let reconciled = false;

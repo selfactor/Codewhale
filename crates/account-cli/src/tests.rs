@@ -2,11 +2,11 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
 use clap::Parser;
-use codewhale_secrets::account::{
+use stui_secrets::account::{
     ACCOUNT_SESSION_SCHEMA_VERSION, AccountSession as AuthSession,
     account_auth_slot as cloud_auth_slot,
 };
-use codewhale_secrets::{InMemoryKeyringStore, KeyringStore};
+use stui_secrets::{InMemoryKeyringStore, KeyringStore};
 use serde_json::json;
 
 use super::*;
@@ -14,7 +14,7 @@ use super::*;
 mod cloud_login;
 
 #[derive(Debug, Parser)]
-#[command(name = "codewhale", bin_name = "codewhale")]
+#[command(name = "stui", bin_name = "stui")]
 pub(crate) struct Cli {
     #[command(subcommand)]
     pub(crate) command: Option<Commands>,
@@ -201,14 +201,14 @@ fn computer(id: &str, status: &str) -> serde_json::Value {
 }
 
 fn agent(id: &str, name: &str) -> serde_json::Value {
-    json!({ "id": id, "name": name, "status": "active", "projectId": "project-codewhale", "revision": 1 })
+    json!({ "id": id, "name": name, "status": "active", "projectId": "project-stui", "revision": 1 })
 }
 
 fn agent_thread(id: &str, agent_id: &str, title: &str) -> serde_json::Value {
     json!({
         "id": id,
         "agentId": agent_id,
-        "projectId": "project-codewhale",
+        "projectId": "project-stui",
         "title": title,
         "model": "deepseek-flash",
         "modelProvider": "deepseek",
@@ -234,17 +234,17 @@ fn route_catalog() -> serde_json::Value {
 #[test]
 fn parses_cloud_command_matrix_and_rejects_inline_keys() {
     assert!(matches!(
-        command(&["codewhale", "account", "status"]),
+        command(&["stui", "account", "status"]),
         CloudCommand::Status
     ));
     assert!(matches!(
-        command(&["codewhale", "account", "projects", "list"]),
+        command(&["stui", "account", "projects", "list"]),
         CloudCommand::Projects(CloudProjectsArgs {
             command: CloudProjectsCommand::List { json: false }
         })
     ));
     assert!(matches!(
-        command(&["codewhale", "account", "github", "bindings"]),
+        command(&["stui", "account", "github", "bindings"]),
         CloudCommand::Github(CloudGithubArgs {
             command: CloudGithubCommand::Bindings { json: false }
         })
@@ -252,7 +252,7 @@ fn parses_cloud_command_matrix_and_rejects_inline_keys() {
     for trial_flag in ["--computer-trial", "--boat-trial"] {
         assert!(matches!(
             command(&[
-                "codewhale",
+                "stui",
                 "account",
                 "computers",
                 "create",
@@ -270,7 +270,7 @@ fn parses_cloud_command_matrix_and_rejects_inline_keys() {
         ));
         assert!(
             Cli::try_parse_from([
-                "codewhale",
+                "stui",
                 "account",
                 "computers",
                 "create",
@@ -281,11 +281,11 @@ fn parses_cloud_command_matrix_and_rejects_inline_keys() {
         );
     }
     assert!(
-        Cli::try_parse_from(["codewhale", "account", "computers", "usage", "computer-1"]).is_err()
+        Cli::try_parse_from(["stui", "account", "computers", "usage", "computer-1"]).is_err()
     );
     assert!(matches!(
         command(&[
-            "codewhale",
+            "stui",
             "account",
             "projects",
             "create",
@@ -301,24 +301,24 @@ fn parses_cloud_command_matrix_and_rejects_inline_keys() {
     ));
     assert!(matches!(
         command(&[
-            "codewhale",
+            "stui",
             "account",
             "agents",
             "bind-project",
             "Whale",
-            "project-codewhale"
+            "project-stui"
         ]),
         CloudCommand::Agents(CloudAgentsArgs {
             command: CloudAgentsCommand::BindProject { .. }
         })
     ));
     assert!(matches!(
-        command(&["codewhale", "cloud", "login", "--no-open"]),
+        command(&["stui", "cloud", "login", "--no-open"]),
         CloudCommand::Login(CloudLoginArgs { no_open: true, .. })
     ));
     assert!(matches!(
         command(&[
-            "codewhale",
+            "stui",
             "cloud",
             "keys",
             "set",
@@ -336,7 +336,7 @@ fn parses_cloud_command_matrix_and_rejects_inline_keys() {
     // not a compiled enum: clap must not reject an id this CLI never heard of.
     assert!(matches!(
         command(&[
-            "codewhale",
+            "stui",
             "cloud",
             "keys",
             "set",
@@ -348,7 +348,7 @@ fn parses_cloud_command_matrix_and_rejects_inline_keys() {
     ));
     assert!(
         Cli::try_parse_from([
-            "codewhale",
+            "stui",
             "cloud",
             "keys",
             "set",
@@ -359,7 +359,7 @@ fn parses_cloud_command_matrix_and_rejects_inline_keys() {
     );
     assert!(
         Cli::try_parse_from([
-            "codewhale",
+            "stui",
             "cloud",
             "keys",
             "set",
@@ -378,14 +378,14 @@ fn parses_cloud_command_matrix_and_rejects_inline_keys() {
 #[test]
 fn api_base_requires_https_or_literal_loopback_http() {
     assert_eq!(
-        validate_api_base("https://api.codewhale.net/")
+        validate_api_base("https://api.stui.net/")
             .unwrap()
             .display,
-        "https://api.codewhale.net"
+        "https://api.stui.net"
     );
     assert!(validate_api_base("http://127.0.0.1:8787").is_ok());
     assert!(validate_api_base("http://[::1]:8787").is_ok());
-    assert!(validate_api_base("http://api.codewhale.net").is_err());
+    assert!(validate_api_base("http://api.stui.net").is_err());
     assert!(validate_api_base("https://user:secret@example.test").is_err());
     assert!(validate_api_base("https://example.test/prefix").is_err());
 }
@@ -393,14 +393,14 @@ fn api_base_requires_https_or_literal_loopback_http() {
 #[test]
 fn verification_urls_are_pinned_to_the_app_or_loopback() {
     const CODE: &str = "ABCD-EFGH-JKLM";
-    const API: &str = "https://api.codewhale.net";
+    const API: &str = "https://api.stui.net";
     assert!(
-        validate_verification_url("https://app.codewhale.net/cli/authorize", API, CODE, false,)
+        validate_verification_url("https://app.stui.net/cli/authorize", API, CODE, false,)
             .is_ok()
     );
     assert!(
         validate_verification_url(
-            "https://app.codewhale.net/cli/authorize?user_code=ABCD-EFGH-JKLM",
+            "https://app.stui.net/cli/authorize?user_code=ABCD-EFGH-JKLM",
             API,
             CODE,
             true,
@@ -409,13 +409,13 @@ fn verification_urls_are_pinned_to_the_app_or_loopback() {
     );
     for unsafe_url in [
         "https://attacker.example/cli/authorize",
-        "https://user@app.codewhale.net/cli/authorize",
-        "https://app.codewhale.net/cli/authorize#continue",
-        "https://app.codewhale.net/cli/authorize/extra",
-        "https://app.codewhale.net/cli/other/../authorize",
-        "https://app.codewhale.net/cli/%61uthorize",
-        "https://app.codewhale.net/cli/authorize?next=https%3A%2F%2Fattacker.example",
-        "https://app.codewhale.net/cli/authorize?user_code=ABCD-EFGH-JKLM&next=evil",
+        "https://user@app.stui.net/cli/authorize",
+        "https://app.stui.net/cli/authorize#continue",
+        "https://app.stui.net/cli/authorize/extra",
+        "https://app.stui.net/cli/other/../authorize",
+        "https://app.stui.net/cli/%61uthorize",
+        "https://app.stui.net/cli/authorize?next=https%3A%2F%2Fattacker.example",
+        "https://app.stui.net/cli/authorize?user_code=ABCD-EFGH-JKLM&next=evil",
     ] {
         assert!(
             validate_verification_url(unsafe_url, API, CODE, unsafe_url.contains("user_code"))
@@ -479,8 +479,8 @@ fn user_codes_and_key_inputs_match_the_server_contract() {
     );
     assert!(parse_key_input(vec![b'x'; MAX_API_KEY_STDIN_BYTES as usize + 1]).is_err());
     assert_eq!(
-        validate_label("  Codewhale\tCLI  ").unwrap(),
-        "Codewhale CLI"
+        validate_label("  Selfactor TUI\tCLI  ").unwrap(),
+        "Selfactor TUI CLI"
     );
     assert!(validate_label(&"x".repeat(80)).is_ok());
     assert!(validate_label(&"x".repeat(81)).is_err());
@@ -498,8 +498,8 @@ fn device_flow_handles_pending_then_authorized_without_printing_tokens() {
                 json!({
                     "deviceCode": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
                     "userCode": "ABCD-EFGH-JKLM",
-                    "verificationUri": "https://app.codewhale.net/cli/authorize",
-                    "verificationUriComplete": "https://app.codewhale.net/cli/authorize?user_code=ABCD-EFGH-JKLM",
+                    "verificationUri": "https://app.stui.net/cli/authorize",
+                    "verificationUriComplete": "https://app.stui.net/cli/authorize?user_code=ABCD-EFGH-JKLM",
                     "expiresIn": 600,
                     "interval": 1
                 }),
@@ -522,12 +522,12 @@ fn device_flow_handles_pending_then_authorized_without_printing_tokens() {
         run_with(
             None,
             command(if no_open {
-                &["codewhale", "cloud", "login", "--no-open"]
+                &["stui", "cloud", "login", "--no-open"]
             } else {
-                &["codewhale", "cloud", "login"]
+                &["stui", "cloud", "login"]
             }),
             "work",
-            "https://api.codewhale.net",
+            "https://api.stui.net",
             &mut config,
             &secrets,
             &secrets,
@@ -543,11 +543,11 @@ fn device_flow_handles_pending_then_authorized_without_printing_tokens() {
         let output = String::from_utf8(output).unwrap();
         assert_eq!(
             output.lines().find(|line| line.starts_with("Open: ")),
-            Some("Open: https://app.codewhale.net/cli/authorize?user_code=ABCD-EFGH-JKLM")
+            Some("Open: https://app.stui.net/cli/authorize?user_code=ABCD-EFGH-JKLM")
         );
         assert!(output.contains("ABCD-EFGH-JKLM"));
         assert!(output.contains("Account ID: acct-123"));
-        assert!(output.contains("Codewhale Desktop shares this session"));
+        assert!(output.contains("Selfactor TUI Desktop shares this session"));
         assert!(output.contains("same code"));
         assert!(output.contains("Profile: work"));
         // No-brand invariant: login signs in the account; the internal
@@ -562,7 +562,7 @@ fn device_flow_handles_pending_then_authorized_without_printing_tokens() {
         } else {
             assert_eq!(
                 opened,
-                ["https://app.codewhale.net/cli/authorize?user_code=ABCD-EFGH-JKLM"]
+                ["https://app.stui.net/cli/authorize?user_code=ABCD-EFGH-JKLM"]
             );
         }
         assert_eq!(
@@ -584,8 +584,8 @@ fn login_responses() -> Vec<CloudResponse> {
             json!({
                 "deviceCode": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
                 "userCode": "ABCD-EFGH-JKLM",
-                "verificationUri": "https://app.codewhale.net/cli/authorize",
-                "verificationUriComplete": "https://app.codewhale.net/cli/authorize?user_code=ABCD-EFGH-JKLM",
+                "verificationUri": "https://app.stui.net/cli/authorize",
+                "verificationUriComplete": "https://app.stui.net/cli/authorize?user_code=ABCD-EFGH-JKLM",
                 "expiresIn": 600,
                 "interval": 1
             }),
@@ -606,9 +606,9 @@ fn run_login(config: &mut ConfigStore, secrets: &Secrets) -> String {
     let mut sleeper = |_| {};
     run_with(
         None,
-        command(&["codewhale", "cloud", "login", "--no-open"]),
+        command(&["stui", "cloud", "login", "--no-open"]),
         "work",
-        "https://api.codewhale.net",
+        "https://api.stui.net",
         config,
         secrets,
         secrets,
@@ -689,8 +689,8 @@ fn login_keeps_the_default_route_when_it_has_a_local_key() {
 fn cloud_sessions_are_isolated_by_profile_and_api_origin() {
     let (secrets, _) = test_secrets();
     let transport = FakeTransport::new(vec![]);
-    let default = CloudClient::new(&transport, &secrets, "default", "https://api.codewhale.net");
-    let work = CloudClient::new(&transport, &secrets, "work", "https://api.codewhale.net");
+    let default = CloudClient::new(&transport, &secrets, "default", "https://api.stui.net");
+    let work = CloudClient::new(&transport, &secrets, "work", "https://api.stui.net");
     let local = CloudClient::new(&transport, &secrets, "default", "http://127.0.0.1:8787");
     default
         .save_auth(auth("a-default", "r-default", "acct-default"))
@@ -735,7 +735,7 @@ fn status_refreshes_once_on_unauthorized_and_never_displays_tokens() {
         ),
         response(200, account("acct-refresh")),
     ]);
-    CloudClient::new(&transport, &secrets, "default", "https://api.codewhale.net")
+    CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
         .save_auth(auth(
             "access-old-secret",
             "refresh-old-secret",
@@ -750,7 +750,7 @@ fn status_refreshes_once_on_unauthorized_and_never_displays_tokens() {
         None,
         CloudCommand::Status,
         "default",
-        "https://api.codewhale.net",
+        "https://api.stui.net",
         &mut config,
         &secrets,
         &secrets,
@@ -791,9 +791,9 @@ fn account_pull_refuses_to_claim_unimplemented_local_import() {
 
     let error = run_with(
         None,
-        command(&["codewhale", "account", "pull"]),
+        command(&["stui", "account", "pull"]),
         "default",
-        "https://api.codewhale.net",
+        "https://api.stui.net",
         &mut config,
         &secrets,
         &secrets,
@@ -829,7 +829,7 @@ fn account_pull_dry_run_is_truthful_and_read_only() {
     let config_path = config.path().to_path_buf();
     let (secrets, _) = test_secrets();
     let transport = FakeTransport::new(vec![response(200, account("acct-pull"))]);
-    CloudClient::new(&transport, &secrets, "default", "https://api.codewhale.net")
+    CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
         .save_auth(auth("access-secret", "refresh-secret", "acct-pull"))
         .unwrap();
     let mut output = Vec::new();
@@ -839,9 +839,9 @@ fn account_pull_dry_run_is_truthful_and_read_only() {
 
     run_with(
         None,
-        command(&["codewhale", "account", "pull", "--dry-run"]),
+        command(&["stui", "account", "pull", "--dry-run"]),
         "default",
-        "https://api.codewhale.net",
+        "https://api.stui.net",
         &mut config,
         &secrets,
         &secrets,
@@ -879,7 +879,7 @@ fn non_terminal_refresh_responses_preserve_the_local_session() {
             response(401, json!({ "code": "access_token_expired" })),
             response(status, json!({ "code": "temporarily_unavailable" })),
         ]);
-        let client = CloudClient::new(&transport, &secrets, "default", "https://api.codewhale.net");
+        let client = CloudClient::new(&transport, &secrets, "default", "https://api.stui.net");
         client
             .save_auth(auth(
                 "access-old-secret",
@@ -931,7 +931,7 @@ fn a_rate_limited_revoke_waits_the_server_named_interval_and_replays() {
             json!({ "ok": true, "apiKey": { "id": "3f2a9c1e4b7d8a0f5c6e2b91", "revokedAt": "2026-02-02T00:00:00Z" } }),
         ),
     ]);
-    let client = CloudClient::new(&transport, &secrets, "default", "https://api.codewhale.net");
+    let client = CloudClient::new(&transport, &secrets, "default", "https://api.stui.net");
     client
         .save_auth(auth("access-secret", "refresh-secret", "acct-1"))
         .unwrap();
@@ -966,7 +966,7 @@ fn a_rate_limited_create_is_never_replayed() {
         }),
         4,
     )]);
-    let client = CloudClient::new(&transport, &secrets, "default", "https://api.codewhale.net");
+    let client = CloudClient::new(&transport, &secrets, "default", "https://api.stui.net");
     client
         .save_auth(auth("access-secret", "refresh-secret", "acct-1"))
         .unwrap();
@@ -991,7 +991,7 @@ fn refresh_transport_failure_preserves_the_local_session() {
         401,
         json!({ "code": "access_token_expired" }),
     )]);
-    let client = CloudClient::new(&transport, &secrets, "default", "https://api.codewhale.net");
+    let client = CloudClient::new(&transport, &secrets, "default", "https://api.stui.net");
     client
         .save_auth(auth(
             "access-old-secret",
@@ -1027,7 +1027,7 @@ fn terminal_refresh_auth_failures_clear_the_local_session() {
         response(401, json!({ "code": "access_token_expired" })),
         response(401, json!({ "code": "invalid_refresh_token" })),
     ]);
-    let client = CloudClient::new(&transport, &secrets, "default", "https://api.codewhale.net");
+    let client = CloudClient::new(&transport, &secrets, "default", "https://api.stui.net");
     client
         .save_auth(auth(
             "access-old-secret",
@@ -1043,7 +1043,7 @@ fn terminal_refresh_auth_failures_clear_the_local_session() {
         .to_string();
     assert!(error.contains("session expired"));
     assert!(error.contains("Settings > Account"));
-    assert!(error.contains("codewhale login"));
+    assert!(error.contains("stui login"));
     assert!(
         client.load_auth().unwrap().is_none(),
         "HTTP 401 must clear the terminal session"
@@ -1072,7 +1072,7 @@ fn rejected_retry_uses_the_same_desktop_recovery_as_a_failed_refresh() {
 
     let error = client.me().err().expect("retry should fail").to_string();
     assert!(error.contains("Settings > Account"));
-    assert!(error.contains("codewhale login"));
+    assert!(error.contains("stui login"));
     assert!(client.load_auth().unwrap().is_none());
     assert_eq!(transport.requests().len(), 3);
 }
@@ -1081,8 +1081,8 @@ fn rejected_retry_uses_the_same_desktop_recovery_as_a_failed_refresh() {
 fn session_recovery_respects_terminal_sign_in_and_account_origin() {
     let custom = expired_session_message(false, "https://custom.example");
     assert!(!custom.contains("Desktop"));
-    assert!(!custom.contains("codewhale login"));
-    assert!(expired_session_message(true, DEFAULT_API_BASE).contains("codewhale login"));
+    assert!(!custom.contains("stui login"));
+    assert!(expired_session_message(true, DEFAULT_API_BASE).contains("stui login"));
 }
 
 #[test]
@@ -1113,7 +1113,7 @@ fn set_list_and_remove_use_account_routes_without_secret_output() {
         response(200, catalog()),
         response(204, json!(null)),
     ]);
-    CloudClient::new(&transport, &secrets, "default", "https://api.codewhale.net")
+    CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
         .save_auth(auth("access-secret", "refresh-secret", "acct-keys"))
         .unwrap();
     let mut output = Vec::new();
@@ -1122,7 +1122,7 @@ fn set_list_and_remove_use_account_routes_without_secret_output() {
     let mut sleeper = |_| {};
     for cmd in [
         command(&[
-            "codewhale",
+            "stui",
             "cloud",
             "keys",
             "set",
@@ -1131,14 +1131,14 @@ fn set_list_and_remove_use_account_routes_without_secret_output() {
             "--label",
             "Laptop",
         ]),
-        command(&["codewhale", "cloud", "keys", "list"]),
-        command(&["codewhale", "cloud", "keys", "remove", "openai"]),
+        command(&["stui", "cloud", "keys", "list"]),
+        command(&["stui", "cloud", "keys", "remove", "openai"]),
     ] {
         run_with(
             None,
             cmd,
             "default",
-            "https://api.codewhale.net",
+            "https://api.stui.net",
             &mut config,
             &secrets,
             &secrets,
@@ -1157,7 +1157,7 @@ fn set_list_and_remove_use_account_routes_without_secret_output() {
     assert!(output.contains("modelstudio-coding-plan: not set"));
     assert!(output.contains("Alibaba Model Studio Coding Plan"));
     assert!(!output.contains("Laptop"));
-    assert!(output.contains("Codewhale account acct-keys"));
+    assert!(output.contains("Selfactor TUI account acct-keys"));
     assert!(!output.contains("sk-provider-never-print"));
     assert!(!output.contains("access-secret"));
     assert!(!output.contains("refresh-secret"));
@@ -1189,7 +1189,7 @@ fn from_local_uses_config_without_printing_or_requiring_an_inline_key() {
         response(200, catalog()),
         response(200, json!({ "ok": true })),
     ]);
-    CloudClient::new(&transport, &secrets, "work", "https://api.codewhale.net")
+    CloudClient::new(&transport, &secrets, "work", "https://api.stui.net")
         .save_auth(auth("access", "refresh", "acct-local"))
         .unwrap();
     let mut output = Vec::new();
@@ -1199,7 +1199,7 @@ fn from_local_uses_config_without_printing_or_requiring_an_inline_key() {
     run_with(
         None,
         command(&[
-            "codewhale",
+            "stui",
             "cloud",
             "keys",
             "set",
@@ -1207,7 +1207,7 @@ fn from_local_uses_config_without_printing_or_requiring_an_inline_key() {
             "--from-local",
         ]),
         "work",
-        "https://api.codewhale.net",
+        "https://api.stui.net",
         &mut config,
         &secrets,
         &secrets,
@@ -1245,7 +1245,7 @@ fn catalog_ids_map_to_local_providers_through_the_catalog_not_a_compiled_table()
         response(200, catalog()),
         response(200, json!({ "ok": true })),
     ]);
-    CloudClient::new(&transport, &secrets, "default", "https://api.codewhale.net")
+    CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
         .save_auth(auth("access", "refresh", "acct-map"))
         .unwrap();
     let mut output = Vec::new();
@@ -1255,7 +1255,7 @@ fn catalog_ids_map_to_local_providers_through_the_catalog_not_a_compiled_table()
     run_with(
         None,
         command(&[
-            "codewhale",
+            "stui",
             "cloud",
             "keys",
             "set",
@@ -1263,7 +1263,7 @@ fn catalog_ids_map_to_local_providers_through_the_catalog_not_a_compiled_table()
             "--from-local",
         ]),
         "default",
-        "https://api.codewhale.net",
+        "https://api.stui.net",
         &mut config,
         &secrets,
         &secrets,
@@ -1295,7 +1295,7 @@ fn an_id_outside_the_account_catalog_is_refused_and_names_what_is_available() {
         response(200, account("acct-unknown")),
         response(200, catalog()),
     ]);
-    CloudClient::new(&transport, &secrets, "default", "https://api.codewhale.net")
+    CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
         .save_auth(auth("access", "refresh", "acct-unknown"))
         .unwrap();
     let mut output = Vec::new();
@@ -1304,9 +1304,9 @@ fn an_id_outside_the_account_catalog_is_refused_and_names_what_is_available() {
     let mut sleeper = |_| {};
     let error = run_with(
         None,
-        command(&["codewhale", "cloud", "keys", "remove", "not-a-provider"]),
+        command(&["stui", "cloud", "keys", "remove", "not-a-provider"]),
         "default",
-        "https://api.codewhale.net",
+        "https://api.stui.net",
         &mut config,
         &secrets,
         &secrets,
@@ -1376,7 +1376,7 @@ fn logout_recovers_from_a_corrupt_local_session_record() {
     let (temp, mut config) = test_config();
     let _keep_temp = temp;
     let (secrets, store) = test_secrets();
-    let slot = cloud_auth_slot("default", "https://api.codewhale.net");
+    let slot = cloud_auth_slot("default", "https://api.stui.net");
     store.set(&slot, "not-json-and-not-a-token").unwrap();
     let transport = FakeTransport::new(vec![]);
     let mut output = Vec::new();
@@ -1387,7 +1387,7 @@ fn logout_recovers_from_a_corrupt_local_session_record() {
         None,
         CloudCommand::Logout,
         "default",
-        "https://api.codewhale.net",
+        "https://api.stui.net",
         &mut config,
         &secrets,
         &secrets,
@@ -1412,7 +1412,7 @@ fn logout_recovers_from_a_corrupt_local_session_record() {
 
 #[test]
 fn logout_clears_obsolete_or_wrong_origin_session_records() {
-    let canonical_api_base = "https://api.codewhale.net";
+    let canonical_api_base = "https://api.stui.net";
     for (case, schema_version, stored_api_base) in [
         (
             "obsolete schema",
@@ -1422,7 +1422,7 @@ fn logout_clears_obsolete_or_wrong_origin_session_records() {
         (
             "wrong origin",
             ACCOUNT_SESSION_SCHEMA_VERSION,
-            "https://other.codewhale.net",
+            "https://other.stui.net",
         ),
     ] {
         let (secrets, store) = test_secrets();
@@ -1468,12 +1468,12 @@ fn server_errors_never_echo_response_messages() {
 
 #[test]
 fn cloud_auth_slot_does_not_embed_profile_or_origin() {
-    let slot = cloud_auth_slot("private-profile", "https://api.codewhale.net");
+    let slot = cloud_auth_slot("private-profile", "https://api.stui.net");
     assert!(!slot.contains("private-profile"));
-    assert!(!slot.contains("api.codewhale.net"));
+    assert!(!slot.contains("api.stui.net"));
     assert_ne!(
         slot,
-        cloud_auth_slot("other-profile", "https://api.codewhale.net")
+        cloud_auth_slot("other-profile", "https://api.stui.net")
     );
 }
 
@@ -1490,7 +1490,7 @@ fn account_login_timeout_fails_the_command() {
     // §2.3 / #5033 class: a timed-out device login printed the timeout yet the
     // process exited 0. Pin the contract at the run_with seam — the command
     // must return Err so run_cli maps it to ExitCode::FAILURE. Verified live
-    // against a stub server: `error: Codewhale account login timed out` now
+    // against a stub server: `error: Selfactor TUI account login timed out` now
     // exits 1.
     let (temp, mut config) = test_config();
     let _keep_temp = temp;
@@ -1505,8 +1505,8 @@ fn account_login_timeout_fails_the_command() {
                     json!({
                         "deviceCode": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
                         "userCode": "ABCD-EFGH-JKLM",
-                        "verificationUri": "https://app.codewhale.net/cli/authorize",
-                        "verificationUriComplete": "https://app.codewhale.net/cli/authorize?user_code=ABCD-EFGH-JKLM",
+                        "verificationUri": "https://app.stui.net/cli/authorize",
+                        "verificationUriComplete": "https://app.stui.net/cli/authorize?user_code=ABCD-EFGH-JKLM",
                         "expiresIn": 600,
                         "interval": 1
                     }),
@@ -1527,7 +1527,7 @@ fn account_login_timeout_fails_the_command() {
     let result = run_with(
         None,
         command(&[
-            "codewhale",
+            "stui",
             "cloud",
             "login",
             "--no-open",
@@ -1535,7 +1535,7 @@ fn account_login_timeout_fails_the_command() {
             "1",
         ]),
         "default",
-        "https://api.codewhale.net",
+        "https://api.stui.net",
         &mut config,
         &secrets,
         &secrets,
@@ -1567,7 +1567,7 @@ fn machine_env() -> machine::MachineKeyEnv {
     machine::MachineKeyEnv::from_raw(Some(MACHINE_TOKEN))
 }
 
-/// Drive one `codewhale account …` invocation with a scripted transport.
+/// Drive one `stui account …` invocation with a scripted transport.
 fn run_account(
     argv: &[&str],
     machine: &machine::MachineKeyEnv,
@@ -1584,7 +1584,7 @@ fn run_account(
         None,
         command(argv),
         "default",
-        "https://api.codewhale.net",
+        "https://api.stui.net",
         &mut config,
         secrets,
         secrets,
@@ -1614,7 +1614,7 @@ fn whoami_with_a_machine_key_uses_the_key_route_and_never_the_session_route() {
         }),
     )]);
     let (result, output) = run_account(
-        &["codewhale", "account", "whoami"],
+        &["stui", "account", "whoami"],
         &machine_env(),
         &secrets,
         &transport,
@@ -1650,11 +1650,11 @@ fn a_rejected_machine_key_never_falls_back_to_the_stored_session() {
         }),
     )]);
     // A perfectly good interactive session exists alongside the bad key.
-    CloudClient::new(&transport, &secrets, "default", "https://api.codewhale.net")
+    CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
         .save_auth(auth("access-secret", "refresh-secret", "acct-human"))
         .unwrap();
     let (result, output) = run_account(
-        &["codewhale", "account", "whoami"],
+        &["stui", "account", "whoami"],
         &machine_env(),
         &secrets,
         &transport,
@@ -1673,7 +1673,7 @@ fn a_rejected_machine_key_never_falls_back_to_the_stored_session() {
     assert!(err.to_string().contains("is not valid"), "{err}");
     // The human session is untouched: a bad key is not a reason to log anyone out.
     assert!(
-        CloudClient::new(&transport, &secrets, "default", "https://api.codewhale.net")
+        CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
             .load_auth()
             .unwrap()
             .is_some()
@@ -1684,10 +1684,10 @@ fn a_rejected_machine_key_never_falls_back_to_the_stored_session() {
 fn managing_keys_with_only_a_machine_key_is_refused_before_anything_is_sent() {
     let (secrets, _) = test_secrets();
     for argv in [
-        vec!["codewhale", "account", "api-keys", "list"],
-        vec!["codewhale", "account", "api-keys", "create", "--name", "ci"],
+        vec!["stui", "account", "api-keys", "list"],
+        vec!["stui", "account", "api-keys", "create", "--name", "ci"],
         vec![
-            "codewhale",
+            "stui",
             "account",
             "api-keys",
             "revoke",
@@ -1711,7 +1711,7 @@ fn managing_keys_with_only_a_machine_key_is_refused_before_anything_is_sent() {
 }
 
 #[test]
-fn create_use_saves_the_key_only_in_the_local_codewhale_slot() {
+fn create_use_saves_the_key_only_in_the_local_stui_slot() {
     let (secrets, keyring) = test_secrets();
     let transport = FakeTransport::new(vec![response(
         201,
@@ -1723,12 +1723,12 @@ fn create_use_saves_the_key_only_in_the_local_codewhale_slot() {
             "secret": MACHINE_TOKEN
         }),
     )]);
-    CloudClient::new(&transport, &secrets, "default", "https://api.codewhale.net")
+    CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
         .save_auth(auth("access-secret", "refresh-secret", "acct-human"))
         .unwrap();
     let (result, output) = run_account(
         &[
-            "codewhale",
+            "stui",
             "account",
             "api-keys",
             "create",
@@ -1746,13 +1746,13 @@ fn create_use_saves_the_key_only_in_the_local_codewhale_slot() {
     // The secret is still printed exactly once, and the local save is stated.
     assert_eq!(output.matches(MACHINE_TOKEN).count(), 1, "{output}");
     assert!(
-        output.contains("local `codewhale` provider credential"),
+        output.contains("local `stui` provider credential"),
         "{output}"
     );
     assert_eq!(
-        keyring.get("codewhale").unwrap().as_deref(),
+        keyring.get("stui").unwrap().as_deref(),
         Some(MACHINE_TOKEN),
-        "--use must write the codewhale provider slot"
+        "--use must write the stui provider slot"
     );
     // Only one request: --use is a local write, never an upload.
     let requests = transport.requests();
@@ -1775,12 +1775,12 @@ fn creating_a_key_prints_the_secret_exactly_once_and_saves_it_nowhere() {
             "secret": MACHINE_TOKEN
         }),
     )]);
-    CloudClient::new(&transport, &secrets, "default", "https://api.codewhale.net")
+    CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
         .save_auth(auth("access-secret", "refresh-secret", "acct-human"))
         .unwrap();
     let (result, output) = run_account(
         &[
-            "codewhale",
+            "stui",
             "account",
             "api-keys",
             "create",
@@ -1818,7 +1818,7 @@ fn creating_a_key_prints_the_secret_exactly_once_and_saves_it_nowhere() {
     // The plaintext exists in one response and nowhere else, ever: creating a
     // key must not write it into the session record on its way past.
     let stored = keyring
-        .get(&cloud_auth_slot("default", "https://api.codewhale.net"))
+        .get(&cloud_auth_slot("default", "https://api.stui.net"))
         .unwrap()
         .expect("the session record is still there");
     assert!(
@@ -1831,12 +1831,12 @@ fn creating_a_key_prints_the_secret_exactly_once_and_saves_it_nowhere() {
 fn a_bad_key_name_is_rejected_locally_without_a_round_trip() {
     let (secrets, _) = test_secrets();
     let transport = FakeTransport::new(Vec::new());
-    CloudClient::new(&transport, &secrets, "default", "https://api.codewhale.net")
+    CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
         .save_auth(auth("access-secret", "refresh-secret", "acct-human"))
         .unwrap();
     let (result, _) = run_account(
         &[
-            "codewhale",
+            "stui",
             "account",
             "api-keys",
             "create",
@@ -1867,7 +1867,7 @@ fn the_agent_precondition_surfaces_the_409_with_its_own_exit_class() {
         }),
     )]);
     let (result, _) = run_account(
-        &["codewhale", "account", "agent"],
+        &["stui", "account", "agent"],
         &machine_env(),
         &secrets,
         &transport,
@@ -1880,7 +1880,7 @@ fn the_agent_precondition_surfaces_the_409_with_its_own_exit_class() {
     assert_ne!(machine_error.exit_code, machine::EXIT_AUTH);
     assert_eq!(transport.requests().len(), 1, "409 must not be retried");
     assert!(
-        err.to_string().contains("codewhale account keys set"),
+        err.to_string().contains("stui account keys set"),
         "{err}"
     );
 }
@@ -1889,29 +1889,29 @@ fn the_agent_precondition_surfaces_the_409_with_its_own_exit_class() {
 fn the_agent_command_has_no_session_fallback() {
     let (secrets, _) = test_secrets();
     let transport = FakeTransport::new(Vec::new());
-    CloudClient::new(&transport, &secrets, "default", "https://api.codewhale.net")
+    CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
         .save_auth(auth("access-secret", "refresh-secret", "acct-human"))
         .unwrap();
     let (result, _) = run_account(
-        &["codewhale", "account", "agent"],
+        &["stui", "account", "agent"],
         &machine::MachineKeyEnv::default(),
         &secrets,
         &transport,
     );
     let err = result.expect_err("the agent route is machine-key-only");
     assert!(transport.requests().is_empty());
-    assert!(err.to_string().contains("CODEWHALE_API_KEY"), "{err}");
+    assert!(err.to_string().contains("STUI_API_KEY"), "{err}");
 }
 
 #[test]
 fn whoami_without_a_machine_key_still_reports_the_interactive_session() {
     let (secrets, _) = test_secrets();
     let transport = FakeTransport::new(vec![response(200, account("acct-human"))]);
-    CloudClient::new(&transport, &secrets, "default", "https://api.codewhale.net")
+    CloudClient::new(&transport, &secrets, "default", "https://api.stui.net")
         .save_auth(auth("access-secret", "refresh-secret", "acct-human"))
         .unwrap();
     let (result, output) = run_account(
-        &["codewhale", "account", "whoami"],
+        &["stui", "account", "whoami"],
         &machine::MachineKeyEnv::default(),
         &secrets,
         &transport,
@@ -1926,11 +1926,11 @@ fn the_machine_token_surface_is_a_different_noun_from_the_provider_vault() {
     // `account keys` is the BYOK provider vault; `account api-keys` is the
     // machine tokens. Merging them would let one typo revoke the wrong thing.
     assert!(matches!(
-        command(&["codewhale", "account", "keys", "list"]),
+        command(&["stui", "account", "keys", "list"]),
         CloudCommand::Keys(_)
     ));
     assert!(matches!(
-        command(&["codewhale", "account", "api-keys", "list"]),
+        command(&["stui", "account", "api-keys", "list"]),
         CloudCommand::ApiKeys(_)
     ));
 }
@@ -2084,7 +2084,7 @@ fn concurrent_clients_spend_refresh_token_only_once() {
         }
     }
     let dir = tempfile::tempdir().unwrap();
-    let secrets = Secrets::new(Arc::new(codewhale_secrets::FileKeyringStore::new(
+    let secrets = Secrets::new(Arc::new(stui_secrets::FileKeyringStore::new(
         dir.path().join("secrets.json"),
     )));
     let transport = Transport {
@@ -2172,19 +2172,19 @@ fn account_computers_use_the_same_account_api_and_report_queued_starts() {
     let mut opener = |_| true;
     let mut sleeper = |_| {};
     let commands = [
-        vec!["codewhale", "account", "computers", "list"],
+        vec!["stui", "account", "computers", "list"],
         vec![
-            "codewhale",
+            "stui",
             "account",
             "computers",
             "create",
             "Account pilot",
         ],
-        vec!["codewhale", "account", "computers", "show", ID],
-        vec!["codewhale", "account", "computers", "start", ID],
-        vec!["codewhale", "account", "computers", "pause", ID],
+        vec!["stui", "account", "computers", "show", ID],
+        vec!["stui", "account", "computers", "start", ID],
+        vec!["stui", "account", "computers", "pause", ID],
         vec![
-            "codewhale",
+            "stui",
             "account",
             "computers",
             "delete",
@@ -2270,7 +2270,7 @@ fn account_computers_refuse_unsafe_ids_machine_keys_and_unconfirmed_delete() {
     assert!(
         error
             .to_string()
-            .contains("interactive Codewhale account login")
+            .contains("interactive Selfactor TUI account login")
     );
     assert!(transport.requests().is_empty());
 
@@ -2316,11 +2316,11 @@ fn account_computers_json_preserves_server_metering_and_entitlement() {
     let mut sleeper = |_| {};
     for (argv, expected) in [
         (
-            vec!["codewhale", "account", "computers", "list", "--json"],
+            vec!["stui", "account", "computers", "list", "--json"],
             listing,
         ),
         (
-            vec!["codewhale", "account", "computers", "show", ID, "--json"],
+            vec!["stui", "account", "computers", "show", ID, "--json"],
             shown,
         ),
     ] {
@@ -2363,7 +2363,7 @@ fn account_computers_explicit_eu_consent_omits_legacy_trial_fields() {
         response(201, json!({"computer": computer(ID, "suspended")})),
     ]);
     let machine = machine::MachineKeyEnv::default();
-    let mut argv = vec!["codewhale", "account", "computers", "create", "Member"];
+    let mut argv = vec!["stui", "account", "computers", "create", "Member"];
     let (result, _) = run_account(&argv, &machine, &secrets, &transport);
     let error = result.unwrap_err();
     assert!(!outcome_unknown(&error));
@@ -2421,7 +2421,7 @@ fn account_computers_boat_trial_and_usage_send_explicit_consent_and_read_receipt
     let mut sleeper = |_| {};
     for (index, argv) in [
         vec![
-            "codewhale",
+            "stui",
             "account",
             "computers",
             "create",
@@ -2429,7 +2429,7 @@ fn account_computers_boat_trial_and_usage_send_explicit_consent_and_read_receipt
             "--computer-trial",
             "--eu-compute-opt-in",
         ],
-        vec!["codewhale", "account", "computers", "usage", ID, "--json"],
+        vec!["stui", "account", "computers", "usage", ID, "--json"],
     ]
     .into_iter()
     .enumerate()
@@ -2516,20 +2516,20 @@ fn account_agents_create_model_bound_thread_and_send_with_same_session() {
     let mut opener = |_| true;
     let mut sleeper = |_| {};
     for argv in [
-        vec!["codewhale", "account", "agents", "list"],
+        vec!["stui", "account", "agents", "list"],
         vec![
-            "codewhale",
+            "stui",
             "account",
             "agents",
             "create",
             "Whale",
             "--project-id",
-            "project-codewhale",
+            "project-stui",
             "--operation-key",
             "create-1",
         ],
         vec![
-            "codewhale",
+            "stui",
             "account",
             "agents",
             "new-thread",
@@ -2537,9 +2537,9 @@ fn account_agents_create_model_bound_thread_and_send_with_same_session() {
             "--operation-key",
             "thread-1",
         ],
-        vec!["codewhale", "account", "agents", "threads", "Whale"],
+        vec!["stui", "account", "agents", "threads", "Whale"],
         vec![
-            "codewhale",
+            "stui",
             "account",
             "agents",
             "send",
@@ -2553,7 +2553,7 @@ fn account_agents_create_model_bound_thread_and_send_with_same_session() {
             "message-1",
         ],
         vec![
-            "codewhale",
+            "stui",
             "account",
             "agents",
             "result",
@@ -2608,13 +2608,13 @@ fn account_agents_create_model_bound_thread_and_send_with_same_session() {
     }));
     assert_eq!(
         serde_json::from_slice::<serde_json::Value>(requests[1].body.as_ref().unwrap()).unwrap(),
-        json!({ "name": "Whale", "projectId": "project-codewhale", "operationKey": "create-1" })
+        json!({ "name": "Whale", "projectId": "project-stui", "operationKey": "create-1" })
     );
     assert_eq!(
         serde_json::from_slice::<serde_json::Value>(requests[4].body.as_ref().unwrap()).unwrap(),
         json!({
             "title": "Main", "productMode": "chat", "mode": "chat",
-            "agentId": "agent-1", "projectId": "project-codewhale",
+            "agentId": "agent-1", "projectId": "project-stui",
             "modelProvider": "deepseek",
             "model": "deepseek-flash", "operationKey": "thread-1"
         })
@@ -2647,7 +2647,7 @@ fn account_projects_list_and_agent_binding_use_the_saved_revision() {
     let mut unbound = agent("agent-1", "Whale");
     unbound["projectId"] = json!("");
     let bound = agent("agent-1", "Whale");
-    let projects = json!({ "projects": [{ "id": "project-codewhale", "name": "Codewhale" }] });
+    let projects = json!({ "projects": [{ "id": "project-stui", "name": "Selfactor TUI" }] });
     let transport = FakeTransport::new(vec![
         response(200, projects.clone()),
         response(200, json!({ "agents": [unbound] })),
@@ -2666,7 +2666,7 @@ fn account_projects_list_and_agent_binding_use_the_saved_revision() {
     run_agents(
         CloudAgentsCommand::BindProject {
             agent: "Whale".into(),
-            project_id: "project-codewhale".into(),
+            project_id: "project-stui".into(),
         },
         &client,
         &machine::MachineKeyEnv::default(),
@@ -2689,11 +2689,11 @@ fn account_projects_list_and_agent_binding_use_the_saved_revision() {
     assert!(requests[3].method == HttpMethod::Patch);
     assert_eq!(
         serde_json::from_slice::<serde_json::Value>(requests[3].body.as_ref().unwrap()).unwrap(),
-        json!({ "projectId": "project-codewhale", "revision": 1 })
+        json!({ "projectId": "project-stui", "revision": 1 })
     );
     let output = String::from_utf8(output).unwrap();
-    assert!(output.contains("Codewhale — project-codewhale"));
-    assert!(output.contains("Agent Whale is bound to Project project-codewhale."));
+    assert!(output.contains("Selfactor TUI — project-stui"));
+    assert!(output.contains("Agent Whale is bound to Project project-stui."));
 }
 
 #[test]
@@ -2870,7 +2870,7 @@ fn account_github_setup_reports_unattached_api_and_rejects_wrong_project_receipt
     assert!(
         error
             .to_string()
-            .contains("interactive Codewhale account login")
+            .contains("interactive Selfactor TUI account login")
     );
     assert!(machine_only.requests().is_empty());
 
@@ -3204,7 +3204,7 @@ fn account_agents_new_thread_omits_an_unbound_project_and_preserves_a_bound_one(
     assert_eq!(requests.len(), 3);
     assert_eq!(
         serde_json::from_slice::<serde_json::Value>(requests[2].body.as_ref().unwrap()).unwrap()["projectId"],
-        "project-codewhale"
+        "project-stui"
     );
 }
 
@@ -3277,7 +3277,7 @@ fn account_agents_refuse_foreign_threads_ambiguous_main_and_machine_keys() {
     assert!(
         error
             .to_string()
-            .contains("interactive Codewhale account login")
+            .contains("interactive Selfactor TUI account login")
     );
     assert!(transport.requests().is_empty());
     assert!(
@@ -3414,7 +3414,7 @@ impl CloudTransport for ScriptedTransport {
         match self.steps.lock().unwrap().pop_front() {
             Some(Scripted::Reply(reply)) => Ok(reply),
             Some(Scripted::Unreachable) => Err(CloudTransportError::new(
-                "could not reach the Codewhale service",
+                "could not reach the Selfactor TUI service",
                 std::io::Error::other("connection reset"),
             )
             .into()),
@@ -3496,7 +3496,7 @@ fn agents_step() -> Scripted {
 
 fn work_command(message_id: &str) -> Vec<String> {
     [
-        "codewhale",
+        "stui",
         "account",
         "agents",
         "work",
@@ -3517,7 +3517,7 @@ fn run_work(transport: &impl CloudTransport, secrets: &Secrets) -> (Result<()>, 
 
 fn work_run(state: &str) -> serde_json::Value {
     json!({ "run": {
-        "id": WORK_ID, "agentId": "agent-1", "projectId": "project-codewhale",
+        "id": WORK_ID, "agentId": "agent-1", "projectId": "project-stui",
         "title": "Fix the build", "state": state, "repo": "octo-org/app", "repoProvider": "github"
     } })
 }
@@ -3526,7 +3526,7 @@ fn projects_step() -> Scripted {
     reply(
         200,
         json!({ "projects": [{
-            "id": "project-codewhale", "name": "Codewhale",
+            "id": "project-stui", "name": "Selfactor TUI",
             "defaultRepoProvider": "github", "defaultRepo": "octo-org/app"
         }] }),
     )
@@ -3576,7 +3576,7 @@ fn cloud_session() -> serde_json::Value {
 }
 
 const QUOTE_ARGV: [&str; 7] = [
-    "codewhale",
+    "stui",
     "account",
     "agents",
     "work-quote",
@@ -3585,7 +3585,7 @@ const QUOTE_ARGV: [&str; 7] = [
     "launch-1",
 ];
 const LAUNCH_ARGV: [&str; 12] = [
-    "codewhale",
+    "stui",
     "account",
     "agents",
     "work-launch",
@@ -3602,7 +3602,7 @@ const LAUNCH_ARGV: [&str; 12] = [
 #[test]
 fn work_journey_commands_parse_and_are_documented_in_help() {
     assert!(matches!(
-        command(&["codewhale", "account", "agents", "work-cancel", "run-1"]),
+        command(&["stui", "account", "agents", "work-cancel", "run-1"]),
         CloudCommand::Agents(CloudAgentsArgs {
             command: CloudAgentsCommand::WorkCancel {
                 queue: None,
@@ -3613,7 +3613,7 @@ fn work_journey_commands_parse_and_are_documented_in_help() {
     ));
     assert!(matches!(
         command(&[
-            "codewhale",
+            "stui",
             "account",
             "agents",
             "work-cancel",
@@ -3633,7 +3633,7 @@ fn work_journey_commands_parse_and_are_documented_in_help() {
     ));
     assert!(matches!(
         command(&[
-            "codewhale",
+            "stui",
             "account",
             "agents",
             "work-cancel",
@@ -3650,7 +3650,7 @@ fn work_journey_commands_parse_and_are_documented_in_help() {
     ));
     assert!(
         Cli::try_parse_from([
-            "codewhale",
+            "stui",
             "account",
             "agents",
             "work-cancel",
@@ -3662,7 +3662,7 @@ fn work_journey_commands_parse_and_are_documented_in_help() {
     );
     assert!(matches!(
         command(&[
-            "codewhale",
+            "stui",
             "account",
             "agents",
             "work-result",
@@ -3690,7 +3690,7 @@ fn work_journey_commands_parse_and_are_documented_in_help() {
     ));
     assert!(matches!(
         command(&[
-            "codewhale",
+            "stui",
             "account",
             "agents",
             "work-launch",
@@ -3708,9 +3708,9 @@ fn work_journey_commands_parse_and_are_documented_in_help() {
         })
     ));
     for missing_key in [
-        vec!["codewhale", "account", "agents", "work-quote", WORK_ID],
+        vec!["stui", "account", "agents", "work-quote", WORK_ID],
         vec![
-            "codewhale",
+            "stui",
             "account",
             "agents",
             "work-launch",
@@ -3719,7 +3719,7 @@ fn work_journey_commands_parse_and_are_documented_in_help() {
             "t",
         ],
         vec![
-            "codewhale",
+            "stui",
             "account",
             "agents",
             "work-launch",
@@ -3731,7 +3731,7 @@ fn work_journey_commands_parse_and_are_documented_in_help() {
         assert!(Cli::try_parse_from(missing_key).is_err());
     }
     assert!(matches!(
-        command(&["codewhale", "account", "github", "bind", "octo-org/app"]),
+        command(&["stui", "account", "github", "bind", "octo-org/app"]),
         CloudCommand::Github(CloudGithubArgs {
             command: CloudGithubCommand::Bind {
                 installation_id: None,
@@ -3741,7 +3741,7 @@ fn work_journey_commands_parse_and_are_documented_in_help() {
     ));
     assert!(matches!(
         command(&[
-            "codewhale",
+            "stui",
             "account",
             "github",
             "bind",
@@ -3758,7 +3758,7 @@ fn work_journey_commands_parse_and_are_documented_in_help() {
     ));
 
     let help = |argv: &[&str]| Cli::try_parse_from(argv).unwrap_err().to_string();
-    let agents_help = help(&["codewhale", "account", "agents", "--help"]);
+    let agents_help = help(&["stui", "account", "agents", "--help"]);
     for name in [
         "work-cancel",
         "work-result",
@@ -3769,11 +3769,11 @@ fn work_journey_commands_parse_and_are_documented_in_help() {
         assert!(agents_help.contains(name), "agents --help must list {name}");
     }
     assert!(
-        help(&["codewhale", "account", "agents", "work-launch", "--help"])
+        help(&["stui", "account", "agents", "work-launch", "--help"])
             .contains("--confirm-eu-compute")
     );
-    assert!(help(&["codewhale", "account", "agents", "work-cancel", "--help"]).contains("--queue"));
-    assert!(help(&["codewhale", "account", "github", "--help"]).contains("bind"));
+    assert!(help(&["stui", "account", "agents", "work-cancel", "--help"]).contains("--queue"));
+    assert!(help(&["stui", "account", "github", "--help"]).contains("bind"));
 }
 
 #[test]
@@ -3874,7 +3874,7 @@ fn work_transport_and_server_failures_point_at_the_same_message_id() {
         let (result, output) = run_work(&transport, &secrets);
         let message = chain(&result.unwrap_err());
         assert!(
-            message.contains("may or may not have reached Codewhale"),
+            message.contains("may or may not have reached Selfactor TUI"),
             "{message}"
         );
         assert!(message.contains("--message-id work-1"), "{message}");
@@ -3900,7 +3900,7 @@ fn work_transport_and_server_failures_point_at_the_same_message_id() {
 fn work_cancel_sends_choices_and_reports_each_outcome_honestly() {
     let secrets = signed_in();
     let argv = [
-        "codewhale",
+        "stui",
         "account",
         "agents",
         "work-cancel",
@@ -3942,7 +3942,7 @@ fn work_cancel_sends_choices_and_reports_each_outcome_honestly() {
     let (result, output) = run_agent_command(
         &transport,
         &secrets,
-        &["codewhale", "account", "agents", "work-cancel", "run-1"],
+        &["stui", "account", "agents", "work-cancel", "run-1"],
     );
     result.unwrap();
     assert!(output.contains("Cancel requested. The runtime has not confirmed the stop yet."));
@@ -3957,7 +3957,7 @@ fn work_cancel_sends_choices_and_reports_each_outcome_honestly() {
     let (result, output) = run_agent_command(
         &transport,
         &secrets,
-        &["codewhale", "account", "agents", "work-cancel", "run-1"],
+        &["stui", "account", "agents", "work-cancel", "run-1"],
     );
     result.unwrap();
     assert!(output.contains("already final"));
@@ -3971,7 +3971,7 @@ fn work_cancel_sends_choices_and_reports_each_outcome_honestly() {
     let (result, _) = run_agent_command(
         &transport,
         &secrets,
-        &["codewhale", "account", "agents", "work-cancel", "run-1"],
+        &["stui", "account", "agents", "work-cancel", "run-1"],
     );
     let message = chain(&result.unwrap_err());
     assert!(
@@ -3988,7 +3988,7 @@ fn work_cancel_sends_choices_and_reports_each_outcome_honestly() {
     let (result, _) = run_agent_command(
         &transport,
         &secrets,
-        &["codewhale", "account", "agents", "work-cancel", "run-1"],
+        &["stui", "account", "agents", "work-cancel", "run-1"],
     );
     let message = chain(&result.unwrap_err());
     assert!(message.contains("run_control_transition_invalid"));
@@ -4011,7 +4011,7 @@ fn work_cancel_with_a_lost_reply_is_an_unknown_outcome() {
         let (result, output) = run_agent_command(
             &transport,
             &secrets,
-            &["codewhale", "account", "agents", "work-cancel", "run-1"],
+            &["stui", "account", "agents", "work-cancel", "run-1"],
         );
         let message = chain(&result.unwrap_err());
         assert!(message.contains("cancel outcome is unknown"), "{message}");
@@ -4023,14 +4023,14 @@ fn work_cancel_with_a_lost_reply_is_an_unknown_outcome() {
     let (result, _) = run_agent_command(
         &transport,
         &secrets,
-        &["codewhale", "account", "agents", "work-cancel", "../x"],
+        &["stui", "account", "agents", "work-cancel", "../x"],
     );
     result.unwrap_err();
     let (result, _) = run_agent_command(
         &transport,
         &secrets,
         &[
-            "codewhale",
+            "stui",
             "account",
             "agents",
             "work-cancel",
@@ -4049,7 +4049,7 @@ fn result_envelope() -> serde_json::Value {
         "status": "ready",
         "summary": { "text": "Fixed the failing test.\nSecond line", "source": "run.result" },
         "repository": {
-            "name": "octo-org/app", "branch": "codewhale/run-1", "revision": "0123456789abcdef",
+            "name": "octo-org/app", "branch": "stui/run-1", "revision": "0123456789abcdef",
             "pullRequest": { "url": "https://github.com/octo-org/app/pull/42", "number": 42, "state": "draft" }
         },
         "changes": { "files": [], "fileCount": 2, "additions": 10, "deletions": 3, "evidence": "recorded" },
@@ -4091,7 +4091,7 @@ fn work_result_summarises_evidence_pr_route_and_boat_usage() {
     let (result, output) = run_agent_command(
         &transport,
         &secrets,
-        &["codewhale", "account", "agents", "work-result", "run-1"],
+        &["stui", "account", "agents", "work-result", "run-1"],
     );
     result.unwrap();
     let requests = transport.requests();
@@ -4113,14 +4113,14 @@ fn work_result_summarises_evidence_pr_route_and_boat_usage() {
         "Findings: 1",
         "low: Style nit",
         "patch.diff (stored, text/x-diff, 512 bytes)",
-        "Branch: codewhale/run-1",
+        "Branch: stui/run-1",
         "Draft PR: https://github.com/octo-org/app/pull/42",
         "Blockers: checks_failed",
         "Model route: deepseek/deepseek-flash",
         "Computer usage:",
         "Provider seconds: 212",
         "Provider list price: $0.0011",
-        "Codewhale credits charged: $0",
+        "Selfactor TUI credits charged: $0",
         "Funding: provider_trial",
         "Provider VM: stopped",
         "Provider cleanup: confirmed",
@@ -4158,7 +4158,7 @@ fn work_result_never_shows_a_link_that_is_not_a_github_pull_request_and_survives
         let (result, output) = run_agent_command(
             &transport,
             &secrets,
-            &["codewhale", "account", "agents", "work-result", "run-1"],
+            &["stui", "account", "agents", "work-result", "run-1"],
         );
         result.unwrap();
         assert!(!output.contains("Draft PR:"), "{hostile}");
@@ -4181,7 +4181,7 @@ fn work_result_never_shows_a_link_that_is_not_a_github_pull_request_and_survives
     let (result, output) = run_agent_command(
         &transport,
         &secrets,
-        &["codewhale", "account", "agents", "work-result", "run-1"],
+        &["stui", "account", "agents", "work-result", "run-1"],
     );
     result.unwrap();
     assert!(output.contains("still running; nothing below is final"));
@@ -4199,7 +4199,7 @@ fn work_result_never_shows_a_link_that_is_not_a_github_pull_request_and_survives
     let (result, _) = run_agent_command(
         &transport,
         &secrets,
-        &["codewhale", "account", "agents", "work-result", "run-1"],
+        &["stui", "account", "agents", "work-result", "run-1"],
     );
     assert!(chain(&result.unwrap_err()).contains("different Work result"));
 }
@@ -4215,7 +4215,7 @@ fn work_result_json_prints_the_raw_result_and_attempts() {
         &transport,
         &secrets,
         &[
-            "codewhale",
+            "stui",
             "account",
             "agents",
             "work-result",
@@ -4239,7 +4239,7 @@ fn work_quote_builds_the_c5_request_from_served_records_and_prints_the_disclosur
         response(
             200,
             json!({ "projects": [{
-            "id": "project-codewhale", "name": "Codewhale",
+            "id": "project-stui", "name": "Selfactor TUI",
             "defaultRepoProvider": "github", "defaultRepo": "octo-org/app"
         }] }),
         ),
@@ -4266,7 +4266,7 @@ fn work_quote_builds_the_c5_request_from_served_records_and_prints_the_disclosur
     assert_eq!(
         body_of(&requests[4]),
         json!({
-            "workRunId": WORK_ID, "agentId": "agent-1", "projectId": "project-codewhale",
+            "workRunId": WORK_ID, "agentId": "agent-1", "projectId": "project-stui",
             "repo": "octo-org/app", "provider": "github", "prompt": "Fix the build",
             "runnerKind": "hosted", "sandboxSku": "task-small", "estimatedSeconds": 300,
             "modelProvider": "deepseek", "model": "deepseek-flash",
@@ -4280,7 +4280,7 @@ fn work_quote_builds_the_c5_request_from_served_records_and_prints_the_disclosur
         "Repository: octo-org/app",
         "deepseek/deepseek-flash",
         "small cloud computer in the EU, up to 300 seconds",
-        "Funding: trial credit; Codewhale credits charged: $0",
+        "Funding: trial credit; Selfactor TUI credits charged: $0",
         "Provider cost estimate: $0.0207",
         "EU placement",
         "Run this five-minute trial Work?",
@@ -4326,7 +4326,7 @@ fn work_quote_refuses_before_quoting_anything_it_cannot_launch_or_would_charge_f
     let (result, _) = run_agent_command(&transport, &secrets, &QUOTE_ARGV);
     assert!(chain(&result.unwrap_err()).contains("GitHub repositories only"));
 
-    // A quote that would charge Codewhale credits (or is not the EU trial)
+    // A quote that would charge Selfactor TUI credits (or is not the EU trial)
     // yields no confirmation and no launch command.
     for tamper in [
         |quote: &mut serde_json::Value| {
@@ -4353,7 +4353,7 @@ fn work_quote_refuses_before_quoting_anything_it_cannot_launch_or_would_charge_f
             response(
                 200,
                 json!({ "projects": [{
-                "id": "project-codewhale", "name": "Codewhale",
+                "id": "project-stui", "name": "Selfactor TUI",
                 "defaultRepoProvider": "github", "defaultRepo": "octo-org/app"
             }] }),
             ),
@@ -4398,7 +4398,7 @@ fn work_quote_refuses_before_quoting_anything_it_cannot_launch_or_would_charge_f
 #[test]
 fn work_confirmation_stdin_is_exposed_without_a_token_in_argv() {
     let parsed = command(&[
-        "codewhale",
+        "stui",
         "account",
         "agents",
         "work-launch",
@@ -4412,7 +4412,7 @@ fn work_confirmation_stdin_is_exposed_without_a_token_in_argv() {
     assert!(matches!(parsed, CloudCommand::Agents(CloudAgentsArgs {
         command: CloudAgentsCommand::WorkLaunch { confirmation, confirm_eu_compute: true, .. }
     }) if confirmation == "-"));
-    let help = Cli::try_parse_from(["codewhale", "account", "agents", "work-launch", "--help"])
+    let help = Cli::try_parse_from(["stui", "account", "agents", "work-launch", "--help"])
         .unwrap_err()
         .to_string();
     assert!(help.contains("bounded piped stdin"));
@@ -4540,7 +4540,7 @@ fn work_launch_requires_eu_consent_and_sends_the_confirmed_c5_request() {
     assert_eq!(
         body_of(&requests[3]),
         json!({
-            "workRunId": WORK_ID, "agentId": "agent-1", "projectId": "project-codewhale",
+            "workRunId": WORK_ID, "agentId": "agent-1", "projectId": "project-stui",
             "repo": "octo-org/app", "provider": "github", "prompt": "Fix the build",
             "runnerKind": "hosted", "sandboxSku": "task-small", "estimatedSeconds": 300,
             "modelProvider": "deepseek", "model": "deepseek-flash",
@@ -4557,7 +4557,7 @@ fn work_launch_requires_eu_consent_and_sends_the_confirmed_c5_request() {
         "Status: planning",
         "Computer: running",
         "Compute region: eu",
-        "Codewhale credits charged: $0",
+        "Selfactor TUI credits charged: $0",
         "Attempt: accepted",
         "First turn: queued (not complete yet)",
         "Operation key: launch-1",
@@ -4730,7 +4730,7 @@ fn github_bind_connects_a_repository_through_the_known_installation() {
         &transport,
         &secrets,
         &machine::MachineKeyEnv::default(),
-        &["codewhale", "account", "github", "bind", "octo-org/app"],
+        &["stui", "account", "github", "bind", "octo-org/app"],
     );
     result.unwrap();
     let requests = transport.requests();
@@ -4760,7 +4760,7 @@ fn github_bind_connects_a_repository_through_the_known_installation() {
         &secrets,
         &machine::MachineKeyEnv::default(),
         &[
-            "codewhale",
+            "stui",
             "account",
             "github",
             "bind",
@@ -4777,7 +4777,7 @@ fn github_bind_connects_a_repository_through_the_known_installation() {
 fn github_bind_refuses_ambiguity_bad_input_and_lost_replies() {
     let secrets = signed_in();
     let plain = machine::MachineKeyEnv::default();
-    let bind = ["codewhale", "account", "github", "bind", "octo-org/app"];
+    let bind = ["stui", "account", "github", "bind", "octo-org/app"];
 
     // Already connected: no write at all.
     let transport = ScriptedTransport::new(vec![reply(
@@ -4810,17 +4810,17 @@ fn github_bind_refuses_ambiguity_bad_input_and_lost_replies() {
     // Malformed repository and installation fail before any request.
     let transport = ScriptedTransport::new(vec![]);
     for argv in [
-        vec!["codewhale", "account", "github", "bind", "octo-org"],
+        vec!["stui", "account", "github", "bind", "octo-org"],
         vec![
-            "codewhale",
+            "stui",
             "account",
             "github",
             "bind",
             "octo-org/app/extra",
         ],
-        vec!["codewhale", "account", "github", "bind", "../app"],
+        vec!["stui", "account", "github", "bind", "../app"],
         vec![
-            "codewhale",
+            "stui",
             "account",
             "github",
             "bind",
@@ -4890,7 +4890,7 @@ fn github_bind_refuses_ambiguity_bad_input_and_lost_replies() {
     // A machine key never binds repositories.
     let transport = ScriptedTransport::new(vec![]);
     let (result, _) = run_github_command(&transport, &secrets, &machine_env(), &bind);
-    assert!(chain(&result.unwrap_err()).contains("interactive Codewhale account login"));
+    assert!(chain(&result.unwrap_err()).contains("interactive Selfactor TUI account login"));
     assert!(transport.requests().is_empty());
 }
 
@@ -4899,7 +4899,7 @@ fn new_thread_refuses_a_route_the_live_catalog_does_not_list() {
     let secrets = signed_in();
     let argv = |provider: &'static str, model: &'static str| {
         vec![
-            "codewhale",
+            "stui",
             "account",
             "agents",
             "new-thread",
@@ -4928,7 +4928,7 @@ fn new_thread_refuses_a_route_the_live_catalog_does_not_list() {
         let (result, output) = run_agent_command(&transport, &secrets, &argv(provider, model));
         let message = chain(&result.unwrap_err());
         assert!(
-            message.contains("live Codewhale model catalog"),
+            message.contains("live Selfactor TUI model catalog"),
             "{message}"
         );
         assert!(message.contains("GET /api/model-providers"), "{message}");
@@ -4964,7 +4964,7 @@ fn new_thread_sends_the_canonical_route_id_when_given_a_runtime_alias() {
     // stores `xiaomi`, so the preflight must resolve to it before creating.
     let secrets = signed_in();
     let argv = [
-        "codewhale",
+        "stui",
         "account",
         "agents",
         "new-thread",
@@ -5001,7 +5001,7 @@ fn new_thread_sends_the_canonical_route_id_when_given_a_runtime_alias() {
 fn new_thread_asserts_the_created_route_equals_the_requested_one() {
     let secrets = signed_in();
     let argv = [
-        "codewhale",
+        "stui",
         "account",
         "agents",
         "new-thread",
@@ -5058,7 +5058,7 @@ fn account_errors_stay_typed_so_callers_can_tell_refusals_from_unknown_outcomes(
     ));
     assert_eq!(
         refusal.to_string(),
-        "Codewhale account request failed (HTTP 422)"
+        "Selfactor TUI account request failed (HTTP 422)"
     );
     assert!(!outcome_unknown(&refusal));
     for status in [500, 502, 503, 504, 408] {
@@ -5074,7 +5074,7 @@ fn account_errors_stay_typed_so_callers_can_tell_refusals_from_unknown_outcomes(
         );
     }
     let lost: anyhow::Error = CloudTransportError::new(
-        "could not reach the Codewhale service",
+        "could not reach the Selfactor TUI service",
         std::io::Error::other("reset"),
     )
     .into();
@@ -5086,7 +5086,7 @@ fn account_errors_stay_typed_so_callers_can_tell_refusals_from_unknown_outcomes(
     let hostile = response_error(&response(422, json!({ "code": "bad code\u{1b}[31m" })));
     assert_eq!(
         hostile.to_string(),
-        "Codewhale account request failed (HTTP 422)"
+        "Selfactor TUI account request failed (HTTP 422)"
     );
 }
 
@@ -5197,7 +5197,7 @@ fn claude_org_token_contract_parses_and_maps_errors() {
     .to_string();
     assert!(relink.contains("link ended"), "{relink}");
     assert!(
-        relink.contains("codewhale account claude-org link"),
+        relink.contains("stui account claude-org link"),
         "{relink}"
     );
 
@@ -5211,17 +5211,17 @@ fn claude_org_token_contract_parses_and_maps_errors() {
     }
 
     assert!(
-        Cli::try_parse_from(["codewhale", "account", "claude-org", "link", "--no-open"]).is_ok()
+        Cli::try_parse_from(["stui", "account", "claude-org", "link", "--no-open"]).is_ok()
     );
-    assert!(Cli::try_parse_from(["codewhale", "account", "claude-org", "status"]).is_ok());
-    assert!(Cli::try_parse_from(["codewhale", "account", "claude-org", "unlink"]).is_ok());
+    assert!(Cli::try_parse_from(["stui", "account", "claude-org", "status"]).is_ok());
+    assert!(Cli::try_parse_from(["stui", "account", "claude-org", "unlink"]).is_ok());
 }
 
 fn run_claude_org_link(transport: &FakeTransport, opened: &mut Vec<String>) -> Result<String> {
     let (temp, mut config) = test_config();
     let _keep_temp = temp;
     let (secrets, _) = test_secrets();
-    CloudClient::new(transport, &secrets, "default", "https://api.codewhale.net")
+    CloudClient::new(transport, &secrets, "default", "https://api.stui.net")
         .save_auth(auth("access-secret", "refresh-secret", "acct-org"))
         .unwrap();
     let mut output = Vec::new();
@@ -5233,9 +5233,9 @@ fn run_claude_org_link(transport: &FakeTransport, opened: &mut Vec<String>) -> R
     let mut sleeper = |_| {};
     run_with(
         None,
-        command(&["codewhale", "account", "claude-org", "link"]),
+        command(&["stui", "account", "claude-org", "link"]),
         "default",
-        "https://api.codewhale.net",
+        "https://api.stui.net",
         &mut config,
         &secrets,
         &secrets,
@@ -5257,7 +5257,7 @@ fn claude_org_link_pins_the_start_url_and_tolerates_one_poll_error() {
             json!({"available": true, "linked": false, "linkedAt": null}),
         )
     };
-    let start = "https://api.codewhale.net/api/claude-billing/start?ticket=t1";
+    let start = "https://api.stui.net/api/claude-billing/start?ticket=t1";
     let transport = FakeTransport::new(vec![
         unlinked(),
         response(
@@ -5288,11 +5288,11 @@ fn claude_org_link_pins_the_start_url_and_tolerates_one_poll_error() {
 
     for hostile in [
         "https://auth.claude.com/oauth/authorize?x=1",
-        "http://api.codewhale.net/api/claude-billing/start?ticket=t",
-        "https://api.codewhale.net/api/claude-billing/other?ticket=t",
-        "https://user@api.codewhale.net/api/claude-billing/start?ticket=t",
-        "https://api.codewhale.net/api/claude-billing/start?ticket=t#frag",
-        "https://api.codewhale.net.evil.test/api/claude-billing/start",
+        "http://api.stui.net/api/claude-billing/start?ticket=t",
+        "https://api.stui.net/api/claude-billing/other?ticket=t",
+        "https://user@api.stui.net/api/claude-billing/start?ticket=t",
+        "https://api.stui.net/api/claude-billing/start?ticket=t#frag",
+        "https://api.stui.net.evil.test/api/claude-billing/start",
     ] {
         let transport = FakeTransport::new(vec![
             unlinked(),

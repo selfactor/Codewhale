@@ -39,8 +39,8 @@ use tokio::sync::{mpsc, oneshot};
 use tokio::time::timeout;
 
 use super::diagnostics::{Diagnostic, Severity};
-use codewhale_runtime::process_tree::{ProcessTree, spawn_contained_tokio};
-use codewhale_util::utils::spawn_supervised;
+use stui_runtime::process_tree::{ProcessTree, spawn_contained_tokio};
+use stui_util::utils::spawn_supervised;
 
 const INITIALIZE_TIMEOUT: Duration = Duration::from_secs(5);
 const MAX_LSP_HEADER_BYTES: usize = 8 * 1024;
@@ -201,7 +201,7 @@ impl StdioLspTransport {
         // Language servers execute workspace code (rust-analyzer runs build
         // scripts and proc-macros), so they start from the sanitized child
         // environment like `exec_shell`.
-        codewhale_runtime::child_env::apply_to_tokio_command(
+        stui_runtime::child_env::apply_to_tokio_command(
             &mut cmd,
             std::iter::empty::<(&str, &str)>(),
         );
@@ -766,7 +766,7 @@ pub(super) mod tests {
 
     fn fixture_path(name: &str) -> PathBuf {
         std::env::temp_dir()
-            .join("codewhale-lsp-fixture")
+            .join("stui-lsp-fixture")
             .join(name)
     }
 
@@ -1207,15 +1207,15 @@ while True:
     #[cfg(unix)]
     #[tokio::test]
     async fn language_server_does_not_inherit_parent_secret_env() {
-        use codewhale_runtime::test_support::{EnvVarGuard, lock_test_env};
+        use stui_runtime::test_support::{EnvVarGuard, lock_test_env};
         let _env_lock = lock_test_env();
-        let _secret = EnvVarGuard::set("CODEWHALE_TEST_LSP_SECRET", "lsp-secret-value");
+        let _secret = EnvVarGuard::set("STUI_TEST_LSP_SECRET", "lsp-secret-value");
         let root = tempfile::tempdir().unwrap();
         let report = root.path().join("env");
         // A fake server that records what it can see and exits before
         // answering `initialize`.
         let script = format!(
-            "printf 'secret=%s\\n' \"${{CODEWHALE_TEST_LSP_SECRET-unset}}\" > '{}'; \
+            "printf 'secret=%s\\n' \"${{STUI_TEST_LSP_SECRET-unset}}\" > '{}'; \
              [ -n \"$PATH\" ] && printf 'path-ok\\n' >> '{}'",
             report.display(),
             report.display()
@@ -1478,10 +1478,10 @@ while True:
                 .await
                 .expect("spawn fixture lsp");
         let grandchild =
-            codewhale_runtime::process_tree::read_pid_file(&pid_file, Duration::from_secs(5));
+            stui_runtime::process_tree::read_pid_file(&pid_file, Duration::from_secs(5));
         transport.shutdown().await;
         assert!(
-            codewhale_runtime::process_tree::wait_for_pid_exit(grandchild, Duration::from_secs(5),),
+            stui_runtime::process_tree::wait_for_pid_exit(grandchild, Duration::from_secs(5),),
             "grandchild pid {grandchild} must exit when LSP transport shuts down"
         );
     }

@@ -1,13 +1,13 @@
 # Build artifacts
 /target
 /target-*
-/vendor/codewhale-ratatui/target/
+/vendor/stui-ratatui/target/
 .entire/
 .cursor/
 .plans/
-.codewhale-worktrees/
+.stui-worktrees/
 docs/superpowers/
-codewhale-inference/
+stui-inference/
 /extensions/vscode/out/
 *.pdb
 *.exe
@@ -92,18 +92,18 @@ project_overhaul_prompt.md
 .wrangler/
 
 # Local runtime state
-# Ignore everything under any .codewhale/ (snapshots, auto-generated
+# Ignore everything under any .stui/ (snapshots, auto-generated
 # instructions.md, etc.) at any depth EXCEPT the committed repo authority policy,
 # project hooks, and checked-in Fleet/Workflow definitions.
-**/.codewhale/*
-!**/.codewhale/constitution.json
-!/.codewhale/hooks.toml
-!/.codewhale/fleets/
-/.codewhale/fleets/*
-!/.codewhale/fleets/*.toml
-!/.codewhale/workflows/
-/.codewhale/workflows/*
-!/.codewhale/workflows/*.workflow.py
+**/.stui/*
+!**/.stui/constitution.json
+!/.stui/hooks.toml
+!/.stui/fleets/
+/.stui/fleets/*
+!/.stui/fleets/*.toml
+!/.stui/workflows/
+/.stui/workflows/*
+!/.stui/workflows/*.workflow.py
 .deepseek/
 **/session_*.json
 *.db
@@ -171,7 +171,7 @@ scratchpad/
 operations9.md
 OPERATIONS_0_9_0.md
 operations_0_9_0.md
-CODEWHALE_0_9_0_CUTOVER.md
+STUI_0_9_0_CUTOVER.md
 
 # Hepha project metadata (local only, not upstream)
 .hepha/

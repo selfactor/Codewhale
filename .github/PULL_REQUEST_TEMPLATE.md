@@ -3,7 +3,7 @@
 A maintainer reads every pull request and lands accepted work on `main` with
 your credit. The Contribution form is the quicker path, and a link to your
 branch is enough:
-https://github.com/codewhale-hq/CodeWhale/issues/new?template=contribution.yml -->
+https://github.com/selfactor/stui/issues/new?template=contribution.yml -->
 
 ## What and why
 

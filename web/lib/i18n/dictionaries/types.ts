@@ -16,8 +16,8 @@
  *
  * Code-owned strings stay out of these dictionaries per docs/VOICE.md:
  * "Plan · Work · Operate", "Ask · Auto-Review · Full Access",
- * "TUI · exec · web · API", "Codewhale", "GitHub", "Issues",
- * `npm install -g codewhale`, `cargo test --locked`, `codewhale exec`,
+ * "TUI · exec · web · API", "Selfactor TUI", "GitHub", "Issues",
+ * `npm install -g stui`, `cargo test --locked`, `stui exec`,
  * package-manager proper nouns, mirror names, and captured media paths.
  */
 
@@ -190,8 +190,8 @@ export interface HomeDict {
   frameSummaryResult: string;
   frameSummaryProvider: string;
   frameSummaryReceipt: string;
-  /** Primary action → /install, e.g. "Get Codewhale". */
-  getCodewhale: string;
+  /** Primary action → /install, e.g. "Get Selfactor TUI". */
+  getStui: string;
   /** Accessible name for the hero install command and its platform choice. */
   heroInstallAria: string;
   /** Accessible name for a terminal capture's region and for the frame tabs. */

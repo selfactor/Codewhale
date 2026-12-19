@@ -3,17 +3,17 @@
 use crate::tui::app::StatusToastLevel;
 use crate::tui::app::{App, AppAction, AppModeUi, SettingSelection, VimMode};
 use anyhow::Result;
-use codewhale_command_contract::config::{CommandWorkflowSummary, ConfigMessage, ConfigReply};
-use codewhale_config::AppMode;
-use codewhale_config::ProviderKind;
-use codewhale_config::descriptors::defaults::DEFAULT_XIAOMI_MIMO_BASE_URL;
-use codewhale_config::notifications::{
+use stui_command_contract::config::{CommandWorkflowSummary, ConfigMessage, ConfigReply};
+use stui_config::AppMode;
+use stui_config::ProviderKind;
+use stui_config::descriptors::defaults::DEFAULT_XIAOMI_MIMO_BASE_URL;
+use stui_config::notifications::{
     NotificationConfigUpdate, NotificationSetting, NotificationsConfig,
 };
-use codewhale_engine::reasoning_preference::ReasoningEffort;
-use codewhale_execpolicy::ApprovalMode;
-use codewhale_localization::{MessageId, resolve_locale, tr};
-use codewhale_runtime::config::{
+use stui_engine::reasoning_preference::ReasoningEffort;
+use stui_execpolicy::ApprovalMode;
+use stui_localization::{MessageId, resolve_locale, tr};
+use stui_runtime::config::{
     Config, DEFAULT_STREAM_CHUNK_TIMEOUT_SECS, DEFAULT_SUBAGENT_API_TIMEOUT_SECS,
     DEFAULT_SUBAGENT_HEARTBEAT_TIMEOUT_SECS, MAX_STREAM_CHUNK_TIMEOUT_SECS,
     MAX_SUBAGENT_API_TIMEOUT_SECS, MAX_SUBAGENT_HEARTBEAT_TIMEOUT_SECS, MAX_SUBAGENTS,
@@ -22,12 +22,12 @@ use codewhale_runtime::config::{
     SearchThirdPartyResolution, SearchThirdPartySource, SubagentsConfig,
     XIAOMI_MIMO_PAY_AS_YOU_GO_BASE_URL, normalize_custom_model_id, validate_route,
 };
-use codewhale_runtime::config_persistence::{
+use stui_runtime::config_persistence::{
     persist_root_bool_key, persist_root_string_key, persist_subagents_bool_key,
     persist_subagents_integer_key, persist_table_string_key, persist_table_value_key,
     persist_unset_root_key,
 };
-use codewhale_runtime::settings::Settings;
+use stui_runtime::settings::Settings;
 use std::path::PathBuf;
 
 /// Reject a preset bundle *before* anything is written, returning the message
@@ -73,7 +73,7 @@ fn config_action_reply(message: impl Into<ConfigMessage>, action: AppAction) -> 
 }
 
 pub(in crate::commands) fn workflow_summary(app: &App) -> CommandWorkflowSummary {
-    let refreshed = codewhale_engine::tools::workflow::session_workflow_config(&app.workspace);
+    let refreshed = stui_engine::tools::workflow::session_workflow_config(&app.workspace);
     let cfg = refreshed.as_ref().unwrap_or(&app.workflow_config);
     CommandWorkflowSummary {
         automatic: cfg.automatic,
@@ -94,7 +94,7 @@ pub(crate) fn apply_preset(app: &mut App, name: &str, persist: bool) -> ConfigRe
         );
     }
 
-    let Some(fields) = codewhale_runtime::settings::preset_fields(name) else {
+    let Some(fields) = stui_runtime::settings::preset_fields(name) else {
         return ConfigReply::error(format!("Unknown preset '{name}'. Available presets: calm."));
     };
 
@@ -159,7 +159,7 @@ pub(crate) fn apply_preset(app: &mut App, name: &str, persist: bool) -> ConfigRe
 
 /// Show the current value of a single setting.
 fn config_context_window_override(app: &App) -> Option<u32> {
-    let mut config = codewhale_plugins::providers::load_config(
+    let mut config = stui_plugins::providers::load_config(
         app.config_path.clone(),
         app.config_profile.as_deref(),
     )
@@ -314,8 +314,8 @@ pub(crate) fn observed_preference(app: &App, key: &str) -> Option<String> {
         ),
         "cost_currency" | "currency" => Some(
             match app.cost_currency {
-                codewhale_config::pricing::CostCurrency::Usd => "usd",
-                codewhale_config::pricing::CostCurrency::Cny => "cny",
+                stui_config::pricing::CostCurrency::Usd => "usd",
+                stui_config::pricing::CostCurrency::Cny => "cny",
             }
             .to_string(),
         ),
@@ -338,23 +338,23 @@ pub(crate) fn show_single_setting(app: &App, key: &str) -> ConfigReply {
     if let Some(notifications_key) = key.strip_prefix("notifications.") {
         return show_notifications_setting(app, notifications_key);
     }
-    fn locale_display(l: codewhale_localization::Locale) -> &'static str {
+    fn locale_display(l: stui_localization::Locale) -> &'static str {
         match l {
-            codewhale_localization::Locale::En => "en",
-            codewhale_localization::Locale::ZhHans => "zh-Hans",
-            codewhale_localization::Locale::ZhHant => "zh-Hant",
-            codewhale_localization::Locale::Ja => "ja",
-            codewhale_localization::Locale::PtBr => "pt-BR",
-            codewhale_localization::Locale::Es419 => "es-419",
-            codewhale_localization::Locale::Vi => "vi",
-            codewhale_localization::Locale::Ko => "ko",
-            codewhale_localization::Locale::Ca => "ca",
-            codewhale_localization::Locale::De => "de",
-            codewhale_localization::Locale::Fr => "fr",
-            codewhale_localization::Locale::Id => "id",
-            codewhale_localization::Locale::Hi => "hi",
-            codewhale_localization::Locale::Ru => "ru",
-            codewhale_localization::Locale::Uk => "uk",
+            stui_localization::Locale::En => "en",
+            stui_localization::Locale::ZhHans => "zh-Hans",
+            stui_localization::Locale::ZhHant => "zh-Hant",
+            stui_localization::Locale::Ja => "ja",
+            stui_localization::Locale::PtBr => "pt-BR",
+            stui_localization::Locale::Es419 => "es-419",
+            stui_localization::Locale::Vi => "vi",
+            stui_localization::Locale::Ko => "ko",
+            stui_localization::Locale::Ca => "ca",
+            stui_localization::Locale::De => "de",
+            stui_localization::Locale::Fr => "fr",
+            stui_localization::Locale::Id => "id",
+            stui_localization::Locale::Hi => "hi",
+            stui_localization::Locale::Ru => "ru",
+            stui_localization::Locale::Uk => "uk",
         }
     }
     if let Some(value) = observed_preference(app, &key) {
@@ -378,7 +378,7 @@ pub(crate) fn show_single_setting(app: &App, key: &str) -> ConfigReply {
         "approval_mode" | "approval" => Some(app.approval_mode.permission_chip_label().to_string()),
         "allow_shell" | "shell" | "exec_shell" => Some(app.allow_shell.to_string()),
         "base_url" => {
-            let config = match codewhale_plugins::providers::load_config(
+            let config = match stui_plugins::providers::load_config(
                 app.config_path.clone(),
                 app.config_profile.as_deref(),
             ) {
@@ -398,7 +398,7 @@ pub(crate) fn show_single_setting(app: &App, key: &str) -> ConfigReply {
                 .unwrap_or_else(|| "(unset)".to_string()),
         ),
         "provider_url" | "provider_base_url" | "endpoint" => {
-            let config = match codewhale_plugins::providers::load_config(
+            let config = match stui_plugins::providers::load_config(
                 app.config_path.clone(),
                 app.config_profile.as_deref(),
             ) {
@@ -426,15 +426,15 @@ pub(crate) fn show_single_setting(app: &App, key: &str) -> ConfigReply {
         "theme" | "ui_theme" => Some(
             if app
                 .theme_name
-                .starts_with(codewhale_palette::USER_THEME_PREFIX)
+                .starts_with(stui_palette::USER_THEME_PREFIX)
             {
                 app.theme_name.clone()
             } else {
-                codewhale_palette::theme_label_for_mode(app.ui_theme.mode).to_string()
+                stui_palette::theme_label_for_mode(app.ui_theme.mode).to_string()
             },
         ),
         "background_color" | "background" | "bg" => {
-            codewhale_palette::hex_rgb_string(app.ui_theme.surface_bg)
+            stui_palette::hex_rgb_string(app.ui_theme.surface_bg)
                 .or_else(|| Some("(default)".to_string()))
         }
         "mode" | "default_mode" => Some(app.mode.as_setting().to_string()),
@@ -443,7 +443,7 @@ pub(crate) fn show_single_setting(app: &App, key: &str) -> ConfigReply {
         // copy, and printing "false" unconditionally would misreport a user who
         // has it on.
         "session_auto_resume" | "auto_resume" => Some(
-            if codewhale_runtime::settings::Settings::load_persisted()
+            if stui_runtime::settings::Settings::load_persisted()
                 .map(|settings| settings.session_auto_resume)
                 .unwrap_or(false)
             {
@@ -479,7 +479,7 @@ pub(crate) fn show_single_setting(app: &App, key: &str) -> ConfigReply {
         },
         "telemetry" => match load_command_config(app) {
             Ok(config) => Some(
-                codewhale_engine::telemetry_notice::saved_preference_enabled(&config).to_string(),
+                stui_engine::telemetry_notice::saved_preference_enabled(&config).to_string(),
             ),
             Err(err) => return config_lookup_failed(app.ui_locale, &key, err),
         },
@@ -516,7 +516,7 @@ pub(crate) fn show_single_setting(app: &App, key: &str) -> ConfigReply {
 }
 
 fn config_lookup_failed(
-    locale: codewhale_localization::Locale,
+    locale: stui_localization::Locale,
     key: &str,
     err: impl std::fmt::Display,
 ) -> ConfigReply {
@@ -532,9 +532,9 @@ fn config_lookup_failed(
 fn unknown_setting_message(key: &str) -> String {
     // Suggest only keys `/set` accepts, the same set `known` checks above
     // (#6563).
-    let nearest = codewhale_runtime::config_keys::nearest_key(
+    let nearest = stui_runtime::config_keys::nearest_key(
         key,
-        codewhale_runtime::config_keys::settings_toml_keys(),
+        stui_runtime::config_keys::settings_toml_keys(),
     );
     match nearest {
         Some(candidate) => format!(
@@ -547,7 +547,7 @@ fn unknown_setting_message(key: &str) -> String {
 /// Typed settings facts for `/settings text` (the command renders them).
 pub fn show_settings(
     _app: &mut App,
-) -> Result<codewhale_command_contract::config::CommandSettingsReport, String> {
+) -> Result<stui_command_contract::config::CommandSettingsReport, String> {
     let settings = Settings::load().map_err(|e| format!("Failed to load settings: {e}"))?;
     Ok(settings.command_report())
 }
@@ -619,10 +619,10 @@ fn approval_mode_config_value(mode: ApprovalMode) -> &'static str {
 
 pub(crate) fn config_editability_audit(
     app: &App,
-) -> Result<codewhale_command_contract::config::CommandConfigAuditReport, String> {
+) -> Result<stui_command_contract::config::CommandConfigAuditReport, String> {
     let config = load_command_config(app)?;
     let config_path =
-        codewhale_runtime::config_persistence::config_toml_path(app.config_path.as_deref())
+        stui_runtime::config_persistence::config_toml_path(app.config_path.as_deref())
             .map(|path| path.display().to_string())
             .unwrap_or_else(|_| "(unresolved)".to_string());
 
@@ -653,7 +653,7 @@ pub(crate) fn config_editability_audit(
             app.provider_identity_for_persistence().to_string(),
             "session",
             "/config provider <name>",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Switches the active provider now; edit provider in config.toml for startup default.",
             ),
         ),
@@ -662,7 +662,7 @@ pub(crate) fn config_editability_audit(
             model,
             "session",
             "/config model <id|auto>",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Switches the active model now; use default_text_model in config.toml for startup default.",
             ),
         ),
@@ -671,7 +671,7 @@ pub(crate) fn config_editability_audit(
             effective_permissions.to_string(),
             "runtime",
             "Shift+Tab",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Shows the effective Work permission posture; Plan remains Read Only.",
             ),
         ),
@@ -680,7 +680,7 @@ pub(crate) fn config_editability_audit(
             saved_permission_posture,
             "TUI settings",
             "Shift+Tab",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Saved in settings.toml and ignored when config/requirements manage approval policy.",
             ),
         ),
@@ -689,7 +689,7 @@ pub(crate) fn config_editability_audit(
             configured_approval_policy,
             "persisted config",
             "/config approval_mode <auto|on-request|never> --save",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Top-level managed policy; Full Access is not a valid value here.",
             ),
         ),
@@ -698,7 +698,7 @@ pub(crate) fn config_editability_audit(
             app.allow_shell.to_string(),
             "runtime+persisted",
             "/config allow_shell <true|false> --save",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Writes top-level allow_shell and applies to subsequent turns.",
             ),
         ),
@@ -707,7 +707,7 @@ pub(crate) fn config_editability_audit(
             app.stream_chunk_timeout_secs.to_string(),
             "runtime+persisted",
             "/config stream_chunk_timeout_secs <0|1..3600> --save",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Writes [stream].chunk_timeout_secs and updates the running stream timeout.",
             ),
         ),
@@ -716,7 +716,7 @@ pub(crate) fn config_editability_audit(
             app.posture_bar.as_setting().to_string(),
             "runtime+persisted",
             "/config posture_bar <full|compact|hidden> --save",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Writes [tui].posture_bar; hidden gives the row to the transcript, compact keeps the posture chips only.",
             ),
         ),
@@ -725,7 +725,7 @@ pub(crate) fn config_editability_audit(
             app.metrics_line.as_setting().to_string(),
             "runtime+persisted",
             "/config metrics_line <full|compact|hidden> --save",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Writes [tui].metrics_line; hidden gives the row to the transcript, compact drops secondary counts and help while keeping selected TTFT/rate readings when they fit. Choose readings with /statusline.",
             ),
         ),
@@ -734,7 +734,7 @@ pub(crate) fn config_editability_audit(
             subagents_config_display_value(&config, "enabled"),
             "runtime+persisted",
             "/config subagents on|off --save",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Writes [subagents].enabled and updates subsequent sub-agent launches.",
             ),
         ),
@@ -743,7 +743,7 @@ pub(crate) fn config_editability_audit(
             subagents_config_display_value(&config, "max_concurrent"),
             "runtime+persisted",
             "/config subagents max_concurrent <n> --save",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Clamped with Config::max_subagents and written to [subagents].max_concurrent.",
             ),
         ),
@@ -752,7 +752,7 @@ pub(crate) fn config_editability_audit(
             subagents_config_display_value(&config, "max_depth"),
             "runtime+persisted",
             "/config subagents max_depth <n> --save",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Clamped to the configured spawn-depth ceiling.",
             ),
         ),
@@ -761,7 +761,7 @@ pub(crate) fn config_editability_audit(
             subagents_config_display_value(&config, "launch_concurrency"),
             "runtime+persisted",
             "/config subagents launch_concurrency <n> --save",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Clamped to the resolved sub-agent concurrency cap.",
             ),
         ),
@@ -770,7 +770,7 @@ pub(crate) fn config_editability_audit(
             subagents_config_display_value(&config, "api_timeout_secs"),
             "runtime+persisted",
             "/config subagents api_timeout_secs <seconds> --save",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "0 means the compiled default; non-zero values are clamped to the documented range.",
             ),
         ),
@@ -779,7 +779,7 @@ pub(crate) fn config_editability_audit(
             subagents_config_display_value(&config, "heartbeat_timeout_secs"),
             "runtime+persisted",
             "/config subagents heartbeat_timeout_secs <seconds> --save",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "0 means the compiled default; non-zero values are clamped to the documented range.",
             ),
         ),
@@ -788,7 +788,7 @@ pub(crate) fn config_editability_audit(
             config.active_route_base_url(),
             "persisted restart",
             "/config base_url <url> --save",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Writes top-level base_url; model clients read it on startup.",
             ),
         ),
@@ -797,7 +797,7 @@ pub(crate) fn config_editability_audit(
             provider_config.active_route_base_url(),
             "persisted restart",
             "/config provider_url <url> --save",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Writes the active provider table; model clients read it on startup.",
             ),
         ),
@@ -807,7 +807,7 @@ pub(crate) fn config_editability_audit(
                 .map_or_else(|| "(unset)".to_string(), |tokens| tokens.to_string()),
             "persisted restart",
             "edit [providers.<active>] context_window = <tokens>",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Overrides compaction, context-pressure, header, and preflight input budgets; use 262144 to cap a 1M route to 256K.",
             ),
         ),
@@ -820,7 +820,7 @@ pub(crate) fn config_editability_audit(
             ),
             "runtime",
             "/config context_window",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "The shared resolved window used by every active-route budget surface.",
             ),
         ),
@@ -829,7 +829,7 @@ pub(crate) fn config_editability_audit(
             app.mcp_config_path.display().to_string(),
             "persisted live reload",
             "/config mcp_config_path <path> --save",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Run /mcp reload to rebuild the live model-visible tool pool.",
             ),
         ),
@@ -838,7 +838,7 @@ pub(crate) fn config_editability_audit(
             app.workspace_follow_symlinks.to_string(),
             "partial restart",
             "/config workspace_follow_symlinks <true|false> --save",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Updates TUI file completion now; engine tools require restart.",
             ),
         ),
@@ -847,7 +847,7 @@ pub(crate) fn config_editability_audit(
             search_provider_display(&config, app.ui_locale),
             "runtime+persisted",
             "/config search.provider <name> --save",
-            codewhale_command_contract::config::ConfigMessage::keyed(
+            stui_command_contract::config::ConfigMessage::keyed(
                 "config_audit_search_provider",
             ),
         ),
@@ -856,7 +856,7 @@ pub(crate) fn config_editability_audit(
             search_third_party_display(app, &config),
             "persisted live",
             "/config search.third_party <ask|on|off>",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Writes [search] third_party; the next web search applies it.",
             ),
         ),
@@ -865,7 +865,7 @@ pub(crate) fn config_editability_audit(
             prompt_suggestion_display(&config),
             "runtime+persisted",
             "/config prompt_suggestion <true|false> --save",
-            codewhale_command_contract::config::ConfigMessage::keyed(
+            stui_command_contract::config::ConfigMessage::keyed(
                 "config_audit_prompt_suggestion",
             ),
         ),
@@ -882,7 +882,7 @@ pub(crate) fn config_editability_audit(
                 .unwrap_or_else(|| "auto (default)".to_string()),
             "runtime+persisted",
             "/config auto_review.reviewer_model <model|default> --save",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Applies to subsequent Auto-Review turns; pass default to restore catalog selection.",
             ),
         ),
@@ -891,14 +891,14 @@ pub(crate) fn config_editability_audit(
             notifications_summary(&config),
             "runtime+persisted",
             "/config notifications <method|threshold_secs|quiet|completion_sound> <value> --save",
-            codewhale_command_contract::config::ConfigMessage::keyed("config_audit_notifications"),
+            stui_command_contract::config::ConfigMessage::keyed("config_audit_notifications"),
         ),
         (
             "instructions",
             file_only_status(config.instructions.as_ref().map(|v| !v.is_empty())),
             "file-only restart",
             "edit config.toml",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Prompt layers are loaded before the first turn.",
             ),
         ),
@@ -907,7 +907,7 @@ pub(crate) fn config_editability_audit(
             file_only_status(config.hooks.as_ref().map(|_| true)),
             "file-only",
             "edit config.toml",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Hook definitions are structured TOML, not a scalar runtime setting.",
             ),
         ),
@@ -916,7 +916,7 @@ pub(crate) fn config_editability_audit(
             file_only_status(config.network.as_ref().map(|_| true)),
             "file-only",
             "edit config.toml",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Network policy is evaluated by tool dispatch and should be reviewed as TOML.",
             ),
         ),
@@ -925,7 +925,7 @@ pub(crate) fn config_editability_audit(
             file_only_status(config.tools.as_ref().map(|_| true)),
             "file-only restart",
             "edit config.toml",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Tool catalog policy is built before model/tool negotiation.",
             ),
         ),
@@ -934,7 +934,7 @@ pub(crate) fn config_editability_audit(
             file_only_status(config.memory.as_ref().map(|_| true)),
             "file-only restart",
             "edit config.toml",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Memory loading changes prompt context and is resolved at startup.",
             ),
         ),
@@ -943,7 +943,7 @@ pub(crate) fn config_editability_audit(
             file_only_status(config.runtime_api.as_ref().map(|_| true)),
             "file-only restart",
             "edit config.toml",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Serve/API tuning belongs to the runtime server startup path.",
             ),
         ),
@@ -952,19 +952,19 @@ pub(crate) fn config_editability_audit(
             file_only_status(config.vision_model.as_ref().map(|_| true)),
             "file-only restart",
             "edit config.toml",
-            codewhale_command_contract::config::ConfigMessage::literal(
+            stui_command_contract::config::ConfigMessage::literal(
                 "Image-analysis provider clients are configured outside the scalar /config editor.",
             ),
         ),
     ];
 
     Ok(
-        codewhale_command_contract::config::CommandConfigAuditReport {
+        stui_command_contract::config::CommandConfigAuditReport {
             config_path,
             rows: rows
                 .into_iter()
                 .map(|(key, current, editability, command, note)| {
-                    codewhale_command_contract::config::CommandConfigAuditRow {
+                    stui_command_contract::config::CommandConfigAuditRow {
                         key: key.to_string(),
                         current,
                         editability: editability.to_string(),
@@ -985,14 +985,14 @@ fn file_only_status(configured: Option<bool>) -> String {
     }
 }
 
-fn search_provider_display(config: &Config, locale: codewhale_localization::Locale) -> String {
+fn search_provider_display(config: &Config, locale: stui_localization::Locale) -> String {
     let resolved = config.search_provider_resolution();
     let source = match resolved.source {
         SearchProviderSource::Default => tr(locale, MessageId::ConfigDefaultValue)
             .trim_matches(&['(', ')'][..])
             .to_string(),
         SearchProviderSource::Config => "config.toml".to_string(),
-        SearchProviderSource::EnvOverride => "CODEWHALE_SEARCH_PROVIDER".to_string(),
+        SearchProviderSource::EnvOverride => "STUI_SEARCH_PROVIDER".to_string(),
         // Same token doctor prints: the signal is a Tavily key, not a disk
         // pin, so never name `TAVILY_API_KEY` (the winner may have been a
         // generic `tvly-` `[search] api_key`).
@@ -1005,9 +1005,9 @@ fn search_provider_display(config: &Config, locale: codewhale_localization::Loca
 
 fn search_third_party_display(app: &App, config: &Config) -> String {
     let persisted =
-        codewhale_runtime::config_persistence::config_toml_path(app.config_path.as_deref())
+        stui_runtime::config_persistence::config_toml_path(app.config_path.as_deref())
             .ok()
-            .and_then(|path| codewhale_runtime::config::read_persisted_search_choice(&path).ok());
+            .and_then(|path| stui_runtime::config::read_persisted_search_choice(&path).ok());
     let resolved = SearchThirdPartyResolution::with_persisted(
         persisted,
         config.search.as_ref().and_then(|search| search.third_party),
@@ -1043,7 +1043,7 @@ pub(crate) fn set_search_third_party(app: &mut App, value: &str) -> ConfigReply 
         ));
     };
     let written = if choice == SearchThirdParty::Ask {
-        codewhale_runtime::config_persistence::persist_unset_table_key(
+        stui_runtime::config_persistence::persist_unset_table_key(
             app.config_path.as_deref(),
             "search",
             "third_party",
@@ -1216,7 +1216,7 @@ fn set_auto_review_reviewer_model(app: &mut App, value: &str, persist: bool) -> 
     ) {
         None
     } else {
-        if let Err(err) = codewhale_runtime::config::validate_auto_review_reviewer_model(trimmed) {
+        if let Err(err) = stui_runtime::config::validate_auto_review_reviewer_model(trimmed) {
             return ConfigReply::error(err.to_string());
         }
         Some(trimmed.to_string())
@@ -1229,7 +1229,7 @@ fn set_auto_review_reviewer_model(app: &mut App, value: &str, persist: bool) -> 
                 "reviewer_model",
                 model,
             ),
-            None => codewhale_runtime::config_persistence::persist_unset_table_key(
+            None => stui_runtime::config_persistence::persist_unset_table_key(
                 app.config_path.as_deref(),
                 "auto_review",
                 "reviewer_model",
@@ -1296,10 +1296,10 @@ fn invalid_notification_value(_app: &App, key: &str, value: &str, choices: &str)
 }
 
 fn check_config_preference_owner(app: &App, key: &str) -> Result<(), String> {
-    use codewhale_runtime::config::PreferenceConfigSource;
+    use stui_runtime::config::PreferenceConfigSource;
     let config = load_command_config(app)?;
     let origin = match config.preference_sources.get(key) {
-        Some(PreferenceConfigSource::Managed(path)) => codewhale_config::quote_os_path(path),
+        Some(PreferenceConfigSource::Managed(path)) => stui_config::quote_os_path(path),
         Some(PreferenceConfigSource::Profile(name)) if key != "notifications" => {
             format!("[profiles.{name}]")
         }
@@ -1330,7 +1330,7 @@ pub(crate) fn set_notifications_value(
     };
     let scope = if persist {
         let result =
-            codewhale_runtime::config_persistence::config_toml_path(app.config_path.as_deref())
+            stui_runtime::config_persistence::config_toml_path(app.config_path.as_deref())
                 .and_then(|path| {
                     update.persist_for_profile(&path, app.config_profile.as_deref())?;
                     Ok(path)
@@ -1391,7 +1391,7 @@ fn stream_chunk_timeout_value_label(raw: u64, resolved: u64) -> String {
 }
 
 fn load_command_config(app: &App) -> Result<Config, String> {
-    codewhale_plugins::providers::load_config(
+    stui_plugins::providers::load_config(
         app.config_path.clone(),
         app.config_profile.as_deref(),
     )
@@ -1401,21 +1401,21 @@ fn load_command_config(app: &App) -> Result<Config, String> {
 /// The compatibility default_model command describes saved DeepSeek config,
 /// independent of the active provider and one-launch environment overrides.
 fn saved_deepseek_default_model(app: &App) -> Result<String, String> {
-    let path = codewhale_runtime::config_persistence::config_toml_path(app.config_path.as_deref())
+    let path = stui_runtime::config_persistence::config_toml_path(app.config_path.as_deref())
         .map_err(|error| format!("Failed to resolve config: {error}"))?;
     let read = || -> anyhow::Result<String> {
-        let store = codewhale_config::ConfigStore::load(Some(path.clone()))?;
+        let store = stui_config::ConfigStore::load(Some(path.clone()))?;
         let mut config = Config::from_saved_document(
             store.original_body().unwrap_or(""),
             app.config_profile.as_deref(),
         )?;
-        if app.config_profile.is_none() && codewhale_runtime::config::is_home_config_path(&path) {
+        if app.config_profile.is_none() && stui_runtime::config::is_home_config_path(&path) {
             config.apply_saved_selection(&Settings::load_legacy_route_preferences_read_only()?);
         }
         let key = if app.admitted_provider_identity().is_ok_and(|identity| {
-            identity.key.as_str() == codewhale_config::descriptors::LEGACY_DEEPSEEK_CN.id
+            identity.key.as_str() == stui_config::descriptors::LEGACY_DEEPSEEK_CN.id
         }) {
-            codewhale_config::descriptors::LEGACY_DEEPSEEK_CN.id
+            stui_config::descriptors::LEGACY_DEEPSEEK_CN.id
         } else {
             ProviderKind::Deepseek.as_str()
         };
@@ -1436,9 +1436,9 @@ fn saved_deepseek_default_model(app: &App) -> Result<String, String> {
 
 pub(crate) fn subagents_status(
     app: &App,
-) -> Result<codewhale_command_contract::config::CommandSubagentsReport, String> {
+) -> Result<stui_command_contract::config::CommandSubagentsReport, String> {
     let config = load_command_config(app)?;
-    let path = codewhale_runtime::config_persistence::config_toml_path(app.config_path.as_deref())
+    let path = stui_runtime::config_persistence::config_toml_path(app.config_path.as_deref())
         .map(|path| path.display().to_string())
         .unwrap_or_else(|_| "(unresolved)".to_string());
     let disabled_reason = config.subagents_disabled_reason();
@@ -1453,13 +1453,13 @@ pub(crate) fn subagents_status(
         .map_or(identity.key.as_str(), |row| row.label)
         .to_string();
     let limits = vec![
-        codewhale_command_contract::config::CommandSubagentsLimit {
+        stui_command_contract::config::CommandSubagentsLimit {
             key: "max_concurrent",
             raw: option_display(subagents.and_then(|cfg| cfg.max_concurrent)),
             global: config.max_subagents().to_string(),
             provider: config.max_subagents_for_provider(identity).to_string(),
         },
-        codewhale_command_contract::config::CommandSubagentsLimit {
+        stui_command_contract::config::CommandSubagentsLimit {
             key: "max_depth",
             raw: option_display(subagents.and_then(|cfg| cfg.max_depth)),
             global: config.subagent_max_spawn_depth().to_string(),
@@ -1467,13 +1467,13 @@ pub(crate) fn subagents_status(
                 .subagent_max_spawn_depth_for_provider(identity)
                 .to_string(),
         },
-        codewhale_command_contract::config::CommandSubagentsLimit {
+        stui_command_contract::config::CommandSubagentsLimit {
             key: "launch_concurrency",
             raw: option_display(subagents.and_then(|cfg| cfg.launch_concurrency)),
             global: config.launch_concurrency().to_string(),
             provider: config.launch_concurrency_for_provider(identity).to_string(),
         },
-        codewhale_command_contract::config::CommandSubagentsLimit {
+        stui_command_contract::config::CommandSubagentsLimit {
             key: "api_timeout_secs",
             raw: option_display(subagents.and_then(|cfg| cfg.api_timeout_secs)),
             global: config.subagent_api_timeout_secs().to_string(),
@@ -1481,7 +1481,7 @@ pub(crate) fn subagents_status(
                 .subagent_api_timeout_secs_for_provider(identity)
                 .to_string(),
         },
-        codewhale_command_contract::config::CommandSubagentsLimit {
+        stui_command_contract::config::CommandSubagentsLimit {
             key: "heartbeat_timeout_secs",
             raw: option_display(subagents.and_then(|cfg| cfg.heartbeat_timeout_secs)),
             global: config.subagent_heartbeat_timeout_secs().to_string(),
@@ -1492,32 +1492,32 @@ pub(crate) fn subagents_status(
     ];
     let provider_rows = provider_subagents.map(|provider| {
         vec![
-            codewhale_command_contract::config::CommandSubagentsProviderRow {
+            stui_command_contract::config::CommandSubagentsProviderRow {
                 key: "enabled",
                 value: provider
                     .enabled
                     .map(|value| value.to_string())
                     .unwrap_or_else(|| "inherits".to_string()),
             },
-            codewhale_command_contract::config::CommandSubagentsProviderRow {
+            stui_command_contract::config::CommandSubagentsProviderRow {
                 key: "max_concurrent",
                 value: option_display(provider.max_concurrent),
             },
-            codewhale_command_contract::config::CommandSubagentsProviderRow {
+            stui_command_contract::config::CommandSubagentsProviderRow {
                 key: "max_depth",
                 value: option_display(provider.max_depth),
             },
-            codewhale_command_contract::config::CommandSubagentsProviderRow {
+            stui_command_contract::config::CommandSubagentsProviderRow {
                 key: "launch_concurrency",
                 value: option_display(provider.launch_concurrency),
             },
-            codewhale_command_contract::config::CommandSubagentsProviderRow {
+            stui_command_contract::config::CommandSubagentsProviderRow {
                 key: "max_admitted",
                 value: option_display(provider.max_admitted),
             },
         ]
     });
-    Ok(codewhale_command_contract::config::CommandSubagentsReport {
+    Ok(stui_command_contract::config::CommandSubagentsReport {
         disabled_reason: disabled_reason.map(str::to_string),
         config_path: path,
         provider_key: identity.key.as_str().to_string(),
@@ -1681,7 +1681,7 @@ pub(crate) fn set_subagents_config_value(
                 Ok(raw) => raw,
                 Err(err) => return ConfigReply::error(err),
             };
-            let ceiling = u64::from(codewhale_config::MAX_SPAWN_DEPTH_CEILING);
+            let ceiling = u64::from(stui_config::MAX_SPAWN_DEPTH_CEILING);
             let clamped = raw.min(ceiling);
             if clamped != raw {
                 note = Some(format!("clamped from {raw} to {clamped}"));
@@ -1843,7 +1843,7 @@ fn subagents_config_display_value(config: &Config, key: &str) -> String {
 }
 
 fn subagents_runtime_action(
-    identity: &codewhale_runtime::config::ProviderIdentity,
+    identity: &stui_runtime::config::ProviderIdentity,
     config: &Config,
 ) -> AppAction {
     let max_subagents = config
@@ -2001,7 +2001,7 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
                 Ok(enabled) => enabled,
                 Err(err) => return ConfigReply::error(err),
             };
-            let applied = codewhale_engine::telemetry_notice::apply_persistent_preference(
+            let applied = stui_engine::telemetry_notice::apply_persistent_preference(
                 app.config_path.clone(),
                 enabled,
             );
@@ -2023,7 +2023,7 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
                     value.to_ascii_lowercase().as_str(),
                     "none" | "default" | "(default)"
                 ) {
-                codewhale_config::descriptors::defaults::DEFAULT_TEXT_MODEL
+                stui_config::descriptors::defaults::DEFAULT_TEXT_MODEL
             } else {
                 value
             };
@@ -2051,7 +2051,7 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
                 // endpoint owns its model namespace, so an id declared for the
                 // saved DeepSeek route validates verbatim before the catalog
                 // normalization runs.
-                if codewhale_runtime::config::configured_model_for_route(
+                if stui_runtime::config::configured_model_for_route(
                     &saved,
                     ProviderKind::Deepseek,
                     identity.key.as_str(),
@@ -2063,7 +2063,7 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
                     value.trim().to_string()
                 } else {
                     let Ok(resolved) =
-                        codewhale_config::route::resolve_model(ProviderKind::Deepseek, value, None)
+                        stui_config::route::resolve_model(ProviderKind::Deepseek, value, None)
                     else {
                         return ConfigReply::error(format!("Invalid DeepSeek model '{value}'."));
                     };
@@ -2074,7 +2074,7 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
                     model
                 }
             };
-            return match codewhale_runtime::config_persistence::persist_provider_model_key(
+            return match stui_runtime::config_persistence::persist_provider_model_key(
                 app.config_path.as_deref(),
                 &identity,
                 &model,
@@ -2098,7 +2098,7 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
                 "auto".to_string()
             } else if app.api_provider == ProviderKind::OpencodeGo {
                 let Ok(resolved) =
-                    codewhale_config::route::resolve_model(app.api_provider, value, None)
+                    stui_config::route::resolve_model(app.api_provider, value, None)
                 else {
                     return ConfigReply::error(format!(
                         "Invalid model '{value}' for provider {}.",
@@ -2129,7 +2129,7 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
                 model
             } else {
                 let Ok(resolved) =
-                    codewhale_config::route::resolve_model(app.api_provider, value, None)
+                    stui_config::route::resolve_model(app.api_provider, value, None)
                 else {
                     return ConfigReply::error(format!(
                         "Invalid model '{value}' for provider {}.",
@@ -2143,7 +2143,7 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
                 model
             };
             let saved = if persist {
-                match codewhale_engine::route_preferences::persist_provider_selection(
+                match stui_engine::route_preferences::persist_provider_selection(
                     app.config_path.as_deref(),
                     match app.admitted_provider_identity() {
                         Ok(identity) => identity,
@@ -2183,7 +2183,7 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
         }
         "provider" => {
             let value = value.trim();
-            let Some(row) = codewhale_config::descriptors::compatibility_for_selector(value) else {
+            let Some(row) = stui_config::descriptors::compatibility_for_selector(value) else {
                 return ConfigReply::error(format!(
                     "Unknown provider '{value}'. Use: {}.",
                     ProviderKind::names_hint()
@@ -2229,8 +2229,8 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
                 };
                 if !matches!(
                     control,
-                    codewhale_runtime::config::ApprovalPolicyControl::RootConfig
-                        | codewhale_runtime::config::ApprovalPolicyControl::Unset
+                    stui_runtime::config::ApprovalPolicyControl::RootConfig
+                        | stui_runtime::config::ApprovalPolicyControl::Unset
                 ) {
                     return ConfigReply::error(format!(
                         "Approval posture is controlled by {}; change that source first.",
@@ -2272,7 +2272,7 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
             } else {
                 matches!(
                     control,
-                    codewhale_runtime::config::ApprovalPolicyControl::Unset
+                    stui_runtime::config::ApprovalPolicyControl::Unset
                 )
             };
             if !control_allows_change {
@@ -2281,7 +2281,7 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
                     control.label(),
                     if matches!(
                         control,
-                        codewhale_runtime::config::ApprovalPolicyControl::RootConfig
+                        stui_runtime::config::ApprovalPolicyControl::RootConfig
                     ) {
                         "save a new config value or choose Use TUI permission default"
                     } else {
@@ -2298,7 +2298,7 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
                     if persist
                         && matches!(
                             control,
-                            codewhale_runtime::config::ApprovalPolicyControl::RootConfig
+                            stui_runtime::config::ApprovalPolicyControl::RootConfig
                         ) =>
                 {
                     match app.adopt_root_approval_posture(ApprovalMode::Bypass) {
@@ -2453,7 +2453,7 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
             // bidi/zero-width policy as `/title` and `/rename`. Persist the
             // normalized value too, so a restart cannot reintroduce bytes the
             // live session already discarded.
-            let sanitized = codewhale_engine::session_manager::sanitize_session_title(value);
+            let sanitized = stui_engine::session_manager::sanitize_session_title(value);
             let value = sanitized.trim();
             if value.is_empty() {
                 return ConfigReply::error(
@@ -2487,7 +2487,7 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
                 Err(err) => return ConfigReply::error(err),
             };
             if persist {
-                match codewhale_runtime::config_persistence::persist_route_base_url(
+                match stui_runtime::config_persistence::persist_route_base_url(
                     app.config_path.as_deref(),
                     match app.admitted_provider_identity() {
                         Ok(identity) => identity,
@@ -2514,7 +2514,7 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
         // writes the owning `[tui]` table. `/statusline` composes what is in a row;
         // this only decides whether and how much of it paints.
         row_key @ ("posture_bar" | "metrics_line") => {
-            let Some(preset) = codewhale_runtime::config::ChromeRowPreset::from_setting(value)
+            let Some(preset) = stui_runtime::config::ChromeRowPreset::from_setting(value)
             else {
                 return ConfigReply::error(ConfigMessage::keyed_with(
                     "config_command_invalid_value",
@@ -2524,7 +2524,7 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
                         (
                             "choices".to_string(),
                             ConfigMessage::literal(
-                                codewhale_runtime::config::ChromeRowPreset::SETTINGS.join(", "),
+                                stui_runtime::config::ChromeRowPreset::SETTINGS.join(", "),
                             ),
                         ),
                     ],
@@ -2532,11 +2532,11 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
             };
             let value = preset.as_setting();
             let scope = if persist {
-                let saved = codewhale_runtime::config_persistence::config_toml_path(
+                let saved = stui_runtime::config_persistence::config_toml_path(
                     app.config_path.as_deref(),
                 )
                 .and_then(|path| {
-                    codewhale_runtime::config_persistence::mutate_config_document(&path, |doc| {
+                    stui_runtime::config_persistence::mutate_config_document(&path, |doc| {
                         // Profiles replace the whole TUI table on load. Edit its
                         // existing owner without creating an empty override that
                         // would reset the other inherited display settings.
@@ -2554,7 +2554,7 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
                             }
                         }
                         segments.extend(["tui", row_key]);
-                        codewhale_runtime::config_persistence::set_document_value(
+                        stui_runtime::config_persistence::set_document_value(
                             doc, &segments, value,
                         )
                     })?;
@@ -2782,7 +2782,7 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
         }
         "inline_diffs" | "inline_diff" | "diffs" => {
             app.inline_diff_mode =
-                codewhale_runtime::settings::InlineDiffMode::parse(&settings.inline_diffs);
+                stui_runtime::settings::InlineDiffMode::parse(&settings.inline_diffs);
             app.mark_history_updated();
             app.needs_redraw = true;
         }
@@ -2801,11 +2801,11 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
                 settings
                     .background_color
                     .as_deref()
-                    .and_then(codewhale_palette::parse_hex_rgb_color)
+                    .and_then(stui_palette::parse_hex_rgb_color)
             };
             let background_setting =
-                background_color_override.and_then(codewhale_palette::hex_rgb_string);
-            let (theme_name, theme_id, ui_theme) = match codewhale_palette::resolve_theme_setting(
+                background_color_override.and_then(stui_palette::hex_rgb_string);
+            let (theme_name, theme_id, ui_theme) = match stui_palette::resolve_theme_setting(
                 &settings.theme,
                 background_setting.as_deref(),
             ) {
@@ -2822,8 +2822,8 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
         }
         "cost_currency" | "currency" => {
             app.cost_currency =
-                codewhale_config::pricing::CostCurrency::from_setting(&settings.cost_currency)
-                    .unwrap_or(codewhale_config::pricing::CostCurrency::Usd);
+                stui_config::pricing::CostCurrency::from_setting(&settings.cost_currency)
+                    .unwrap_or(stui_config::pricing::CostCurrency::Usd);
             app.needs_redraw = true;
         }
         key @ ("mini_window.keep_header"
@@ -2840,7 +2840,7 @@ pub fn set_config_value(app: &mut App, key: &str, value: &str, persist: bool) ->
             // (C01-08).
             if persist
                 && let Err(err) =
-                    codewhale_runtime::config_persistence::persist_mini_window_bool_key(
+                    stui_runtime::config_persistence::persist_mini_window_bool_key(
                         app.config_path.as_deref(),
                         field,
                         value,
@@ -3094,7 +3094,7 @@ pub(crate) async fn set_workspace_trust(app: &mut App, trusted: bool, save: bool
     tokio::task::spawn_blocking(move || {
         #[cfg(test)]
         let _membership = crate::test_support::join_env_scope(ticket);
-        codewhale_runtime::config::set_workspace_trust(&workspace, trusted)
+        stui_runtime::config::set_workspace_trust(&workspace, trusted)
     })
     .await??;
     app.trust_mode = trusted;
@@ -3124,11 +3124,11 @@ pub(crate) fn trust_change_note(trusted: bool, save: bool) -> String {
 
 pub(crate) fn expand_tilde(raw: &str) -> String {
     if let Some(rest) = raw.strip_prefix("~/")
-        && let Some(home) = codewhale_paths::user_home()
+        && let Some(home) = stui_paths::user_home()
     {
         return home.join(rest).to_string_lossy().into_owned();
     } else if raw == "~"
-        && let Some(home) = codewhale_paths::user_home()
+        && let Some(home) = stui_paths::user_home()
     {
         return home.to_string_lossy().into_owned();
     }
@@ -3142,8 +3142,8 @@ mod tests {
     use crate::test_support::{EnvVarGuard, TestEnvLock, lock_test_env};
     use crate::tui::app::OnboardingState;
     use crate::tui::app::{App, TuiOptions};
-    use codewhale_config::notifications::NotificationMethod;
-    use codewhale_runtime::config::Config;
+    use stui_config::notifications::NotificationMethod;
+    use stui_runtime::config::Config;
     use std::env;
 
     /// Invoke the portable `/logout` handler through a real capability envelope
@@ -3322,16 +3322,16 @@ mod tests {
             let vars = vec![
                 EnvVarGuard::set("HOME", home),
                 EnvVarGuard::set("USERPROFILE", home),
-                EnvVarGuard::set("CODEWHALE_HOME", home.join(".codewhale")),
-                EnvVarGuard::remove("CODEWHALE_CONFIG_PATH"),
+                EnvVarGuard::set("STUI_HOME", home.join(".stui")),
+                EnvVarGuard::remove("STUI_CONFIG_PATH"),
                 EnvVarGuard::set("DEEPSEEK_CONFIG_PATH", config_path),
-                EnvVarGuard::remove("CODEWHALE_ALLOW_SHELL"),
+                EnvVarGuard::remove("STUI_ALLOW_SHELL"),
                 EnvVarGuard::remove("DEEPSEEK_ALLOW_SHELL"),
                 EnvVarGuard::remove("DEEPSEEK_APPROVAL_POLICY"),
                 EnvVarGuard::remove("NO_ANIMATIONS"),
                 EnvVarGuard::remove("TERM_PROGRAM"),
                 EnvVarGuard::remove("PTYXIS_VERSION"),
-                EnvVarGuard::remove("CODEWHALE_SEARCH_PROVIDER"),
+                EnvVarGuard::remove("STUI_SEARCH_PROVIDER"),
                 EnvVarGuard::remove("DEEPSEEK_SEARCH_PROVIDER"),
                 EnvVarGuard::remove("TAVILY_API_KEY"),
             ];
@@ -3359,7 +3359,7 @@ mod tests {
         // not normalized through a provider selected in an interactive run.
         app.model = "test-model".to_string();
         app.auto_model = false;
-        app.api_provider = codewhale_config::ProviderKind::Deepseek;
+        app.api_provider = stui_config::ProviderKind::Deepseek;
         app.model_ids_passthrough = false;
         app
     }
@@ -3382,7 +3382,7 @@ mod tests {
         app.push_status_toast("error receipt", StatusToastLevel::Error, None);
         app.sticky_status = Some(StatusToast::context_pressure(
             "context warning",
-            codewhale_runtime::context_budget::PressureLevel::High,
+            stui_runtime::context_budget::PressureLevel::High,
         ));
 
         let result = crate::commands::execute("/config contextual_tips off", &mut app);
@@ -3559,7 +3559,7 @@ mod tests {
         assert!(!result.is_error, "{:?}", result.message);
         assert_eq!(app.title_default.as_deref(), Some("Ev]0;PWNEDil Beta"));
         assert!(app.needs_redraw);
-        let loaded = codewhale_plugins::providers::load_config(Some(config_path), None)
+        let loaded = stui_plugins::providers::load_config(Some(config_path), None)
             .expect("reload saved config");
         assert_eq!(loaded.title.as_deref(), Some("Ev]0;PWNEDil Beta"));
     }
@@ -3570,7 +3570,7 @@ mod tests {
     fn the_shipped_preset_passes_its_own_preflight() {
         let app = create_test_app();
         let fields =
-            codewhale_runtime::settings::preset_fields("calm").expect("the calm preset exists");
+            stui_runtime::settings::preset_fields("calm").expect("the calm preset exists");
         assert_eq!(preset_preflight(&app, fields), None);
     }
 
@@ -4092,14 +4092,14 @@ mod tests {
     fn config_model_rejects_foreign_model_for_direct_provider() {
         let mut app = create_test_app();
         app.api_provider = ProviderKind::Zai;
-        app.model = codewhale_config::catalog::reviewed::constants::ZAI_GLM_5_2_MODEL.to_string();
+        app.model = stui_config::catalog::reviewed::constants::ZAI_GLM_5_2_MODEL.to_string();
 
         let result = set_config_value(&mut app, "model", "deepseek-v4-pro", false);
 
         assert!(result.is_error);
         assert_eq!(
             app.model,
-            codewhale_config::catalog::reviewed::constants::ZAI_GLM_5_2_MODEL
+            stui_config::catalog::reviewed::constants::ZAI_GLM_5_2_MODEL
         );
         assert!(result.action.is_none());
         let message = result.message.as_deref().expect("rejection message");
@@ -4176,7 +4176,7 @@ mod tests {
         let temp_root = tempfile::tempdir().expect("isolated configuration");
         let _guard = EnvGuard::new(temp_root.path());
         let config_path =
-            codewhale_runtime::config_persistence::config_toml_path(None).expect("config path");
+            stui_runtime::config_persistence::config_toml_path(None).expect("config path");
         fs::create_dir_all(config_path.parent().expect("config directory")).expect("mkdir");
         fs::write(
             &config_path,
@@ -4185,7 +4185,7 @@ mod tests {
         .expect("config");
         let mut app = create_test_app();
         app.api_provider = ProviderKind::Zai;
-        app.model = codewhale_config::catalog::reviewed::constants::ZAI_GLM_5_2_MODEL.to_string();
+        app.model = stui_config::catalog::reviewed::constants::ZAI_GLM_5_2_MODEL.to_string();
         app.auto_model = false;
 
         let session_only = set_config_value(&mut app, "default_model", "deepseek-v4-flash", false);
@@ -4193,7 +4193,7 @@ mod tests {
         assert!(session_only.is_error);
         assert_eq!(
             app.model,
-            codewhale_config::catalog::reviewed::constants::ZAI_GLM_5_2_MODEL
+            stui_config::catalog::reviewed::constants::ZAI_GLM_5_2_MODEL
         );
         assert!(session_only.action.is_none());
         assert!(
@@ -4208,7 +4208,7 @@ mod tests {
         assert!(!saved.is_error);
         assert_eq!(
             app.model,
-            codewhale_config::catalog::reviewed::constants::ZAI_GLM_5_2_MODEL
+            stui_config::catalog::reviewed::constants::ZAI_GLM_5_2_MODEL
         );
         assert!(saved.action.is_none());
         assert!(
@@ -4240,7 +4240,7 @@ mod tests {
     fn saved_automatic_model_selection_round_trips_every_provider_route() {
         let temp_root = tempfile::tempdir().expect("isolated configuration");
         let _guard = EnvGuard::new(temp_root.path());
-        let config_path = codewhale_runtime::config_persistence::config_toml_path(None).unwrap();
+        let config_path = stui_runtime::config_persistence::config_toml_path(None).unwrap();
         fs::create_dir_all(config_path.parent().unwrap()).unwrap();
         for (provider, selector, table, initial) in [
             (
@@ -4282,7 +4282,7 @@ mod tests {
                 Some("auto")
             );
             let loaded =
-                codewhale_plugins::providers::load_config(Some(config_path.clone()), None).unwrap();
+                stui_plugins::providers::load_config(Some(config_path.clone()), None).unwrap();
             assert_eq!(
                 loaded.default_model(),
                 "auto",
@@ -4298,11 +4298,11 @@ mod tests {
         // The declaration matches on the saved DeepSeek route's base URL; keep
         // ambient endpoint overrides out of the comparison.
         let _base_url_env = [
-            EnvVarGuard::remove("CODEWHALE_BASE_URL"),
+            EnvVarGuard::remove("STUI_BASE_URL"),
             EnvVarGuard::remove("DEEPSEEK_BASE_URL"),
         ];
         let config_path =
-            codewhale_runtime::config_persistence::config_toml_path(None).expect("config path");
+            stui_runtime::config_persistence::config_toml_path(None).expect("config path");
         fs::create_dir_all(config_path.parent().expect("config directory")).expect("mkdir");
         fs::write(
             &config_path,
@@ -4312,7 +4312,7 @@ mod tests {
 
         let mut app = create_test_app();
         app.api_provider = ProviderKind::Zai;
-        app.model = codewhale_config::catalog::reviewed::constants::ZAI_GLM_5_2_MODEL.to_string();
+        app.model = stui_config::catalog::reviewed::constants::ZAI_GLM_5_2_MODEL.to_string();
         app.auto_model = false;
 
         let result = set_config_value(&mut app, "default_model", "my-llm", true);
@@ -4339,7 +4339,7 @@ mod tests {
     fn saved_model_display_uses_the_same_profile_root_precedence_as_startup() {
         let temp_root = tempfile::tempdir().unwrap();
         let _guard = EnvGuard::new(temp_root.path());
-        let path = codewhale_runtime::config_persistence::config_toml_path(None).unwrap();
+        let path = stui_runtime::config_persistence::config_toml_path(None).unwrap();
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         let mut app = create_test_app();
         app.config_path = Some(path.clone());
@@ -4360,7 +4360,7 @@ mod tests {
     #[test]
     fn config_reasoning_effort_uses_codex_provider_labels() {
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-tui-codex-effort-config-test-{}",
+            "stui-tui-codex-effort-config-test-{}",
             std::process::id()
         ));
         fs::create_dir_all(&temp_root).unwrap();
@@ -4391,7 +4391,7 @@ mod tests {
     #[test]
     fn config_fancy_animations_keeps_ghostty_full_motion() {
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-tui-ghostty-fancy-config-test-{}",
+            "stui-tui-ghostty-fancy-config-test-{}",
             std::process::id()
         ));
         fs::create_dir_all(&temp_root).unwrap();
@@ -4455,7 +4455,7 @@ mod tests {
         assert!(!result.is_error, "{:?}", result.message);
         assert_eq!(app.model, "deepseek-v4-flash");
         let config_path =
-            codewhale_runtime::config_persistence::config_toml_path(app.config_path.as_deref())
+            stui_runtime::config_persistence::config_toml_path(app.config_path.as_deref())
                 .expect("config path");
         let persisted: toml::Value =
             toml::from_str(&fs::read_to_string(config_path).expect("saved config")).expect("toml");
@@ -4496,7 +4496,7 @@ mod tests {
 
         let temp_root = tempfile::tempdir().expect("isolated config");
         let _guard = EnvGuard::new(temp_root.path());
-        let config_path = temp_root.path().join(".codewhale/config.toml");
+        let config_path = temp_root.path().join(".stui/config.toml");
         fs::create_dir_all(config_path.parent().expect("config parent")).expect("config home");
         fs::write(
             &config_path,
@@ -4506,7 +4506,7 @@ mod tests {
         let mut app = create_test_app();
         app.config_path = Some(config_path.clone());
         app.set_provider_identity_record(
-            codewhale_plugins::providers::load_config(Some(config_path.clone()), None)
+            stui_plugins::providers::load_config(Some(config_path.clone()), None)
                 .expect("captured hosted config")
                 .active_provider_identity()
                 .expect("captured hosted identity"),
@@ -4567,7 +4567,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-tui-default-mode-test-{}-{}",
+            "stui-tui-default-mode-test-{}-{}",
             std::process::id(),
             nanos
         ));
@@ -4592,7 +4592,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-tui-cost-currency-test-{}-{}",
+            "stui-tui-cost-currency-test-{}-{}",
             std::process::id(),
             nanos
         ));
@@ -4606,7 +4606,7 @@ mod tests {
         assert_eq!(msg, "cost_currency = cny (saved)");
         assert_eq!(
             app.cost_currency,
-            codewhale_config::pricing::CostCurrency::Cny
+            stui_config::pricing::CostCurrency::Cny
         );
 
         let settings_path = Settings::path().unwrap();
@@ -4634,7 +4634,7 @@ mod tests {
             Some("base_url https://example.internal.local/v1 --save"),
         );
         let msg = result.message.unwrap();
-        let saved_path = codewhale_runtime::config_persistence::config_toml_path(None).unwrap();
+        let saved_path = stui_runtime::config_persistence::config_toml_path(None).unwrap();
         let saved = fs::read_to_string(&saved_path).unwrap();
 
         // The active DeepSeek route's own table, not a top-level key (#6394).
@@ -4737,7 +4737,7 @@ mod tests {
     #[test]
     fn config_command_cannot_bypass_project_shell_constraint() {
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-project-shell-control-test-{}",
+            "stui-project-shell-control-test-{}",
             std::process::id()
         ));
         fs::create_dir_all(temp_root.join(".deepseek")).unwrap();
@@ -4745,10 +4745,10 @@ mod tests {
         let root_config = temp_root.join(".deepseek").join("config.toml");
         fs::write(&root_config, "# user root\n").unwrap();
         let workspace = temp_root.join("workspace");
-        fs::create_dir_all(workspace.join(codewhale_config::CODEWHALE_APP_DIR)).unwrap();
+        fs::create_dir_all(workspace.join(stui_config::STUI_APP_DIR)).unwrap();
         fs::write(
             workspace
-                .join(codewhale_config::CODEWHALE_APP_DIR)
+                .join(stui_config::STUI_APP_DIR)
                 .join("config.toml"),
             "allow_shell = false\n",
         )
@@ -4778,7 +4778,7 @@ mod tests {
     #[test]
     fn config_command_cannot_bypass_environment_shell_constraint() {
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-env-shell-control-test-{}",
+            "stui-env-shell-control-test-{}",
             std::process::id()
         ));
         fs::create_dir_all(temp_root.join(".deepseek")).unwrap();
@@ -4789,7 +4789,7 @@ mod tests {
         // this variable on drop.
         unsafe { env::set_var("DEEPSEEK_ALLOW_SHELL", "false") };
         let config =
-            codewhale_plugins::providers::load_config(Some(config_path.clone()), None).unwrap();
+            stui_plugins::providers::load_config(Some(config_path.clone()), None).unwrap();
         let mut app = create_test_app_with_config(&config);
         app.config_path = Some(config_path);
         app.set_agent_shell_access(false);
@@ -4809,7 +4809,7 @@ mod tests {
     #[test]
     fn config_command_cannot_bypass_project_or_environment_approval() {
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-external-approval-control-test-{}",
+            "stui-external-approval-control-test-{}",
             std::process::id()
         ));
         fs::create_dir_all(temp_root.join(".deepseek")).unwrap();
@@ -4817,10 +4817,10 @@ mod tests {
         let root_config = temp_root.join(".deepseek").join("config.toml");
         fs::write(&root_config, "# root\n").unwrap();
         let workspace = temp_root.join("workspace");
-        fs::create_dir_all(workspace.join(codewhale_config::CODEWHALE_APP_DIR)).unwrap();
+        fs::create_dir_all(workspace.join(stui_config::STUI_APP_DIR)).unwrap();
         fs::write(
             workspace
-                .join(codewhale_config::CODEWHALE_APP_DIR)
+                .join(stui_config::STUI_APP_DIR)
                 .join("config.toml"),
             "approval_policy = \"never\"\n",
         )
@@ -4870,7 +4870,7 @@ mod tests {
     #[test]
     fn config_command_subagents_off_save_persists_and_updates_runtime() {
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-subagents-off-save-test-{}",
+            "stui-subagents-off-save-test-{}",
             std::process::id()
         ));
         fs::create_dir_all(&temp_root).unwrap();
@@ -4898,7 +4898,7 @@ mod tests {
     #[test]
     fn config_command_subagents_depth_save_clamps_to_ceiling() {
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-subagents-depth-save-test-{}",
+            "stui-subagents-depth-save-test-{}",
             std::process::id()
         ));
         fs::create_dir_all(&temp_root).unwrap();
@@ -4928,7 +4928,7 @@ mod tests {
     #[test]
     fn config_command_subagents_status_shows_raw_and_resolved_values() {
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-subagents-status-test-{}",
+            "stui-subagents-status-test-{}",
             std::process::id()
         ));
         fs::create_dir_all(&temp_root).unwrap();
@@ -4975,7 +4975,7 @@ heartbeat_timeout_secs = 1
     #[test]
     fn config_command_audit_lists_editability_and_current_values() {
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-config-audit-test-{}",
+            "stui-config-audit-test-{}",
             std::process::id()
         ));
         fs::create_dir_all(&temp_root).unwrap();
@@ -5058,7 +5058,7 @@ completion_sound = "off"
     #[test]
     fn config_command_shows_search_prompt_suggestion_and_notifications() {
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-config-discovery-show-{}",
+            "stui-config-discovery-show-{}",
             std::process::id()
         ));
         fs::create_dir_all(&temp_root).unwrap();
@@ -5086,7 +5086,7 @@ completion_sound = "bell"
         // This fixture starts App with defaults; seed its current Config view
         // as the real constructor does before asking a live-session query.
         app.notification_settings =
-            codewhale_plugins::providers::load_config(Some(config_path), None)
+            stui_plugins::providers::load_config(Some(config_path), None)
                 .unwrap()
                 .notifications_config();
 
@@ -5149,8 +5149,8 @@ completion_sound = "bell"
         app.config_path = Some(config_path);
         let mut replies = Vec::new();
         for locale in [
-            codewhale_localization::Locale::En,
-            codewhale_localization::Locale::ZhHans,
+            stui_localization::Locale::En,
+            stui_localization::Locale::ZhHans,
         ] {
             app.ui_locale = locale;
             for value in ["true", "false"] {
@@ -5229,7 +5229,7 @@ api_key = "tvly-autodetected"
         assert!(saved.contains("prompt_suggestion = true"), "{saved}");
         assert!(saved.contains("method = \"osc9\""), "{saved}");
 
-        let loaded = codewhale_plugins::providers::load_config(Some(config_path), None)
+        let loaded = stui_plugins::providers::load_config(Some(config_path), None)
             .expect("reloaded config");
         assert_eq!(loaded.search_provider(), SearchProvider::DuckDuckGo);
         assert!(loaded.prompt_suggestion_enabled());
@@ -5244,7 +5244,7 @@ api_key = "tvly-autodetected"
         let temp_root = tempfile::tempdir().expect("isolated config dir");
         let _guard = EnvGuard::new(temp_root.path());
         let _firecrawl = EnvVarGuard::remove("FIRECRAWL_API_KEY");
-        let _search_key = EnvVarGuard::remove("CODEWHALE_SEARCH_API_KEY");
+        let _search_key = EnvVarGuard::remove("STUI_SEARCH_API_KEY");
         let config_path = temp_root.path().join("custom-config.toml");
         let mut app = create_test_app();
         app.config_path = Some(config_path.clone());
@@ -5342,7 +5342,7 @@ api_key = "tvly-autodetected"
     #[test]
     fn config_context_window_query_shows_override_and_effective_source() {
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-context-window-query-test-{}",
+            "stui-context-window-query-test-{}",
             std::process::id()
         ));
         fs::create_dir_all(&temp_root).unwrap();
@@ -5361,22 +5361,22 @@ context_window = 262144
         let mut app = create_test_app();
         app.config_path = Some(config_path);
         app.set_provider_identity_record(
-            codewhale_runtime::config::Config::default()
+            stui_runtime::config::Config::default()
                 .resolve_provider_identity(ProviderKind::Moonshot.as_str())
                 .expect("captured fixture provider"),
         );
         app.model = "kimi-k3".to_string();
-        app.active_route_limits = Some(codewhale_config::route::RouteLimits {
+        app.active_route_limits = Some(stui_config::route::RouteLimits {
             context_tokens: Some(262_144),
             ..Default::default()
         });
         app.active_context_window =
-            Some(codewhale_engine::route_runtime::ContextWindowResolution {
+            Some(stui_engine::route_runtime::ContextWindowResolution {
                 tokens: 262_144,
-                source: codewhale_engine::route_runtime::ContextWindowSource::Configured,
+                source: stui_engine::route_runtime::ContextWindowSource::Configured,
             });
         app.active_context_window_source =
-            codewhale_engine::route_runtime::ContextWindowSource::Configured;
+            stui_engine::route_runtime::ContextWindowSource::Configured;
 
         let result = config_command(&mut app, Some("context_window"));
         let message = result.message.expect("context window message");
@@ -5543,7 +5543,7 @@ context_window = 262144
             .unwrap()
             .as_nanos();
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-tui-stream-timeout-test-{}-{}",
+            "stui-tui-stream-timeout-test-{}-{}",
             std::process::id(),
             nanos
         ));
@@ -5592,13 +5592,13 @@ context_window = 262144
     /// `--save` writes the `[tui]` key; an unknown preset names the three.
     #[test]
     fn config_command_row_presets_apply_live_and_persist_to_tui_table() {
-        use codewhale_runtime::config::ChromeRowPreset;
+        use stui_runtime::config::ChromeRowPreset;
         let nanos = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-tui-row-presets-test-{}-{}",
+            "stui-tui-row-presets-test-{}-{}",
             std::process::id(),
             nanos
         ));
@@ -5659,7 +5659,7 @@ context_window = 262144
         fs::create_dir(&path).unwrap();
         let mut app = create_test_app();
         app.config_path = Some(path);
-        app.ui_locale = codewhale_localization::Locale::ZhHans;
+        app.ui_locale = stui_localization::Locale::ZhHans;
         let before = (app.posture_bar, app.metrics_line);
         for key in ["posture_bar", "metrics_line"] {
             let result = config_command(&mut app, Some(&format!("{key} hidden --save")));
@@ -5690,7 +5690,7 @@ context_window = 262144
 
     #[test]
     fn row_preset_saved_in_active_profile_reloads_without_resetting_other_rows() {
-        use codewhale_runtime::config::ChromeRowPreset;
+        use stui_runtime::config::ChromeRowPreset;
         let temp = tempfile::tempdir().unwrap();
         let _guard = EnvGuard::new(temp.path());
         let path = temp.path().join("selected.toml");
@@ -5701,7 +5701,7 @@ context_window = 262144
             }
             fs::write(&path, body).unwrap();
             let config =
-                codewhale_plugins::providers::load_config(Some(path.clone()), Some("work.team"))
+                stui_plugins::providers::load_config(Some(path.clone()), Some("work.team"))
                     .unwrap();
             let mut app = create_test_app_with_config(&config);
             app.config_path = Some(path.clone());
@@ -5711,7 +5711,7 @@ context_window = 262144
             assert!(!result.is_error, "{result:?}");
             assert_eq!(app.posture_bar, ChromeRowPreset::Compact);
             let reloaded =
-                codewhale_plugins::providers::load_config(Some(path.clone()), Some("work.team"))
+                stui_plugins::providers::load_config(Some(path.clone()), Some("work.team"))
                     .unwrap();
             let restarted = create_test_app_with_config(&reloaded);
             assert_eq!(restarted.posture_bar, app.posture_bar);
@@ -5780,7 +5780,7 @@ context_window = 262144
     #[test]
     fn config_command_provider_url_token_plan_persists_provider_base_url() {
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-provider-url-save-app-path-test-{}",
+            "stui-provider-url-save-app-path-test-{}",
             std::process::id()
         ));
         fs::create_dir_all(&temp_root).unwrap();
@@ -5789,7 +5789,7 @@ context_window = 262144
 
         let mut app = create_test_app();
         app.set_provider_identity_record(
-            codewhale_runtime::config::Config::default()
+            stui_runtime::config::Config::default()
                 .resolve_provider_identity(ProviderKind::XiaomiMimo.as_str())
                 .expect("captured fixture provider"),
         );
@@ -5832,7 +5832,7 @@ context_window = 262144
             .unwrap()
             .as_nanos();
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-tui-theme-command-test-{}-{}",
+            "stui-tui-theme-command-test-{}-{}",
             std::process::id(),
             nanos
         ));
@@ -5843,8 +5843,8 @@ context_window = 262144
         let result = theme_command(&mut app, Some("grayscale"));
 
         assert_eq!(result.message.unwrap(), "theme = grayscale (saved)");
-        assert_eq!(app.theme_id, codewhale_palette::ThemeId::Grayscale);
-        assert_eq!(app.ui_theme.mode, codewhale_palette::PaletteMode::Grayscale);
+        assert_eq!(app.theme_id, stui_palette::ThemeId::Grayscale);
+        assert_eq!(app.ui_theme.mode, stui_palette::PaletteMode::Grayscale);
         assert!(app.needs_redraw);
     }
 
@@ -5855,7 +5855,7 @@ context_window = 262144
             .unwrap()
             .as_nanos();
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-tui-theme-underwater-test-{}-{}",
+            "stui-tui-theme-underwater-test-{}-{}",
             std::process::id(),
             nanos
         ));
@@ -5873,7 +5873,7 @@ context_window = 262144
             );
             assert_eq!(
                 app.theme_id,
-                codewhale_palette::ThemeId::Underwater,
+                stui_palette::ThemeId::Underwater,
                 "{alias}"
             );
             assert_eq!(app.ui_theme.name, "underwater", "{alias}");
@@ -5887,7 +5887,7 @@ context_window = 262144
     #[test]
     fn underwater_theme_selection_updates_live_state_and_persists_one_field() {
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-tui-underwater-selection-test-{}-{}",
+            "stui-tui-underwater-selection-test-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -5906,7 +5906,7 @@ context_window = 262144
         let result = set_config_value(&mut app, "theme", "underwater", true);
 
         assert!(!result.is_error, "{:?}", result.message);
-        assert_eq!(app.theme_id, codewhale_palette::ThemeId::Underwater);
+        assert_eq!(app.theme_id, stui_palette::ThemeId::Underwater);
         let persisted = Settings::load_persisted().expect("persisted selection");
         assert_eq!(persisted.theme, "underwater");
         assert_eq!(
@@ -5918,7 +5918,7 @@ context_window = 262144
     #[test]
     fn custom_theme_selection_keeps_the_raw_selector_in_live_app_state() {
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-tui-custom-theme-selection-test-{}-{}",
+            "stui-tui-custom-theme-selection-test-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -5926,7 +5926,7 @@ context_window = 262144
                 .as_nanos()
         ));
         let _guard = EnvGuard::new(&temp_root);
-        let themes = temp_root.join(".codewhale").join("themes");
+        let themes = temp_root.join(".stui").join("themes");
         fs::create_dir_all(&themes).expect("themes dir");
         fs::write(
             themes.join("midnight.json"),
@@ -5939,7 +5939,7 @@ context_window = 262144
 
         assert!(!result.is_error, "{:?}", result.message);
         assert_eq!(app.theme_name, "custom:midnight");
-        assert_eq!(app.theme_id, codewhale_palette::ThemeId::Whale);
+        assert_eq!(app.theme_id, stui_palette::ThemeId::Whale);
         assert_eq!(
             app.ui_theme.accent_primary,
             ratatui::style::Color::Rgb(0x12, 0x34, 0x56)
@@ -5949,7 +5949,7 @@ context_window = 262144
     #[test]
     fn invalid_theme_name_changes_nothing() {
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-tui-theme-preflight-test-{}-{}",
+            "stui-tui-theme-preflight-test-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -5977,7 +5977,7 @@ context_window = 262144
     #[test]
     fn explicit_default_background_override_survives_theme_preview() {
         let temp_root =
-            crate::test_support::test_scratch_dir("codewhale-tui-background-override-test");
+            crate::test_support::test_scratch_dir("stui-tui-background-override-test");
         fs::create_dir_all(temp_root.join(".deepseek")).expect("settings dir");
         let _guard = EnvGuard::new(&temp_root);
         fs::write(
@@ -5993,7 +5993,7 @@ context_window = 262144
         let result = set_config_value(&mut app, "theme", "dark", false);
 
         assert!(!result.is_error, "{:?}", result.message);
-        assert_eq!(app.theme_id, codewhale_palette::ThemeId::Whale);
+        assert_eq!(app.theme_id, stui_palette::ThemeId::Whale);
         assert_eq!(app.background_color_override, Some(explicit_base3));
         assert_eq!(app.ui_theme.surface_bg, explicit_base3);
         assert!(
@@ -6005,7 +6005,7 @@ context_window = 262144
     #[test]
     fn underwater_theme_keeps_its_field_under_a_background_override() {
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-tui-underwater-override-test-{}-{}",
+            "stui-tui-underwater-override-test-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -6022,7 +6022,7 @@ context_window = 262144
 
         let preview = set_config_value(&mut app, "theme", "underwater", false);
         assert!(!preview.is_error, "{:?}", preview.message);
-        assert_eq!(app.theme_id, codewhale_palette::ThemeId::Underwater);
+        assert_eq!(app.theme_id, stui_palette::ThemeId::Underwater);
         assert_eq!(app.background_color_override, Some(custom));
         assert_eq!(app.ui_theme.surface_bg, custom);
         assert!(
@@ -6034,7 +6034,7 @@ context_window = 262144
     #[test]
     fn session_only_background_override_survives_theme_preview() {
         let temp_root =
-            crate::test_support::test_scratch_dir("codewhale-tui-session-background-test");
+            crate::test_support::test_scratch_dir("stui-tui-session-background-test");
         fs::create_dir_all(temp_root.join(".deepseek")).expect("settings dir");
         let _guard = EnvGuard::new(&temp_root);
         fs::write(
@@ -6083,7 +6083,7 @@ context_window = 262144
             .unwrap()
             .as_nanos();
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-tui-theme-save-test-{}-{}",
+            "stui-tui-theme-save-test-{}-{}",
             std::process::id(),
             nanos
         ));
@@ -6095,7 +6095,7 @@ context_window = 262144
         let msg = result.message.unwrap();
 
         assert_eq!(msg, "theme = grayscale (saved)");
-        assert_eq!(app.ui_theme.mode, codewhale_palette::PaletteMode::Grayscale);
+        assert_eq!(app.ui_theme.mode, stui_palette::PaletteMode::Grayscale);
 
         let settings_path = Settings::path().unwrap();
         let saved = fs::read_to_string(settings_path).unwrap();
@@ -6105,7 +6105,7 @@ context_window = 262144
     #[test]
     fn unrelated_save_does_not_persist_no_animations_runtime_overlay() {
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-no-animations-save-test-{}-{}",
+            "stui-no-animations-save-test-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -6150,7 +6150,7 @@ context_window = 262144
     #[test]
     fn preset_save_does_not_persist_runtime_environment_overlays() {
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-preset-env-overlay-test-{}-{}",
+            "stui-preset-env-overlay-test-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -6226,7 +6226,7 @@ context_window = 262144
     #[test]
     fn config_approval_mode_save_persists_top_level_policy() {
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-approval-policy-save-test-{}",
+            "stui-approval-policy-save-test-{}",
             std::process::id()
         ));
         fs::create_dir_all(&temp_root).unwrap();
@@ -6251,7 +6251,7 @@ context_window = 262144
         assert!(saved.contains("approval_policy = \"on-request\""));
 
         let loaded =
-            codewhale_plugins::providers::load_config(Some(config_path.clone()), None).unwrap();
+            stui_plugins::providers::load_config(Some(config_path.clone()), None).unwrap();
         assert_eq!(loaded.approval_policy.as_deref(), Some("on-request"));
 
         let mut restarted = create_test_app_with_config(&loaded);
@@ -6267,14 +6267,14 @@ context_window = 262144
             })
         );
         assert_eq!(restarted.approval_mode, ApprovalMode::Auto);
-        let reloaded = codewhale_plugins::providers::load_config(Some(config_path), None).unwrap();
+        let reloaded = stui_plugins::providers::load_config(Some(config_path), None).unwrap();
         assert_eq!(reloaded.approval_policy.as_deref(), Some("auto"));
     }
 
     #[test]
     fn config_approval_policy_can_return_to_saved_tui_permission_default() {
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-approval-policy-tui-default-test-{}",
+            "stui-approval-policy-tui-default-test-{}",
             std::process::id()
         ));
         fs::create_dir_all(temp_root.join(".deepseek")).unwrap();
@@ -6287,7 +6287,7 @@ context_window = 262144
         )
         .unwrap();
         let loaded =
-            codewhale_plugins::providers::load_config(Some(config_path.clone()), None).unwrap();
+            stui_plugins::providers::load_config(Some(config_path.clone()), None).unwrap();
         let mut app = create_test_app_with_config(&loaded);
         app.config_path = Some(config_path.clone());
 
@@ -6308,7 +6308,7 @@ context_window = 262144
     #[test]
     fn config_approval_policy_full_access_adopts_tui_posture_and_releases_root_override() {
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-approval-policy-full-access-test-{}",
+            "stui-approval-policy-full-access-test-{}",
             std::process::id()
         ));
         fs::create_dir_all(temp_root.join(".deepseek")).unwrap();
@@ -6321,7 +6321,7 @@ context_window = 262144
         )
         .unwrap();
         let loaded =
-            codewhale_plugins::providers::load_config(Some(config_path.clone()), None).unwrap();
+            stui_plugins::providers::load_config(Some(config_path.clone()), None).unwrap();
         let mut app = create_test_app_with_config(&loaded);
         app.config_path = Some(config_path.clone());
         // The production constructor receives the path up front and marks a
@@ -6385,7 +6385,7 @@ context_window = 262144
         assert_eq!(app.auto_compact_threshold_percent, 65.0);
         assert_eq!(
             app.compact_threshold,
-            codewhale_engine::route_budget::compaction_threshold_for_route_at_percent(
+            stui_engine::route_budget::compaction_threshold_for_route_at_percent(
                 app.api_provider,
                 app.effective_model_for_budget(),
                 app.active_route_limits,
@@ -6457,7 +6457,7 @@ context_window = 262144
         let tmp = tempfile::tempdir().unwrap();
         let _guard = EnvGuard::new(tmp.path());
         let config_path = tmp.path().join("config.toml");
-        let _config = EnvVarGuard::set("CODEWHALE_CONFIG_PATH", &config_path);
+        let _config = EnvVarGuard::set("STUI_CONFIG_PATH", &config_path);
         let workspace = tmp.path().join("workspace");
         let commands = workspace.join(".claude/commands");
         let skills = workspace.join(".claude/skills/review-example");
@@ -6508,14 +6508,14 @@ context_window = 262144
                     "session toggle must not write config"
                 );
                 assert_eq!(
-                    codewhale_runtime::config::is_workspace_trusted(&workspace),
+                    stui_runtime::config::is_workspace_trusted(&workspace),
                     trusted
                 );
             }
             app.trust_mode = trusted;
             assert!(trust_command(&mut app, Some("on --typo")).is_error);
             assert_eq!(
-                codewhale_runtime::config::is_workspace_trusted(&workspace),
+                stui_runtime::config::is_workspace_trusted(&workspace),
                 trusted
             );
             crate::commands::user_registry::with_registry_for_workspace(
@@ -6525,7 +6525,7 @@ context_window = 262144
                 },
             );
             assert_eq!(
-                codewhale_skills::discover_in_workspace(&workspace)
+                stui_skills::discover_in_workspace(&workspace)
                     .get("review-example")
                     .is_some(),
                 trusted
@@ -6533,7 +6533,7 @@ context_window = 262144
         }
         // A failed write must not grant trust in memory.
         fs::create_dir_all(tmp.path().join("bad-config")).unwrap();
-        let _bad_config = EnvVarGuard::set("CODEWHALE_CONFIG_PATH", tmp.path().join("bad-config"));
+        let _bad_config = EnvVarGuard::set("STUI_CONFIG_PATH", tmp.path().join("bad-config"));
         assert!(set_workspace_trust(&mut app, true, true).await.is_err());
         assert!(!app.trust_mode);
         app.trust_mode = true;
@@ -6559,7 +6559,7 @@ context_window = 262144
 
     #[test]
     fn test_logout_starts_account_logout_without_clearing_api_key_state() {
-        let temp_root = crate::test_support::test_scratch_dir("codewhale-tui-logout-test");
+        let temp_root = crate::test_support::test_scratch_dir("stui-tui-logout-test");
         fs::create_dir_all(&temp_root).unwrap();
         let _guard = EnvGuard::new(&temp_root);
 
@@ -6585,7 +6585,7 @@ context_window = 262144
 
     #[test]
     fn logout_preserves_named_custom_provider_keys() {
-        let temp_root = crate::test_support::test_scratch_dir("codewhale-custom-logout-test");
+        let temp_root = crate::test_support::test_scratch_dir("stui-custom-logout-test");
         fs::create_dir_all(&temp_root).unwrap();
         let _guard = EnvGuard::new(&temp_root);
         let config_path = temp_root.join(".deepseek").join("config.toml");
@@ -6637,13 +6637,13 @@ context_window = 262144
             .unwrap()
             .as_nanos();
         let temp_root = env::temp_dir().join(format!(
-            "codewhale-ar-reviewer-model-test-{}-{}",
+            "stui-ar-reviewer-model-test-{}-{}",
             std::process::id(),
             nanos
         ));
         fs::create_dir_all(&temp_root).unwrap();
         let _guard = EnvGuard::new(&temp_root);
-        let config_path = temp_root.join(".codewhale").join("config.toml");
+        let config_path = temp_root.join(".stui").join("config.toml");
         fs::create_dir_all(config_path.parent().unwrap()).unwrap();
         fs::write(&config_path, "").unwrap();
 

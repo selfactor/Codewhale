@@ -11,7 +11,7 @@ const FORBIDDEN = [
   /scripted[_ ]local/i,
   /website-demo/i,
   /scripted (test |local )?model/i,
-  /CODEWHALE_SIMULATOR/,
+  /STUI_SIMULATOR/,
   /\(unenforced\)/,
   /names and text in them are placeholders/i,
   /taken against a test fixture/i,
@@ -67,7 +67,7 @@ if (captured !== latest.tag) {
 }
 const desktopRelease = JSON.parse(readFileSync(path.join(webRoot, "data/desktop-published-release.json"), "utf8"));
 const desktopMedia = JSON.parse(readFileSync(path.join(webRoot, "data/desktop-media.json"), "utf8"));
-const shot = /Codewhale Desktop (\d+\.\d+\.\d+)/.exec(desktopMedia.capture?.surface ?? "")?.[1] ?? null;
+const shot = /Selfactor TUI Desktop (\d+\.\d+\.\d+)/.exec(desktopMedia.capture?.surface ?? "")?.[1] ?? null;
 if (shot !== desktopRelease.version) {
   console.warn(
     `media freshness: the desktop screenshots come from ${shot ? `Desktop ${shot}` : "an unpublished build"}, and the published desktop release is ${desktopRelease.version}. Re-capture them from ${desktopRelease.version} when it is the release the site describes.`,

@@ -30,9 +30,9 @@ export function withBuildProvenance(base: RepoFacts, stamp: BuildProvenance): Re
 }
 
 export const BUILD_FACTS: RepoFacts = withBuildProvenance(BUILD_TIME_FACTS, {
-  revision: process.env.NEXT_PUBLIC_CODEWHALE_SOURCE_REVISION,
-  committedAt: process.env.NEXT_PUBLIC_CODEWHALE_SOURCE_COMMITTED_AT,
-  generatedAt: process.env.NEXT_PUBLIC_CODEWHALE_FACTS_GENERATED_AT,
+  revision: process.env.NEXT_PUBLIC_STUI_SOURCE_REVISION,
+  committedAt: process.env.NEXT_PUBLIC_STUI_SOURCE_COMMITTED_AT,
+  generatedAt: process.env.NEXT_PUBLIC_STUI_FACTS_GENERATED_AT,
 });
 
 interface KVNamespace {
@@ -82,7 +82,7 @@ export function isPublishedRelease(value: unknown): value is PublishedReleaseFac
     value.tag === `v${value.version}` &&
     typeof value.publishedAt === "string" &&
     Number.isFinite(Date.parse(value.publishedAt)) &&
-    value.url === `https://github.com/codewhale-hq/CodeWhale/releases/tag/${value.tag}` &&
+    value.url === `https://github.com/selfactor/stui/releases/tag/${value.tag}` &&
     (value.readAt === undefined ||
       (typeof value.readAt === "string" && Number.isFinite(Date.parse(value.readAt)))) &&
     (value.assets === undefined ||

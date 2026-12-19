@@ -12,9 +12,9 @@ use crate::tui::footer_ui::one_line_summary;
 use crate::tui::history::text::{history_cell_to_clipboard_text, history_cell_to_text};
 use crate::tui::history::{HistoryCell, ToolCell, ToolStatus, tool_status_label};
 use crate::tui::pager::{PagerPage, PagerView};
-use codewhale_localization::{MessageId, tr};
-use codewhale_snapshot::SnapshotRepo;
-use codewhale_tui_kit::ui_text::truncate_line_to_width;
+use stui_localization::{MessageId, tr};
+use stui_snapshot::SnapshotRepo;
+use stui_tui_kit::ui_text::truncate_line_to_width;
 
 fn selected_transcript_cell_index(app: &App) -> Option<usize> {
     if let Some(owner) = app.selection_owner_cell() {
@@ -97,7 +97,7 @@ pub(super) fn reasoning_detail_text(app: &App) -> Option<String> {
 }
 
 /// Build the full recorded-reasoning text for a turn-scoped set of thinking
-/// cells. Only provider-supplied reasoning Codewhale actually recorded is
+/// cells. Only provider-supplied reasoning Selfactor TUI actually recorded is
 /// shown; nothing is fabricated when a chunk is empty.
 pub(super) fn reasoning_timeline_text(
     app: &App,
@@ -188,7 +188,7 @@ pub(super) fn reasoning_timeline_text(
         };
         if let Some(duration_secs) = duration_secs {
             status.push_str(" · ");
-            status.push_str(&codewhale_command_contract::elapsed::format_elapsed_ms(
+            status.push_str(&stui_command_contract::elapsed::format_elapsed_ms(
                 (duration_secs * 1000.0) as u64,
             ));
         }
@@ -282,7 +282,7 @@ pub(super) fn spillover_pager_reference(app: &App, cell_index: usize) -> Option<
         .tool_detail_record_for_cell(cell_index)
         .and_then(|detail| {
             app.session_artifacts.iter().find(|artifact| {
-                artifact.kind == codewhale_runtime::artifacts::ArtifactKind::ToolOutput
+                artifact.kind == stui_runtime::artifacts::ArtifactKind::ToolOutput
                     && artifact.tool_call_id == detail.tool_id
                     && artifact.session_id == session_id
             })
@@ -298,7 +298,7 @@ pub(super) fn spillover_pager_reference(app: &App, cell_index: usize) -> Option<
     } else {
         return None;
     };
-    if reference.len() > codewhale_engine::tools::tool_result_retrieval::MAX_REFERENCE_BYTES {
+    if reference.len() > stui_engine::tools::tool_result_retrieval::MAX_REFERENCE_BYTES {
         return None;
     }
     Some((session_id.to_string(), reference.to_string()))
@@ -323,9 +323,9 @@ pub(crate) fn open_details_pager_for_cell(app: &mut App, cell_index: usize) -> b
                 cell.receipt.as_ref().map(|receipt| {
                     format!(
                         "── {} ──\n{}",
-                        codewhale_localization::tr(
+                        stui_localization::tr(
                             app.ui_locale,
-                            codewhale_localization::MessageId::FileMutationExactHeading
+                            stui_localization::MessageId::FileMutationExactHeading
                         ),
                         receipt.inspect_text(app.ui_locale)
                     )
@@ -579,7 +579,7 @@ pub(crate) fn detail_target_label(app: &App, cell_index: usize) -> Option<String
         HistoryCell::Tool(ToolCell::DataDisplay(data)) => Some(match &data.display {
             Ok(display) => format!(
                 "show_data {}",
-                codewhale_ratatui::text::display_safe(display.label())
+                stui_ratatui::text::display_safe(display.label())
             ),
             Err(_) => "show_data".to_string(),
         }),
@@ -1097,12 +1097,12 @@ fn turn_todo_lines(app: &App) -> Vec<String> {
     lines
 }
 
-fn todo_status_glyph(status: &codewhale_engine::tools::todo::TodoStatus) -> &'static str {
+fn todo_status_glyph(status: &stui_engine::tools::todo::TodoStatus) -> &'static str {
     match status {
-        codewhale_engine::tools::todo::TodoStatus::Completed => "[x]",
-        codewhale_engine::tools::todo::TodoStatus::InProgress => "[~]",
-        codewhale_engine::tools::todo::TodoStatus::Pending => "[ ]",
-        codewhale_engine::tools::todo::TodoStatus::Cancelled => "[-]",
+        stui_engine::tools::todo::TodoStatus::Completed => "[x]",
+        stui_engine::tools::todo::TodoStatus::InProgress => "[~]",
+        stui_engine::tools::todo::TodoStatus::Pending => "[ ]",
+        stui_engine::tools::todo::TodoStatus::Cancelled => "[-]",
     }
 }
 
@@ -1130,7 +1130,7 @@ fn turn_timeline_lines(app: &App, start: usize, end: usize) -> Vec<String> {
                 let summary = one_line_summary(content, 88);
                 let status = streaming.then_some("running").unwrap_or("done");
                 let duration = duration_secs.map(|secs| {
-                    codewhale_command_contract::elapsed::format_elapsed_ms((secs * 1000.0) as u64)
+                    stui_command_contract::elapsed::format_elapsed_ms((secs * 1000.0) as u64)
                 });
                 let actions = timeline_cell_actions(app, idx, cell);
                 rows.push(timeline_row(
@@ -1144,7 +1144,7 @@ fn turn_timeline_lines(app: &App, start: usize, end: usize) -> Vec<String> {
             HistoryCell::Tool(tool) => {
                 let (kind, summary) = timeline_tool_summary(app, idx, tool);
                 let duration = tool_duration_for_activity(tool)
-                    .map(codewhale_command_contract::elapsed::format_elapsed_ms);
+                    .map(stui_command_contract::elapsed::format_elapsed_ms);
                 let status = tool
                     .status()
                     .map(|status| tool_status_label(status, app.ui_locale));
@@ -1251,11 +1251,11 @@ fn timeline_tool_summary(app: &App, idx: usize, tool: &ToolCell) -> (&'static st
             "show_data",
             match &data.display {
                 Ok(display) => truncate_line_to_width(
-                    &codewhale_ratatui::text::display_safe(display.label()),
+                    &stui_ratatui::text::display_safe(display.label()),
                     88,
                 ),
                 Err(error) => {
-                    truncate_line_to_width(&codewhale_ratatui::text::display_safe(error), 88)
+                    truncate_line_to_width(&stui_ratatui::text::display_safe(error), 88)
                 }
             },
         ),
@@ -1551,7 +1551,7 @@ fn turn_route_lines(app: &App) -> Vec<String> {
         .as_ref()
         .and_then(|turn| turn.route.as_ref())
     {
-        let provider = if route.provider == codewhale_config::ProviderKind::Custom {
+        let provider = if route.provider == stui_config::ProviderKind::Custom {
             route.provider_identity.clone()
         } else {
             route.provider.provider().display_name().to_string()
@@ -1615,29 +1615,29 @@ fn turn_route_lines(app: &App) -> Vec<String> {
 
     let chip = app.cumulative_usage_chip();
     match &chip {
-        codewhale_engine::route_billing::UsageChip::Money(amount) => {
+        stui_engine::route_billing::UsageChip::Money(amount) => {
             lines.push(format!("Cost (session): {amount}"));
         }
-        codewhale_engine::route_billing::UsageChip::PricedSubtotal { .. } => {
+        stui_engine::route_billing::UsageChip::PricedSubtotal { .. } => {
             lines.push(format!(
                 "Cost (session): {}",
-                codewhale_engine::route_billing::format_usage_chip(&chip, app.ui_locale)
+                stui_engine::route_billing::format_usage_chip(&chip, app.ui_locale)
                     .unwrap_or_default()
             ));
         }
-        codewhale_engine::route_billing::UsageChip::Allowance { label, used_pct } => {
+        stui_engine::route_billing::UsageChip::Allowance { label, used_pct } => {
             lines.push(match used_pct {
                 Some(pct) => format!("Usage plan: {label} ({pct:.0}% used)"),
                 None => format!("Usage plan: {label}"),
             });
         }
-        codewhale_engine::route_billing::UsageChip::Local => {
+        stui_engine::route_billing::UsageChip::Local => {
             lines.push("Cost: local".to_string());
         }
-        codewhale_engine::route_billing::UsageChip::Unknown(_) => {
+        stui_engine::route_billing::UsageChip::Unknown(_) => {
             lines.push("Cost (session): not priced yet".to_string());
         }
-        codewhale_engine::route_billing::UsageChip::Hidden => {}
+        stui_engine::route_billing::UsageChip::Hidden => {}
     }
 
     lines
@@ -1655,7 +1655,7 @@ enum ResultDetail {
 /// `/status` lines for the router behind an Auto receipt (#6525): the
 /// decision-model answer, its cost and latency, and a failing router.
 fn auto_router_receipt_lines(
-    receipt: &codewhale_engine::model_routing::AutoRouteReceipt,
+    receipt: &stui_engine::model_routing::AutoRouteReceipt,
 ) -> Vec<String> {
     let percent = |bp: u16| format!("{}%", (u32::from(bp) + 50) / 100);
     let mut lines = Vec::new();
@@ -1709,7 +1709,7 @@ fn cleaned_turn_text(text: &str, detail: ResultDetail, max_width: usize) -> Stri
     }
 
     let mut cleaned = String::with_capacity(text.len());
-    codewhale_sanitize::sanitize::strip_ansi_into(text, &mut cleaned);
+    stui_sanitize::sanitize::strip_ansi_into(text, &mut cleaned);
     cleaned.trim().to_string()
 }
 
@@ -1761,7 +1761,7 @@ fn turn_result_lines(app: &App, start: usize, end: usize, detail: ResultDetail) 
 mod tests {
     use super::*;
     use crate::tui::app::{App, LspRepairState, StatusToastLevel, TuiOptions};
-    use codewhale_runtime::config::Config;
+    use stui_runtime::config::Config;
     use std::path::PathBuf;
 
     fn test_app() -> App {
@@ -1807,9 +1807,9 @@ mod tests {
     fn turn_route_lines_show_decision_evidence_and_a_failing_router() {
         let mut app = test_app();
         app.auto_model = true;
-        app.last_effective_provider = Some(codewhale_config::ProviderKind::Deepseek);
+        app.last_effective_provider = Some(stui_config::ProviderKind::Deepseek);
         app.last_effective_model = Some("deepseek-v4-pro".to_string());
-        let decision = codewhale_models::auto_route_evidence::AutoRouteDecisionEvidence {
+        let decision = stui_models::auto_route_evidence::AutoRouteDecisionEvidence {
             choice: "strong".to_string(),
             probabilities_bp: [("fast".to_string(), 1800), ("strong".to_string(), 8200)]
                 .into_iter()
@@ -1823,18 +1823,18 @@ mod tests {
             latency_ms: 180,
             response_model: Some("typesafe/jev-1.13-20260917".to_string()),
         };
-        let receipt = codewhale_engine::model_routing::AutoRouteReceipt {
-            tier: codewhale_engine::model_routing::AutoRouteTier::Strong,
-            pair: codewhale_engine::model_routing::AutoRoutePair {
+        let receipt = stui_engine::model_routing::AutoRouteReceipt {
+            tier: stui_engine::model_routing::AutoRouteTier::Strong,
+            pair: stui_engine::model_routing::AutoRoutePair {
                 strong: "deepseek-v4-pro".to_string(),
                 fast: Some("deepseek-v4-flash".to_string()),
             },
-            scope: codewhale_engine::model_routing::AutoRouteScope::ActiveProvider,
-            data_path: codewhale_engine::model_routing::AutoRouteDataPath::Decision {
-                route: codewhale_engine::client::system_one::DecisionRouterRoute::Openrouter,
+            scope: stui_engine::model_routing::AutoRouteScope::ActiveProvider,
+            data_path: stui_engine::model_routing::AutoRouteDataPath::Decision {
+                route: stui_engine::client::system_one::DecisionRouterRoute::Openrouter,
                 model: "typesafe/jev-1.13".to_string(),
             },
-            reason: codewhale_engine::model_routing::AutoRouteReason::ClassifierRecommendation,
+            reason: stui_engine::model_routing::AutoRouteReason::ClassifierRecommendation,
             decision: Some(decision),
             router_failure: None,
         };
@@ -1849,12 +1849,12 @@ mod tests {
         ));
         assert!(!joined.contains("failing"));
 
-        app.last_auto_route_receipt = Some(codewhale_engine::model_routing::AutoRouteReceipt {
-            reason: codewhale_engine::model_routing::AutoRouteReason::ClassifierFallback(
-                codewhale_engine::model_routing::AutoRouteHeuristicReason::DeclaredDefault,
+        app.last_auto_route_receipt = Some(stui_engine::model_routing::AutoRouteReceipt {
+            reason: stui_engine::model_routing::AutoRouteReason::ClassifierFallback(
+                stui_engine::model_routing::AutoRouteHeuristicReason::DeclaredDefault,
             ),
             decision: None,
-            router_failure: Some(codewhale_engine::model_routing::AutoRouterFailure::Http {
+            router_failure: Some(stui_engine::model_routing::AutoRouterFailure::Http {
                 status: 402,
             }),
             ..receipt
@@ -1870,26 +1870,26 @@ mod tests {
     fn turn_route_lines_include_truthful_auto_receipt() {
         let mut app = test_app();
         app.auto_model = true;
-        app.last_effective_provider = Some(codewhale_config::ProviderKind::Zai);
+        app.last_effective_provider = Some(stui_config::ProviderKind::Zai);
         app.last_effective_model =
-            Some(codewhale_config::catalog::reviewed::constants::ZAI_GLM_5_TURBO_MODEL.to_string());
-        app.last_auto_route_receipt = Some(codewhale_engine::model_routing::AutoRouteReceipt {
-            tier: codewhale_engine::model_routing::AutoRouteTier::Fast,
-            pair: codewhale_engine::model_routing::AutoRoutePair {
-                strong: codewhale_config::catalog::reviewed::constants::ZAI_GLM_5_2_MODEL
+            Some(stui_config::catalog::reviewed::constants::ZAI_GLM_5_TURBO_MODEL.to_string());
+        app.last_auto_route_receipt = Some(stui_engine::model_routing::AutoRouteReceipt {
+            tier: stui_engine::model_routing::AutoRouteTier::Fast,
+            pair: stui_engine::model_routing::AutoRoutePair {
+                strong: stui_config::catalog::reviewed::constants::ZAI_GLM_5_2_MODEL
                     .to_string(),
                 fast: Some(
-                    codewhale_config::catalog::reviewed::constants::ZAI_GLM_5_TURBO_MODEL
+                    stui_config::catalog::reviewed::constants::ZAI_GLM_5_TURBO_MODEL
                         .to_string(),
                 ),
             },
-            scope: codewhale_engine::model_routing::AutoRouteScope::RunnableProviders,
-            data_path: codewhale_engine::model_routing::AutoRouteDataPath::Classifier {
+            scope: stui_engine::model_routing::AutoRouteScope::RunnableProviders,
+            data_path: stui_engine::model_routing::AutoRouteDataPath::Classifier {
                 provider: "deepseek".into(),
-                provider_kind: codewhale_config::ProviderKind::Deepseek,
+                provider_kind: stui_config::ProviderKind::Deepseek,
                 model: "deepseek-v4-flash".to_string(),
             },
-            reason: codewhale_engine::model_routing::AutoRouteReason::ClassifierRecommendation,
+            reason: stui_engine::model_routing::AutoRouteReason::ClassifierRecommendation,
             decision: None,
             router_failure: None,
         });
@@ -2245,14 +2245,14 @@ mod tests {
     }
     impl PrivateArtifactRoot {
         fn set(path: PathBuf) -> Self {
-            let guard = codewhale_engine::tools::truncate::TEST_SPILLOVER_GUARD
+            let guard = stui_engine::tools::truncate::TEST_SPILLOVER_GUARD
                 .lock()
                 .unwrap_or_else(|error| error.into_inner());
-            let spillover = codewhale_engine::tools::truncate::set_test_spillover_root(Some(
+            let spillover = stui_engine::tools::truncate::set_test_spillover_root(Some(
                 path.join("legacy"),
             ));
             Self {
-                sessions: codewhale_runtime::artifacts::set_test_artifact_sessions_root(Some(path)),
+                sessions: stui_runtime::artifacts::set_test_artifact_sessions_root(Some(path)),
                 spillover,
                 _guard: guard,
             }
@@ -2260,8 +2260,8 @@ mod tests {
     }
     impl Drop for PrivateArtifactRoot {
         fn drop(&mut self) {
-            codewhale_runtime::artifacts::set_test_artifact_sessions_root(self.sessions.take());
-            codewhale_engine::tools::truncate::set_test_spillover_root(self.spillover.take());
+            stui_runtime::artifacts::set_test_artifact_sessions_root(self.sessions.take());
+            stui_engine::tools::truncate::set_test_spillover_root(self.spillover.take());
         }
     }
     fn owned_artifact_fixture(reference: &str) -> Option<String> {
@@ -2293,12 +2293,12 @@ mod tests {
 
     #[test]
     fn owned_artifact_pager_reads_regular_exact_session_output() {
-        let _guard = codewhale_runtime::artifacts::TEST_ARTIFACT_SESSIONS_GUARD
+        let _guard = stui_runtime::artifacts::TEST_ARTIFACT_SESSIONS_GUARD
             .lock()
             .unwrap_or_else(|err| err.into_inner());
         let temp = tempfile::tempdir().unwrap();
         let _root = PrivateArtifactRoot::set(temp.path().join("sessions"));
-        codewhale_runtime::artifacts::write_session_artifact(
+        stui_runtime::artifacts::write_session_artifact(
             "session-a",
             "mutable",
             "exact pager output",
@@ -2314,7 +2314,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn owned_artifact_pager_refuses_linked_session_parent() {
-        let _guard = codewhale_runtime::artifacts::TEST_ARTIFACT_SESSIONS_GUARD
+        let _guard = stui_runtime::artifacts::TEST_ARTIFACT_SESSIONS_GUARD
             .lock()
             .unwrap_or_else(|err| err.into_inner());
         let temp = tempfile::tempdir().unwrap();
@@ -2338,7 +2338,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn owned_artifact_pager_refuses_hardlinked_outside_bytes() {
-        let _guard = codewhale_runtime::artifacts::TEST_ARTIFACT_SESSIONS_GUARD
+        let _guard = stui_runtime::artifacts::TEST_ARTIFACT_SESSIONS_GUARD
             .lock()
             .unwrap_or_else(|err| err.into_inner());
         let temp = tempfile::tempdir().unwrap();
@@ -2356,7 +2356,7 @@ mod tests {
 
     #[test]
     fn owned_artifact_pager_refuses_oversized_output_without_deleting_it() {
-        let _guard = codewhale_runtime::artifacts::TEST_ARTIFACT_SESSIONS_GUARD
+        let _guard = stui_runtime::artifacts::TEST_ARTIFACT_SESSIONS_GUARD
             .lock()
             .unwrap_or_else(|err| err.into_inner());
         let temp = tempfile::tempdir().unwrap();

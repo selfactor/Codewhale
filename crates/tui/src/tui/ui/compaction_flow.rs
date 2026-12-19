@@ -18,9 +18,9 @@ use super::*;
 /// whole update instead of applying the model without its budget (U03-05).
 pub(crate) fn try_apply_model_and_compaction_update(
     engine_handle: &EngineHandle,
-    compaction: codewhale_engine::compaction::CompactionConfig,
+    compaction: stui_engine::compaction::CompactionConfig,
     mode: AppMode,
-    route_limits: Option<codewhale_config::route::RouteLimits>,
+    route_limits: Option<stui_config::route::RouteLimits>,
 ) -> bool {
     let Ok(model_permit) = engine_handle.tx_op.clone().try_reserve_owned() else {
         return false;
@@ -294,26 +294,26 @@ pub(crate) fn apply_compaction_completed(
         // after the rewrite the local estimate is the honest signal until
         // the next model call bills the new, smaller prompt (#5577).
         app.last_billed_input_tokens = None;
-        let keep = codewhale_engine::compaction::inspect_compaction_keep(&app.api_messages);
+        let keep = stui_engine::compaction::inspect_compaction_keep(&app.api_messages);
         let path = if summary_prompt
             .as_deref()
             .is_some_and(|text| !text.trim().is_empty())
         {
-            codewhale_engine::compaction::CompactionPath::Summary
+            stui_engine::compaction::CompactionPath::Summary
         } else {
-            codewhale_engine::compaction::CompactionPath::PruneOnly
+            stui_engine::compaction::CompactionPath::PruneOnly
         };
         let after = messages_after.unwrap_or(app.api_messages.len());
         let before = messages_before.unwrap_or(after);
-        app.last_compaction = Some(codewhale_engine::compaction::LastCompactionSnapshot {
+        app.last_compaction = Some(stui_engine::compaction::LastCompactionSnapshot {
             auto,
-            coverage: codewhale_engine::compaction::CompactionCoverage {
+            coverage: stui_engine::compaction::CompactionCoverage {
                 path,
                 last_round_messages: keep.last_round_messages,
                 last_round_tool_results: keep.last_round_tool_results,
                 last_round_assistant: keep.last_round_assistant,
                 dropped_messages: before.saturating_sub(after),
-                anchors_chars: codewhale_engine::compaction::pinned_anchors_text(Some(
+                anchors_chars: stui_engine::compaction::pinned_anchors_text(Some(
                     &app.workspace,
                 ))
                 .map(|text| text.chars().count())
@@ -321,14 +321,14 @@ pub(crate) fn apply_compaction_completed(
                 // Only the summary path builds a replacement history, so only
                 // it spent a verbatim budget (#5956).
                 retained_user_message_tokens: match path {
-                    codewhale_engine::compaction::CompactionPath::Summary => {
+                    stui_engine::compaction::CompactionPath::Summary => {
                         app.compaction_retained_user_message_tokens
                     }
-                    codewhale_engine::compaction::CompactionPath::PruneOnly => 0,
+                    stui_engine::compaction::CompactionPath::PruneOnly => 0,
                 },
                 operator_instructions_applied: matches!(
                     path,
-                    codewhale_engine::compaction::CompactionPath::Summary
+                    stui_engine::compaction::CompactionPath::Summary
                 ) && app.compaction_summary_instructions.is_some(),
             },
             messages_before: before,
@@ -425,7 +425,7 @@ pub(crate) fn maybe_warn_context_pressure(app: &mut App) {
 
 pub(crate) fn maybe_warn_context_pressure_for_config(
     app: &mut App,
-    config: &codewhale_engine::compaction::CompactionConfig,
+    config: &stui_engine::compaction::CompactionConfig,
 ) {
     if config.enabled {
         app.clear_context_pressure_sticky_status();
@@ -446,11 +446,11 @@ pub(crate) fn maybe_warn_context_pressure_for_config(
         return;
     }
     let pressure_level = if percent >= CONTEXT_CRITICAL_THRESHOLD_PERCENT {
-        codewhale_runtime::context_budget::PressureLevel::Critical
+        stui_runtime::context_budget::PressureLevel::Critical
     } else if percent >= CONTEXT_WARNING_THRESHOLD_PERCENT {
-        codewhale_runtime::context_budget::PressureLevel::High
+        stui_runtime::context_budget::PressureLevel::High
     } else {
-        codewhale_runtime::context_budget::PressureLevel::Medium
+        stui_runtime::context_budget::PressureLevel::Medium
     };
     if app
         .context_pressure_warning_dismissed
@@ -497,7 +497,7 @@ pub(crate) fn maybe_warn_context_pressure_for_config(
 fn set_context_pressure_status(
     app: &mut App,
     text: String,
-    pressure_level: codewhale_runtime::context_budget::PressureLevel,
+    pressure_level: stui_runtime::context_budget::PressureLevel,
 ) {
     let can_replace = app.sticky_status.as_ref().is_none_or(|status| {
         matches!(
@@ -520,13 +520,13 @@ fn set_context_pressure_status(
 #[cfg(test)]
 mod config_update_tests {
     use super::*;
-    use codewhale_engine::core::engine::mock_engine_handle;
-    use codewhale_engine::core::ops::Op;
+    use stui_engine::core::engine::mock_engine_handle;
+    use stui_engine::core::ops::Op;
 
     #[tokio::test]
     async fn live_compaction_update_queues_without_waiting_on_engine() {
         let mut mock = mock_engine_handle();
-        let compaction = codewhale_engine::compaction::CompactionConfig {
+        let compaction = stui_engine::compaction::CompactionConfig {
             enabled: false,
             token_threshold: 123,
             model: "deepseek-v4-flash".to_string(),
@@ -535,10 +535,10 @@ mod config_update_tests {
             focus: None,
             runtime_cost_owner: None,
             workspace: None,
-            image_input: codewhale_engine::model_profile::SupportState::Unknown,
+            image_input: stui_engine::model_profile::SupportState::Unknown,
             summary_instructions: None,
             retained_user_message_tokens:
-                codewhale_runtime::config::DEFAULT_COMPACTION_RETAINED_USER_MESSAGE_TOKENS,
+                stui_runtime::config::DEFAULT_COMPACTION_RETAINED_USER_MESSAGE_TOKENS,
         };
 
         assert!(try_apply_model_and_compaction_update(
@@ -575,9 +575,9 @@ mod config_update_tests {
                 .expect("filler op fits");
             fillers += 1;
         }
-        let compaction = codewhale_engine::compaction::CompactionConfig {
+        let compaction = stui_engine::compaction::CompactionConfig {
             model: "deepseek-v4-flash".to_string(),
-            ..codewhale_engine::compaction::CompactionConfig::default()
+            ..stui_engine::compaction::CompactionConfig::default()
         };
 
         assert!(!try_apply_model_and_compaction_update(
@@ -599,19 +599,19 @@ mod config_update_tests {
     #[cfg(unix)]
     #[test]
     fn compaction_started_submits_pre_compact_observer_hook() {
-        use codewhale_config::hooks::{Hook, HookEvent, HooksConfig};
-        use codewhale_engine::hooks::HookExecutor;
+        use stui_config::hooks::{Hook, HookEvent, HooksConfig};
+        use stui_engine::hooks::HookExecutor;
         use std::time::{Duration, Instant};
 
         let _env_lock = crate::test_support::lock_test_env();
         let dir = tempfile::tempdir().expect("tempdir");
-        let _home = crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", dir.path());
+        let _home = crate::test_support::EnvVarGuard::set("STUI_HOME", dir.path());
         let marker = dir.path().join("pre_compact.json");
         let cmd = format!("cat > '{}'", marker.display());
 
         let mut app = App::new(
             crate::tui::test_support::test_tui_options(dir.path()),
-            &codewhale_runtime::config::Config::default(),
+            &stui_runtime::config::Config::default(),
         );
         app.session.total_conversation_tokens = 2048;
         app.hooks = HookExecutor::new(

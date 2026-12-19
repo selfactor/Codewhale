@@ -1,6 +1,6 @@
 import recipes from "./recipes.generated.json";
 
-const REPOSITORY = "https://github.com/codewhale-hq/codewhale-ratatui";
+const REPOSITORY = "https://github.com/selfactor/stui-ratatui";
 
 /** Exact public functions exported from the library's compiled recipes example. */
 export function getRecipe(id?: string): { code: string; line: number } | null {
@@ -19,10 +19,10 @@ export function learningGuideUrl(anchor?: string) {
 export const STARTER_SOURCE = `${REPOSITORY}/blob/${recipes.sourceRevision}/examples/starter.rs`;
 export const RECIPE_SOURCE = `${REPOSITORY}/blob/${recipes.sourceRevision}/examples/recipes.rs`;
 export const INSTALL = `[dependencies]
-codewhale-ratatui = { git = "${REPOSITORY}", rev = "${recipes.sourceRevision}" }
+stui-ratatui = { git = "${REPOSITORY}", rev = "${recipes.sourceRevision}" }
 ratatui = { version = "0.30.2", default-features = false, features = ["std", "crossterm_0_29"] }
 crossterm = "0.29"`;
 
 export const TRY_STARTER = `git clone ${REPOSITORY}
-cd codewhale-ratatui
+cd stui-ratatui
 cargo run --locked --example starter`;

@@ -41,7 +41,7 @@ export function Footer({ locale = "en" }: { locale?: Locale }) {
     <footer className="site-footer">
       <div className="site-footer-main">
         <div className="site-footer-brand">
-          <Link href={homeHref} className="site-wordmark site-wordmark-footer" aria-label="Codewhale">
+          <Link href={homeHref} className="site-wordmark site-wordmark-footer" aria-label="Selfactor TUI">
             <span className="brand-mark" aria-hidden="true" />
             <span className="wordmark" aria-hidden="true" />
           </Link>
@@ -67,7 +67,7 @@ export function Footer({ locale = "en" }: { locale?: Locale }) {
 
       <div className="site-footer-meta">
         <a href={`mailto:${SITE_CONTACT_EMAIL}`}>{SITE_CONTACT_EMAIL}</a>
-        <span>© {new Date().getFullYear()} Codewhale</span>
+        <span>© {new Date().getFullYear()} Selfactor TUI</span>
         {reviewState(locale) === "machine" && <span className="site-footer-review">{chrome.translationMachineDraft}</span>}
       </div>
     </footer>

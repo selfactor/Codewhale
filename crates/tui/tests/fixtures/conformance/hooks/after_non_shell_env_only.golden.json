@@ -2,8 +2,8 @@
   "hooks": [
     {
       "env": {
-        "CODEWHALE_SESSION_ID": "<HOOK_SESSION>",
-        "CODEWHALE_TOOL_CALL_ID": "call_hook_read",
+        "STUI_SESSION_ID": "<HOOK_SESSION>",
+        "STUI_TOOL_CALL_ID": "call_hook_read",
         "DEEPSEEK_SESSION_ID": "<HOOK_SESSION>",
         "DEEPSEEK_TOOL_CALL_ID": "call_hook_read",
         "DEEPSEEK_TOOL_NAME": "read_file",

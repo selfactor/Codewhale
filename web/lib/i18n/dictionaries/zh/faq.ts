@@ -2,9 +2,9 @@ import type { FaqDict } from "../types";
 
 /** Chinese dictionary for `app/[locale]/faq/page.tsx` and `components/faq-search.tsx`. */
 export const faq: FaqDict = {
-  metaTitle: "常见问题 · Codewhale",
+  metaTitle: "常见问题 · Selfactor TUI",
   metaDescription:
-    "关于 Codewhale 安装与配置、提供商、模型、模式、安全与隐私的解答，每条都注明来自代码、文档或 GitHub 议题。",
+    "关于 Selfactor TUI 安装与配置、提供商、模型、模式、安全与隐私的解答，每条都注明来自代码、文档或 GitHub 议题。",
   eyebrow: "常见问题",
   title: "常见问题",
   titleAside: "FAQ",

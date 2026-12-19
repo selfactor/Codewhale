@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use codewhale_workflow_py::ToolCallResponse;
+use stui_workflow_py::ToolCallResponse;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -18,7 +18,7 @@ const MAX_WRITE_BYTES: usize = 1024 * 1024;
 const MAX_READ_LINES: u64 = 10_000;
 const MAX_ARGS: usize = 8;
 const MAX_ARG_BYTES: usize = 1024;
-const LOG: &str = "codewhale::dsh_workspace";
+const LOG: &str = "stui::dsh_workspace";
 
 static CONFINE_GATE: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(4);
 
@@ -467,7 +467,7 @@ fn exec_outcome(response: ToolCallResponse) -> Value {
 mod tests {
     use super::super::dsh_broker::BrokerContext;
     use super::*;
-    use codewhale_config::OwnerRef;
+    use stui_config::OwnerRef;
 
     fn call(owner: &OwnerRef, method: &str, input: Value) -> BrokerCall {
         BrokerCall {
@@ -696,7 +696,7 @@ mod tests {
             ".git/config",
             ".GIT/hooks/pre-commit",
             "src/.git",
-            ".codewhale/x",
+            ".stui/x",
         ] {
             assert!(write(raw).is_err(), "{raw}");
         }
@@ -743,13 +743,13 @@ mod tests {
             ".git::$INDEX_ALLOCATION",
             ".GIT::$INDEX_ALLOCATION",
             "sub/.git:stream",
-            "sub/.codewhale:secret",
+            "sub/.stui:secret",
             "file.txt:Zone.Identifier",
             "C:rel.txt",
             ".git.",
             ".git /config",
-            ".codewhale.",
-            "sub/.codewhale /x",
+            ".stui.",
+            "sub/.stui /x",
         ] {
             assert!(
                 resolve_for(&tool, alias, Access::Read, true).is_err(),
@@ -768,11 +768,11 @@ mod tests {
             "codew~2",
             ".git::$INDEX_ALLOCATION",
             "sub/.git:stream",
-            "sub/.codewhale:secret",
+            "sub/.stui:secret",
             ".git.",
             ".git ",
-            ".codewhale.",
-            ".codewhale ",
+            ".stui.",
+            ".stui ",
         ] {
             assert!(
                 protected_for(metadata, true),

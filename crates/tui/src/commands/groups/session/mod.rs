@@ -1,9 +1,9 @@
 //! Portable session command group. Host observations, registration and action
 //! execution live outside this complete source closure.
 
-use codewhale_command_contract::handler::CommandHandler;
-use codewhale_command_contract::metadata::{CommandInfo, RegisterCommand};
-use codewhale_command_contract::outcome::SessionCommandResult as CommandResult;
+use stui_command_contract::handler::CommandHandler;
+use stui_command_contract::metadata::{CommandInfo, RegisterCommand};
+use stui_command_contract::outcome::SessionCommandResult as CommandResult;
 
 pub(in crate::commands) mod branch;
 pub(in crate::commands) mod color;

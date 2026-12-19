@@ -4,7 +4,7 @@ Founder clarification, 2026-11-06: recover the earlier warm-paper website,
 clear blue actions, and drawn water accents. The retained Moda homepage
 capture, original brand board and Claude-authored Tidal Folio direction
 anchor this restoration. The website uses its earlier paper neutrals and
-Codewhale blue, with current shared type, spacing, radius, motion and
+Selfactor TUI blue, with current shared type, spacing, radius, motion and
 elevation tokens.
 
 This supersedes the October 27 website color mapping. It does not change

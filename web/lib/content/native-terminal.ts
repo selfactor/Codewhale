@@ -11,8 +11,8 @@ export const NATIVE_TERMINAL_VIEWS = [
     wideRows: [1, 30] as Rows,
     label: { en: "First launch", zh: "首次启动" },
     description: {
-      en: "Run codewhale in a git repository. On first launch no model is connected yet, and nothing asks you to sign in.",
-      zh: "在 git 仓库中运行 codewhale。首次启动时尚未连接模型，也不会要求你登录。",
+      en: "Run stui in a git repository. On first launch no model is connected yet, and nothing asks you to sign in.",
+      zh: "在 git 仓库中运行 stui。首次启动时尚未连接模型，也不会要求你登录。",
     },
   },
   {

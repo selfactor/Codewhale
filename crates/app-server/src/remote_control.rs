@@ -19,12 +19,12 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use tokio::sync::mpsc;
 
-use codewhale_models::{ContentBlock, Message};
+use stui_models::{ContentBlock, Message};
 
 use crate::runtime_chat_relay::{
     RuntimeChatControlScope, RuntimeChatProjection, RuntimeChatPrompt, RuntimeChatRelayHost,
 };
-use codewhale_engine::{
+use stui_engine::{
     core::events::{Event as EngineEvent, TurnOutcomeStatus},
     git_status::normalize_observed_git_repo,
 };
@@ -32,14 +32,14 @@ use codewhale_engine::{
 mod runner_account;
 use runner_account::{Binding, enroll_device};
 
-const PRODUCTION_CONTROL_PLANE: &str = "https://api.codewhale.net/";
+const PRODUCTION_CONTROL_PLANE: &str = "https://api.stui.net/";
 const ENROLLMENT_SECRET_SLOT: &str = "cwc-remote-control-enrollment-v1";
 /// Machine-stable device identity. It outlives individual enrollments so the
 /// control plane can fold every folder enrolled from this terminal into one
 /// computer instead of one row per `/rc`.
 const DEVICE_IDENTITY_SECRET_SLOT: &str = "cwc-remote-control-device-v1";
 /// The only web origin whose session links the terminal will surface or open.
-const APP_ORIGIN_HOST: &str = "app.codewhale.net";
+const APP_ORIGIN_HOST: &str = "app.stui.net";
 const HEARTBEAT_INTERVAL: Duration = Duration::from_secs(25);
 const SYNC_INTERVAL: Duration = Duration::from_millis(1_200);
 const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
@@ -54,7 +54,7 @@ const MIN_TRUNCATED_MESSAGE_CHARS: usize = 32;
 const MAX_REMOTE_ERROR_MESSAGE_BYTES: usize = 4 * 1024;
 const RUNTIME_UPLOAD_RETRY_INTERVAL: Duration = Duration::from_millis(250);
 const RUNTIME_UPLOAD_MAX_BACKOFF: Duration = Duration::from_secs(5);
-const RUNTIME_CHAT_RELAY_PROTOCOL: &str = "codewhale.runtime-chat-relay.v1";
+const RUNTIME_CHAT_RELAY_PROTOCOL: &str = "stui.runtime-chat-relay.v1";
 const RUNTIME_CHAT_CATALOG_TIMESTAMP: &str = "1970-01-01T00:00:00Z";
 const CAPABILITIES: &[&str] = &["evidence-ledger", "fim", "git", "shell"];
 /// How long an aborted or failed relay keeps local input locked. Matches the
@@ -149,7 +149,7 @@ pub struct RemoteStart {
     pub runtime_commit: String,
     /// Directory that holds the crash-recoverable delivery journal. `None`
     /// runs memory-only and is reserved for tests; production callers must
-    /// always provide a private directory under the Codewhale home.
+    /// always provide a private directory under the Selfactor TUI home.
     pub journal_dir: Option<PathBuf>,
     /// Observed `owner/name` from `git remote get-url origin`, when the folder
     /// is a Git checkout. This is a display receipt, never a path or GitHub App
@@ -210,13 +210,13 @@ pub struct RemoteAttachment {
 
 /// Web links the control plane advertises for the attached session. Both are
 /// optional: an older control plane omits them and the terminal then simply
-/// shows no link. Links are validated against the Codewhale app origin before
+/// shows no link. Links are validated against the Selfactor TUI app origin before
 /// they are ever displayed or opened; the terminal never invents one.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RemoteLinks {
-    /// `https://app.codewhale.net/session?run=<runId>` for the live run.
+    /// `https://app.stui.net/session?run=<runId>` for the live run.
     pub run_url: Option<String>,
-    /// `https://app.codewhale.net/settings?section=workspaces` for this computer.
+    /// `https://app.stui.net/settings?section=workspaces` for this computer.
     pub computer_url: Option<String>,
 }
 
@@ -279,8 +279,8 @@ enum WorkerCommand {
 }
 
 struct PendingRuntimeChatConfiguration {
-    config: codewhale_runtime::config::Config,
-    plugin_registry: std::sync::Arc<codewhale_plugins::PluginRegistry>,
+    config: stui_runtime::config::Config,
+    plugin_registry: std::sync::Arc<stui_plugins::PluginRegistry>,
     private_root: PathBuf,
     target_ref: String,
     session_id: String,
@@ -403,7 +403,7 @@ fn runtime_journal_session_tag(session_id: &str) -> String {
 
 fn classic_recovery_turn_id(run_id: &str, lease_id: &str) -> String {
     let mut hasher = Sha256::new();
-    hasher.update(b"codewhale.classic-recovery-turn.v1\0");
+    hasher.update(b"stui.classic-recovery-turn.v1\0");
     hasher.update(run_id.as_bytes());
     hasher.update(b"\0");
     hasher.update(lease_id.as_bytes());
@@ -421,7 +421,7 @@ impl RuntimeEventJournal {
         // (HarmonyOS hmdfs) refuses the call, and `tighten_mode` tolerates only
         // that case — refusing here would disable the recoverable-turn journal
         // on a platform where no directory can ever satisfy the chmod.
-        codewhale_config::private_directory::tighten_mode(dir, 0o700)
+        stui_config::private_directory::tighten_mode(dir, 0o700)
             .map_err(|_| JOURNAL_SETUP_ERROR.to_string())?;
         let legacy_path = dir.join(format!("journal_{legacy_session_tag}.json"));
         let active_index_path = dir.join(format!("active_classic_{legacy_session_tag}.json"));
@@ -556,7 +556,7 @@ impl RuntimeEventJournal {
             "runs": runs,
         }))
         .map_err(|_| JOURNAL_SETUP_ERROR.to_string())?;
-        codewhale_util::utils::write_atomic(&self.path, &body)
+        stui_util::utils::write_atomic(&self.path, &body)
             .map_err(|_| JOURNAL_SETUP_ERROR.to_string())
     }
 
@@ -622,7 +622,7 @@ impl RuntimeEventJournal {
             "lease": lease,
         }))
         .map_err(|_| JOURNAL_SETUP_ERROR.to_string())?;
-        codewhale_util::utils::write_atomic(&self.active_index_path, &index)
+        stui_util::utils::write_atomic(&self.active_index_path, &index)
             .map_err(|_| JOURNAL_SETUP_ERROR.to_string())
     }
 
@@ -1029,8 +1029,8 @@ impl RemoteControlController {
 
     pub async fn configure_runtime_chat_async(
         &mut self,
-        config: codewhale_runtime::config::Config,
-        plugin_registry: std::sync::Arc<codewhale_plugins::PluginRegistry>,
+        config: stui_runtime::config::Config,
+        plugin_registry: std::sync::Arc<stui_plugins::PluginRegistry>,
         private_root: PathBuf,
         target_ref: String,
         session_id: String,
@@ -1054,8 +1054,8 @@ impl RemoteControlController {
 
     pub fn configure_runtime_chat(
         &mut self,
-        config: codewhale_runtime::config::Config,
-        plugin_registry: std::sync::Arc<codewhale_plugins::PluginRegistry>,
+        config: stui_runtime::config::Config,
+        plugin_registry: std::sync::Arc<stui_plugins::PluginRegistry>,
         private_root: PathBuf,
         target_ref: String,
         session_id: String,
@@ -1245,7 +1245,7 @@ impl RemoteControlController {
                 .is_some_and(|deadline| Instant::now() < deadline)
         {
             self.status = Status::Failed;
-            self.status_detail = codewhale_config::persistence::redact_secrets(error);
+            self.status_detail = stui_config::persistence::redact_secrets(error);
         }
     }
 
@@ -1484,8 +1484,8 @@ impl RemoteControlController {
     #[cfg(any(test, feature = "test-support"))]
     pub fn block_runtime_chat_dispatch_for_tests(&mut self) {
         self.pending_runtime_chat_configuration = Some(PendingRuntimeChatConfiguration {
-            config: codewhale_runtime::config::Config::default(),
-            plugin_registry: std::sync::Arc::new(codewhale_plugins::PluginRegistry::empty(
+            config: stui_runtime::config::Config::default(),
+            plugin_registry: std::sync::Arc::new(stui_plugins::PluginRegistry::empty(
                 Path::new("."),
             )),
             private_root: PathBuf::from("runtime-chat-test-block"),
@@ -3312,7 +3312,7 @@ impl RemoteCommand {
 /// (the session itself travels separately as `sessionRef`).
 pub fn target_ref(workspace: &Path) -> String {
     let mut hasher = Sha256::new();
-    hasher.update(b"codewhale-remote-target:v2\0");
+    hasher.update(b"stui-remote-target:v2\0");
     hasher.update(workspace.as_os_str().as_encoded_bytes());
     format!("target_{}", &bytes_to_hex(&hasher.finalize())[..32])
 }
@@ -3383,7 +3383,7 @@ fn runtime_chat_envelope(
 
 fn runtime_chat_catalog_source_event_id(run_id: &str, payload_fingerprint: &str) -> String {
     let mut hasher = Sha256::new();
-    hasher.update(b"codewhale.runtime-chat-catalog.v1\0");
+    hasher.update(b"stui.runtime-chat-catalog.v1\0");
     hasher.update(run_id.as_bytes());
     hasher.update(b"\0");
     hasher.update(payload_fingerprint.as_bytes());
@@ -3512,12 +3512,12 @@ fn projected_error_item_id(run_id: &str, turn_id: &str, code: &str) -> String {
 
 fn bounded_remote_error_message(error: &str) -> String {
     let without_nul = error.replace('\0', " ");
-    let redacted = codewhale_config::persistence::redact_secrets(&without_nul);
+    let redacted = stui_config::persistence::redact_secrets(&without_nul);
     let message = redacted.trim();
     if message.is_empty() {
         return "The local model turn failed.".to_string();
     }
-    codewhale_util::utils::truncate_with_ellipsis(message, MAX_REMOTE_ERROR_MESSAGE_BYTES, "…")
+    stui_util::utils::truncate_with_ellipsis(message, MAX_REMOTE_ERROR_MESSAGE_BYTES, "…")
 }
 
 fn command_fingerprint(command: &RemoteCommand) -> String {
@@ -3538,8 +3538,8 @@ async fn relay_worker(
     binding: Binding,
 ) -> Result<(), String> {
     let base = runner_control_plane_base()?;
-    let client = codewhale_net::proxy::install_loopback_proxy(
-        codewhale_release::tls::reqwest_client_builder(),
+    let client = stui_net::proxy::install_loopback_proxy(
+        stui_release::tls::reqwest_client_builder(),
     )
     .https_only(!cfg!(debug_assertions))
     .redirect(reqwest::redirect::Policy::none())
@@ -4091,12 +4091,12 @@ fn enrollment_from_exchange(
     binding: Option<&Binding>,
 ) -> Result<LiveEnrollment, String> {
     if value.get("status").and_then(Value::as_str) != Some("approved") {
-        return Err("Codewhale returned an invalid runner credential.".to_string());
+        return Err("Selfactor TUI returned an invalid runner credential.".to_string());
     }
     let record = value
         .get("enrollment")
         .filter(|value| value.is_object())
-        .ok_or_else(|| "Codewhale returned an invalid runner credential.".to_string())?;
+        .ok_or_else(|| "Selfactor TUI returned an invalid runner credential.".to_string())?;
     let enrollment_id = opaque_field(record, "id")?;
     let account_ref = opaque_field(record, "userId")?;
     let returned_device = opaque_field(record, "deviceId")?;
@@ -4125,7 +4125,7 @@ fn enrollment_from_exchange(
         .and_then(|grant| grant.get("grantId"))
         .and_then(Value::as_str)
         .filter(|value| valid_opaque_ref(value))
-        .ok_or_else(|| "Codewhale returned no grant for this session.".to_string())?
+        .ok_or_else(|| "Selfactor TUI returned no grant for this session.".to_string())?
         .to_string();
     if let Some(binding) = binding {
         binding.verify_record(record, &start.target_ref, &target_grant_ref)?;
@@ -4167,7 +4167,7 @@ async fn refresh_enrollment(
         }))
         .send()
         .await
-        .map_err(|_| "Remote-control credential refresh could not reach Codewhale.".to_string())?;
+        .map_err(|_| "Remote-control credential refresh could not reach Selfactor TUI.".to_string())?;
     if matches!(
         response.status(),
         StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN
@@ -4181,7 +4181,7 @@ async fn refresh_enrollment(
     let record = value
         .get("enrollment")
         .filter(|value| value.is_object())
-        .ok_or_else(|| "Codewhale returned an invalid refreshed credential.".to_string())?;
+        .ok_or_else(|| "Selfactor TUI returned an invalid refreshed credential.".to_string())?;
     if record.get("id").and_then(Value::as_str) != Some(persisted.runner_enrollment_id.as_str())
         || record.get("userId").and_then(Value::as_str) != Some(persisted.account_ref.as_str())
         || record.get("deviceId").and_then(Value::as_str) != Some(persisted.device_id.as_str())
@@ -4191,7 +4191,7 @@ async fn refresh_enrollment(
             != Some(persisted.runtime_commit.as_str())
         || !exact_capabilities(record.get("capabilities"))
     {
-        return Err("Codewhale returned a mismatched refreshed credential.".to_string());
+        return Err("Selfactor TUI returned a mismatched refreshed credential.".to_string());
     }
     if let Some(binding) = binding {
         binding.verify_record(record, &persisted.target_ref, &persisted.target_grant_ref)?;
@@ -4255,17 +4255,17 @@ fn parse_runner_connection(
         .filter(|record| {
             record.len() == 2 && record.contains_key("runner") && record.contains_key("attachment")
         })
-        .ok_or_else(|| "Codewhale returned an invalid runner attachment response.".to_string())?;
+        .ok_or_else(|| "Selfactor TUI returned an invalid runner attachment response.".to_string())?;
     let runner = response
         .get("runner")
         .and_then(Value::as_object)
-        .ok_or_else(|| "Codewhale returned an invalid runner lease.".to_string())?;
+        .ok_or_else(|| "Selfactor TUI returned an invalid runner lease.".to_string())?;
     let runner_id = runner
         .get("id")
         .and_then(Value::as_str)
         .filter(|value| valid_opaque_ref(value))
         .map(ToString::to_string)
-        .ok_or_else(|| "Codewhale returned an invalid runner lease.".to_string())?;
+        .ok_or_else(|| "Selfactor TUI returned an invalid runner lease.".to_string())?;
     let runner_binding_matches = runner.get("userId").and_then(Value::as_str)
         == Some(enrollment.persisted.account_ref.as_str())
         && runner.get("deviceId").and_then(Value::as_str)
@@ -4280,7 +4280,7 @@ fn parse_runner_connection(
         && runner.get("active").and_then(Value::as_bool) == Some(true)
         && exact_capabilities(runner.get("capabilities"));
     if !runner_binding_matches {
-        return Err("Codewhale returned a runner lease for a different session.".to_string());
+        return Err("Selfactor TUI returned a runner lease for a different session.".to_string());
     }
 
     let attachment = response
@@ -4295,35 +4295,35 @@ fn parse_runner_connection(
                 && record.contains_key("runtimeChatRelayProtocol")
                 && record.contains_key("runtimeChatRelayChallenge")
         })
-        .ok_or_else(|| "Codewhale returned an invalid session attachment.".to_string())?;
+        .ok_or_else(|| "Selfactor TUI returned an invalid session attachment.".to_string())?;
     let run_id = attachment
         .get("runId")
         .and_then(Value::as_str)
         .filter(|value| valid_opaque_ref(value))
         .map(ToString::to_string)
-        .ok_or_else(|| "Codewhale returned an invalid attached run.".to_string())?;
+        .ok_or_else(|| "Selfactor TUI returned an invalid attached run.".to_string())?;
     let workspace_id = attachment
         .get("workspaceId")
         .and_then(Value::as_str)
         .filter(|value| valid_opaque_ref(value))
         .map(ToString::to_string)
-        .ok_or_else(|| "Codewhale returned an invalid attached workspace.".to_string())?;
+        .ok_or_else(|| "Selfactor TUI returned an invalid attached workspace.".to_string())?;
     let runtime_cursor = attachment
         .get("runtimeCursor")
         .and_then(Value::as_u64)
         .filter(|value| *value <= JS_MAX_SAFE_INTEGER)
-        .ok_or_else(|| "Codewhale returned an invalid runtime event cursor.".to_string())?;
+        .ok_or_else(|| "Selfactor TUI returned an invalid runtime event cursor.".to_string())?;
     let snapshot_present = attachment
         .get("snapshotPresent")
         .and_then(Value::as_bool)
-        .ok_or_else(|| "Codewhale returned an invalid snapshot receipt.".to_string())?;
+        .ok_or_else(|| "Selfactor TUI returned an invalid snapshot receipt.".to_string())?;
     let runtime_chat_relay_protocol = attachment
         .get("runtimeChatRelayProtocol")
         .and_then(Value::as_str)
         .filter(|value| *value == RUNTIME_CHAT_RELAY_PROTOCOL)
         .map(ToString::to_string)
         .ok_or_else(|| {
-            "Codewhale returned an unsupported Runtime Chat relay protocol.".to_string()
+            "Selfactor TUI returned an unsupported Runtime Chat relay protocol.".to_string()
         })?;
     let runtime_chat_relay_challenge = attachment
         .get("runtimeChatRelayChallenge")
@@ -4335,7 +4335,7 @@ fn parse_runner_connection(
                     .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-'))
         })
         .map(ToString::to_string)
-        .ok_or_else(|| "Codewhale returned an invalid Runtime Chat relay challenge.".to_string())?;
+        .ok_or_else(|| "Selfactor TUI returned an invalid Runtime Chat relay challenge.".to_string())?;
 
     let links = parse_remote_links(runner, &run_id);
 
@@ -4372,7 +4372,7 @@ fn parse_remote_links(runner: &serde_json::Map<String, Value>, run_id: &str) -> 
     }
 }
 
-/// Parse a web link and accept it only on the Codewhale app origin (or, in
+/// Parse a web link and accept it only on the Selfactor TUI app origin (or, in
 /// debug builds only, a loopback development origin) with no credentials,
 /// port, or fragment — the same shape `validate_authorization_url` enforces.
 fn app_link_url(value: &str) -> Option<Url> {
@@ -4462,14 +4462,14 @@ async fn list_runs(
         .get("runs")
         .and_then(Value::as_array)
         .filter(|runs| runs.len() <= MAX_RUNS)
-        .ok_or_else(|| "Codewhale returned an invalid runner run list.".to_string())?;
+        .ok_or_else(|| "Selfactor TUI returned an invalid runner run list.".to_string())?;
     runs.iter()
         .map(|run| {
             run.get("id")
                 .and_then(Value::as_str)
                 .filter(|value| valid_opaque_ref(value))
                 .map(ToString::to_string)
-                .ok_or_else(|| "Codewhale returned an invalid runner run.".to_string())
+                .ok_or_else(|| "Selfactor TUI returned an invalid runner run.".to_string())
         })
         .collect()
 }
@@ -4504,7 +4504,7 @@ async fn list_commands(
         .get("commands")
         .and_then(Value::as_array)
         .filter(|commands| commands.len() <= MAX_COMMANDS)
-        .ok_or_else(|| "Codewhale returned an invalid command list.".to_string())?;
+        .ok_or_else(|| "Selfactor TUI returned an invalid command list.".to_string())?;
     commands
         .iter()
         .map(|item| {
@@ -4512,12 +4512,12 @@ async fn list_commands(
                 .get("seq")
                 .and_then(Value::as_u64)
                 .filter(|value| *value > since)
-                .ok_or_else(|| "Codewhale returned an invalid command sequence.".to_string())?;
+                .ok_or_else(|| "Selfactor TUI returned an invalid command sequence.".to_string())?;
             let command = item
                 .get("command")
                 .filter(|value| value.is_object())
                 .cloned()
-                .ok_or_else(|| "Codewhale returned an invalid typed command.".to_string())?;
+                .ok_or_else(|| "Selfactor TUI returned an invalid typed command.".to_string())?;
             Ok(ListedCommand {
                 seq,
                 command,
@@ -4634,7 +4634,7 @@ fn parse_remote_command(value: &Value, expected_run_id: &str) -> Result<RemoteCo
                 // never downgrade into the permissive Work parser.
                 let prompt: RuntimeChatPrompt =
                     serde_json::from_value(value.clone()).map_err(|_| {
-                        "Codewhale sent an invalid Runtime Chat prompt contract.".to_string()
+                        "Selfactor TUI sent an invalid Runtime Chat prompt contract.".to_string()
                     })?;
                 prompt.validate_shape()?;
                 if prompt.run_id != expected_run_id {
@@ -4666,7 +4666,7 @@ fn parse_remote_command(value: &Value, expected_run_id: &str) -> Result<RemoteCo
                         .all(|key| record.contains_key(*key))
             });
             if !exact_approval {
-                return Err("Codewhale sent an invalid approval contract.".to_string());
+                return Err("Selfactor TUI sent an invalid approval contract.".to_string());
             }
             let gate = value
                 .get("gate")
@@ -4700,7 +4700,7 @@ fn parse_remote_command(value: &Value, expected_run_id: &str) -> Result<RemoteCo
                             && record.contains_key("runtimeThreadId")
                     })
                     .ok_or_else(|| {
-                        "Codewhale sent an invalid Runtime Chat interrupt contract.".to_string()
+                        "Selfactor TUI sent an invalid Runtime Chat interrupt contract.".to_string()
                     })?;
                 if record.get("action").and_then(Value::as_str) != Some("interrupt") {
                     return Err("Runtime Chat supports only an exact turn interrupt.".to_string());
@@ -4744,7 +4744,7 @@ fn parse_remote_command(value: &Value, expected_run_id: &str) -> Result<RemoteCo
                         .all(|key| record.contains_key(*key))
             });
             if !exact_legacy_control {
-                return Err("Codewhale sent an invalid run-control contract.".to_string());
+                return Err("Selfactor TUI sent an invalid run-control contract.".to_string());
             }
             let action = match value.get("action").and_then(Value::as_str) {
                 Some("interrupt") => RemoteControlRequest::Interrupt,
@@ -4763,7 +4763,7 @@ fn parse_remote_command(value: &Value, expected_run_id: &str) -> Result<RemoteCo
                 runtime_chat: None,
             })
         }
-        _ => Err("Codewhale sent an unsupported remote command.".to_string()),
+        _ => Err("Selfactor TUI sent an unsupported remote command.".to_string()),
     }
 }
 
@@ -4804,7 +4804,7 @@ async fn runner_request(
         });
     }
     let limit = if segments.last() == Some(&"commands") {
-        codewhale_app_server_protocol::runtime::MAX_RUNTIME_IMAGE_BODY_BYTES
+        stui_app_server_protocol::runtime::MAX_RUNTIME_IMAGE_BODY_BYTES
     } else {
         MAX_RESPONSE_BYTES
     };
@@ -4824,15 +4824,15 @@ async fn public_request(
         .json(&body)
         .send()
         .await
-        .map_err(|_| "Remote control could not reach Codewhale.".to_string())?;
+        .map_err(|_| "Remote control could not reach Selfactor TUI.".to_string())?;
     if !response.status().is_success() {
         let status = response.status();
         let excerpt = rejection_excerpt(response).await;
         return Err(match excerpt {
             Some(reason) => {
-                format!("Codewhale rejected remote-control enrollment ({status}): {reason}.")
+                format!("Selfactor TUI rejected remote-control enrollment ({status}): {reason}.")
             }
-            None => format!("Codewhale rejected remote-control enrollment ({status})."),
+            None => format!("Selfactor TUI rejected remote-control enrollment ({status})."),
         });
     }
     read_bounded_json(response).await
@@ -4870,10 +4870,10 @@ fn sanitized_rejection_excerpt(body: &[u8], status: StatusCode) -> Option<String
             .and_then(Value::as_str),
     ) {
         (StatusCode::SERVICE_UNAVAILABLE, Some("runner_runtime_identity_unavailable")) => {
-            Some("Remote control is temporarily unavailable because this service has not been configured for a Codewhale build. Try again later".to_string())
+            Some("Remote control is temporarily unavailable because this service has not been configured for a Selfactor TUI build. Try again later".to_string())
         }
         (StatusCode::UNPROCESSABLE_ENTITY, Some("runner_runtime_identity_unsupported")) => {
-            Some("This Codewhale build is not accepted by the remote-control service. Check your installed version or contact the service administrator".to_string())
+            Some("This Selfactor TUI build is not accepted by the remote-control service. Check your installed version or contact the service administrator".to_string())
         }
         _ => None,
     }
@@ -4891,21 +4891,21 @@ async fn read_bounded_json_with_limit(
         .content_length()
         .is_some_and(|length| length > limit as u64)
     {
-        return Err("Codewhale returned an oversized remote-control response.".to_string());
+        return Err("Selfactor TUI returned an oversized remote-control response.".to_string());
     }
     let mut bytes = Vec::new();
     while let Some(chunk) = response
         .chunk()
         .await
-        .map_err(|_| "Codewhale returned an unreadable response.".to_string())?
+        .map_err(|_| "Selfactor TUI returned an unreadable response.".to_string())?
     {
         if bytes.len().saturating_add(chunk.len()) > limit {
-            return Err("Codewhale returned an oversized remote-control response.".to_string());
+            return Err("Selfactor TUI returned an oversized remote-control response.".to_string());
         }
         bytes.extend_from_slice(&chunk);
     }
     serde_json::from_slice(&bytes)
-        .map_err(|_| "Codewhale returned an invalid remote-control response.".to_string())
+        .map_err(|_| "Selfactor TUI returned an invalid remote-control response.".to_string())
 }
 
 fn runner_control_plane_base() -> Result<String, String> {
@@ -5013,13 +5013,13 @@ fn delete_persisted_enrollment() {
     }
 }
 
-/// Remote-control enrollment/device receipts deliberately use Codewhale's
+/// Remote-control enrollment/device receipts deliberately use Selfactor TUI's
 /// permission-bounded file store even when the operator chose the OS keyring
 /// for model-provider credentials. This keeps `/rc` and desktop dogfood from
 /// triggering a Keychain access dialog while preserving provider credential
 /// custody and its explicit backend selection unchanged.
-fn remote_control_secrets() -> codewhale_secrets::Secrets {
-    codewhale_secrets::Secrets::file_backed()
+fn remote_control_secrets() -> stui_secrets::Secrets {
+    stui_secrets::Secrets::file_backed()
 }
 
 fn install_reconnected_enrollment(
@@ -5128,10 +5128,10 @@ fn access_token(value: &Value) -> Result<String, String> {
         .filter(|value| {
             (64..=8192).contains(&value.len()) && !value.chars().any(char::is_whitespace)
         })
-        .ok_or_else(|| "Codewhale returned an invalid runner access token.".to_string())?
+        .ok_or_else(|| "Selfactor TUI returned an invalid runner access token.".to_string())?
         .to_string();
     if jwt_expiry(&token).is_none_or(|expiry| expiry <= epoch_seconds()) {
-        return Err("Codewhale returned an expired runner access token.".to_string());
+        return Err("Selfactor TUI returned an expired runner access token.".to_string());
     }
     Ok(token)
 }
@@ -5147,10 +5147,10 @@ fn exact_capabilities(value: Option<&Value>) -> bool {
 
 fn validate_authorization_url(value: &str, user_code: &str) -> Result<(), String> {
     let url = Url::parse(value)
-        .map_err(|_| "Codewhale returned an invalid authorization URL.".to_string())?;
+        .map_err(|_| "Selfactor TUI returned an invalid authorization URL.".to_string())?;
     let pairs = url.query_pairs().collect::<Vec<_>>();
     if url.scheme() != "https"
-        || url.host_str() != Some("app.codewhale.net")
+        || url.host_str() != Some("app.stui.net")
         || url.path() != "/runner/authorize"
         || url.port().is_some()
         || !url.username().is_empty()
@@ -5160,7 +5160,7 @@ fn validate_authorization_url(value: &str, user_code: &str) -> Result<(), String
         || pairs[0].0 != "user_code"
         || pairs[0].1 != user_code
     {
-        return Err("Codewhale returned an invalid authorization URL.".to_string());
+        return Err("Selfactor TUI returned an invalid authorization URL.".to_string());
     }
     Ok(())
 }
@@ -5172,7 +5172,7 @@ fn string_field(value: &Value, field: &str) -> Result<String, String> {
         .map(str::trim)
         .filter(|value| !value.is_empty() && value.len() <= 2048)
         .map(ToString::to_string)
-        .ok_or_else(|| format!("Codewhale returned an invalid {field}."))
+        .ok_or_else(|| format!("Selfactor TUI returned an invalid {field}."))
 }
 
 fn secret_field(value: &Value, field: &str) -> Result<String, String> {
@@ -5181,7 +5181,7 @@ fn secret_field(value: &Value, field: &str) -> Result<String, String> {
         .and_then(Value::as_str)
         .filter(|value| valid_secret(value))
         .map(ToString::to_string)
-        .ok_or_else(|| format!("Codewhale returned an invalid {field}."))
+        .ok_or_else(|| format!("Selfactor TUI returned an invalid {field}."))
 }
 
 fn opaque_field(value: &Value, field: &str) -> Result<String, String> {
@@ -5190,7 +5190,7 @@ fn opaque_field(value: &Value, field: &str) -> Result<String, String> {
         .and_then(Value::as_str)
         .filter(|value| valid_opaque_ref(value))
         .map(ToString::to_string)
-        .ok_or_else(|| format!("Codewhale returned an invalid {field}."))
+        .ok_or_else(|| format!("Selfactor TUI returned an invalid {field}."))
 }
 
 fn valid_opaque_ref(value: &str) -> bool {
@@ -5234,7 +5234,7 @@ fn epoch_seconds() -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use codewhale_models::Role;
+    use stui_models::Role;
     use std::sync::{
         Arc, Mutex,
         atomic::{AtomicUsize, Ordering},
@@ -5356,15 +5356,15 @@ mod tests {
     #[test]
     fn observed_git_repo_is_owner_name_not_a_path() {
         assert_eq!(
-            normalize_observed_git_repo("git@github.com:codewhale-hq/CodeWhale.git").as_deref(),
-            Some("codewhale-hq/CodeWhale")
+            normalize_observed_git_repo("git@github.com:selfactor/stui.git").as_deref(),
+            Some("selfactor/stui")
         );
         assert_eq!(
             normalize_observed_git_repo("https://github.com/Hmbown/cwc.git").as_deref(),
             Some("Hmbown/cwc")
         );
         assert_eq!(
-            normalize_observed_git_repo("/Volumes/WorkSSD/project/codewhale"),
+            normalize_observed_git_repo("/Volumes/WorkSSD/project/stui"),
             None
         );
         for private_or_untrusted in [
@@ -5385,11 +5385,11 @@ mod tests {
 
     #[test]
     fn connect_body_can_carry_an_observed_repo_without_a_path() {
-        let enrollment = fixture_enrollment("https://api.codewhale.net/");
+        let enrollment = fixture_enrollment("https://api.stui.net/");
         let mut start = fixture_start();
-        start.git_remote = Some("git@github.com:codewhale-hq/CodeWhale.git".to_string());
+        start.git_remote = Some("git@github.com:selfactor/stui.git".to_string());
         let body = connect_runner_body(&enrollment, &start);
-        assert_eq!(body["gitRemote"], "codewhale-hq/CodeWhale");
+        assert_eq!(body["gitRemote"], "selfactor/stui");
         assert!(body.get("workspacePath").is_none());
         assert!(body.get("path").is_none());
     }
@@ -5397,7 +5397,7 @@ mod tests {
     #[test]
     fn live_worker_rejects_reenrollment_authority_switch_before_assignment() {
         let start = fixture_start();
-        let mut current = fixture_enrollment("https://api.codewhale.net/");
+        let mut current = fixture_enrollment("https://api.stui.net/");
         let original_access_token = current.access_token.clone();
         let mut other_account = current.clone();
         other_account.persisted.account_ref = "account_other".to_string();
@@ -5457,13 +5457,13 @@ mod tests {
     #[test]
     fn runtime_chat_same_session_reconfigure_releases_then_reacquires_owner_lock() {
         let root = tempfile::tempdir().unwrap();
-        let registry = Arc::new(codewhale_plugins::PluginRegistry::empty(root.path()));
+        let registry = Arc::new(stui_plugins::PluginRegistry::empty(root.path()));
         let mut controller = RemoteControlController::default();
         let old_config = {
             let __cw_config_init_0_0 = Some("ollama".to_string());
             let __cw_config_init_0_1 = Some("old-safe-model".to_string());
-            let mut __cw_config_init_0_value: codewhale_runtime::config::Config =
-                codewhale_runtime::config::Config::default();
+            let mut __cw_config_init_0_value: stui_runtime::config::Config =
+                stui_runtime::config::Config::default();
             __cw_config_init_0_value.provider = __cw_config_init_0_0;
             __cw_config_init_0_value.default_text_model = __cw_config_init_0_1;
             __cw_config_init_0_value
@@ -5490,7 +5490,7 @@ mod tests {
         assert!(
             competing
                 .configure_runtime_chat(
-                    codewhale_runtime::config::Config::default(),
+                    stui_runtime::config::Config::default(),
                     Arc::clone(&registry),
                     root.path().join("runtime-chat"),
                     "target_fixture".to_string(),
@@ -5502,8 +5502,8 @@ mod tests {
         let new_config = {
             let __cw_config_init_1_0 = Some("ollama".to_string());
             let __cw_config_init_1_1 = Some("new-safe-model".to_string());
-            let mut __cw_config_init_1_value: codewhale_runtime::config::Config =
-                codewhale_runtime::config::Config::default();
+            let mut __cw_config_init_1_value: stui_runtime::config::Config =
+                stui_runtime::config::Config::default();
             __cw_config_init_1_value.provider = __cw_config_init_1_0;
             __cw_config_init_1_value.default_text_model = __cw_config_init_1_1;
             __cw_config_init_1_value
@@ -5529,7 +5529,7 @@ mod tests {
         drop(controller);
         competing
             .configure_runtime_chat(
-                codewhale_runtime::config::Config::default(),
+                stui_runtime::config::Config::default(),
                 registry,
                 root.path().join("runtime-chat"),
                 "target_fixture".to_string(),
@@ -5541,13 +5541,13 @@ mod tests {
     #[test]
     fn runtime_chat_backlog_refreshes_immutable_config_before_new_catalog_or_prompt() {
         let root = tempfile::tempdir().unwrap();
-        let registry = Arc::new(codewhale_plugins::PluginRegistry::empty(root.path()));
+        let registry = Arc::new(stui_plugins::PluginRegistry::empty(root.path()));
         let mut controller = RemoteControlController::default();
         let old_config = {
             let __cw_config_init_2_0 = Some("ollama".to_string());
             let __cw_config_init_2_1 = Some("old-safe-model".to_string());
-            let mut __cw_config_init_2_value: codewhale_runtime::config::Config =
-                codewhale_runtime::config::Config::default();
+            let mut __cw_config_init_2_value: stui_runtime::config::Config =
+                stui_runtime::config::Config::default();
             __cw_config_init_2_value.provider = __cw_config_init_2_0;
             __cw_config_init_2_value.default_text_model = __cw_config_init_2_1;
             __cw_config_init_2_value
@@ -5588,8 +5588,8 @@ mod tests {
         let new_config = {
             let __cw_config_init_3_0 = Some("ollama".to_string());
             let __cw_config_init_3_1 = Some("new-safe-model".to_string());
-            let mut __cw_config_init_3_value: codewhale_runtime::config::Config =
-                codewhale_runtime::config::Config::default();
+            let mut __cw_config_init_3_value: stui_runtime::config::Config =
+                stui_runtime::config::Config::default();
             __cw_config_init_3_value.provider = __cw_config_init_3_0;
             __cw_config_init_3_value.default_text_model = __cw_config_init_3_1;
             __cw_config_init_3_value
@@ -5686,8 +5686,8 @@ mod tests {
         let mut controller = RemoteControlController::default();
         controller
             .configure_runtime_chat(
-                codewhale_runtime::config::Config::default(),
-                Arc::new(codewhale_plugins::PluginRegistry::empty(root.path())),
+                stui_runtime::config::Config::default(),
+                Arc::new(stui_plugins::PluginRegistry::empty(root.path())),
                 root.path().join("runtime-chat"),
                 "target_fixture".to_string(),
                 "session_fixture".to_string(),
@@ -5753,8 +5753,8 @@ mod tests {
             let mut first = RemoteControlController::default();
             first
                 .configure_runtime_chat(
-                    codewhale_runtime::config::Config::default(),
-                    Arc::new(codewhale_plugins::PluginRegistry::empty(root.path())),
+                    stui_runtime::config::Config::default(),
+                    Arc::new(stui_plugins::PluginRegistry::empty(root.path())),
                     runtime_root.clone(),
                     "target_fixture".to_string(),
                     "session_fixture".to_string(),
@@ -5800,8 +5800,8 @@ mod tests {
         let mut reopened = RemoteControlController::default();
         reopened
             .configure_runtime_chat(
-                codewhale_runtime::config::Config::default(),
-                Arc::new(codewhale_plugins::PluginRegistry::empty(root.path())),
+                stui_runtime::config::Config::default(),
+                Arc::new(stui_plugins::PluginRegistry::empty(root.path())),
                 runtime_root,
                 "target_fixture".to_string(),
                 "session_fixture".to_string(),
@@ -5816,7 +5816,7 @@ mod tests {
             .unwrap();
 
         let mut participant = tokio::spawn(async {
-            codewhale_engine::client::acquire_remote_control_inference_participant().await
+            stui_engine::client::acquire_remote_control_inference_participant().await
         });
         assert!(
             tokio::time::timeout(Duration::from_millis(40), &mut participant)
@@ -5843,8 +5843,8 @@ mod tests {
             let mut first = RemoteControlController::default();
             first
                 .configure_runtime_chat(
-                    codewhale_runtime::config::Config::default(),
-                    Arc::new(codewhale_plugins::PluginRegistry::empty(root.path())),
+                    stui_runtime::config::Config::default(),
+                    Arc::new(stui_plugins::PluginRegistry::empty(root.path())),
                     runtime_root.clone(),
                     "target_fixture".to_string(),
                     "session_fixture".to_string(),
@@ -5866,8 +5866,8 @@ mod tests {
         let mut reopened = RemoteControlController::default();
         reopened
             .configure_runtime_chat(
-                codewhale_runtime::config::Config::default(),
-                Arc::new(codewhale_plugins::PluginRegistry::empty(root.path())),
+                stui_runtime::config::Config::default(),
+                Arc::new(stui_plugins::PluginRegistry::empty(root.path())),
                 runtime_root,
                 "target_fixture".to_string(),
                 "session_fixture".to_string(),
@@ -5877,7 +5877,7 @@ mod tests {
         assert!(host.has_any_unsettled_turns());
 
         let participant =
-            codewhale_engine::client::acquire_remote_control_inference_participant().await;
+            stui_engine::client::acquire_remote_control_inference_participant().await;
         let error = reopened
             .recover_runtime_chat_ownership_before_worker()
             .unwrap_err();
@@ -5889,7 +5889,7 @@ mod tests {
             .recover_runtime_chat_ownership_before_worker()
             .unwrap();
         let mut blocked = tokio::spawn(async {
-            codewhale_engine::client::acquire_remote_control_inference_participant().await
+            stui_engine::client::acquire_remote_control_inference_participant().await
         });
         assert!(
             tokio::time::timeout(Duration::from_millis(40), &mut blocked)
@@ -5926,8 +5926,8 @@ mod tests {
                 .unwrap();
             first
                 .configure_runtime_chat(
-                    codewhale_runtime::config::Config::default(),
-                    Arc::new(codewhale_plugins::PluginRegistry::empty(root.path())),
+                    stui_runtime::config::Config::default(),
+                    Arc::new(stui_plugins::PluginRegistry::empty(root.path())),
                     runtime_root.clone(),
                     "target_fixture".to_string(),
                     "session_fixture".to_string(),
@@ -5963,8 +5963,8 @@ mod tests {
             .unwrap();
         reopened
             .configure_runtime_chat(
-                codewhale_runtime::config::Config::default(),
-                Arc::new(codewhale_plugins::PluginRegistry::empty(root.path())),
+                stui_runtime::config::Config::default(),
+                Arc::new(stui_plugins::PluginRegistry::empty(root.path())),
                 runtime_root,
                 "target_fixture".to_string(),
                 "session_fixture".to_string(),
@@ -5978,7 +5978,7 @@ mod tests {
         };
 
         let participant =
-            codewhale_engine::client::acquire_remote_control_inference_participant().await;
+            stui_engine::client::acquire_remote_control_inference_participant().await;
         let error = reopened.start(start.clone()).unwrap_err();
         assert!(error.contains("active local turn"), "{error}");
         assert!(reopened.worker.is_none());
@@ -6005,8 +6005,8 @@ mod tests {
         let mut controller = RemoteControlController::default();
         controller
             .configure_runtime_chat(
-                codewhale_runtime::config::Config::default(),
-                Arc::new(codewhale_plugins::PluginRegistry::empty(root.path())),
+                stui_runtime::config::Config::default(),
+                Arc::new(stui_plugins::PluginRegistry::empty(root.path())),
                 root.path().join("runtime-chat"),
                 "target_fixture".to_string(),
                 "session_fixture".to_string(),
@@ -6026,13 +6026,13 @@ mod tests {
         if !cfg!(debug_assertions) {
             return;
         }
-        let _env = codewhale_engine::test_support::lock_test_env();
+        let _env = stui_engine::test_support::lock_test_env();
         let secrets_root = tempfile::tempdir().expect("isolated remote-control secrets");
-        let _codewhale_home =
-            codewhale_engine::test_support::EnvVarGuard::set("CODEWHALE_HOME", secrets_root.path());
+        let _stui_home =
+            stui_engine::test_support::EnvVarGuard::set("STUI_HOME", secrets_root.path());
         let server = MockServer::start().await;
         let plane = format!("{}/", server.uri().trim_end_matches('/'));
-        let _control_plane = codewhale_engine::test_support::EnvVarGuard::set(
+        let _control_plane = stui_engine::test_support::EnvVarGuard::set(
             "CWC_RUNNER_CONTROL_PLANE_BASE",
             &plane,
         );
@@ -6040,7 +6040,7 @@ mod tests {
         save_persisted_enrollment(&fixture_enrollment(&base).persisted)
             .expect("persist matching enrollment");
 
-        let access_token = codewhale_engine::test_support::future_test_jwt(&"a".repeat(40));
+        let access_token = stui_engine::test_support::future_test_jwt(&"a".repeat(40));
         Mock::given(method("POST"))
             .and(path("/api/runner/enrollments/token"))
             .respond_with(ResponseTemplate::new(200).set_body_json(json!({
@@ -6075,8 +6075,8 @@ mod tests {
 
         let runtime_root = tempfile::tempdir().expect("idle Runtime Chat host");
         let host = RuntimeChatRelayHost::open(
-            codewhale_runtime::config::Config::default(),
-            Arc::new(codewhale_plugins::PluginRegistry::empty(
+            stui_runtime::config::Config::default(),
+            Arc::new(stui_plugins::PluginRegistry::empty(
                 runtime_root.path(),
             )),
             runtime_root.path().to_path_buf(),
@@ -6130,11 +6130,11 @@ mod tests {
     #[tokio::test]
     async fn preattachment_failure_cannot_release_a_recovered_unsettled_turn() {
         let root = tempfile::tempdir().unwrap();
-        let registry = Arc::new(codewhale_plugins::PluginRegistry::empty(root.path()));
+        let registry = Arc::new(stui_plugins::PluginRegistry::empty(root.path()));
         let mut controller = RemoteControlController::default();
         controller
             .configure_runtime_chat(
-                codewhale_runtime::config::Config::default(),
+                stui_runtime::config::Config::default(),
                 Arc::clone(&registry),
                 root.path().join("runtime-chat"),
                 "target_fixture".to_string(),
@@ -6158,8 +6158,8 @@ mod tests {
                 {
                     let __cw_config_init_4_0 = Some("ollama".to_string());
                     let __cw_config_init_4_1 = Some("must-not-replace-live-host".to_string());
-                    let mut __cw_config_init_4_value: codewhale_runtime::config::Config =
-                        codewhale_runtime::config::Config::default();
+                    let mut __cw_config_init_4_value: stui_runtime::config::Config =
+                        stui_runtime::config::Config::default();
                     __cw_config_init_4_value.provider = __cw_config_init_4_0;
                     __cw_config_init_4_value.default_text_model = __cw_config_init_4_1;
                     __cw_config_init_4_value
@@ -6188,7 +6188,7 @@ mod tests {
         assert!(
             controller
                 .configure_runtime_chat(
-                    codewhale_runtime::config::Config::default(),
+                    stui_runtime::config::Config::default(),
                     registry,
                     root.path().join("runtime-chat"),
                     "target_other".to_string(),
@@ -6201,11 +6201,11 @@ mod tests {
     #[test]
     fn runtime_chat_reenrollment_rejects_attachment_from_a_different_account() {
         let root = tempfile::tempdir().unwrap();
-        let registry = Arc::new(codewhale_plugins::PluginRegistry::empty(root.path()));
+        let registry = Arc::new(stui_plugins::PluginRegistry::empty(root.path()));
         let (mut controller, _worker_rx, event_tx, _journal_root) = wired_controller();
         controller
             .configure_runtime_chat(
-                codewhale_runtime::config::Config::default(),
+                stui_runtime::config::Config::default(),
                 registry,
                 root.path().join("runtime-chat"),
                 "target_fixture".to_string(),
@@ -6303,7 +6303,7 @@ mod tests {
             .expect(1)
             .mount(&server)
             .await;
-        let client = codewhale_release::tls::reqwest_client_builder()
+        let client = stui_release::tls::reqwest_client_builder()
             .redirect(reqwest::redirect::Policy::none())
             .build()
             .expect("fixture client");
@@ -6328,7 +6328,7 @@ mod tests {
 
     #[test]
     fn connection_without_links_yields_no_urls() {
-        let enrollment = fixture_enrollment("https://api.codewhale.net/");
+        let enrollment = fixture_enrollment("https://api.stui.net/");
         let start = fixture_start();
         let connection =
             parse_runner_connection(&fixture_connection_response(), &enrollment, &start)
@@ -6340,38 +6340,38 @@ mod tests {
 
     #[test]
     fn connection_links_are_parsed_from_the_runner_lease() {
-        let enrollment = fixture_enrollment("https://api.codewhale.net/");
+        let enrollment = fixture_enrollment("https://api.stui.net/");
         let start = fixture_start();
         let mut value = fixture_connection_response();
-        value["runner"]["runUrl"] = json!("https://app.codewhale.net/session?run=run_fixture");
+        value["runner"]["runUrl"] = json!("https://app.stui.net/session?run=run_fixture");
         value["runner"]["computerUrl"] =
-            json!("https://app.codewhale.net/settings?section=workspaces");
+            json!("https://app.stui.net/settings?section=workspaces");
         let connection = parse_runner_connection(&value, &enrollment, &start)
             .expect("lease with links attaches");
         assert_eq!(
             connection.links.run_url.as_deref(),
-            Some("https://app.codewhale.net/session?run=run_fixture")
+            Some("https://app.stui.net/session?run=run_fixture")
         );
         assert_eq!(
             connection.links.computer_url.as_deref(),
-            Some("https://app.codewhale.net/settings?section=workspaces")
+            Some("https://app.stui.net/settings?section=workspaces")
         );
     }
 
     #[test]
     fn connection_links_off_origin_or_for_another_run_are_dropped_not_fatal() {
-        let enrollment = fixture_enrollment("https://api.codewhale.net/");
+        let enrollment = fixture_enrollment("https://api.stui.net/");
         let start = fixture_start();
         for spoofed in [
-            "http://app.codewhale.net/session?run=run_fixture",
-            "https://app.codewhale.net.evil.example/session?run=run_fixture",
+            "http://app.stui.net/session?run=run_fixture",
+            "https://app.stui.net.evil.example/session?run=run_fixture",
             "https://evil.example/session?run=run_fixture",
-            "https://user:pw@app.codewhale.net/session?run=run_fixture",
-            "https://app.codewhale.net:8443/session?run=run_fixture",
-            "https://app.codewhale.net/session?run=run_fixture#token=abc",
-            "https://app.codewhale.net/session?run=run_other",
-            "https://app.codewhale.net/session?run=run_fixture&next=https://evil.example",
-            "https://app.codewhale.net/logout?run=run_fixture",
+            "https://user:pw@app.stui.net/session?run=run_fixture",
+            "https://app.stui.net:8443/session?run=run_fixture",
+            "https://app.stui.net/session?run=run_fixture#token=abc",
+            "https://app.stui.net/session?run=run_other",
+            "https://app.stui.net/session?run=run_fixture&next=https://evil.example",
+            "https://app.stui.net/logout?run=run_fixture",
             "",
             "not a url",
         ] {
@@ -6401,11 +6401,11 @@ mod tests {
         let with_link = remote_control_banner(
             "account_fixture",
             "runner_fixture",
-            Some("https://app.codewhale.net/session?run=run_fixture"),
+            Some("https://app.stui.net/session?run=run_fixture"),
         );
         assert_eq!(
             with_link,
-            "WEB MIRROR · https://app.codewhale.net/session?run=run_fixture · /rc stop"
+            "WEB MIRROR · https://app.stui.net/session?run=run_fixture · /rc stop"
         );
         let without_link = remote_control_banner("account_fixture", "runner_fixture", None);
         assert_eq!(
@@ -6413,9 +6413,9 @@ mod tests {
             "WEB MIRROR · account account_fixture · runner runner_fixture · /rc stop"
         );
         let notice =
-            remote_control_link_notice("https://app.codewhale.net/session?run=run_fixture");
+            remote_control_link_notice("https://app.stui.net/session?run=run_fixture");
         assert!(notice.starts_with(
-            "Remote control is live at https://app.codewhale.net/session?run=run_fixture"
+            "Remote control is live at https://app.stui.net/session?run=run_fixture"
         ));
         assert!(notice.contains("/rc open"));
         assert!(notice.contains("/rc link"));
@@ -6443,9 +6443,9 @@ mod tests {
                     runtime_chat_relay_challenge: "a".repeat(32),
                 },
                 links: RemoteLinks {
-                    run_url: Some("https://app.codewhale.net/session?run=run_fixture".to_string()),
+                    run_url: Some("https://app.stui.net/session?run=run_fixture".to_string()),
                     computer_url: Some(
-                        "https://app.codewhale.net/settings?section=workspaces".to_string(),
+                        "https://app.stui.net/settings?section=workspaces".to_string(),
                     ),
                 },
             })
@@ -6453,16 +6453,16 @@ mod tests {
         controller.try_next_event().unwrap();
         assert_eq!(
             controller.run_url(),
-            Some("https://app.codewhale.net/session?run=run_fixture")
+            Some("https://app.stui.net/session?run=run_fixture")
         );
         assert_eq!(
             controller.computer_url(),
-            Some("https://app.codewhale.net/settings?section=workspaces")
+            Some("https://app.stui.net/settings?section=workspaces")
         );
         assert!(
             controller
                 .status_line()
-                .contains("open https://app.codewhale.net/session?run=run_fixture")
+                .contains("open https://app.stui.net/session?run=run_fixture")
         );
 
         event_tx.send(RemoteEvent::Stopped).unwrap();
@@ -6545,7 +6545,7 @@ mod tests {
 
     #[test]
     fn attachment_response_validation_fails_closed() {
-        let enrollment = fixture_enrollment("https://api.codewhale.net/");
+        let enrollment = fixture_enrollment("https://api.stui.net/");
         let start = fixture_start();
         let valid = fixture_connection_response();
         assert!(parse_runner_connection(&valid, &enrollment, &start).is_ok());
@@ -7022,7 +7022,7 @@ mod tests {
             .mount(&server)
             .await;
         let enrollment = fixture_enrollment(&format!("{}/", server.uri()));
-        let client = codewhale_release::tls::reqwest_client_builder()
+        let client = stui_release::tls::reqwest_client_builder()
             .redirect(reqwest::redirect::Policy::none())
             .build()
             .expect("fixture client");
@@ -7130,9 +7130,9 @@ mod tests {
         );
 
         controller.observe_engine_event(&EngineEvent::Error {
-            envelope: codewhale_error_taxonomy::ErrorEnvelope::new(
-                codewhale_error_taxonomy::ErrorCategory::Authentication,
-                codewhale_error_taxonomy::ErrorSeverity::Critical,
+            envelope: stui_error_taxonomy::ErrorEnvelope::new(
+                stui_error_taxonomy::ErrorCategory::Authentication,
+                stui_error_taxonomy::ErrorSeverity::Critical,
                 false,
                 "llm_auth_error",
                 message,
@@ -7193,7 +7193,7 @@ mod tests {
             .unwrap();
 
         controller.observe_engine_event(&EngineEvent::Error {
-            envelope: codewhale_error_taxonomy::ErrorEnvelope::network(
+            envelope: stui_error_taxonomy::ErrorEnvelope::network(
                 "temporary provider connection failure",
             ),
             recoverable: true,
@@ -7488,16 +7488,16 @@ mod tests {
     fn authorization_url_is_exact_and_cannot_redirect_or_add_parameters() {
         assert!(
             validate_authorization_url(
-                "https://app.codewhale.net/runner/authorize?user_code=ABCD-EFGH-JKLM",
+                "https://app.stui.net/runner/authorize?user_code=ABCD-EFGH-JKLM",
                 "ABCD-EFGH-JKLM",
             )
             .is_ok()
         );
         for spoofed in [
-            "http://app.codewhale.net/runner/authorize?user_code=ABCD-EFGH-JKLM",
-            "https://app.codewhale.net.evil.example/runner/authorize?user_code=ABCD-EFGH-JKLM",
-            "https://app.codewhale.net/runner/authorize?user_code=ABCD-EFGH-JKLM&next=https://evil.example",
-            "https://app.codewhale.net/runner/authorize?user_code=WRONG-CODE",
+            "http://app.stui.net/runner/authorize?user_code=ABCD-EFGH-JKLM",
+            "https://app.stui.net.evil.example/runner/authorize?user_code=ABCD-EFGH-JKLM",
+            "https://app.stui.net/runner/authorize?user_code=ABCD-EFGH-JKLM&next=https://evil.example",
+            "https://app.stui.net/runner/authorize?user_code=WRONG-CODE",
         ] {
             assert!(validate_authorization_url(spoofed, "ABCD-EFGH-JKLM").is_err());
         }
@@ -7540,8 +7540,8 @@ mod tests {
             let mut first = RemoteControlController::default();
             first
                 .configure_runtime_chat(
-                    codewhale_runtime::config::Config::default(),
-                    Arc::new(codewhale_plugins::PluginRegistry::empty(root.path())),
+                    stui_runtime::config::Config::default(),
+                    Arc::new(stui_plugins::PluginRegistry::empty(root.path())),
                     runtime_root.clone(),
                     "target-1".to_string(),
                     "session_fixture".to_string(),
@@ -7557,8 +7557,8 @@ mod tests {
         let mut controller = RemoteControlController::default();
         controller
             .configure_runtime_chat(
-                codewhale_runtime::config::Config::default(),
-                Arc::new(codewhale_plugins::PluginRegistry::empty(root.path())),
+                stui_runtime::config::Config::default(),
+                Arc::new(stui_plugins::PluginRegistry::empty(root.path())),
                 runtime_root.clone(),
                 "target-1".to_string(),
                 "session_fixture".to_string(),
@@ -7599,15 +7599,15 @@ mod tests {
         );
         let changed_config = {
             let __cw_config_init_5_0 = Some("changed-after-restart".to_string());
-            let mut __cw_config_init_5_value: codewhale_runtime::config::Config =
-                codewhale_runtime::config::Config::default();
+            let mut __cw_config_init_5_value: stui_runtime::config::Config =
+                stui_runtime::config::Config::default();
             __cw_config_init_5_value.default_text_model = __cw_config_init_5_0;
             __cw_config_init_5_value
         };
         controller
             .configure_runtime_chat(
                 changed_config,
-                Arc::new(codewhale_plugins::PluginRegistry::empty(root.path())),
+                Arc::new(stui_plugins::PluginRegistry::empty(root.path())),
                 runtime_root,
                 "target-1".to_string(),
                 "session_fixture".to_string(),
@@ -7644,7 +7644,7 @@ mod tests {
         assert_eq!(controller.status_detail, "connecting fixture");
         event_tx
             .send(RemoteEvent::FailedPreLease(
-                "Codewhale rejected remote-control enrollment (403): client version not accepted."
+                "Selfactor TUI rejected remote-control enrollment (403): client version not accepted."
                     .to_string(),
             ))
             .unwrap();
@@ -7688,11 +7688,11 @@ mod tests {
     fn sanitized_rejection_excerpt_reads_only_bounded_error_fields() {
         assert_eq!(
             sanitized_rejection_excerpt(br#"{"error":"RunnerEnrollmentError","details":{"code":"runner_runtime_identity_unavailable"},"message":"private server detail"}"#, StatusCode::SERVICE_UNAVAILABLE).as_deref(),
-            Some("Remote control is temporarily unavailable because this service has not been configured for a Codewhale build. Try again later")
+            Some("Remote control is temporarily unavailable because this service has not been configured for a Selfactor TUI build. Try again later")
         );
         assert_eq!(
             sanitized_rejection_excerpt(br#"{"error":"RunnerEnrollmentError","details":{"code":"runner_runtime_identity_unsupported"}}"#, StatusCode::UNPROCESSABLE_ENTITY).as_deref(),
-            Some("This Codewhale build is not accepted by the remote-control service. Check your installed version or contact the service administrator")
+            Some("This Selfactor TUI build is not accepted by the remote-control service. Check your installed version or contact the service administrator")
         );
         assert_eq!(
             sanitized_rejection_excerpt(
@@ -7701,7 +7701,7 @@ mod tests {
             )
             .as_deref(),
             Some(
-                "Remote control is temporarily unavailable because this service has not been configured for a Codewhale build. Try again later"
+                "Remote control is temporarily unavailable because this service has not been configured for a Selfactor TUI build. Try again later"
             )
         );
         for body in [
@@ -7735,7 +7735,7 @@ mod tests {
             })))
             .mount(&server)
             .await;
-        let client = codewhale_release::tls::reqwest_client_builder()
+        let client = stui_release::tls::reqwest_client_builder()
             .https_only(false)
             .redirect(reqwest::redirect::Policy::none())
             .timeout(Duration::from_secs(5))
@@ -7749,7 +7749,7 @@ mod tests {
                 server.uri().trim_end_matches('/')
             ))
             .expect("server url"),
-            json!({ "audience": "codewhale-runner" }),
+            json!({ "audience": "stui-runner" }),
         )
         .await
         .expect_err("403 must fail");
@@ -7772,7 +7772,7 @@ mod tests {
                 server.uri().trim_end_matches('/')
             ))
             .expect("server url"),
-            json!({ "audience": "codewhale-runner" }),
+            json!({ "audience": "stui-runner" }),
         )
         .await
         .expect_err("503 must fail");
@@ -7955,7 +7955,7 @@ mod tests {
             },
             access_token: "fixture-runner-access-token".to_string(),
         };
-        let client = codewhale_release::tls::reqwest_client_builder()
+        let client = stui_release::tls::reqwest_client_builder()
             .redirect(reqwest::redirect::Policy::none())
             .build()
             .expect("fixture client");
@@ -8011,8 +8011,8 @@ mod tests {
             turn_id: None,
             submission_id: None,
             compaction_id: None,
-            usage: codewhale_models::Usage::default(),
-            parent_route_usage: codewhale_models::Usage::default(),
+            usage: stui_models::Usage::default(),
+            parent_route_usage: stui_models::Usage::default(),
             routed_usage_dropped_records: 0,
             status: TurnOutcomeStatus::Completed,
             error: None,
@@ -8165,7 +8165,7 @@ mod tests {
             .await;
         let mut enrollment = fixture_enrollment(&format!("{}/", server.uri()));
         let mut runner_id = "runner_fixture".to_string();
-        let client = codewhale_release::tls::reqwest_client_builder()
+        let client = stui_release::tls::reqwest_client_builder()
             .redirect(reqwest::redirect::Policy::none())
             .build()
             .expect("fixture client");
@@ -8212,10 +8212,10 @@ mod tests {
 
     #[tokio::test]
     async fn stop_drain_stops_when_a_fresh_credential_is_refused_again() {
-        let _env = codewhale_engine::test_support::lock_test_env();
+        let _env = stui_engine::test_support::lock_test_env();
         let secrets_root = tempfile::tempdir().expect("isolated remote-control secrets");
-        let _codewhale_home =
-            codewhale_engine::test_support::EnvVarGuard::set("CODEWHALE_HOME", secrets_root.path());
+        let _stui_home =
+            stui_engine::test_support::EnvVarGuard::set("STUI_HOME", secrets_root.path());
         let server = MockServer::start().await;
         // A terminal refusal: the runner may not write this run, and a new
         // access token does not change that.
@@ -8227,7 +8227,7 @@ mod tests {
             .expect(2)
             .mount(&server)
             .await;
-        let access_token = codewhale_engine::test_support::future_test_jwt(&"a".repeat(40));
+        let access_token = stui_engine::test_support::future_test_jwt(&"a".repeat(40));
         Mock::given(method("POST"))
             .and(path("/api/runner/enrollments/token"))
             .respond_with(ResponseTemplate::new(200).set_body_json(json!({
@@ -8251,7 +8251,7 @@ mod tests {
             .await;
         let mut enrollment = fixture_enrollment(&format!("{}/", server.uri()));
         let mut runner_id = "runner_fixture".to_string();
-        let client = codewhale_release::tls::reqwest_client_builder()
+        let client = stui_release::tls::reqwest_client_builder()
             .redirect(reqwest::redirect::Policy::none())
             .build()
             .expect("fixture client");
@@ -8300,7 +8300,7 @@ mod tests {
             .await;
         let mut enrollment = fixture_enrollment(&format!("{}/", server.uri()));
         let mut runner_id = "runner_fixture".to_string();
-        let client = codewhale_release::tls::reqwest_client_builder()
+        let client = stui_release::tls::reqwest_client_builder()
             .redirect(reqwest::redirect::Policy::none())
             .build()
             .expect("fixture client");
@@ -8421,7 +8421,7 @@ mod tests {
             "2026-08-08T12:00:00Z".to_string(),
             json!({ "turn": { "status": "completed" } }),
         );
-        codewhale_util::utils::write_atomic(
+        stui_util::utils::write_atomic(
             &journal_a.legacy_path,
             &serde_json::to_vec(&json!({
                 "schemaVersion": 1,
@@ -8455,12 +8455,12 @@ mod tests {
     fn corrupt_v2_quarantine_never_moves_an_unrelated_legacy_journal() {
         let dir = tempfile::tempdir().expect("journal tempdir");
         let journal = RuntimeEventJournal::open(dir.path(), "target_b", "session_shared").unwrap();
-        codewhale_util::utils::write_atomic(
+        stui_util::utils::write_atomic(
             &journal.legacy_path,
             b"legacy target A recovery material",
         )
         .unwrap();
-        codewhale_util::utils::write_atomic(&journal.path, b"{not-json").unwrap();
+        stui_util::utils::write_atomic(&journal.path, b"{not-json").unwrap();
         assert_eq!(journal.load().unwrap_err(), JOURNAL_UNTRUSTED_ERROR);
         journal.quarantine_current();
         assert!(journal.legacy_path.exists());
@@ -8572,10 +8572,10 @@ mod tests {
         assert!(controller.has_active_run());
         assert!(controller.start(fixture_start()).is_err());
 
-        let usage = codewhale_models::Usage {
+        let usage = stui_models::Usage {
             input_tokens: 17,
             output_tokens: 5,
-            ..codewhale_models::Usage::default()
+            ..stui_models::Usage::default()
         };
         controller.observe_engine_event(&EngineEvent::TurnComplete {
             error_source: None,
@@ -9316,7 +9316,7 @@ mod tests {
     }
     #[test]
     fn runtime_image_legacy_work_never_downgrades_to_text() {
-        let image = codewhale_engine::image_attach::test_support::runtime_image_fixture(1);
+        let image = stui_engine::image_attach::test_support::runtime_image_fixture(1);
         let command = json!({"type":"prompt.request","runId":"run_fixture","turnId":"turn_fixture","prompt":"look","images":[image]});
         assert!(
             parse_remote_command(&command, "run_fixture")
@@ -9350,7 +9350,7 @@ mod tests {
         let server = tokio::spawn(async move {
             axum::serve(listener, app).await.unwrap();
         });
-        let client = codewhale_release::tls::reqwest_client();
+        let client = stui_release::tls::reqwest_client();
         let url = format!("http://{addr}/");
         assert!(
             read_bounded_json(client.get(&url).send().await.unwrap())
@@ -9359,7 +9359,7 @@ mod tests {
         );
         let parsed = read_bounded_json_with_limit(
             client.get(&url).send().await.unwrap(),
-            codewhale_app_server_protocol::runtime::MAX_RUNTIME_IMAGE_BODY_BYTES,
+            stui_app_server_protocol::runtime::MAX_RUNTIME_IMAGE_BODY_BYTES,
         )
         .await
         .unwrap();

@@ -26,19 +26,19 @@ test("Windows npm smoke prefers the shims installed beside Node", () => {
     assert.equal(resolveWindowsNpmCommand(command, nodePath, () => false), command);
   }
 
-  const installedBin = String.raw`D:\fixture\node_modules\.bin\codewhale.cmd`;
+  const installedBin = String.raw`D:\fixture\node_modules\.bin\stui.cmd`;
   assert.equal(resolveWindowsNpmCommand(installedBin, nodePath, () => true), installedBin);
 });
 
 test("npm wrapper cleanup bounds retries for transient Windows removal races", async () => {
   const calls = [];
-  await removeSmokeWorkspace("C:\\Temp\\codewhale-smoke", async (...args) => {
+  await removeSmokeWorkspace("C:\\Temp\\stui-smoke", async (...args) => {
     calls.push(args);
   });
 
   assert.deepEqual(calls, [
     [
-      "C:\\Temp\\codewhale-smoke",
+      "C:\\Temp\\stui-smoke",
       {
         force: true,
         recursive: true,
@@ -59,7 +59,7 @@ test("npm wrapper cleanup surfaces persistent removal failures", async () => {
   });
 
   await assert.rejects(
-    removeSmokeWorkspace("C:\\Temp\\codewhale-smoke", async () => {
+    removeSmokeWorkspace("C:\\Temp\\stui-smoke", async () => {
       throw failure;
     }),
     (error) => error === failure,
@@ -68,23 +68,23 @@ test("npm wrapper cleanup surfaces persistent removal failures", async () => {
 
 test("parsePackJson accepts array, flat-object, and npm 12 named-object output", () => {
   assert.equal(
-    parsePackJson(JSON.stringify([{ filename: "codewhale-0.10.6.tgz" }])),
-    "codewhale-0.10.6.tgz",
+    parsePackJson(JSON.stringify([{ filename: "stui-0.10.6.tgz" }])),
+    "stui-0.10.6.tgz",
   );
   assert.equal(
-    parsePackJson(JSON.stringify({ filename: "codewhale-0.10.6.tgz" })),
-    "codewhale-0.10.6.tgz",
+    parsePackJson(JSON.stringify({ filename: "stui-0.10.6.tgz" })),
+    "stui-0.10.6.tgz",
   );
   assert.equal(
     parsePackJson(
       JSON.stringify({
-        codewhale: {
-          id: "codewhale@0.10.6",
-          filename: "codewhale-0.10.6.tgz",
+        stui: {
+          id: "stui@0.10.6",
+          filename: "stui-0.10.6.tgz",
         },
       }),
     ),
-    "codewhale-0.10.6.tgz",
+    "stui-0.10.6.tgz",
   );
 });
 
@@ -93,27 +93,27 @@ test("parsePackJson rejects unsafe filenames and ambiguous multi-package metadat
     "",
     "[]",
     JSON.stringify([
-      { filename: "codewhale-0.10.6.tgz" },
+      { filename: "stui-0.10.6.tgz" },
       { filename: "other-0.10.6.tgz" },
     ]),
     JSON.stringify({
-      codewhale: { filename: "codewhale-0.10.6.tgz" },
+      stui: { filename: "stui-0.10.6.tgz" },
       other: { filename: "other-0.10.6.tgz" },
     }),
-    JSON.stringify({ codewhale: { filename: "../escape.tgz" } }),
-    JSON.stringify({ codewhale: { filename: "nested/codewhale-0.10.6.tgz" } }),
-    JSON.stringify({ codewhale: { filename: "nested\\codewhale-0.10.6.tgz" } }),
-    JSON.stringify({ codewhale: { filename: "codewhale-0.10.6.zip" } }),
-    JSON.stringify({ codewhale: { filename: " codewhale-0.10.6.tgz " } }),
-    JSON.stringify({ codewhale: { filename: "" } }),
-    JSON.stringify({ codewhale: {} }),
+    JSON.stringify({ stui: { filename: "../escape.tgz" } }),
+    JSON.stringify({ stui: { filename: "nested/stui-0.10.6.tgz" } }),
+    JSON.stringify({ stui: { filename: "nested\\stui-0.10.6.tgz" } }),
+    JSON.stringify({ stui: { filename: "stui-0.10.6.zip" } }),
+    JSON.stringify({ stui: { filename: " stui-0.10.6.tgz " } }),
+    JSON.stringify({ stui: { filename: "" } }),
+    JSON.stringify({ stui: {} }),
   ]) {
     assert.throws(() => parsePackJson(payload));
   }
 });
 
 test("verifyPackedTarball installs the exact packed tarball and runs every declared bin", async () => {
-  const tempRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "codewhale-npm-valid-fixture-"));
+  const tempRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "stui-npm-valid-fixture-"));
   try {
     const pkgDir = path.join(tempRoot, "pkg");
     const packDir = path.join(tempRoot, "pack");
@@ -123,10 +123,10 @@ test("verifyPackedTarball installs the exact packed tarball and runs every decla
       path.join(pkgDir, "package.json"),
       JSON.stringify(
         {
-          name: "codewhale-pack-fixture",
+          name: "stui-pack-fixture",
           version: "0.10.6",
           bin: {
-            codewhale: "bin/codewhale.js",
+            stui: "bin/stui.js",
             codew: "./bin/codew.js",
           },
           files: ["bin/*.js", "package.json"],
@@ -137,8 +137,8 @@ test("verifyPackedTarball installs the exact packed tarball and runs every decla
       "utf8",
     );
     await fsp.writeFile(
-      path.join(pkgDir, "bin", "codewhale.js"),
-      '#!/usr/bin/env node\nif (process.argv.includes("--version")) console.log("codewhale 0.10.6");\n',
+      path.join(pkgDir, "bin", "stui.js"),
+      '#!/usr/bin/env node\nif (process.argv.includes("--version")) console.log("stui 0.10.6");\n',
       { mode: 0o755 },
     );
     await fsp.writeFile(
@@ -161,11 +161,11 @@ test("verifyPackedTarball installs the exact packed tarball and runs every decla
       ],
       { encoding: "utf8" },
     );
-    assert.match(stdout, /Verified exact npm tarball codewhale-pack-fixture-0\.10\.6\.tgz/);
-    assert.match(stdout, /codewhale --version => codewhale 0\.10\.6/);
+    assert.match(stdout, /Verified exact npm tarball stui-pack-fixture-0\.10\.6\.tgz/);
+    assert.match(stdout, /stui --version => stui 0\.10\.6/);
     assert.match(stdout, /codew --version => codew 0\.10\.6/);
     const writtenTarball = (await fsp.readFile(outPath, "utf8")).trim();
-    assert.equal(writtenTarball, path.join(packDir, "codewhale-pack-fixture-0.10.6.tgz"));
+    assert.equal(writtenTarball, path.join(packDir, "stui-pack-fixture-0.10.6.tgz"));
     const stat = await fsp.stat(writtenTarball);
     assert.ok(stat.isFile());
   } finally {
@@ -174,7 +174,7 @@ test("verifyPackedTarball installs the exact packed tarball and runs every decla
 });
 
 test("verifyPackedTarball rejects a packed tarball with a missing declared launcher", async () => {
-  const tempRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "codewhale-npm-missing-bin-"));
+  const tempRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "stui-npm-missing-bin-"));
   try {
     const pkgDir = path.join(tempRoot, "pkg");
     const packDir = path.join(tempRoot, "pack");
@@ -183,13 +183,13 @@ test("verifyPackedTarball rejects a packed tarball with a missing declared launc
       path.join(pkgDir, "package.json"),
       JSON.stringify(
         {
-          name: "codewhale-missing-bin-fixture",
+          name: "stui-missing-bin-fixture",
           version: "0.10.6",
           bin: {
-            codewhale: "bin/codewhale.js",
+            stui: "bin/stui.js",
             codew: "bin/codew.js",
           },
-          files: ["bin/codewhale.js", "package.json"],
+          files: ["bin/stui.js", "package.json"],
         },
         null,
         2,
@@ -197,8 +197,8 @@ test("verifyPackedTarball rejects a packed tarball with a missing declared launc
       "utf8",
     );
     await fsp.writeFile(
-      path.join(pkgDir, "bin", "codewhale.js"),
-      '#!/usr/bin/env node\nconsole.log("codewhale 0.10.6");\n',
+      path.join(pkgDir, "bin", "stui.js"),
+      '#!/usr/bin/env node\nconsole.log("stui 0.10.6");\n',
       { mode: 0o755 },
     );
 
@@ -213,22 +213,22 @@ test("verifyPackedTarball rejects a packed tarball with a missing declared launc
 });
 
 test("verifyPackedTarball compares the complete native version reported by an alias", async (t) => {
-  const root = await fsp.mkdtemp(path.join(os.tmpdir(), "codewhale-npm-version-"));
+  const root = await fsp.mkdtemp(path.join(os.tmpdir(), "stui-npm-version-"));
   t.after(() => removeSmokeWorkspace(root));
   const pkgDir = path.join(root, "pkg");
   await fsp.mkdir(pkgDir);
   await fsp.writeFile(
     path.join(pkgDir, "package.json"),
     JSON.stringify({
-      name: "codewhale-version-fixture",
+      name: "stui-version-fixture",
       version: "1.0.0",
-      codewhaleBinaryVersion: "0.10.5",
+      stuiBinaryVersion: "0.10.5",
       bin: { codew: "cli.js" },
     }),
   );
   await fsp.writeFile(
     path.join(pkgDir, "cli.js"),
-    '#!/usr/bin/env node\nconsole.log("codewhale " + process.env.FIXTURE_NATIVE_VERSION);\n',
+    '#!/usr/bin/env node\nconsole.log("stui " + process.env.FIXTURE_NATIVE_VERSION);\n',
     { mode: 0o755 },
   );
   const tarball = await packPackage(pkgDir, path.join(root, "pack"));
@@ -236,7 +236,7 @@ test("verifyPackedTarball compares the complete native version reported by an al
     verifyPackedTarball(tarball, { env: { FIXTURE_NATIVE_VERSION: version } });
 
   const receipt = await verify("0.10.5 (fbfb04730783)");
-  assert.equal(receipt.versions.codew, "codewhale 0.10.5 (fbfb04730783)");
+  assert.equal(receipt.versions.codew, "stui 0.10.5 (fbfb04730783)");
   for (const wrongVersion of ["0.10.50", "0.10.5-rc.1", "0.10.5+local"]) {
     await assert.rejects(
       verify(wrongVersion),
@@ -246,7 +246,7 @@ test("verifyPackedTarball compares the complete native version reported by an al
 });
 
 test("verifyTarballArchive rejects a non-executable launcher on POSIX", { skip: process.platform === "win32" }, async () => {
-  const tempRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "codewhale-npm-nonexec-bin-"));
+  const tempRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "stui-npm-nonexec-bin-"));
   try {
     const pkgDir = path.join(tempRoot, "pkg");
     const packDir = path.join(tempRoot, "pack");
@@ -255,26 +255,26 @@ test("verifyTarballArchive rejects a non-executable launcher on POSIX", { skip: 
       path.join(pkgDir, "package.json"),
       JSON.stringify(
         {
-          name: "codewhale-nonexec-bin-fixture",
+          name: "stui-nonexec-bin-fixture",
           version: "0.10.6",
           bin: {
-            codewhale: "bin/codewhale.js",
+            stui: "bin/stui.js",
           },
-          files: ["bin/codewhale.js", "package.json"],
+          files: ["bin/stui.js", "package.json"],
         },
         null,
         2,
       ),
       "utf8",
     );
-    const binFile = path.join(pkgDir, "bin", "codewhale.js");
+    const binFile = path.join(pkgDir, "bin", "stui.js");
     await fsp.writeFile(binFile, '#!/usr/bin/env node\nconsole.log("0.10.6");\n', "utf8");
     await fsp.chmod(binFile, 0o644);
 
     const tarball = await packPackage(pkgDir, packDir);
     await assert.rejects(
       verifyTarballArchive(tarball, { requirePosixExecutable: true }),
-      /Declared bin 'codewhale' target 'package\/bin\/codewhale\.js' is not executable in packed tarball/,
+      /Declared bin 'stui' target 'package\/bin\/stui\.js' is not executable in packed tarball/,
     );
   } finally {
     await removeSmokeWorkspace(tempRoot);
@@ -282,7 +282,7 @@ test("verifyTarballArchive rejects a non-executable launcher on POSIX", { skip: 
 });
 
 test("verifyPackedTarball rejects wrapper version fallback when native binary is unavailable", async () => {
-  const tempRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "codewhale-npm-fallback-bin-"));
+  const tempRoot = await fsp.mkdtemp(path.join(os.tmpdir(), "stui-npm-fallback-bin-"));
   try {
     const pkgDir = path.join(tempRoot, "pkg");
     const packDir = path.join(tempRoot, "pack");
@@ -291,12 +291,12 @@ test("verifyPackedTarball rejects wrapper version fallback when native binary is
       path.join(pkgDir, "package.json"),
       JSON.stringify(
         {
-          name: "codewhale-fallback-fixture",
+          name: "stui-fallback-fixture",
           version: "0.10.6",
           bin: {
-            codewhale: "bin/codewhale.js",
+            stui: "bin/stui.js",
           },
-          files: ["bin/codewhale.js", "package.json"],
+          files: ["bin/stui.js", "package.json"],
         },
         null,
         2,
@@ -304,8 +304,8 @@ test("verifyPackedTarball rejects wrapper version fallback when native binary is
       "utf8",
     );
     await fsp.writeFile(
-      path.join(pkgDir, "bin", "codewhale.js"),
-      '#!/usr/bin/env node\nconsole.log("codewhale (npm wrapper) v0.10.6\\nbinary: not installed (expected v0.10.6)");\n',
+      path.join(pkgDir, "bin", "stui.js"),
+      '#!/usr/bin/env node\nconsole.log("stui (npm wrapper) v0.10.6\\nbinary: not installed (expected v0.10.6)");\n',
       { mode: 0o755 },
     );
 
@@ -331,10 +331,10 @@ test("parsePaxPath measures PAX record lengths in UTF-8 bytes", () => {
   };
   const pax = Buffer.concat([
     makeRecord("uname=鲸鱼开发者"),
-    makeRecord("path=package/bin/codewhale-鲸.js"),
+    makeRecord("path=package/bin/stui-鲸.js"),
     makeRecord("mtime=1700000000"),
   ]);
-  assert.equal(parsePaxPath(pax), "package/bin/codewhale-鲸.js");
+  assert.equal(parsePaxPath(pax), "package/bin/stui-鲸.js");
 });
 
 test("parsePackJson and normalizeBinMap reject shell metacharacters and leading dashes", () => {
@@ -346,14 +346,14 @@ test("parsePackJson and normalizeBinMap reject shell metacharacters and leading 
     "pkg name.tgz",
     "pkg%PATH%.tgz",
   ]) {
-    assert.throws(() => parsePackJson(JSON.stringify({ codewhale: { filename } })));
+    assert.throws(() => parsePackJson(JSON.stringify({ stui: { filename } })));
   }
   for (const command of ["-bad", "cw&calc", "cw name", "cw|sh", "a..b"]) {
     assert.throws(() =>
       normalizeBinMap({
-        name: "codewhale",
+        name: "stui",
         version: "0.10.6",
-        bin: { [command]: "bin/codewhale.js" },
+        bin: { [command]: "bin/stui.js" },
       }),
     );
   }

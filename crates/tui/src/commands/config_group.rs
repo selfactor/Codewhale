@@ -9,9 +9,9 @@ use super::CommandResult;
 use super::groups::config::portable_handlers;
 use super::traits::{Command, CommandGroup, ContextualCommand};
 use crate::tui::app::App;
-use codewhale_command_contract::handler::CommandHandler;
-use codewhale_command_contract::metadata::{CommandInfo, RegisterCommand};
-use codewhale_command_contract::outcome::ConfigCommandResult;
+use stui_command_contract::handler::CommandHandler;
+use stui_command_contract::metadata::{CommandInfo, RegisterCommand};
+use stui_command_contract::outcome::ConfigCommandResult;
 
 pub(super) struct ConfigCommands;
 

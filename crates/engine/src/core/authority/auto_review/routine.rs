@@ -691,7 +691,7 @@ pub(super) fn shell_params_are_routine_runner(params: &Value, workspace: Option<
         return false;
     };
 
-    let expansion = codewhale_execpolicy::shell_expand::expand_command(command);
+    let expansion = stui_execpolicy::shell_expand::expand_command(command);
     if expansion.dynamic
         || expansion.nested
         || expansion.arguments_dynamic
@@ -822,13 +822,13 @@ fn argv_readings(segment: &str) -> Vec<Vec<String>> {
                 .collect(),
         );
     }
-    let expansion = codewhale_execpolicy::shell_expand::expand_command(segment);
+    let expansion = stui_execpolicy::shell_expand::expand_command(segment);
     out.extend(expansion.words);
     out
 }
 
 pub(super) fn command_discards_work(command: &str) -> bool {
-    let expansion = codewhale_execpolicy::shell_expand::expand_command(command);
+    let expansion = stui_execpolicy::shell_expand::expand_command(command);
     if expansion.words.iter().any(|words| {
         words
             .split(|word| matches!(word.as_str(), ";" | "&" | "&&" | "|" | "||"))
@@ -883,7 +883,7 @@ pub(super) fn segment_is_runner_class(segment: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::super::{AutoReviewAction, AutoReviewContext, AutoReviewPolicy, RunOrigin};
-    use codewhale_execpolicy::ApprovalMode;
+    use stui_execpolicy::ApprovalMode;
     use serde_json::{Value, json};
 
     fn decide(params: &Value, workspace: &std::path::Path, mode: ApprovalMode) -> AutoReviewAction {
@@ -921,7 +921,7 @@ mod tests {
             "go test ./... -run TestX -count=1",
             "go build ./...",
             "go vet ./...",
-            "cargo test -p codewhale-engine -- --nocapture",
+            "cargo test -p stui-engine -- --nocapture",
             "cargo check --workspace --locked",
             "cargo build --release",
             "cargo clippy --workspace --all-targets -- -D warnings",

@@ -6,11 +6,11 @@ use std::path::{Component, Path, PathBuf};
 use sha2::{Digest, Sha256};
 
 use super::types::PluginScope;
-use codewhale_util::path_identity::metadata_is_link_or_reparse;
+use stui_util::path_identity::metadata_is_link_or_reparse;
 
 pub const STAMP_NAME: &str = ".stamp";
 pub const AGENT_TEAMS_BUNDLE_NAME: &str = "agent-teams";
-pub const DISABLE_BUNDLED_AGENT_TEAMS_ENV: &str = "CODEWHALE_DISABLE_BUNDLED_AGENT_TEAMS";
+pub const DISABLE_BUNDLED_AGENT_TEAMS_ENV: &str = "STUI_DISABLE_BUNDLED_AGENT_TEAMS";
 
 const BUILTIN_DIR_NAME: &str = "builtin-plugins";
 const SNAPSHOTS_DIR_NAME: &str = "snapshots";
@@ -135,7 +135,7 @@ pub fn materialized_dirs() -> Vec<PathBuf> {
 }
 
 fn materialize() -> io::Result<Option<PathBuf>> {
-    let home = codewhale_config::codewhale_home().map_err(io::Error::other)?;
+    let home = stui_config::stui_home().map_err(io::Error::other)?;
     materialize_at_home(&home)
 }
 
@@ -149,7 +149,7 @@ pub fn materialize_at_home(home: &Path) -> io::Result<Option<PathBuf>> {
         Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
         Err(error) => return Err(error),
         Ok(metadata) if !metadata.is_dir() || metadata_is_link_or_reparse(&metadata) => {
-            return Err(invalid_bundle("Codewhale home must be a real directory"));
+            return Err(invalid_bundle("Selfactor TUI home must be a real directory"));
         }
         Ok(_) => {}
     }
@@ -405,7 +405,7 @@ pub fn publish_snapshot(source: &Path, destination: &Path) -> io::Result<()> {
             Ok(()) => return Ok(()),
             Err(_) => io::Error::last_os_error(),
         };
-        let Some(backoff) = codewhale_util::utils::windows_publish_retry_delay(&error, attempt)
+        let Some(backoff) = stui_util::utils::windows_publish_retry_delay(&error, attempt)
         else {
             return Err(error);
         };

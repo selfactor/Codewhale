@@ -4,7 +4,6 @@
 anthropic
 arcee
 atlascloud
-codewhale
 concentrate
 csdn
 custom
@@ -43,6 +42,7 @@ sglang
 siliconflow
 siliconflow-CN
 stepfun
+stui
 telecomjs
 together
 vllm

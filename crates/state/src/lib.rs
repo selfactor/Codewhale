@@ -22,14 +22,14 @@ static SESSION_INDEX_LOCK: LazyLock<Mutex<()>> = LazyLock::new(|| Mutex::new(())
 
 use anyhow::{Context, Result};
 use chrono::Utc;
-use codewhale_paths::{CODEWHALE_APP_DIR, LEGACY_APP_DIR, codewhale_home_override};
+use stui_paths::{STUI_APP_DIR, LEGACY_APP_DIR, stui_home_override};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 // Re-export protocol's ThreadStatus so callers in the state crate and
 // external consumers (e.g. core) can reference a single canonical definition.
-pub use codewhale_protocol::ThreadStatus;
+pub use stui_protocol::ThreadStatus;
 
 /// Indicates how a session was initiated.
 ///
@@ -129,7 +129,7 @@ pub struct DynamicToolRecord {
     pub input_schema: Value,
 }
 
-pub use codewhale_protocol::MessageRecord;
+pub use stui_protocol::MessageRecord;
 
 /// Private historical database fixture for State unit tests.
 #[cfg(test)]
@@ -204,7 +204,7 @@ pub struct ThreadGoalRecord {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_gap_pass: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub pause_reason: Option<codewhale_protocol::GoalPauseReason>,
+    pub pause_reason: Option<stui_protocol::GoalPauseReason>,
 }
 
 /// Filters for listing conversation threads.
@@ -260,7 +260,7 @@ pub struct StateStore {
 impl StateStore {
     /// Open (or create) a state store at the given database path.
     ///
-    /// If `path` is `None`, the default location (`~/.codewhale/state.db`, with
+    /// If `path` is `None`, the default location (`~/.stui/state.db`, with
     /// `~/.deepseek/state.db` as a legacy fallback) is used.
     /// The database schema is created automatically if it does not exist.
     pub fn open(path: Option<PathBuf>) -> Result<Self> {
@@ -270,7 +270,7 @@ impl StateStore {
                 let default = default_state_db_path();
                 anyhow::ensure!(
                     default.is_absolute(),
-                    "could not resolve an absolute home directory for the state database; set CODEWHALE_HOME to an absolute path"
+                    "could not resolve an absolute home directory for the state database; set STUI_HOME to an absolute path"
                 );
                 default
             }
@@ -299,7 +299,7 @@ impl StateStore {
 
     /// Apply connection-level SQLite settings that must hold for every open.
     ///
-    /// Enables WAL so readers and writers from concurrent CodeWhale processes
+    /// Enables WAL so readers and writers from concurrent Stui processes
     /// do not block each other as aggressively as the default rollback journal,
     /// and sets a multi-second busy timeout so a second process retries on
     /// `SQLITE_BUSY` instead of failing immediately (issue #4734).
@@ -1482,7 +1482,7 @@ impl StateStore {
     ///
     /// The lock is an adjacent `.lock` file rather than the index itself, so
     /// compaction's rename cannot pull the lock out from under a waiter. This
-    /// mirrors the discipline `codewhale-config` uses for `config.toml`.
+    /// mirrors the discipline `stui-config` uses for `config.toml`.
     fn with_session_index_lock<T>(&self, operation: impl FnOnce() -> Result<T>) -> Result<T> {
         if let Some(parent) = self.session_index_path.parent()
             && !parent.as_os_str().is_empty()
@@ -1712,24 +1712,24 @@ impl StateStore {
 
 /// Resolve the default SQLite state path without opening or creating it.
 ///
-/// An explicit `CODEWHALE_HOME` always yields `<override>/state.db` and blocks
+/// An explicit `STUI_HOME` always yields `<override>/state.db` and blocks
 /// ambient legacy fallback. Without an override, an existing legacy database
 /// remains readable until it is migrated.
 #[must_use]
 pub fn default_state_db_path() -> PathBuf {
-    // $CODEWHALE_HOME is a hard override of the base data directory
+    // $STUI_HOME is a hard override of the base data directory
     // (docs/CONFIGURATION.md): when set, the state DB lives under it and we do
     // NOT fall back to the legacy ~/.deepseek path — silent fallback would
     // defeat the isolation the override promises (CI, containers, multi-project,
     // test harnesses). Legacy ~/.deepseek migration only applies to the default
     // home location.
-    if let Some(overridden) = codewhale_home_override().ok().flatten() {
+    if let Some(overridden) = stui_home_override().ok().flatten() {
         return overridden.join("state.db");
     }
-    let home = codewhale_paths::user_home().unwrap_or_else(|| PathBuf::from("."));
-    // Prefer the CodeWhale directory, falling back to legacy DeepSeek path
+    let home = stui_paths::user_home().unwrap_or_else(|| PathBuf::from("."));
+    // Prefer the Stui directory, falling back to legacy DeepSeek path
     // so existing installs don't lose their session history.
-    let primary = home.join(CODEWHALE_APP_DIR).join("state.db");
+    let primary = home.join(STUI_APP_DIR).join("state.db");
     if primary.exists() || !home.join(LEGACY_APP_DIR).join("state.db").exists() {
         primary
     } else {
@@ -1800,7 +1800,7 @@ fn write_thread_metadata_on(conn: &Connection, thread: &ThreadMetadata) -> Resul
 }
 
 fn write_thread_goal_on(conn: &Connection, goal: &ThreadGoalRecord) -> Result<()> {
-    codewhale_protocol::validate_goal_stall_state(
+    stui_protocol::validate_goal_stall_state(
         goal.last_gap_fingerprint.as_deref(),
         goal.repeated_gap_count,
         goal.last_gap_pass,
@@ -2027,7 +2027,7 @@ fn row_to_thread_goal(row: &rusqlite::Row<'_>) -> rusqlite::Result<ThreadGoalRec
                 )
             })?,
     };
-    codewhale_protocol::validate_goal_stall_state(
+    stui_protocol::validate_goal_stall_state(
         goal.last_gap_fingerprint.as_deref(),
         goal.repeated_gap_count,
         goal.last_gap_pass,
@@ -2044,14 +2044,14 @@ fn row_to_thread_goal(row: &rusqlite::Row<'_>) -> rusqlite::Result<ThreadGoalRec
 }
 
 impl ThreadGoalRecord {
-    /// Same restore rule as `codewhale_protocol::ThreadGoal`: an Active
+    /// Same restore rule as `stui_protocol::ThreadGoal`: an Active
     /// record with an exhausted stall window is corrupt and reads as paused.
     fn normalize_restored_stall_state(&mut self) {
         if matches!(self.status, ThreadGoalStatus::Active)
-            && self.repeated_gap_count >= codewhale_protocol::MAX_REPEATED_GAP_COUNT
+            && self.repeated_gap_count >= stui_protocol::MAX_REPEATED_GAP_COUNT
         {
             self.status = ThreadGoalStatus::Paused;
-            self.pause_reason = Some(codewhale_protocol::GoalPauseReason::NoProgress);
+            self.pause_reason = Some(stui_protocol::GoalPauseReason::NoProgress);
         }
     }
 }
@@ -2070,7 +2070,7 @@ mod tests {
             .expect("system time")
             .as_nanos();
         let dir = std::env::temp_dir().join(format!(
-            "codewhale-state-{name}-{}-{suffix}",
+            "stui-state-{name}-{}-{suffix}",
             std::process::id()
         ));
         fs::create_dir_all(&dir).expect("create temp state dir");
@@ -2093,7 +2093,7 @@ mod tests {
             updated_at: 10,
             status: ThreadStatus::Running,
             path: None,
-            cwd: PathBuf::from("/tmp/codewhale"),
+            cwd: PathBuf::from("/tmp/stui"),
             cli_version: "0.0.0-test".to_string(),
             source: SessionSource::Interactive,
             name: None,
@@ -2717,76 +2717,76 @@ mod tests {
         assert_eq!(persisted.continuation_count, 2);
     }
 
-    // ── $CODEWHALE_HOME override tests ──────────────────────────────
+    // ── $STUI_HOME override tests ──────────────────────────────
     //
     // These touch a process-global env var, so they serialize against each
     // other (and restore the prior value) to stay hermetic under parallel test
     // runs — the same concern AGENTS.md flags for config_command_allow_shell_*.
 
-    static CODEWHALE_HOME_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    static STUI_HOME_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
-    struct CodeWhaleHomeGuard {
+    struct StuiHomeGuard {
         prior: Option<std::ffi::OsString>,
     }
-    impl CodeWhaleHomeGuard {
+    impl StuiHomeGuard {
         fn set(value: &str) -> Self {
-            let prior = std::env::var_os("CODEWHALE_HOME");
-            // SAFETY: serialised by CODEWHALE_HOME_TEST_LOCK.
-            unsafe { std::env::set_var("CODEWHALE_HOME", value) };
+            let prior = std::env::var_os("STUI_HOME");
+            // SAFETY: serialised by STUI_HOME_TEST_LOCK.
+            unsafe { std::env::set_var("STUI_HOME", value) };
             Self { prior }
         }
         fn remove() -> Self {
-            let prior = std::env::var_os("CODEWHALE_HOME");
-            // SAFETY: serialised by CODEWHALE_HOME_TEST_LOCK.
-            unsafe { std::env::remove_var("CODEWHALE_HOME") };
+            let prior = std::env::var_os("STUI_HOME");
+            // SAFETY: serialised by STUI_HOME_TEST_LOCK.
+            unsafe { std::env::remove_var("STUI_HOME") };
             Self { prior }
         }
     }
-    impl Drop for CodeWhaleHomeGuard {
+    impl Drop for StuiHomeGuard {
         fn drop(&mut self) {
-            // SAFETY: serialised by CODEWHALE_HOME_TEST_LOCK.
+            // SAFETY: serialised by STUI_HOME_TEST_LOCK.
             unsafe {
                 match &self.prior {
-                    Some(value) => std::env::set_var("CODEWHALE_HOME", value),
-                    None => std::env::remove_var("CODEWHALE_HOME"),
+                    Some(value) => std::env::set_var("STUI_HOME", value),
+                    None => std::env::remove_var("STUI_HOME"),
                 }
             }
         }
     }
 
     #[test]
-    fn codewhale_home_override_returns_the_env_value_verbatim() {
-        let _lock = CODEWHALE_HOME_TEST_LOCK.lock().unwrap();
+    fn stui_home_override_returns_the_env_value_verbatim() {
+        let _lock = STUI_HOME_TEST_LOCK.lock().unwrap();
         let override_path = std::env::temp_dir().join("cw-isolated-state");
-        let _g = CodeWhaleHomeGuard::set(override_path.to_str().unwrap());
-        // The env var IS the home dir — no ".codewhale" appended. This matches
-        // codewhale_home() in config ($CODEWHALE_HOME=/x means home is /x).
+        let _g = StuiHomeGuard::set(override_path.to_str().unwrap());
+        // The env var IS the home dir — no ".stui" appended. This matches
+        // stui_home() in config ($STUI_HOME=/x means home is /x).
         assert_eq!(
-            codewhale_home_override().unwrap().as_deref(),
+            stui_home_override().unwrap().as_deref(),
             Some(override_path.as_path())
         );
     }
 
     #[test]
-    fn codewhale_home_override_none_when_unset() {
-        let _lock = CODEWHALE_HOME_TEST_LOCK.lock().unwrap();
-        let _g = CodeWhaleHomeGuard::remove();
-        assert!(codewhale_home_override().unwrap().is_none());
+    fn stui_home_override_none_when_unset() {
+        let _lock = STUI_HOME_TEST_LOCK.lock().unwrap();
+        let _g = StuiHomeGuard::remove();
+        assert!(stui_home_override().unwrap().is_none());
     }
 
     #[test]
-    fn codewhale_home_override_none_when_whitespace_only() {
-        let _lock = CODEWHALE_HOME_TEST_LOCK.lock().unwrap();
-        let _g = CodeWhaleHomeGuard::set("   ");
+    fn stui_home_override_none_when_whitespace_only() {
+        let _lock = STUI_HOME_TEST_LOCK.lock().unwrap();
+        let _g = StuiHomeGuard::set("   ");
         assert!(
-            codewhale_home_override().unwrap().is_none(),
-            "whitespace-only CODEWHALE_HOME must not establish isolation"
+            stui_home_override().unwrap().is_none(),
+            "whitespace-only STUI_HOME must not establish isolation"
         );
     }
 
     #[test]
-    fn default_state_db_path_uses_codewhale_home_when_set() {
-        let _lock = CODEWHALE_HOME_TEST_LOCK.lock().unwrap();
+    fn default_state_db_path_uses_stui_home_when_set() {
+        let _lock = STUI_HOME_TEST_LOCK.lock().unwrap();
         let dir = std::env::temp_dir().join(format!(
             "cw-home-state-{}-{}",
             std::process::id(),
@@ -2795,21 +2795,21 @@ mod tests {
                 .unwrap()
                 .as_nanos()
         ));
-        let _g = CodeWhaleHomeGuard::set(dir.to_str().unwrap());
-        // Hard override: the DB is <CODEWHALE_HOME>/state.db, NOT
-        // <CODEWHALE_HOME>/.codewhale/state.db, and the legacy ~/.deepseek
+        let _g = StuiHomeGuard::set(dir.to_str().unwrap());
+        // Hard override: the DB is <STUI_HOME>/state.db, NOT
+        // <STUI_HOME>/.stui/state.db, and the legacy ~/.deepseek
         // fallback is bypassed entirely.
         assert_eq!(default_state_db_path(), dir.join("state.db"));
     }
 
     #[test]
     fn implicit_state_database_refuses_unresolved_home() {
-        const PROBE: &str = "CODEWHALE_STATE_DEFAULT_PATH_PROBE";
+        const PROBE: &str = "STUI_STATE_DEFAULT_PATH_PROBE";
         if std::env::var_os(PROBE).is_some() {
             let error =
                 StateStore::open(None).expect_err("implicit relative state must be refused");
             assert!(error.to_string().contains("absolute home directory"));
-            assert!(!Path::new(".codewhale").exists());
+            assert!(!Path::new(".stui").exists());
             StateStore::open(Some(PathBuf::from("explicit/state.db")))
                 .expect("an explicitly chosen relative path remains supported");
             return;
@@ -2829,7 +2829,7 @@ mod tests {
                 "tests::implicit_state_database_refuses_unresolved_home",
             ])
             .env(PROBE, "1")
-            .env_remove("CODEWHALE_HOME")
+            .env_remove("STUI_HOME")
             .env("HOME", "relative-home")
             .current_dir(&probe)
             .output()
@@ -3098,7 +3098,7 @@ mod tests {
         assert_eq!(snapshot.current_leaf_id, Some(3));
         assert_eq!(store.list_messages("legacy", None).unwrap().len(), 2);
         let goal = snapshot.goal.unwrap();
-        assert_eq!(goal.status, codewhale_protocol::ThreadGoalStatus::Active);
+        assert_eq!(goal.status, stui_protocol::ThreadGoalStatus::Active);
         assert_eq!(goal.tokens_used, archive.goal.as_ref().unwrap().tokens_used);
         assert_eq!(goal.updated_at, archive.goal.as_ref().unwrap().updated_at);
         let checkpoint = store
@@ -3152,7 +3152,7 @@ mod tests {
         invalid.push(archive);
         let mut archive = valid.clone();
         archive.messages[0].content =
-            "x".repeat(codewhale_protocol::MAX_CANONICAL_HISTORY_BYTES + 1);
+            "x".repeat(stui_protocol::MAX_CANONICAL_HISTORY_BYTES + 1);
         invalid.push(archive);
         for archive in invalid {
             assert!(store.restore_legacy_thread_archive(&archive).is_err());

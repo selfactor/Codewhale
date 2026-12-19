@@ -3,11 +3,11 @@ use std::time::{Duration, Instant};
 
 use axum::Json;
 use axum::extract::{Path, State};
-use codewhale_config::ConfigStore;
+use stui_config::ConfigStore;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use codewhale_config::ProviderKind;
+use stui_config::ProviderKind;
 
 use super::{ApiError, ProviderCredentialState, RuntimeApiState};
 
@@ -25,19 +25,19 @@ pub(super) struct ProviderBillingRoute {
 }
 
 fn billing_route_is_env_owned(
-    config: &codewhale_runtime::config::Config,
-    identity: &codewhale_runtime::config::ProviderIdentity,
+    config: &stui_runtime::config::Config,
+    identity: &stui_runtime::config::ProviderIdentity,
 ) -> bool {
     matches!(
         &config.base_url_env_receipt,
-        codewhale_runtime::config::BaseUrlEnvReceipt::Route(owner, owner_identity)
+        stui_runtime::config::BaseUrlEnvReceipt::Route(owner, owner_identity)
             if *owner == identity.provider && owner_identity == identity.key.as_str()
     )
 }
 
 pub(super) fn provider_billing_routes(
-    config: &codewhale_runtime::config::Config,
-    identity: &codewhale_runtime::config::ProviderIdentity,
+    config: &stui_runtime::config::Config,
+    identity: &stui_runtime::config::ProviderIdentity,
     writable: bool,
 ) -> Option<Vec<ProviderBillingRoute>> {
     if identity.provider != ProviderKind::Stepfun
@@ -50,29 +50,29 @@ pub(super) fn provider_billing_routes(
     }
     let base_url = config.base_url_for_route(identity);
     let surface =
-        codewhale_engine::pricing::billing_surface_for_route(identity.provider, Some(&base_url))?;
+        stui_engine::pricing::billing_surface_for_route(identity.provider, Some(&base_url))?;
     if !matches!(
         surface,
-        codewhale_engine::pricing::STEPFUN_PAYG_BILLING_SURFACE
-            | codewhale_engine::pricing::STEPFUN_PLAN_BILLING_SURFACE
+        stui_engine::pricing::STEPFUN_PAYG_BILLING_SURFACE
+            | stui_engine::pricing::STEPFUN_PLAN_BILLING_SURFACE
     ) {
         return None;
     }
     Some(vec![
         ProviderBillingRoute {
-            id: codewhale_engine::pricing::STEPFUN_PAYG_BILLING_SURFACE,
-            selected: surface == codewhale_engine::pricing::STEPFUN_PAYG_BILLING_SURFACE,
+            id: stui_engine::pricing::STEPFUN_PAYG_BILLING_SURFACE,
+            selected: surface == stui_engine::pricing::STEPFUN_PAYG_BILLING_SURFACE,
         },
         ProviderBillingRoute {
-            id: codewhale_engine::pricing::STEPFUN_PLAN_BILLING_SURFACE,
-            selected: surface == codewhale_engine::pricing::STEPFUN_PLAN_BILLING_SURFACE,
+            id: stui_engine::pricing::STEPFUN_PLAN_BILLING_SURFACE,
+            selected: surface == stui_engine::pricing::STEPFUN_PLAN_BILLING_SURFACE,
         },
     ])
 }
 
 fn resolve_billing_route_base_url(
-    config: &codewhale_runtime::config::Config,
-    identity: &codewhale_runtime::config::ProviderIdentity,
+    config: &stui_runtime::config::Config,
+    identity: &stui_runtime::config::ProviderIdentity,
     billing_route: Option<&str>,
 ) -> Result<Option<&'static str>, ApiError> {
     let Some(route_id) = billing_route.map(str::trim).filter(|id| !id.is_empty()) else {
@@ -92,22 +92,22 @@ fn resolve_billing_route_base_url(
     }
     let current = config.base_url_for_route(identity);
     let current_surface =
-        codewhale_engine::pricing::billing_surface_for_route(identity.provider, Some(&current));
+        stui_engine::pricing::billing_surface_for_route(identity.provider, Some(&current));
     if !matches!(
         current_surface,
-        Some(codewhale_engine::pricing::STEPFUN_PAYG_BILLING_SURFACE)
-            | Some(codewhale_engine::pricing::STEPFUN_PLAN_BILLING_SURFACE)
+        Some(stui_engine::pricing::STEPFUN_PAYG_BILLING_SURFACE)
+            | Some(stui_engine::pricing::STEPFUN_PLAN_BILLING_SURFACE)
     ) {
         return Err(ApiError::conflict(
             "Billing route selection is unavailable when a custom endpoint is configured.",
         ));
     }
     match route_id {
-        codewhale_engine::pricing::STEPFUN_PAYG_BILLING_SURFACE => Ok(Some(
-            codewhale_config::descriptors::defaults::DEFAULT_STEPFUN_BASE_URL,
+        stui_engine::pricing::STEPFUN_PAYG_BILLING_SURFACE => Ok(Some(
+            stui_config::descriptors::defaults::DEFAULT_STEPFUN_BASE_URL,
         )),
-        codewhale_engine::pricing::STEPFUN_PLAN_BILLING_SURFACE => Ok(Some(
-            codewhale_config::descriptors::defaults::DEFAULT_STEPFUN_PLAN_BASE_URL,
+        stui_engine::pricing::STEPFUN_PLAN_BILLING_SURFACE => Ok(Some(
+            stui_config::descriptors::defaults::DEFAULT_STEPFUN_PLAN_BASE_URL,
         )),
         _ => Err(ApiError::bad_request(format!(
             "Unknown billing route '{route_id}'."
@@ -148,12 +148,12 @@ pub(super) fn session_keys_required() -> Result<bool, ApiError> {
 }
 
 fn runtime_key_scope() -> Result<ProviderKeyScope, ApiError> {
-    match std::env::var("CODEWHALE_RUNTIME_KEY_SCOPE") {
+    match std::env::var("STUI_RUNTIME_KEY_SCOPE") {
         Err(std::env::VarError::NotPresent) => Ok(ProviderKeyScope::Durable),
         Ok(value) if value.is_empty() => Ok(ProviderKeyScope::Durable),
         Ok(value) if value == "session" => Ok(ProviderKeyScope::Session),
         _ => Err(ApiError::conflict(
-            "CODEWHALE_RUNTIME_KEY_SCOPE must be unset, empty, or 'session'",
+            "STUI_RUNTIME_KEY_SCOPE must be unset, empty, or 'session'",
         )),
     }
 }
@@ -162,18 +162,18 @@ fn runtime_key_scope() -> Result<ProviderKeyScope, ApiError> {
 /// This endpoint supplies a process-only reversible auth transform; it never
 /// mutates a user's provider slot or durable config. Running turns retain their
 /// materialized client: server-side device/session revocation is authoritative.
-fn account_model_access_receipt(config: &codewhale_runtime::config::Config) -> Value {
+fn account_model_access_receipt(config: &stui_runtime::config::Config) -> Value {
     let identity = config
-        .builtin_provider_identity(ProviderKind::Codewhale)
+        .builtin_provider_identity(ProviderKind::Stui)
         .ok();
     let api_base = identity
         .as_ref()
         .map(|identity| config.base_url_for_route(identity))
         .unwrap_or_default();
     let supported = api_base.trim_end_matches('/')
-        == codewhale_config::descriptors::defaults::DEFAULT_CODEWHALE_BASE_URL
-        && codewhale_engine::profile_constitution::runtime_account_api_base()
-            == codewhale_secrets::account::DEFAULT_ACCOUNT_API_BASE;
+        == stui_config::descriptors::defaults::DEFAULT_STUI_BASE_URL
+        && stui_engine::profile_constitution::runtime_account_api_base()
+            == stui_secrets::account::DEFAULT_ACCOUNT_API_BASE;
     let access = config.account_model_access.read().clone();
     let live = access
         .as_ref()
@@ -232,21 +232,21 @@ pub(super) async fn set_account_model_access(
 }
 
 pub fn install_account_model_access(
-    config: &codewhale_runtime::config::Config,
+    config: &stui_runtime::config::Config,
     profile: Option<&str>,
     request: SetAccountModelAccessRequest,
 ) -> Result<bool, ApiError> {
     let identity = config
-        .builtin_provider_identity(ProviderKind::Codewhale)
+        .builtin_provider_identity(ProviderKind::Stui)
         .map_err(ApiError::conflict)?;
-    let expected_base = codewhale_config::descriptors::defaults::DEFAULT_CODEWHALE_BASE_URL;
+    let expected_base = stui_config::descriptors::defaults::DEFAULT_STUI_BASE_URL;
     if request.api_base.trim_end_matches('/') != expected_base
         || config.base_url_for_route(&identity).trim_end_matches('/') != expected_base
-        || codewhale_engine::profile_constitution::runtime_account_api_base()
-            != codewhale_secrets::account::DEFAULT_ACCOUNT_API_BASE
+        || stui_engine::profile_constitution::runtime_account_api_base()
+            != stui_secrets::account::DEFAULT_ACCOUNT_API_BASE
     {
         return Err(ApiError::conflict(
-            "Account model access requires the first-party Codewhale endpoint.",
+            "Account model access requires the first-party Selfactor TUI endpoint.",
         ));
     }
     if !request.key.starts_with("cwc_")
@@ -260,20 +260,20 @@ pub fn install_account_model_access(
         return Err(ApiError::bad_request("Invalid account device credential."));
     }
     let now = chrono::Utc::now();
-    let secrets = codewhale_secrets::account::secure_account_session_secrets()
+    let secrets = stui_secrets::account::secure_account_session_secrets()
         .map_err(|_| ApiError::internal("Account session storage is unavailable."))?;
-    let account = codewhale_secrets::account::AccountSessionStore::new(
+    let account = stui_secrets::account::AccountSessionStore::new(
         secrets,
         profile,
-        codewhale_secrets::account::DEFAULT_ACCOUNT_API_BASE,
+        stui_secrets::account::DEFAULT_ACCOUNT_API_BASE,
     )
     .runtime_info_at(now)
     .map_err(|_| ApiError::conflict("Sign in again before connecting account models."))?;
-    if account.state == codewhale_secrets::account::AccountSessionState::Expired {
+    if account.state == stui_secrets::account::AccountSessionState::Expired {
         return Err(ApiError::conflict(
-            codewhale_account_cli::expired_session_message(
-                codewhale_account_cli::ACCOUNT_SIGN_IN_OPEN,
-                codewhale_secrets::account::DEFAULT_ACCOUNT_API_BASE,
+            stui_account_cli::expired_session_message(
+                stui_account_cli::ACCOUNT_SIGN_IN_OPEN,
+                stui_secrets::account::DEFAULT_ACCOUNT_API_BASE,
             ),
         ));
     }
@@ -282,7 +282,7 @@ pub fn install_account_model_access(
         .as_deref()
         .and_then(|date| chrono::DateTime::parse_from_rfc3339(date).ok())
         .map(|date| date.timestamp());
-    if account.state != codewhale_secrets::account::AccountSessionState::Authenticated
+    if account.state != stui_secrets::account::AccountSessionState::Authenticated
         || account.session_id.as_deref() != Some(request.session_id.as_str())
         || request.expires_at <= now.timestamp()
         || session_expiry.is_none_or(|expiry| request.expires_at > expiry)
@@ -291,18 +291,18 @@ pub fn install_account_model_access(
             "Account session changed or expired; sign in again.",
         ));
     }
-    // Probe the existing resolver without the account layer. Scope to Codewhale
+    // Probe the existing resolver without the account layer. Scope to Selfactor TUI
     // so even an inactive unmarked durable slot is checked. Never replace it.
     let mut existing = config.clone();
     existing.account_model_access = Default::default();
     existing
         .scope_to_provider_identity(&identity)
         .map_err(ApiError::conflict)?;
-    let stored_key_present = match codewhale_runtime::config::credential_secret_store() {
+    let stored_key_present = match stui_runtime::config::credential_secret_store() {
         Some(secrets) => secrets
-            .get("codewhale")
+            .get("stui")
             .map_err(|_| {
-                ApiError::conflict("The existing Codewhale credential could not be checked.")
+                ApiError::conflict("The existing Selfactor TUI credential could not be checked.")
             })?
             .is_some(),
         None => false,
@@ -313,13 +313,13 @@ pub fn install_account_model_access(
             .is_some_and(|entry| entry.auth.is_some() || entry.api_key_env.is_some())
         || !credential_writeability(&existing, &identity).writable
         || !matches!(
-            codewhale_runtime::config::resolve_credential_source(&existing, &identity).source,
-            codewhale_runtime::credentials::CredentialSource::Missing { .. }
-                | codewhale_runtime::credentials::CredentialSource::AccountSession
+            stui_runtime::config::resolve_credential_source(&existing, &identity).source,
+            stui_runtime::credentials::CredentialSource::Missing { .. }
+                | stui_runtime::credentials::CredentialSource::AccountSession
         )
     {
         return Err(ApiError::conflict(
-            "This Codewhale route already has its own credential.",
+            "This Selfactor TUI route already has its own credential.",
         ));
     }
     let mut access = config.account_model_access.write();
@@ -340,9 +340,9 @@ pub fn install_account_model_access(
     if changed {
         invalidate_account_catalog(config);
     }
-    *access = Some(codewhale_runtime::config::AccountModelAccess {
+    *access = Some(stui_runtime::config::AccountModelAccess {
         session_id: request.session_id,
-        credential: codewhale_runtime::credentials::Credential::ApiKey { key: request.key },
+        credential: stui_runtime::credentials::Credential::ApiKey { key: request.key },
         expires_at: request.expires_at,
         profile: profile.map(str::to_string),
     });
@@ -364,7 +364,7 @@ pub(super) async fn clear_account_model_access(
 }
 
 fn remove_account_model_access(
-    config: &codewhale_runtime::config::Config,
+    config: &stui_runtime::config::Config,
     session_id: &str,
 ) -> Result<(), ApiError> {
     let mut access = config.account_model_access.write();
@@ -382,20 +382,20 @@ fn remove_account_model_access(
 
 // Beginning a generation already invalidates this account-only memory roster
 // and all older in-flight tickets. No network request or second cache is needed.
-fn invalidate_account_catalog(config: &codewhale_runtime::config::Config) {
-    let Ok(identity) = config.builtin_provider_identity(ProviderKind::Codewhale) else {
+fn invalidate_account_catalog(config: &stui_runtime::config::Config) {
+    let Ok(identity) = config.builtin_provider_identity(ProviderKind::Stui) else {
         return;
     };
-    codewhale_engine::provider_catalog_live::begin_refresh_for_identity(
-        ProviderKind::Codewhale,
-        "codewhale",
+    stui_engine::provider_catalog_live::begin_refresh_for_identity(
+        ProviderKind::Stui,
+        "stui",
         &config.base_url_for_route(&identity),
     );
 }
 
-pub(super) fn invalidate_stale_account_catalog(config: &codewhale_runtime::config::Config) {
+pub(super) fn invalidate_stale_account_catalog(config: &stui_runtime::config::Config) {
     let identity = config
-        .builtin_provider_identity(ProviderKind::Codewhale)
+        .builtin_provider_identity(ProviderKind::Stui)
         .ok();
     let bound = config.account_model_access.read().is_some();
     if bound
@@ -411,7 +411,7 @@ pub(super) fn invalidate_stale_account_catalog(config: &codewhale_runtime::confi
 /// Write-only credential entry for native clients (APPS-48).
 ///
 /// `PUT /v1/providers/{id}/key` accepts a key with durable or session scope.
-/// Durable writes use the transactional `codewhale auth set` path; session
+/// Durable writes use the transactional `stui auth set` path; session
 /// writes update only the process memory overlay. Both return redacted metadata and
 /// answers with the redacted receipt: which backend holds the secret and the
 /// post-write `credential_state` readback. The key itself — and even its
@@ -427,10 +427,10 @@ pub(super) async fn set_provider_key(
 ) -> Result<Json<Value>, ApiError> {
     let runtime = tokio::runtime::Handle::current();
     #[cfg(any(test, feature = "test-support"))]
-    let env_ticket = codewhale_engine::test_support::env_scope_ticket();
+    let env_ticket = stui_engine::test_support::env_scope_ticket();
     tokio::task::spawn_blocking(move || {
         #[cfg(any(test, feature = "test-support"))]
-        let _membership = codewhale_engine::test_support::join_env_scope(env_ticket);
+        let _membership = stui_engine::test_support::join_env_scope(env_ticket);
         let _credential_change = state.provider_switches.blocking_lock();
         if state.config.read().session_provider_keys_only
             && request.scope != ProviderKeyScope::Session
@@ -462,13 +462,13 @@ pub(super) async fn set_provider_key(
             (identity, billing_route_base_url)
         };
         let kind = identity.provider;
-        if kind == codewhale_config::ProviderKind::OpenaiCodex {
+        if kind == stui_config::ProviderKind::OpenaiCodex {
             return Err(ApiError::bad_request(
-                codewhale_config::credentials::OPENAI_CODEX_API_KEY_REFUSAL,
+                stui_config::credentials::OPENAI_CODEX_API_KEY_REFUSAL,
             ));
         }
 
-        let key = codewhale_secrets::normalize_api_key(&request.key);
+        let key = stui_secrets::normalize_api_key(&request.key);
         if key.is_empty() {
             return Err(ApiError::bad_request("key must not be empty"));
         }
@@ -492,7 +492,7 @@ pub(super) async fn set_provider_key(
         let (backend, saved_config_path) = if request.scope == ProviderKeyScope::Session {
             ("memory".to_string(), None)
         } else {
-            let secrets = codewhale_runtime::config::credential_secret_store().ok_or_else(|| {
+            let secrets = stui_runtime::config::credential_secret_store().ok_or_else(|| {
                 ApiError::internal("no credential store is available in this environment")
             })?;
             let store_path = state.config_path.clone();
@@ -503,11 +503,11 @@ pub(super) async fn set_provider_key(
                     ApiError::internal(format!("config store unavailable: {error}"))
                 })?;
                 let mut credential_store =
-                    codewhale_config::credentials::credential_metadata_store(&store).map_err(
+                    stui_config::credentials::credential_metadata_store(&store).map_err(
                         |error| ApiError::internal(format!("credential store: {error}")),
                     )?;
-                let slot = codewhale_config::credentials::provider_slot(kind_owned);
-                let saved_path = codewhale_runtime::credentials::store::with_provider_write_lock(
+                let slot = stui_config::credentials::provider_slot(kind_owned);
+                let saved_path = stui_runtime::credentials::store::with_provider_write_lock(
                     slot,
                     || match credential_store.as_mut() {
                         Some(global_store) => {
@@ -524,7 +524,7 @@ pub(super) async fn set_provider_key(
                                 } else {
                                     None
                                 };
-                            if let Err(error) = codewhale_config::credentials::set_provider_api_key(
+                            if let Err(error) = stui_config::credentials::set_provider_api_key(
                                 global_store,
                                 &secrets,
                                 kind_owned,
@@ -550,7 +550,7 @@ pub(super) async fn set_provider_key(
                                     .for_provider_mut(kind_owned)
                                     .base_url = Some(base_url.to_string());
                             }
-                            codewhale_config::credentials::set_provider_api_key(
+                            stui_config::credentials::set_provider_api_key(
                                 &mut store,
                                 &secrets,
                                 kind_owned,
@@ -583,7 +583,7 @@ pub(super) async fn set_provider_key(
                 }
                 config.session_provider_keys.write().insert(
                     provider_owned.clone(),
-                    (endpoint, codewhale_runtime::credentials::Credential::ApiKey { key }),
+                    (endpoint, stui_runtime::credentials::Credential::ApiKey { key }),
                 );
                 None
             } else {
@@ -604,7 +604,7 @@ pub(super) async fn set_provider_key(
         }
 
         let credential_state: ProviderCredentialState =
-            codewhale_engine::provider_readiness::credential_state_for_provider(
+            stui_engine::provider_readiness::credential_state_for_provider(
                 &state.config.read(),
                 &provider_owned,
             )
@@ -628,8 +628,8 @@ pub(super) async fn set_provider_key(
 }
 
 fn mirror_saved_key_markers(
-    config: &mut codewhale_runtime::config::Config,
-    identity: &codewhale_runtime::config::ProviderIdentity,
+    config: &mut stui_runtime::config::Config,
+    identity: &stui_runtime::config::ProviderIdentity,
 ) -> Result<(), ApiError> {
     // Match the shared writer: the root marker belongs only to the
     // active provider, while an inactive provider keeps its own marker.
@@ -705,13 +705,13 @@ pub(super) fn refresh_claude_org_availability_if_stale(state: &RuntimeApiState) 
         return;
     }
     #[cfg(any(test, feature = "test-support"))]
-    let env_ticket = codewhale_engine::test_support::env_scope_ticket();
+    let env_ticket = stui_engine::test_support::env_scope_ticket();
     let state = state.clone();
     let refresh = AvailabilityRefresh(Arc::clone(availability));
     drop(tokio::task::spawn_blocking(move || {
         let _refresh = refresh;
         #[cfg(any(test, feature = "test-support"))]
-        let _membership = codewhale_engine::test_support::join_env_scope(env_ticket);
+        let _membership = stui_engine::test_support::join_env_scope(env_ticket);
         let observed = super::account::client(&state)
             .ok()
             .map(|client| client.claude_org_link_status());
@@ -722,8 +722,8 @@ pub(super) fn refresh_claude_org_availability_if_stale(state: &RuntimeApiState) 
             Some(Err(error))
                 if matches!(
                     error.kind,
-                    codewhale_account_cli::ClaudeOrgErrorKind::Disabled
-                        | codewhale_account_cli::ClaudeOrgErrorKind::NotSignedIn
+                    stui_account_cli::ClaudeOrgErrorKind::Disabled
+                        | stui_account_cli::ClaudeOrgErrorKind::NotSignedIn
                 ) =>
             {
                 connect.record_claude_org_availability(Some(false));
@@ -790,7 +790,7 @@ impl ConnectAttempt {
 }
 
 fn connect_provider_kind(id: &str) -> Result<ProviderKind, ApiError> {
-    let row = codewhale_config::descriptors::compatibility_for_selector(id)
+    let row = stui_config::descriptors::compatibility_for_selector(id)
         .ok_or_else(|| ApiError::bad_request(format!("Unknown provider id '{id}'")))?;
     if row.id != row.kind.as_str()
         || !matches!(row.kind, ProviderKind::Orcarouter | ProviderKind::Anthropic)
@@ -835,7 +835,7 @@ fn finish_connect_attempt(
     };
     let (status, reason) = finished.parts();
     tracing::info!(
-        target: "codewhale::oauth",
+        target: "stui::oauth",
         provider,
         status,
         reason = reason.unwrap_or(""),
@@ -855,8 +855,8 @@ fn is_current_connect_attempt(
         .is_some_and(|attempt| std::ptr::eq(attempt.status.as_ref(), status))
 }
 
-fn claude_org_reason(kind: codewhale_account_cli::ClaudeOrgErrorKind) -> &'static str {
-    use codewhale_account_cli::ClaudeOrgErrorKind;
+fn claude_org_reason(kind: stui_account_cli::ClaudeOrgErrorKind) -> &'static str {
+    use stui_account_cli::ClaudeOrgErrorKind;
     match kind {
         ClaudeOrgErrorKind::NotSignedIn => "not_signed_in",
         ClaudeOrgErrorKind::Disabled => "claude_billing_disabled",
@@ -868,7 +868,7 @@ fn claude_org_reason(kind: codewhale_account_cli::ClaudeOrgErrorKind) -> &'stati
     }
 }
 
-fn claude_org_start_error(error: codewhale_account_cli::ClaudeOrgError) -> ApiError {
+fn claude_org_start_error(error: stui_account_cli::ClaudeOrgError) -> ApiError {
     let reason = claude_org_reason(error.kind);
     let message = error.to_string();
     if reason == "unavailable" {
@@ -881,7 +881,7 @@ fn claude_org_start_error(error: codewhale_account_cli::ClaudeOrgError) -> ApiEr
 fn claude_org_connect_target(
     state: &RuntimeApiState,
     id: &str,
-) -> Result<codewhale_runtime::config::ProviderIdentity, ApiError> {
+) -> Result<stui_runtime::config::ProviderIdentity, ApiError> {
     let config = state.config.read();
     if config.session_provider_keys_only {
         return Err(ApiError::conflict(
@@ -904,22 +904,22 @@ async fn start_claude_org_connect(
 ) -> Result<Json<Value>, ApiError> {
     let identity = claude_org_connect_target(state, id)?;
     #[cfg(any(test, feature = "test-support"))]
-    let env_ticket = codewhale_engine::test_support::env_scope_ticket();
+    let env_ticket = stui_engine::test_support::env_scope_ticket();
     let account_state = state.clone();
     let started_at = chrono::Utc::now();
     let started = tokio::task::spawn_blocking(move || {
         #[cfg(any(test, feature = "test-support"))]
-        let _membership = codewhale_engine::test_support::join_env_scope(env_ticket);
+        let _membership = stui_engine::test_support::join_env_scope(env_ticket);
         let client = super::account::client(&account_state).map_err(|error| {
-            codewhale_account_cli::ClaudeOrgError::with_message(
-                codewhale_account_cli::ClaudeOrgErrorKind::Unavailable,
+            stui_account_cli::ClaudeOrgError::with_message(
+                stui_account_cli::ClaudeOrgErrorKind::Unavailable,
                 error.message,
             )
         })?;
         let status = client.claude_org_link_status()?;
         if !status.available {
-            return Err(codewhale_account_cli::ClaudeOrgError::new(
-                codewhale_account_cli::ClaudeOrgErrorKind::Disabled,
+            return Err(stui_account_cli::ClaudeOrgError::new(
+                stui_account_cli::ClaudeOrgErrorKind::Disabled,
             ));
         }
         if status.linked {
@@ -937,7 +937,7 @@ async fn start_claude_org_connect(
             url
         }
         Err(error) => {
-            if error.kind == codewhale_account_cli::ClaudeOrgErrorKind::Disabled {
+            if error.kind == stui_account_cli::ClaudeOrgErrorKind::Disabled {
                 state
                     .provider_connect
                     .record_claude_org_availability(Some(false));
@@ -961,7 +961,7 @@ async fn start_claude_org_connect(
         .name("claude-org-connect".to_string())
         .spawn(move || {
             #[cfg(any(test, feature = "test-support"))]
-            let _membership = codewhale_engine::test_support::join_env_scope(env_ticket);
+            let _membership = stui_engine::test_support::join_env_scope(env_ticket);
             let sleep = |duration| std::thread::sleep(duration);
             let finished = run_claude_org_connect(
                 &worker_state,
@@ -984,7 +984,7 @@ async fn start_claude_org_connect(
 
 fn run_claude_org_connect(
     state: &RuntimeApiState,
-    identity: &codewhale_runtime::config::ProviderIdentity,
+    identity: &stui_runtime::config::ProviderIdentity,
     started_at: chrono::DateTime<chrono::Utc>,
     deadline: Instant,
     status: &parking_lot::Mutex<ConnectStatus>,
@@ -1014,10 +1014,10 @@ fn run_claude_org_connect(
             }
             Ok(link) if link.failure_since(started_at).is_some() => {
                 return match link.failure_since(started_at) {
-                    Some(codewhale_account_cli::ClaudeOrgLinkFailure::Declined) => {
+                    Some(stui_account_cli::ClaudeOrgLinkFailure::Declined) => {
                         ConnectStatus::Declined
                     }
-                    Some(codewhale_account_cli::ClaudeOrgLinkFailure::AlreadyLinkedElsewhere) => {
+                    Some(stui_account_cli::ClaudeOrgLinkFailure::AlreadyLinkedElsewhere) => {
                         ConnectStatus::Failed("already_linked_elsewhere")
                     }
                     _ => ConnectStatus::Failed("link_failed"),
@@ -1026,12 +1026,12 @@ fn run_claude_org_connect(
             Ok(_) => tolerated_error = false,
             Err(error)
                 if !tolerated_error
-                    && error.kind == codewhale_account_cli::ClaudeOrgErrorKind::Unavailable =>
+                    && error.kind == stui_account_cli::ClaudeOrgErrorKind::Unavailable =>
             {
                 tolerated_error = true;
             }
             Err(error) => {
-                if error.kind == codewhale_account_cli::ClaudeOrgErrorKind::Disabled {
+                if error.kind == stui_account_cli::ClaudeOrgErrorKind::Disabled {
                     state
                         .provider_connect
                         .record_claude_org_availability(Some(false));
@@ -1078,11 +1078,11 @@ fn run_claude_org_connect(
         return ConnectStatus::Failed("config_not_saved");
     };
     let saved = provider_settings_path(state.config_path.clone()).and_then(|path| {
-        codewhale_runtime::config_persistence::mutate_config_document(&path, |doc| {
-            codewhale_runtime::config_persistence::set_document_value(
+        stui_runtime::config_persistence::mutate_config_document(&path, |doc| {
+            stui_runtime::config_persistence::set_document_value(
                 doc,
                 &["providers", table, "auth_mode"],
-                codewhale_config::credentials::CLAUDE_ORG_AUTH_MODE,
+                stui_config::credentials::CLAUDE_ORG_AUTH_MODE,
             )
         })
     });
@@ -1092,7 +1092,7 @@ fn run_claude_org_connect(
     let mut config = state.config.write();
     match config.provider_config_for_mut(identity) {
         Ok(entry) => {
-            entry.auth_mode = Some(codewhale_config::credentials::CLAUDE_ORG_AUTH_MODE.to_string());
+            entry.auth_mode = Some(stui_config::credentials::CLAUDE_ORG_AUTH_MODE.to_string());
         }
         Err(_) => return ConnectStatus::Failed("config_not_saved"),
     }
@@ -1106,7 +1106,7 @@ fn provider_settings_path(
 ) -> anyhow::Result<std::path::PathBuf> {
     let store = ConfigStore::load(config_path)?;
     Ok(
-        match codewhale_config::credentials::credential_metadata_store(&store)? {
+        match stui_config::credentials::credential_metadata_store(&store)? {
             Some(global) => global.path().to_path_buf(),
             None => store.path().to_path_buf(),
         },
@@ -1131,9 +1131,9 @@ pub(super) async fn start_provider_connect(
     let endpoint = state.config.read().base_url_for_route(&identity);
     let target = (identity, endpoint);
     let (listeners, request, auth_base) = tokio::task::spawn_blocking(|| {
-        let inputs = codewhale_runtime::oauth::OrcaLoginInputs::from_env();
-        let listeners = codewhale_runtime::oauth::bind_orcarouter_callback()?;
-        let request = codewhale_runtime::oauth::start_orcarouter_auth_request(&listeners, &inputs)?;
+        let inputs = stui_runtime::oauth::OrcaLoginInputs::from_env();
+        let listeners = stui_runtime::oauth::bind_orcarouter_callback()?;
+        let request = stui_runtime::oauth::start_orcarouter_auth_request(&listeners, &inputs)?;
         Ok::<_, anyhow::Error>((listeners, request, inputs.auth_base))
     })
     .await
@@ -1143,7 +1143,7 @@ pub(super) async fn start_provider_connect(
     let attempt_id = uuid::Uuid::new_v4().simple().to_string();
     let status = Arc::new(parking_lot::Mutex::new(ConnectStatus::Waiting));
     let authorize_url = request.authorize_url.clone();
-    let deadline = Instant::now() + codewhale_runtime::oauth::CALLBACK_TIMEOUT;
+    let deadline = Instant::now() + stui_runtime::oauth::CALLBACK_TIMEOUT;
     let worker_state = state.clone();
     let worker_status = status.clone();
     std::thread::Builder::new()
@@ -1166,22 +1166,22 @@ pub(super) async fn start_provider_connect(
     Ok(Json(json!({
         "attemptId": attempt_id,
         "authorizeUrl": authorize_url,
-        "expiresIn": codewhale_runtime::oauth::CALLBACK_TIMEOUT.as_secs(),
+        "expiresIn": stui_runtime::oauth::CALLBACK_TIMEOUT.as_secs(),
     })))
 }
 
 fn run_provider_connect(
     state: &RuntimeApiState,
-    target: &(codewhale_runtime::config::ProviderIdentity, String),
+    target: &(stui_runtime::config::ProviderIdentity, String),
     listeners: Vec<std::net::TcpListener>,
-    request: codewhale_runtime::oauth::BrowserAuthRequest,
+    request: stui_runtime::oauth::BrowserAuthRequest,
     auth_base: &str,
     deadline: Instant,
     status: &parking_lot::Mutex<ConnectStatus>,
 ) -> ConnectStatus {
     let (identity, endpoint) = target;
     let cancelled = || *status.lock() == ConnectStatus::Cancelled;
-    let callback = codewhale_runtime::oauth::wait_for_orcarouter_callback(
+    let callback = stui_runtime::oauth::wait_for_orcarouter_callback(
         &listeners,
         &request.state,
         deadline,
@@ -1189,15 +1189,15 @@ fn run_provider_connect(
     );
     drop(listeners);
     let code = match callback {
-        Ok(codewhale_runtime::oauth::OrcaCallback::Code(code)) => code,
-        Ok(codewhale_runtime::oauth::OrcaCallback::Declined) => return ConnectStatus::Declined,
-        Ok(codewhale_runtime::oauth::OrcaCallback::Refused) => {
+        Ok(stui_runtime::oauth::OrcaCallback::Code(code)) => code,
+        Ok(stui_runtime::oauth::OrcaCallback::Declined) => return ConnectStatus::Declined,
+        Ok(stui_runtime::oauth::OrcaCallback::Refused) => {
             return ConnectStatus::Failed("authorization_error");
         }
-        Ok(codewhale_runtime::oauth::OrcaCallback::Stopped) if cancelled() => {
+        Ok(stui_runtime::oauth::OrcaCallback::Stopped) if cancelled() => {
             return ConnectStatus::Cancelled;
         }
-        Ok(codewhale_runtime::oauth::OrcaCallback::Stopped) => return ConnectStatus::Expired,
+        Ok(stui_runtime::oauth::OrcaCallback::Stopped) => return ConnectStatus::Expired,
         Err(_) => return ConnectStatus::Failed("callback_failed"),
     };
     if !credential_writeability(&state.config.read(), identity).writable {
@@ -1210,8 +1210,8 @@ fn run_provider_connect(
         }
         *current = ConnectStatus::Exchanging;
     }
-    let Ok(credential) = codewhale_runtime::oauth::exchange_orcarouter_code(
-        &codewhale_runtime::oauth::ReqwestOAuthFormClient,
+    let Ok(credential) = stui_runtime::oauth::exchange_orcarouter_code(
+        &stui_runtime::oauth::ReqwestOAuthFormClient,
         auth_base,
         &code,
         &request.pkce.verifier,
@@ -1238,13 +1238,13 @@ fn run_provider_connect(
         }
     }
     let route_config = state.config.read().clone();
-    if codewhale_runtime::oauth::activate_orcarouter_credential(&credential, &route_config).is_err()
+    if stui_runtime::oauth::activate_orcarouter_credential(&credential, &route_config).is_err()
     {
         return ConnectStatus::Failed("key_not_saved");
     }
     if mirror_saved_key_markers(&mut state.config.write(), identity).is_err() {
         tracing::warn!(
-            target: "codewhale::oauth",
+            target: "stui::oauth",
             "OrcaRouter key saved; the running config picks it up on reload"
         );
     }
@@ -1291,11 +1291,11 @@ pub(super) async fn cancel_provider_connect(
 ///
 /// This exists so a client can disable its own credential control with a
 /// truthful reason before submitting, instead of letting a write fail late or —
-/// worse — appear to succeed against a source Codewhale does not own.
+/// worse — appear to succeed against a source Selfactor TUI does not own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub(super) enum ProviderCredentialSource {
-    /// Codewhale's own durable secret backend.
+    /// Selfactor TUI's own durable secret backend.
     SecretStore,
     /// The expiring account transform; disconnect through account sign-out.
     AccountSession,
@@ -1321,8 +1321,8 @@ pub(super) struct CredentialWriteability {
 /// a bound account also requires source resolution with the session overlay
 /// excluded. The result exposes only the owner, never credential material.
 pub(super) fn credential_writeability(
-    config: &codewhale_runtime::config::Config,
-    identity: &codewhale_runtime::config::ProviderIdentity,
+    config: &stui_runtime::config::Config,
+    identity: &stui_runtime::config::ProviderIdentity,
 ) -> CredentialWriteability {
     if config.verify_provider_identity(identity).is_err() {
         return CredentialWriteability {
@@ -1337,7 +1337,7 @@ pub(super) fn credential_writeability(
         return CredentialWriteability {
             source: ProviderCredentialSource::AccountSession,
             writable: false,
-            reason: Some("This route uses your Codewhale account. Sign out to disconnect it."),
+            reason: Some("This route uses your Selfactor TUI account. Sign out to disconnect it."),
         };
     }
     let provider = identity.provider;
@@ -1355,7 +1355,7 @@ pub(super) fn credential_writeability(
             ),
         };
     }
-    if codewhale_config::auth_mode_disables_api_key(auth_mode.as_deref()) {
+    if stui_config::auth_mode_disables_api_key(auth_mode.as_deref()) {
         return CredentialWriteability {
             source: ProviderCredentialSource::None,
             writable: false,
@@ -1384,13 +1384,13 @@ pub(super) fn credential_writeability(
             ),
         };
     }
-    // A literal key in a config document is a plaintext credential Codewhale
+    // A literal key in a config document is a plaintext credential Selfactor TUI
     // did not put there. Writing the secret store would leave the literal in
     // place and still winning, so refuse and name the file-owned source.
     if let Some(entry) = config.provider_config_for(identity)
         && let Some(existing) = entry.api_key.as_deref()
-        && codewhale_config::classify_config_api_key_value(existing)
-            == codewhale_config::ConfigApiKeyValueKind::Literal
+        && stui_config::classify_config_api_key_value(existing)
+            == stui_config::ConfigApiKeyValueKind::Literal
     {
         return CredentialWriteability {
             source: ProviderCredentialSource::Config,
@@ -1405,14 +1405,14 @@ pub(super) fn credential_writeability(
         let mut underlying = config.clone();
         underlying.session_provider_keys = Default::default();
         matches!(
-            codewhale_runtime::config::resolve_credential_source(&underlying, identity).source,
-            codewhale_runtime::credentials::CredentialSource::AccountSession
+            stui_runtime::config::resolve_credential_source(&underlying, identity).source,
+            stui_runtime::credentials::CredentialSource::AccountSession
         )
     } {
         return CredentialWriteability {
             source: ProviderCredentialSource::AccountSession,
             writable: false,
-            reason: Some("This route uses your Codewhale account. Sign out to disconnect it."),
+            reason: Some("This route uses your Selfactor TUI account. Sign out to disconnect it."),
         };
     }
     CredentialWriteability {
@@ -1424,10 +1424,10 @@ pub(super) fn credential_writeability(
 
 /// Provider validation for writes and the durable leg of clears.
 fn writable_provider(
-    config: &codewhale_runtime::config::Config,
+    config: &stui_runtime::config::Config,
     id: &str,
     scope: ProviderKeyScope,
-) -> Result<codewhale_runtime::config::ProviderIdentity, ApiError> {
+) -> Result<stui_runtime::config::ProviderIdentity, ApiError> {
     let identity = provider_key_identity(config, id)?;
     if scope == ProviderKeyScope::Session {
         if config.should_skip_secret_store_for_provider(&identity) {
@@ -1446,17 +1446,17 @@ fn writable_provider(
         return Err(ApiError::conflict(
             writeability
                 .reason
-                .unwrap_or("This route's credential is not managed by Codewhale."),
+                .unwrap_or("This route's credential is not managed by Selfactor TUI."),
         ));
     }
     Ok(identity)
 }
 
 fn provider_key_identity(
-    config: &codewhale_runtime::config::Config,
+    config: &stui_runtime::config::Config,
     id: &str,
-) -> Result<codewhale_runtime::config::ProviderIdentity, ApiError> {
-    let row = codewhale_config::descriptors::compatibility_for_selector(id)
+) -> Result<stui_runtime::config::ProviderIdentity, ApiError> {
+    let row = stui_config::descriptors::compatibility_for_selector(id)
         .ok_or_else(|| ApiError::bad_request(format!("Unknown provider id '{id}'")))?;
     if row.id != row.kind.as_str() {
         return Err(ApiError::bad_request(format!(
@@ -1473,7 +1473,7 @@ fn provider_key_identity(
     Ok(identity)
 }
 
-/// `DELETE /v1/providers/{id}/key` — remove a Codewhale-owned credential.
+/// `DELETE /v1/providers/{id}/key` — remove a Selfactor TUI-owned credential.
 ///
 /// Shares `PUT`'s credential-ownership checks: reporting "cleared" for a
 /// credential this route cannot reach would misrepresent a security action.
@@ -1485,10 +1485,10 @@ pub(super) async fn clear_provider_key(
     Path(id): Path<String>,
 ) -> Result<Json<Value>, ApiError> {
     #[cfg(any(test, feature = "test-support"))]
-    let env_ticket = codewhale_engine::test_support::env_scope_ticket();
+    let env_ticket = stui_engine::test_support::env_scope_ticket();
     tokio::task::spawn_blocking(move || {
         #[cfg(any(test, feature = "test-support"))]
-        let _membership = codewhale_engine::test_support::join_env_scope(env_ticket);
+        let _membership = stui_engine::test_support::join_env_scope(env_ticket);
         let _credential_change = state.provider_switches.blocking_lock();
         let (identity, scope) = {
             let config = state.config.write();
@@ -1526,7 +1526,7 @@ pub(super) async fn clear_provider_key(
         }
         let kind = identity.provider;
 
-        let secrets = codewhale_runtime::config::credential_secret_store().ok_or_else(|| {
+        let secrets = stui_runtime::config::credential_secret_store().ok_or_else(|| {
             ApiError::internal("no credential store is available in this environment")
         })?;
 
@@ -1536,12 +1536,12 @@ pub(super) async fn clear_provider_key(
                 ApiError::internal(format!("config store unavailable: {error}"))
             })?;
             let mut credential_store =
-                codewhale_config::credentials::credential_metadata_store(&store)
+                stui_config::credentials::credential_metadata_store(&store)
                     .map_err(|error| ApiError::internal(format!("credential store: {error}")))?;
             let target = credential_store.as_mut().unwrap_or(&mut store);
-            let slot = codewhale_config::credentials::provider_slot(kind);
-            codewhale_runtime::credentials::store::with_provider_write_lock(slot, || {
-                codewhale_config::credentials::clear_provider_api_key(target, &secrets, kind)
+            let slot = stui_config::credentials::provider_slot(kind);
+            stui_runtime::credentials::store::with_provider_write_lock(slot, || {
+                stui_config::credentials::clear_provider_api_key(target, &secrets, kind)
             })
             .map_err(|error| {
                 // Clear errors name slots and paths only; no key material can
@@ -1572,7 +1572,7 @@ pub(super) async fn clear_provider_key(
         }
 
         let credential_state: ProviderCredentialState =
-            codewhale_engine::provider_readiness::credential_state_for_provider(
+            stui_engine::provider_readiness::credential_state_for_provider(
                 &state.config.read(),
                 &identity,
             )
@@ -1614,12 +1614,12 @@ pub(super) async fn check_provider_key(
         (identity, base_url)
     };
     let kind = identity.provider;
-    if kind == codewhale_config::ProviderKind::OpenaiCodex {
+    if kind == stui_config::ProviderKind::OpenaiCodex {
         return Err(ApiError::bad_request(
-            codewhale_config::credentials::OPENAI_CODEX_API_KEY_REFUSAL,
+            stui_config::credentials::OPENAI_CODEX_API_KEY_REFUSAL,
         ));
     }
-    let key = codewhale_secrets::normalize_api_key(&request.key);
+    let key = stui_secrets::normalize_api_key(&request.key);
     if key.is_empty() {
         return Err(ApiError::bad_request("key must not be empty"));
     }
@@ -1628,10 +1628,10 @@ pub(super) async fn check_provider_key(
             "key must be a single-line credential at most 4 KiB",
         ));
     }
-    let checked = codewhale_engine::client::provider_api_key_verification_is_observed_for_route(
+    let checked = stui_engine::client::provider_api_key_verification_is_observed_for_route(
         kind, &base_url,
     );
-    match codewhale_engine::client::verify_provider_api_key(kind, &key, &base_url).await {
+    match stui_engine::client::verify_provider_api_key(kind, &key, &base_url).await {
         Ok(_) => Ok(Json(json!({
             "provider": identity.key,
             "valid": true,
@@ -1649,20 +1649,20 @@ pub(super) async fn check_provider_key(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use codewhale_runtime::config::Config;
+    use stui_runtime::config::Config;
 
-    fn saved_account_session(session_id: &str) -> codewhale_secrets::account::AccountSessionStore {
-        let store = codewhale_secrets::account::AccountSessionStore::new(
-            codewhale_secrets::account::secure_account_session_secrets().unwrap(),
+    fn saved_account_session(session_id: &str) -> stui_secrets::account::AccountSessionStore {
+        let store = stui_secrets::account::AccountSessionStore::new(
+            stui_secrets::account::secure_account_session_secrets().unwrap(),
             None,
-            codewhale_secrets::account::DEFAULT_ACCOUNT_API_BASE,
+            stui_secrets::account::DEFAULT_ACCOUNT_API_BASE,
         );
         store
-            .save(codewhale_secrets::account::AccountAuthBundle {
+            .save(stui_secrets::account::AccountAuthBundle {
                 token_type: "Bearer".into(),
                 access_token: "fixture-access-token-for-account-models".into(),
                 refresh_token: "fixture-refresh-token-for-account-models".into(),
-                session: Some(codewhale_secrets::account::AccountSession {
+                session: Some(stui_secrets::account::AccountSession {
                     id: session_id.into(),
                     status: "active".into(),
                     expires_at: (chrono::Utc::now() + chrono::Duration::hours(1)).to_rfc3339(),
@@ -1670,7 +1670,7 @@ mod tests {
                         .to_rfc3339(),
                     ..Default::default()
                 }),
-                user: Some(codewhale_secrets::account::AccountUser {
+                user: Some(stui_secrets::account::AccountUser {
                     id: "fixture-user".into(),
                     ..Default::default()
                 }),
@@ -1681,7 +1681,7 @@ mod tests {
 
     fn account_request(owner: Option<&str>) -> SetAccountModelAccessRequest {
         SetAccountModelAccessRequest {
-            api_base: codewhale_config::descriptors::defaults::DEFAULT_CODEWHALE_BASE_URL.into(),
+            api_base: stui_config::descriptors::defaults::DEFAULT_STUI_BASE_URL.into(),
             session_id: "fixture-session".into(),
             expected_session_id: owner.map(str::to_string),
             key: "cwc_fixture_device_credential_not_real".into(),
@@ -1691,23 +1691,23 @@ mod tests {
 
     #[test]
     fn account_overlay_resolves_without_disk_residue_and_logout_revokes_clones() {
-        let _env = codewhale_engine::test_support::lock_test_env();
+        let _env = stui_engine::test_support::lock_test_env();
         let tmp = tempfile::tempdir().unwrap();
-        let _home = codewhale_engine::test_support::EnvVarGuard::set("CODEWHALE_HOME", tmp.path());
+        let _home = stui_engine::test_support::EnvVarGuard::set("STUI_HOME", tmp.path());
         let _backend =
-            codewhale_engine::test_support::EnvVarGuard::set("CODEWHALE_SECRET_BACKEND", "file");
-        let _base = codewhale_engine::test_support::EnvVarGuard::set(
-            "CODEWHALE_CLOUD_API_BASE",
-            codewhale_secrets::account::DEFAULT_ACCOUNT_API_BASE,
+            stui_engine::test_support::EnvVarGuard::set("STUI_SECRET_BACKEND", "file");
+        let _base = stui_engine::test_support::EnvVarGuard::set(
+            "STUI_CLOUD_API_BASE",
+            stui_secrets::account::DEFAULT_ACCOUNT_API_BASE,
         );
-        let _api_base = codewhale_engine::test_support::EnvVarGuard::set(
-            "CODEWHALE_API_BASE",
-            codewhale_config::descriptors::defaults::DEFAULT_CODEWHALE_BASE_URL,
+        let _api_base = stui_engine::test_support::EnvVarGuard::set(
+            "STUI_API_BASE",
+            stui_config::descriptors::defaults::DEFAULT_STUI_BASE_URL,
         );
-        let _api_key = codewhale_engine::test_support::EnvVarGuard::set("CODEWHALE_API_KEY", "");
+        let _api_key = stui_engine::test_support::EnvVarGuard::set("STUI_API_KEY", "");
         let store = saved_account_session("fixture-session");
         let config = {
-            let __cw_config_init_0_0 = Some("codewhale".into());
+            let __cw_config_init_0_0 = Some("stui".into());
             let mut __cw_config_init_0_value: Config = Default::default();
             __cw_config_init_0_value.provider = __cw_config_init_0_0;
             __cw_config_init_0_value
@@ -1720,9 +1720,9 @@ mod tests {
                 .unwrap(),
             "cwc_fixture_device_credential_not_real"
         );
-        assert!(codewhale_engine::provider_readiness::has_api_key_for(
+        assert!(stui_engine::provider_readiness::has_api_key_for(
             &config,
-            &(config).test_identity_for_kind(ProviderKind::Codewhale)
+            &(config).test_identity_for_kind(ProviderKind::Stui)
         ));
         assert!(!format!("{config:?}").contains("cwc_fixture"));
         assert!(
@@ -1732,33 +1732,33 @@ mod tests {
         );
         assert!(
             config
-                .provider_config_for(&config.test_identity_for_kind(ProviderKind::Codewhale))
+                .provider_config_for(&config.test_identity_for_kind(ProviderKind::Stui))
                 .is_none()
         );
         assert!(
-            codewhale_runtime::config::credential_secret_store()
+            stui_runtime::config::credential_secret_store()
                 .unwrap()
-                .get("codewhale")
+                .get("stui")
                 .unwrap()
                 .is_none()
         );
-        use codewhale_config::catalog::{
+        use stui_config::catalog::{
             CatalogStatus, ProviderCatalogDelta, base_url_fingerprint,
         };
-        let endpoint = codewhale_config::descriptors::defaults::DEFAULT_CODEWHALE_BASE_URL;
-        let ticket = codewhale_engine::provider_catalog_live::begin_refresh_for_identity(
-            ProviderKind::Codewhale,
-            "codewhale",
+        let endpoint = stui_config::descriptors::defaults::DEFAULT_STUI_BASE_URL;
+        let ticket = stui_engine::provider_catalog_live::begin_refresh_for_identity(
+            ProviderKind::Stui,
+            "stui",
             endpoint,
         );
         let delta = || ProviderCatalogDelta {
-            provider: "codewhale".into(),
+            provider: "stui".into(),
             base_url_fingerprint: base_url_fingerprint(endpoint),
             fetched_at: 1,
             offerings: vec![],
         };
         assert_eq!(
-            codewhale_engine::provider_catalog_live::record_success_if_current(&ticket, delta()),
+            stui_engine::provider_catalog_live::record_success_if_current(&ticket, delta()),
             Some(CatalogStatus::Fresh)
         );
         assert!(
@@ -1766,9 +1766,9 @@ mod tests {
                 .unwrap()
         );
         assert!(
-            codewhale_engine::provider_catalog_live::cached_entry_for_route(
-                ProviderKind::Codewhale,
-                "codewhale",
+            stui_engine::provider_catalog_live::cached_entry_for_route(
+                ProviderKind::Stui,
+                "stui",
                 endpoint
             )
             .unwrap()
@@ -1778,13 +1778,13 @@ mod tests {
         extended.expires_at += 60;
         assert!(!install_account_model_access(&config, None, extended).unwrap());
         assert_eq!(
-            codewhale_engine::provider_catalog_live::record_success_if_current(&ticket, delta()),
+            stui_engine::provider_catalog_live::record_success_if_current(&ticket, delta()),
             Some(CatalogStatus::Fresh)
         );
         let mut strict = config.clone();
         strict.bind_account_model_owner("fixture-user").unwrap();
         strict
-            .provider_config_for_mut(&strict.test_identity_for_kind(ProviderKind::Codewhale))
+            .provider_config_for_mut(&strict.test_identity_for_kind(ProviderKind::Stui))
             .unwrap()
             .api_key = Some("other-local-key".into());
         assert_eq!(
@@ -1801,16 +1801,16 @@ mod tests {
         assert!(strict.active_route_api_key_read_only().is_err());
         invalidate_stale_account_catalog(&config);
         assert!(
-            codewhale_engine::provider_catalog_live::cached_entry_for_route(
-                ProviderKind::Codewhale,
-                "codewhale",
+            stui_engine::provider_catalog_live::cached_entry_for_route(
+                ProviderKind::Stui,
+                "stui",
                 endpoint
             )
             .unwrap()
             .is_none()
         );
         assert_eq!(
-            codewhale_engine::provider_catalog_live::record_success_if_current(&ticket, delta()),
+            stui_engine::provider_catalog_live::record_success_if_current(&ticket, delta()),
             None
         );
         assert!(
@@ -1826,43 +1826,43 @@ mod tests {
 
     #[test]
     fn account_overlay_refuses_endpoint_credentials_and_stale_session_ownership() {
-        let _env = codewhale_engine::test_support::lock_test_env();
+        let _env = stui_engine::test_support::lock_test_env();
         let tmp = tempfile::tempdir().unwrap();
-        let _home = codewhale_engine::test_support::EnvVarGuard::set("CODEWHALE_HOME", tmp.path());
+        let _home = stui_engine::test_support::EnvVarGuard::set("STUI_HOME", tmp.path());
         let _backend =
-            codewhale_engine::test_support::EnvVarGuard::set("CODEWHALE_SECRET_BACKEND", "file");
-        let _base = codewhale_engine::test_support::EnvVarGuard::set(
-            "CODEWHALE_CLOUD_API_BASE",
-            codewhale_secrets::account::DEFAULT_ACCOUNT_API_BASE,
+            stui_engine::test_support::EnvVarGuard::set("STUI_SECRET_BACKEND", "file");
+        let _base = stui_engine::test_support::EnvVarGuard::set(
+            "STUI_CLOUD_API_BASE",
+            stui_secrets::account::DEFAULT_ACCOUNT_API_BASE,
         );
-        let _api_base = codewhale_engine::test_support::EnvVarGuard::set(
-            "CODEWHALE_API_BASE",
-            codewhale_config::descriptors::defaults::DEFAULT_CODEWHALE_BASE_URL,
+        let _api_base = stui_engine::test_support::EnvVarGuard::set(
+            "STUI_API_BASE",
+            stui_config::descriptors::defaults::DEFAULT_STUI_BASE_URL,
         );
-        let _api_key = codewhale_engine::test_support::EnvVarGuard::set("CODEWHALE_API_KEY", "");
+        let _api_key = stui_engine::test_support::EnvVarGuard::set("STUI_API_KEY", "");
         let store = saved_account_session("fixture-session");
         let mut config = {
-            let __cw_config_init_1_0 = Some("codewhale".into());
+            let __cw_config_init_1_0 = Some("stui".into());
             let mut __cw_config_init_1_value: Config = Default::default();
             __cw_config_init_1_value.provider = __cw_config_init_1_0;
             __cw_config_init_1_value
         };
         config
-            .provider_config_for_mut(&config.test_identity_for_kind(ProviderKind::Codewhale))
+            .provider_config_for_mut(&config.test_identity_for_kind(ProviderKind::Stui))
             .unwrap()
-            .base_url = Some("https://api.codewhale.net/other/v1".into());
+            .base_url = Some("https://api.stui.net/other/v1".into());
         assert!(install_account_model_access(&config, None, account_request(None)).is_err());
         config
-            .provider_config_for_mut(&config.test_identity_for_kind(ProviderKind::Codewhale))
+            .provider_config_for_mut(&config.test_identity_for_kind(ProviderKind::Stui))
             .unwrap()
             .base_url = None;
         config
-            .provider_config_for_mut(&config.test_identity_for_kind(ProviderKind::Codewhale))
+            .provider_config_for_mut(&config.test_identity_for_kind(ProviderKind::Stui))
             .unwrap()
             .api_key = Some("existing-user-key".into());
         assert!(install_account_model_access(&config, None, account_request(None)).is_err());
         config
-            .provider_config_for_mut(&config.test_identity_for_kind(ProviderKind::Codewhale))
+            .provider_config_for_mut(&config.test_identity_for_kind(ProviderKind::Stui))
             .unwrap()
             .api_key = None;
         let auth = store.load().unwrap().unwrap().bundle;
@@ -1875,9 +1875,9 @@ mod tests {
         let error = install_account_model_access(&config, None, account_request(None)).unwrap_err();
         assert_eq!(
             error.message,
-            codewhale_account_cli::expired_session_message(
-                codewhale_account_cli::ACCOUNT_SIGN_IN_OPEN,
-                codewhale_secrets::account::DEFAULT_ACCOUNT_API_BASE,
+            stui_account_cli::expired_session_message(
+                stui_account_cli::ACCOUNT_SIGN_IN_OPEN,
+                stui_secrets::account::DEFAULT_ACCOUNT_API_BASE,
             )
         );
         store.save(auth).unwrap();
@@ -1891,11 +1891,11 @@ mod tests {
         assert!(remove_account_model_access(&config, "stale-session").is_err());
         assert!(
             config
-                .account_model_api_key(&config.test_identity_for_kind(ProviderKind::Codewhale))
+                .account_model_api_key(&config.test_identity_for_kind(ProviderKind::Stui))
                 .is_some()
         );
         config
-            .provider_config_for_mut(&config.test_identity_for_kind(ProviderKind::Codewhale))
+            .provider_config_for_mut(&config.test_identity_for_kind(ProviderKind::Stui))
             .unwrap()
             .api_key = Some("new-user-key".into());
         assert_eq!(
@@ -1903,32 +1903,32 @@ mod tests {
             "new-user-key"
         );
         config
-            .provider_config_for_mut(&config.test_identity_for_kind(ProviderKind::Codewhale))
+            .provider_config_for_mut(&config.test_identity_for_kind(ProviderKind::Stui))
             .unwrap()
             .api_key = None;
         config
-            .provider_config_for_mut(&config.test_identity_for_kind(ProviderKind::Codewhale))
+            .provider_config_for_mut(&config.test_identity_for_kind(ProviderKind::Stui))
             .unwrap()
-            .base_url = Some("https://api.codewhale.net/other/v1".into());
+            .base_url = Some("https://api.stui.net/other/v1".into());
         assert!(
             config
-                .account_model_api_key(&config.test_identity_for_kind(ProviderKind::Codewhale))
+                .account_model_api_key(&config.test_identity_for_kind(ProviderKind::Stui))
                 .is_none()
         );
     }
 
     #[test]
     fn account_overlay_clear_is_shared_and_preserves_manual_config() {
-        let _env = codewhale_engine::test_support::lock_test_env();
+        let _env = stui_engine::test_support::lock_test_env();
         let mut config = Config::default();
         config
-            .provider_config_for_mut(&config.test_identity_for_kind(ProviderKind::Codewhale))
+            .provider_config_for_mut(&config.test_identity_for_kind(ProviderKind::Stui))
             .unwrap()
             .api_key = Some("manual-key".into());
         *config.account_model_access.write() =
-            Some(codewhale_runtime::config::AccountModelAccess {
+            Some(stui_runtime::config::AccountModelAccess {
                 session_id: "current".into(),
-                credential: codewhale_runtime::credentials::Credential::ApiKey {
+                credential: stui_runtime::credentials::Credential::ApiKey {
                     key: "cwc_fixture".into(),
                 },
                 expires_at: chrono::Utc::now().timestamp() + 60,
@@ -1941,7 +1941,7 @@ mod tests {
         assert!(clone.account_model_access.read().is_none());
         assert_eq!(
             config
-                .provider_config_for(&config.test_identity_for_kind(ProviderKind::Codewhale))
+                .provider_config_for(&config.test_identity_for_kind(ProviderKind::Stui))
                 .unwrap()
                 .api_key
                 .as_deref(),
@@ -1966,7 +1966,7 @@ mod tests {
         entry.kind = Some("openai-compatible".into());
         entry.base_url = Some("https://gateway.example/api".into());
         entry.auth_mode = Some("oauth".into());
-        entry.oauth = Some(codewhale_runtime::oauth::PluginOAuthConfig {
+        entry.oauth = Some(stui_runtime::oauth::PluginOAuthConfig {
             issuer: "https://gateway.example".into(),
             authorization_endpoint: "https://gateway.example/authorize".into(),
             token_endpoint: "https://gateway.example/token".into(),
@@ -1982,10 +1982,10 @@ mod tests {
         assert!(writeability.reason.unwrap().contains("plugin"));
     }
 
-    /// A route Codewhale owns is writable, and says its source is the store it
+    /// A route Selfactor TUI owns is writable, and says its source is the store it
     /// would actually write.
     #[test]
-    fn a_codewhale_owned_route_is_writable_through_the_secret_store() {
+    fn a_stui_owned_route_is_writable_through_the_secret_store() {
         let config = Config::default();
         let writeability = credential_writeability(
             &config,
@@ -2027,7 +2027,7 @@ mod tests {
         config
             .provider_config_for_mut(&config.test_identity_for_kind(ProviderKind::Openai))
             .unwrap()
-            .api_key = Some(codewhale_config::API_KEYRING_SENTINEL.to_string());
+            .api_key = Some(stui_config::API_KEYRING_SENTINEL.to_string());
 
         let writeability = credential_writeability(
             &config,
@@ -2058,32 +2058,32 @@ mod tests {
 
     #[test]
     fn stepfun_billing_route_resolution_and_env_ownership_guard() {
-        let _env_lock = codewhale_engine::test_support::lock_test_env();
+        let _env_lock = stui_engine::test_support::lock_test_env();
         let _base_urls: Vec<_> = [
-            "CODEWHALE_BASE_URL",
+            "STUI_BASE_URL",
             "DEEPSEEK_BASE_URL",
             "STEPFUN_BASE_URL",
             "STEP_BASE_URL",
         ]
         .into_iter()
-        .map(codewhale_engine::test_support::EnvVarGuard::remove)
+        .map(stui_engine::test_support::EnvVarGuard::remove)
         .collect();
         let mut config = Config::default();
         let identity = config.test_identity_for_kind(ProviderKind::Stepfun);
         assert_eq!(
             resolve_billing_route_base_url(&config, &identity, Some("stepfun-plan")).unwrap(),
-            Some(codewhale_config::descriptors::defaults::DEFAULT_STEPFUN_PLAN_BASE_URL)
+            Some(stui_config::descriptors::defaults::DEFAULT_STEPFUN_PLAN_BASE_URL)
         );
         assert_eq!(
             resolve_billing_route_base_url(&config, &identity, Some("stepfun-payg")).unwrap(),
-            Some(codewhale_config::descriptors::defaults::DEFAULT_STEPFUN_BASE_URL)
+            Some(stui_config::descriptors::defaults::DEFAULT_STEPFUN_BASE_URL)
         );
         assert_eq!(
             config.base_url_for_route(&identity),
-            codewhale_config::descriptors::defaults::DEFAULT_STEPFUN_BASE_URL
+            stui_config::descriptors::defaults::DEFAULT_STEPFUN_BASE_URL
         );
 
-        config.base_url_env_receipt = codewhale_runtime::config::BaseUrlEnvReceipt::Route(
+        config.base_url_env_receipt = stui_runtime::config::BaseUrlEnvReceipt::Route(
             ProviderKind::Stepfun,
             identity.key.to_string(),
         );

@@ -10,14 +10,14 @@ use unicode_width::UnicodeWidthStr;
 
 use crate::tui::app::TranscriptSpacing;
 use crate::tui::motion::MotionMode;
-use codewhale_engine::runtime_handoff::is_turn_metadata_block;
-use codewhale_engine::tools::plan::PlanSnapshot;
-use codewhale_engine::tools::review::ReviewOutput;
-use codewhale_localization::{Locale, MessageId, tr};
-use codewhale_models::{ContentBlock, Message};
-use codewhale_palette as palette;
-use codewhale_tui_kit::diff_render;
-use codewhale_tui_kit::ui_text::CopyLineSeparator;
+use stui_engine::runtime_handoff::is_turn_metadata_block;
+use stui_engine::tools::plan::PlanSnapshot;
+use stui_engine::tools::review::ReviewOutput;
+use stui_localization::{Locale, MessageId, tr};
+use stui_models::{ContentBlock, Message};
+use stui_palette as palette;
+use stui_tui_kit::diff_render;
+use stui_tui_kit::ui_text::CopyLineSeparator;
 
 mod agent_activity;
 mod approval_receipt;
@@ -186,7 +186,7 @@ pub enum HistoryCell {
     /// the user can prioritize at a glance.
     Error {
         message: String,
-        severity: codewhale_error_taxonomy::ErrorSeverity,
+        severity: stui_error_taxonomy::ErrorSeverity,
         code: Option<String>,
     },
     Thinking {
@@ -238,8 +238,8 @@ pub enum SubAgentCell {
 impl SubAgentCell {
     pub fn lines(&self, width: u16) -> Vec<Line<'static>> {
         match self {
-            SubAgentCell::Delegate(card) => card.render_lines(width, &codewhale_palette::UI_THEME),
-            SubAgentCell::Fanout(card) => card.render_lines(width, &codewhale_palette::UI_THEME),
+            SubAgentCell::Delegate(card) => card.render_lines(width, &stui_palette::UI_THEME),
+            SubAgentCell::Fanout(card) => card.render_lines(width, &stui_palette::UI_THEME),
         }
     }
 }
@@ -255,7 +255,7 @@ pub struct TranscriptRenderOptions {
     pub thinking_highlight: bool,
     pub verbose: bool,
     pub show_tool_details: bool,
-    pub inline_diff_mode: codewhale_runtime::settings::InlineDiffMode,
+    pub inline_diff_mode: stui_runtime::settings::InlineDiffMode,
     pub calm_mode: bool,
     pub low_motion: bool,
     pub motion_mode: MotionMode,
@@ -299,7 +299,7 @@ impl Default for TranscriptRenderOptions {
             thinking_preview_lines: 2,
             verbose: false,
             show_tool_details: true,
-            inline_diff_mode: codewhale_runtime::settings::InlineDiffMode::Full,
+            inline_diff_mode: stui_runtime::settings::InlineDiffMode::Full,
             calm_mode: false,
             low_motion: false,
             motion_mode: MotionMode::Full,
@@ -392,9 +392,9 @@ impl HistoryCell {
         width: u16,
         options: TranscriptRenderOptions,
         verified_append: bool,
-        cache: &mut codewhale_tui_kit::markdown_render::IncrementalMarkdownRenderCache,
+        cache: &mut stui_tui_kit::markdown_render::IncrementalMarkdownRenderCache,
         lines: &mut Vec<Line<'static>>,
-        links: &mut Vec<Vec<codewhale_tui_kit::osc8::LineLink>>,
+        links: &mut Vec<Vec<stui_tui_kit::osc8::LineLink>>,
         copy_separators: &mut Vec<CopyLineSeparator>,
         copy_prefix_widths: &mut Vec<usize>,
     ) -> Option<usize> {
@@ -410,7 +410,7 @@ impl HistoryCell {
             links.clear();
             copy_separators.clear();
             copy_prefix_widths.clear();
-            *cache = codewhale_tui_kit::markdown_render::IncrementalMarkdownRenderCache::default();
+            *cache = stui_tui_kit::markdown_render::IncrementalMarkdownRenderCache::default();
             return Some(0);
         }
         let width = options.prose_width(width);
@@ -472,7 +472,7 @@ impl HistoryCell {
             HistoryCell::ArchivedContext { .. } => render_archived_context(
                 self,
                 width,
-                codewhale_tui_kit::markdown_render::detected_palette_mode(),
+                stui_tui_kit::markdown_render::detected_palette_mode(),
             ),
         }
     }
@@ -642,11 +642,11 @@ impl HistoryCell {
             match options.motion_mode {
                 MotionMode::Reduced => apply_static_tool_markers(
                     &mut lines,
-                    codewhale_tui_kit::spinner::BRAILLE_SPINNER_STILL_FRAME,
+                    stui_tui_kit::spinner::BRAILLE_SPINNER_STILL_FRAME,
                 ),
                 MotionMode::Still => apply_static_tool_markers(
                     &mut lines,
-                    codewhale_tui_kit::spinner::LIVE_STATIC_MARKER,
+                    stui_tui_kit::spinner::LIVE_STATIC_MARKER,
                 ),
                 MotionMode::Full => {}
             }
@@ -676,7 +676,7 @@ impl HistoryCell {
         width: u16,
         options: TranscriptRenderOptions,
         fold: Option<TranscriptFold>,
-        link_resolver: Option<&mut codewhale_tui_kit::markdown_render::WorkspaceLinkResolver<'_>>,
+        link_resolver: Option<&mut stui_tui_kit::markdown_render::WorkspaceLinkResolver<'_>>,
     ) -> (Vec<RenderedTranscriptLine>, Option<CellFoldAction>) {
         if matches!(self, HistoryCell::Thinking { .. }) {
             let (lines, action) =
@@ -822,7 +822,7 @@ impl HistoryCell {
             HistoryCell::ArchivedContext { .. } => render_archived_context(
                 self,
                 width,
-                codewhale_tui_kit::markdown_render::detected_palette_mode(),
+                stui_tui_kit::markdown_render::detected_palette_mode(),
             ),
         }
     }
@@ -852,10 +852,10 @@ pub fn history_cells_from_message_in_workspace(
     locale: Locale,
 ) -> Vec<HistoryCell> {
     // Model-facing Operate contract; the live receipt is the goal line.
-    if codewhale_engine::runtime_handoff::is_operate_contract_message(msg) {
+    if stui_engine::runtime_handoff::is_operate_contract_message(msg) {
         return Vec::new();
     }
-    if codewhale_models::turn_classify::is_wire_compaction_checkpoint_message(msg)
+    if stui_models::turn_classify::is_wire_compaction_checkpoint_message(msg)
         && let Some(ContentBlock::Text { text, .. }) = msg.content.first()
     {
         return vec![HistoryCell::System {
@@ -863,7 +863,7 @@ pub fn history_cells_from_message_in_workspace(
         }];
     }
     if let Some(display) =
-        codewhale_models::turn_classify::restored_subagent_checkpoint_display(msg)
+        stui_models::turn_classify::restored_subagent_checkpoint_display(msg)
     {
         return vec![HistoryCell::System {
             content: display.to_string(),
@@ -871,27 +871,27 @@ pub fn history_cells_from_message_in_workspace(
     }
     // MCP server guidance is third-party text the model was shown; keep it
     // auditable in the transcript rather than hiding it with other handoffs.
-    if let Some(guidance) = codewhale_engine::runtime_handoff::mcp_server_instructions_display(msg)
+    if let Some(guidance) = stui_engine::runtime_handoff::mcp_server_instructions_display(msg)
     {
         return vec![HistoryCell::System {
             content: format!("MCP server guidance shown to the model:\n{guidance}"),
         }];
     }
     if let Some(instructions) =
-        codewhale_engine::runtime_handoff::extension_prompt_contributions_display(msg)
+        stui_engine::runtime_handoff::extension_prompt_contributions_display(msg)
     {
         return vec![HistoryCell::System {
             content: instructions.to_string(),
         }];
     }
     // Raw runtime handoffs have live tool/status receipts, not user cells.
-    if let Some(instructions) = codewhale_engine::runtime_handoff::constitution_display(msg) {
+    if let Some(instructions) = stui_engine::runtime_handoff::constitution_display(msg) {
         return vec![HistoryCell::System {
             content: instructions.to_string(),
         }];
     }
     // Keep their model-facing payload intact and filter only the display.
-    if codewhale_engine::runtime_handoff::is_internal_runtime_handoff(msg) {
+    if stui_engine::runtime_handoff::is_internal_runtime_handoff(msg) {
         return Vec::new();
     }
 
@@ -902,7 +902,7 @@ pub fn history_cells_from_message_in_workspace(
     // A request whose choice could not be rebuilt: its card is already drawn,
     // and saying so beats leaving a gap where a jump target used to be.
     let mut unrebuildable_answers = 0usize;
-    let runtime_owned = codewhale_models::turn_classify::is_runtime_owned_user_message(msg);
+    let runtime_owned = stui_models::turn_classify::is_runtime_owned_user_message(msg);
     let mut submit_rewritten = false;
 
     for (block_index, block) in msg.content.iter().enumerate() {
@@ -919,7 +919,7 @@ pub fn history_cells_from_message_in_workspace(
                 }
                 // Check if this is an `<archived_context>` block.
                 if (msg.role == "assistant"
-                    || msg.role == codewhale_models::INTERRUPTED_ASSISTANT_ROLE)
+                    || msg.role == stui_models::INTERRUPTED_ASSISTANT_ROLE)
                     && let Some(archived) = parse_archived_context(text)
                 {
                     cells.push(archived);
@@ -937,7 +937,7 @@ pub fn history_cells_from_message_in_workspace(
                         }
                     }
                     "user" => {
-                        let recorded = codewhale_models::turn_classify::submit_rewrite_text(text);
+                        let recorded = stui_models::turn_classify::submit_rewrite_text(text);
                         submit_rewritten |= recorded.is_some();
                         let text = recorded.unwrap_or(text);
                         if let Some(HistoryCell::User { content }) = cells.last_mut() {
@@ -951,7 +951,7 @@ pub fn history_cells_from_message_in_workspace(
                             });
                         }
                     }
-                    "assistant" | codewhale_models::INTERRUPTED_ASSISTANT_ROLE => {
+                    "assistant" | stui_models::INTERRUPTED_ASSISTANT_ROLE => {
                         if let Some(HistoryCell::Assistant { content, .. }) = cells.last_mut() {
                             if !content.is_empty() {
                                 content.push('\n');
@@ -959,7 +959,7 @@ pub fn history_cells_from_message_in_workspace(
                             content.push_str(text);
                         } else {
                             cells.push(HistoryCell::Assistant {
-                                content: if msg.role == codewhale_models::INTERRUPTED_ASSISTANT_ROLE
+                                content: if msg.role == stui_models::INTERRUPTED_ASSISTANT_ROLE
                                     && !text.starts_with("[interrupted]")
                                 {
                                     format!("[interrupted] {text}")
@@ -1067,8 +1067,8 @@ pub fn history_cells_from_message_in_workspace(
                 let resolved_name = execution.and_then(|record| record.resolved_name.as_deref());
                 let native_question = execution.is_some_and(|record| {
                     record.native_user_input
-                        && resolved_name == Some(codewhale_tools::names::REQUEST_USER_INPUT_NAME)
-                        && matches!(key, Some(codewhale_models::ToolCallKey::Execution(_)))
+                        && resolved_name == Some(stui_tools::names::REQUEST_USER_INPUT_NAME)
+                        && matches!(key, Some(stui_models::ToolCallKey::Execution(_)))
                 });
                 let executed_input = execution
                     .filter(|_| native_question)
@@ -1161,7 +1161,7 @@ pub fn history_cells_from_message_in_workspace(
 /// Only legacy calls without an execution record use a reserved spelling.
 /// Case is reserved, but aliases with other separators may belong to plugins.
 fn is_request_user_input(name: &str) -> bool {
-    name.eq_ignore_ascii_case(codewhale_tools::names::REQUEST_USER_INPUT_NAME)
+    name.eq_ignore_ascii_case(stui_tools::names::REQUEST_USER_INPUT_NAME)
 }
 
 // === Tool Cells ===
@@ -1297,7 +1297,7 @@ impl ToolCell {
                 width,
                 low_motion,
                 mode,
-                codewhale_runtime::settings::InlineDiffMode::Full,
+                stui_runtime::settings::InlineDiffMode::Full,
                 locale,
             ),
             ToolCell::Review(cell) => cell.render(width, low_motion, mode, locale),
@@ -1480,7 +1480,7 @@ impl ExecCell {
             {
                 lines.extend(render_compact_kv(
                     "time",
-                    &codewhale_command_contract::elapsed::format_elapsed_ms(duration_ms),
+                    &stui_command_contract::elapsed::format_elapsed_ms(duration_ms),
                     Style::default().fg(palette::TEXT_DIM),
                     width,
                 ));
@@ -1561,7 +1561,7 @@ impl ExecCell {
             if mode != RenderMode::Live || duration_ms >= 1000 {
                 lines.extend(render_compact_kv(
                     "time",
-                    &codewhale_command_contract::elapsed::format_elapsed_ms(duration_ms),
+                    &stui_command_contract::elapsed::format_elapsed_ms(duration_ms),
                     Style::default().fg(palette::TEXT_DIM),
                     width,
                 ));
@@ -1744,7 +1744,7 @@ impl ExecCell {
             .saturating_sub(mark_width + suffix.iter().map(Span::width).sum::<usize>());
         let state_row = !suffix.is_empty()
             && inline_budget
-                < codewhale_tui_kit::ui_text::text_display_width(&headline)
+                < stui_tui_kit::ui_text::text_display_width(&headline)
                     .min(CALM_HEADLINE_MIN_WIDTH);
         let budget = if state_row {
             usize::from(width).saturating_sub(mark_width)
@@ -1774,9 +1774,9 @@ impl ExecCell {
     fn held_status(&self, locale: Locale) -> Option<String> {
         match (self.waiting, self.status) {
             (Some(ExecWait::Approval), status) if status.is_active() => Some(
-                codewhale_localization::tr(
+                stui_localization::tr(
                     locale,
-                    codewhale_localization::MessageId::ToolStatusWaitingForApproval,
+                    stui_localization::MessageId::ToolStatusWaitingForApproval,
                 )
                 .into_owned(),
             ),
@@ -1788,7 +1788,7 @@ impl ExecCell {
 
     fn description_text(&self) -> Option<String> {
         let mut plain = String::new();
-        codewhale_sanitize::sanitize::strip_ansi_into(self.description.as_deref()?, &mut plain);
+        stui_sanitize::sanitize::strip_ansi_into(self.description.as_deref()?, &mut plain);
         normalize_header_summary(&plain)
     }
 
@@ -1796,9 +1796,9 @@ impl ExecCell {
         let Some(description) = self.description_text() else {
             return Vec::new();
         };
-        let label = codewhale_localization::tr(
+        let label = stui_localization::tr(
             locale,
-            codewhale_localization::MessageId::ToolDescriptionNote,
+            stui_localization::MessageId::ToolDescriptionNote,
         );
         render_card_detail_line(
             Some(label.as_ref()),
@@ -1814,7 +1814,7 @@ impl ExecCell {
         }
         self.duration_ms
             .filter(|duration_ms| *duration_ms >= 1000)
-            .map(codewhale_command_contract::elapsed::format_elapsed_ms)
+            .map(stui_command_contract::elapsed::format_elapsed_ms)
     }
 }
 
@@ -1893,9 +1893,9 @@ impl ExploringCell {
             if multi_entry {
                 Cow::Borrowed("")
             } else {
-                codewhale_localization::tr(
+                stui_localization::tr(
                     locale,
-                    codewhale_localization::MessageId::ToolReceiptDone,
+                    stui_localization::MessageId::ToolReceiptDone,
                 )
             }
         });
@@ -1940,7 +1940,7 @@ impl ExploringCell {
                 let glyph = match e.status {
                     ToolStatus::Success | ToolStatus::Hydrated => "\u{25CF}",
                     ToolStatus::Warning => "!",
-                    ToolStatus::Queued | ToolStatus::Stopped => codewhale_tui_kit::glyphs::NEUTRAL,
+                    ToolStatus::Queued | ToolStatus::Stopped => stui_tui_kit::glyphs::NEUTRAL,
                     ToolStatus::Running => "\u{25D0}",
                     ToolStatus::Failed => "\u{2715}",
                 };
@@ -1950,24 +1950,24 @@ impl ExploringCell {
                 )
             }));
             let counts = [
-                (done, codewhale_localization::MessageId::WorkflowCountDone),
+                (done, stui_localization::MessageId::WorkflowCountDone),
                 (
                     running,
-                    codewhale_localization::MessageId::WorkflowCountRunning,
+                    stui_localization::MessageId::WorkflowCountRunning,
                 ),
                 (
                     failed,
-                    codewhale_localization::MessageId::WorkflowCountFailed,
+                    stui_localization::MessageId::WorkflowCountFailed,
                 ),
                 (
                     stopped,
-                    codewhale_localization::MessageId::WorkflowCountCancelled,
+                    stui_localization::MessageId::WorkflowCountCancelled,
                 ),
             ]
             .into_iter()
             .filter(|(count, _)| *count > 0)
             .map(|(count, id)| {
-                codewhale_localization::tr(locale, id).replace("{count}", &count.to_string())
+                stui_localization::tr(locale, id).replace("{count}", &count.to_string())
             })
             .collect::<Vec<_>>()
             .join(", ");
@@ -2046,7 +2046,7 @@ impl PatchSummaryCell {
         width: u16,
         low_motion: bool,
         mode: RenderMode,
-        inline_diff_mode: codewhale_runtime::settings::InlineDiffMode,
+        inline_diff_mode: stui_runtime::settings::InlineDiffMode,
         locale: Locale,
     ) -> Vec<Line<'static>> {
         let mut lines = Vec::new();
@@ -2054,7 +2054,7 @@ impl PatchSummaryCell {
             .receipt
             .as_ref()
             .map(|receipt| {
-                if inline_diff_mode == codewhale_runtime::settings::InlineDiffMode::Off {
+                if inline_diff_mode == stui_runtime::settings::InlineDiffMode::Off {
                     receipt.outcome_label(locale)
                 } else {
                     receipt.semantic_summary(locale)
@@ -2453,7 +2453,7 @@ fn should_show_raw_tool_name(
 
 fn execute_tools_header_summary(output: &str) -> Option<String> {
     let value: serde_json::Value = serde_json::from_str(output).ok()?;
-    let calls = codewhale_engine::receipts::parse_nested_calls(&value);
+    let calls = stui_engine::receipts::parse_nested_calls(&value);
     if calls.is_empty() {
         return None;
     }
@@ -3002,9 +3002,9 @@ impl GenericToolCell {
                 family,
                 Some(name.as_str()),
                 Some(
-                    codewhale_localization::tr(
+                    stui_localization::tr(
                         locale,
-                        codewhale_localization::MessageId::WorkflowLineStarted,
+                        stui_localization::MessageId::WorkflowLineStarted,
                     )
                     .as_ref(),
                 ),
@@ -3048,7 +3048,7 @@ impl GenericToolCell {
                 detail
             } else {
                 let room = usize::from(width).saturating_sub(4).max(8);
-                codewhale_tui_kit::ui_text::semantic_truncate(&detail, room)
+                stui_tui_kit::ui_text::semantic_truncate(&detail, room)
             };
             lines.extend(render_card_detail_line(
                 None,
@@ -3133,8 +3133,8 @@ fn render_spillover_annotation(width: u16, locale: Locale) -> Line<'static> {
 /// footer, or the legacy receipt header still present in older saved
 /// sessions. Live cards collapse to the expand affordance for all of them.
 fn is_truncated_output_preview(content: &str) -> bool {
-    content.contains(codewhale_tools::names::SPILLOVER_RECOVERY_HINT)
-        || content.contains(codewhale_engine::tools::truncate::SPILLOVER_PREVIEW_HINT)
+    content.contains(stui_tools::names::SPILLOVER_RECOVERY_HINT)
+        || content.contains(stui_engine::tools::truncate::SPILLOVER_PREVIEW_HINT)
         || content.trim_start().starts_with("[Exact evidence retained")
 }
 
@@ -3362,7 +3362,7 @@ fn tool_copy_prefix_width(line: &Line<'static>, first_line: bool) -> usize {
     }
     let mark = status.trim_end();
     if first_line
-        && (mark == codewhale_tui_kit::spinner::LIVE_STATIC_MARKER
+        && (mark == stui_tui_kit::spinner::LIVE_STATIC_MARKER
             || mark.chars().all(|ch| matches!(ch, '\u{2800}'..='\u{28FF}')))
     {
         return UnicodeWidthStr::width(status);
@@ -3432,14 +3432,14 @@ fn status_symbol(
 ) -> String {
     match status {
         ToolStatus::Running if family == crate::tui::widgets::tool_card::ToolFamily::Verify => {
-            codewhale_tui_kit::spinner::verification_tick_frame(started_at, low_motion).to_string()
+            stui_tui_kit::spinner::verification_tick_frame(started_at, low_motion).to_string()
         }
         ToolStatus::Running => {
-            codewhale_tui_kit::spinner::braille_spinner_frame(started_at, low_motion).to_string()
+            stui_tui_kit::spinner::braille_spinner_frame(started_at, low_motion).to_string()
         }
         ToolStatus::Success => TOOL_DONE_SYMBOL.to_string(),
         ToolStatus::Queued | ToolStatus::Hydrated | ToolStatus::Stopped => {
-            codewhale_tui_kit::glyphs::NEUTRAL.to_string()
+            stui_tui_kit::glyphs::NEUTRAL.to_string()
         }
         ToolStatus::Warning => "!".to_string(),
         ToolStatus::Failed => TOOL_FAILED_SYMBOL.to_string(),
@@ -3457,40 +3457,40 @@ fn details_affordance_line(text: &str, style: Style) -> Line<'static> {
 }
 
 fn truncate_text(text: &str, max_len: usize) -> String {
-    codewhale_tui_kit::ui_text::truncate_line_to_width(text, max_len)
+    stui_tui_kit::ui_text::truncate_line_to_width(text, max_len)
 }
 
 /// Label glyph for an error cell. `Critical`/`Error` get the loudest marker;
 /// `Warning` is softer; `Info` is neutral. Kept as ASCII so it survives any
 /// terminal font fallback.
-fn error_label_text(severity: codewhale_error_taxonomy::ErrorSeverity) -> &'static str {
+fn error_label_text(severity: stui_error_taxonomy::ErrorSeverity) -> &'static str {
     match severity {
-        codewhale_error_taxonomy::ErrorSeverity::Critical
-        | codewhale_error_taxonomy::ErrorSeverity::Error => "Error",
-        codewhale_error_taxonomy::ErrorSeverity::Warning => "Warn",
-        codewhale_error_taxonomy::ErrorSeverity::Info => "Info",
+        stui_error_taxonomy::ErrorSeverity::Critical
+        | stui_error_taxonomy::ErrorSeverity::Error => "Error",
+        stui_error_taxonomy::ErrorSeverity::Warning => "Warn",
+        stui_error_taxonomy::ErrorSeverity::Info => "Info",
     }
 }
 
 /// Label color for an error cell — drives the leading rail glyph.
-fn error_label_style(severity: codewhale_error_taxonomy::ErrorSeverity) -> Style {
+fn error_label_style(severity: stui_error_taxonomy::ErrorSeverity) -> Style {
     let color = match severity {
-        codewhale_error_taxonomy::ErrorSeverity::Critical
-        | codewhale_error_taxonomy::ErrorSeverity::Error => palette::STATUS_ERROR,
-        codewhale_error_taxonomy::ErrorSeverity::Warning => palette::STATUS_WARNING,
-        codewhale_error_taxonomy::ErrorSeverity::Info => palette::TEXT_DIM,
+        stui_error_taxonomy::ErrorSeverity::Critical
+        | stui_error_taxonomy::ErrorSeverity::Error => palette::STATUS_ERROR,
+        stui_error_taxonomy::ErrorSeverity::Warning => palette::STATUS_WARNING,
+        stui_error_taxonomy::ErrorSeverity::Info => palette::TEXT_DIM,
     };
     Style::default().fg(color).add_modifier(Modifier::BOLD)
 }
 
 /// Body color for an error cell — softer than the label so the rail draws
 /// the eye but the prose stays readable.
-fn error_body_style(severity: codewhale_error_taxonomy::ErrorSeverity) -> Style {
+fn error_body_style(severity: stui_error_taxonomy::ErrorSeverity) -> Style {
     let color = match severity {
-        codewhale_error_taxonomy::ErrorSeverity::Critical
-        | codewhale_error_taxonomy::ErrorSeverity::Error => palette::STATUS_ERROR,
-        codewhale_error_taxonomy::ErrorSeverity::Warning => palette::STATUS_WARNING,
-        codewhale_error_taxonomy::ErrorSeverity::Info => palette::TEXT_MUTED,
+        stui_error_taxonomy::ErrorSeverity::Critical
+        | stui_error_taxonomy::ErrorSeverity::Error => palette::STATUS_ERROR,
+        stui_error_taxonomy::ErrorSeverity::Warning => palette::STATUS_WARNING,
+        stui_error_taxonomy::ErrorSeverity::Info => palette::TEXT_MUTED,
     };
     Style::default().fg(color)
 }
@@ -3539,14 +3539,14 @@ fn contains_code_token(message: &str, code: &str) -> bool {
 /// while preserving every character.
 fn render_error_message(
     message: &str,
-    severity: codewhale_error_taxonomy::ErrorSeverity,
+    severity: stui_error_taxonomy::ErrorSeverity,
     code: Option<&str>,
     width: u16,
     show_full_error_affordance: bool,
 ) -> Vec<Line<'static>> {
     // Error messages are machine-generated and should not be run through
     // markdown rendering, which would mangle env-var names containing
-    // underscores (e.g. CODEWHALE_ALLOW_INSECURE_HTTP would lose them as
+    // underscores (e.g. STUI_ALLOW_INSECURE_HTTP would lose them as
     // italic markers).
     let label = error_label_text(severity);
     let label_style = error_label_style(severity);
@@ -3707,7 +3707,7 @@ fn render_tool_header_with_family_and_summary(
 
 fn header_shows_in_full(header: &Line<'static>, summary: &str, available: usize) -> bool {
     normalize_header_summary(summary).is_none_or(|summary| {
-        codewhale_tui_kit::ui_text::text_display_width(&summary) <= TOOL_HEADER_SUMMARY_LIMIT
+        stui_tui_kit::ui_text::text_display_width(&summary) <= TOOL_HEADER_SUMMARY_LIMIT
     }) && header.width() <= available
 }
 
@@ -3839,13 +3839,13 @@ pub(crate) fn tool_header_settle_spans(tool: &ToolCell, line: &Line<'static>) ->
 
 pub(crate) fn running_elapsed_label(started_at: Instant) -> Option<String> {
     let secs = started_at.elapsed().as_secs();
-    (secs >= 1).then(|| codewhale_command_contract::elapsed::format_elapsed_secs(secs))
+    (secs >= 1).then(|| stui_command_contract::elapsed::format_elapsed_secs(secs))
 }
 
 pub(crate) fn stale_shell_status_label(elapsed_since_output_ms: u64, locale: Locale) -> String {
     tr(locale, MessageId::ToolReceiptQuiet).replace(
         "{duration}",
-        &codewhale_command_contract::elapsed::format_elapsed_ms(elapsed_since_output_ms),
+        &stui_command_contract::elapsed::format_elapsed_ms(elapsed_since_output_ms),
     )
 }
 
@@ -4011,29 +4011,29 @@ pub(crate) fn tool_receipt_label(
         ToolFamily::Read | ToolFamily::Find => {
             let lines = output.map(count_output_lines).unwrap_or(0);
             if lines == 0 {
-                codewhale_localization::tr(
+                stui_localization::tr(
                     locale,
-                    codewhale_localization::MessageId::ToolReceiptDone,
+                    stui_localization::MessageId::ToolReceiptDone,
                 )
             } else if lines == 1 {
-                codewhale_localization::tr(
+                stui_localization::tr(
                     locale,
-                    codewhale_localization::MessageId::ToolReceiptLinesSingular,
+                    stui_localization::MessageId::ToolReceiptLinesSingular,
                 )
             } else {
                 Cow::Owned(
-                    codewhale_localization::tr(
+                    stui_localization::tr(
                         locale,
-                        codewhale_localization::MessageId::ToolReceiptLinesPlural,
+                        stui_localization::MessageId::ToolReceiptLinesPlural,
                     )
                     .replace("{count}", &lines.to_string()),
                 )
             }
         }
         ToolFamily::Run => {
-            codewhale_localization::tr(locale, codewhale_localization::MessageId::ToolReceiptDone)
+            stui_localization::tr(locale, stui_localization::MessageId::ToolReceiptDone)
         }
-        _ => codewhale_localization::tr(locale, codewhale_localization::MessageId::ToolReceiptDone),
+        _ => stui_localization::tr(locale, stui_localization::MessageId::ToolReceiptDone),
     }
 }
 
@@ -4127,8 +4127,8 @@ pub(crate) fn workspace_target(workspace: &Path, raw: &str) -> Option<WorkspaceT
         return None;
     }
     let resolved_workspace = workspace.canonicalize().ok()?;
-    let relative = codewhale_snapshot::workspace_relative_path(workspace, trimmed)
-        .or_else(|| codewhale_snapshot::workspace_relative_path(&resolved_workspace, trimmed))?;
+    let relative = stui_snapshot::workspace_relative_path(workspace, trimmed)
+        .or_else(|| stui_snapshot::workspace_relative_path(&resolved_workspace, trimmed))?;
     let mut path = workspace.to_path_buf();
     let mut is_file = false;
     let mut is_dir = false;
@@ -4137,7 +4137,7 @@ pub(crate) fn workspace_target(workspace: &Path, raw: &str) -> Option<WorkspaceT
         has_component = true;
         path.push(component);
         let metadata = std::fs::symlink_metadata(&path).ok()?;
-        if codewhale_util::path_identity::metadata_is_link_or_reparse(&metadata) {
+        if stui_util::path_identity::metadata_is_link_or_reparse(&metadata) {
             return None;
         }
         is_file = metadata.is_file();
@@ -4153,7 +4153,7 @@ pub(crate) fn workspace_target(workspace: &Path, raw: &str) -> Option<WorkspaceT
 /// The regular file `raw` names inside `workspace`, as
 /// `workspace.join(relative)`, or `None`.
 ///
-/// [`codewhale_snapshot::workspace_relative_path`] checks only the text, and
+/// [`stui_snapshot::workspace_relative_path`] checks only the text, and
 /// `is_file()` follows links, so a link inside the workspace (`vendor -> /`,
 /// `notes.md -> ~/.ssh/config`) used to pass. Each part below the workspace
 /// is read with `symlink_metadata` and a link is refused, as

@@ -4,12 +4,12 @@ use axum::Json;
 use axum::extract::{Path, Query, State};
 use serde::Deserialize;
 
-use codewhale_engine::external_agents::acp::AgentOptions;
-use codewhale_engine::fleet::agents::ExecutorUnavailable;
+use stui_engine::external_agents::acp::AgentOptions;
+use stui_engine::fleet::agents::ExecutorUnavailable;
 
 use super::{ApiError, RuntimeApiState, external_agent_refusal};
 
-use codewhale_engine::external_agents::valid_agent_id;
+use stui_engine::external_agents::valid_agent_id;
 const MAX_CWD_BYTES: usize = 4096;
 const MAX_MODEL_BYTES: usize = 128;
 

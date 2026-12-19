@@ -20,7 +20,7 @@
     }
   },
   "products": {
-    "use-codewhale": {
+    "use-stui": {
       "CN": { "approved": false, "designCode": "", "skuBySize": {}, "productionCostUsd": 5.12 }
     },
     "compiling": {

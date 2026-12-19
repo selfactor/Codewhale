@@ -8,13 +8,13 @@ import type { DocsFleetDict } from "../types";
  * docs/FLEET_WORKFLOW_TUTORIAL.md / docs/WORKFLOW_AUTHORING.md.
  */
 export const docsFleet: DocsFleetDict = {
-  metaTitle: "Run a workflow · Codewhale Docs",
+  metaTitle: "Run a workflow · Selfactor TUI Docs",
   metaDescription:
     "Save roles and models in a Fleet, write a repeatable Workflow, run it as a Lane you can watch and stop, and run batches of tasks with durable workers.",
   bodyClassName: "text-ink-soft leading-relaxed",
   title: "Run a workflow",
   lede:
-    "In Work, ask Codewhale to plan a larger task and delegate independent steps to agents. Write a Workflow when you want to repeat an ordered plan with phases, parallel branches and a record of each run.",
+    "In Work, ask Selfactor TUI to plan a larger task and delegate independent steps to agents. Write a Workflow when you want to repeat an ordered plan with phases, parallel branches and a record of each run.",
   sections: [
     {
       id: "fleet",
@@ -23,7 +23,7 @@ export const docsFleet: DocsFleetDict = {
         {
           p: "Fleet keeps reusable roles and model choices. Connect a model first, then create a role profile inside a session:",
         },
-        { code: "/fleet setup\n/fleet\n/fleet saved", lang: "Codewhale" },
+        { code: "/fleet setup\n/fleet\n/fleet saved", lang: "Selfactor TUI" },
         {
           p: "`/fleet setup` saves one role profile at a time. Choose its model or inherit the session route, then choose this project or your personal profiles. Review the exact file before saving. `/fleet` shows the selected team; `/fleet saved` switches among named teams that already exist. Ask for a task and use `/fleet workers` to watch its session agents.",
         },
@@ -67,7 +67,7 @@ export const docsFleet: DocsFleetDict = {
       title: "Run it",
       blocks: [
         {
-          code: `codewhale workflow run docs-readiness --runtime inline`,
+          code: `stui workflow run docs-readiness --runtime inline`,
           lang: "Terminal",
         },
         {
@@ -87,11 +87,11 @@ export const docsFleet: DocsFleetDict = {
       blocks: [
         { p: "Each run is a Lane. Lanes are saved to disk, so you can check on them from any terminal:" },
         {
-          code: `codewhale lane list
-codewhale lane status <lane-id>
-codewhale lane logs <lane-id>
-codewhale lane attach <lane-id>
-codewhale lane interrupt <lane-id>`,
+          code: `stui lane list
+stui lane status <lane-id>
+stui lane logs <lane-id>
+stui lane attach <lane-id>
+stui lane interrupt <lane-id>`,
           lang: "Terminal",
         },
         {
@@ -107,17 +107,17 @@ codewhale lane interrupt <lane-id>`,
           p: "When you have a list of separate tasks rather than one plan, write them as a task file and run them as a Fleet run. Each task names its goal, its role, and the paths it may write. [The tutorial](/docs/workflow-tutorial) has a complete `tasks.json`.",
         },
         {
-          code: `codewhale fleet init
-codewhale fleet run tasks.json --check
-codewhale fleet run tasks.json --max-workers 4
-codewhale fleet status
-codewhale fleet logs <worker-id>
-codewhale fleet resume <run-id>
-codewhale fleet stop --all`,
+          code: `stui fleet init
+stui fleet run tasks.json --check
+stui fleet run tasks.json --max-workers 4
+stui fleet status
+stui fleet logs <worker-id>
+stui fleet resume <run-id>
+stui fleet stop --all`,
           lang: "Terminal",
         },
         {
-          p: "`fleet run --check` validates without creating a run; omit `--check` to start the foreground manager. Use another terminal for status and controls while it runs. After an interruption, `fleet resume <run-id>` reconciles stale leases and reports their state; it does not restart the manager or launch queued work. To explicitly retry a worker, inspect it and use `codewhale fleet restart <worker-id>`, which runs the manager for that run. `/fleet workers` and `/subagents` show current-session agents, not these durable runs.",
+          p: "`fleet run --check` validates without creating a run; omit `--check` to start the foreground manager. Use another terminal for status and controls while it runs. After an interruption, `fleet resume <run-id>` reconciles stale leases and reports their state; it does not restart the manager or launch queued work. To explicitly retry a worker, inspect it and use `stui fleet restart <worker-id>`, which runs the manager for that run. `/fleet workers` and `/subagents` show current-session agents, not these durable runs.",
         },
       ],
     },

@@ -1,6 +1,6 @@
 //! Native worktree manager UI (list / create / switch / compare).
 //!
-//! Data lives in [`codewhale_engine::git_status`]; this module is pure presentation +
+//! Data lives in [`stui_engine::git_status`]; this module is pure presentation +
 //! key handling. Never blocks the render path on git subprocesses — refresh
 //! is scheduled via `git_status::refresh_if_stale` / `force_refresh` from
 //! background-friendly call sites.
@@ -10,13 +10,13 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use crate::tui::views::{ModalKind, ModalView, ViewAction, ViewEvent};
-use codewhale_dependencies::{ExternalTool, Git};
-use codewhale_engine::git_status::{self, GitStatusSnapshot, WorktreeEntry};
-use codewhale_lane::WorktreeProvision;
-use codewhale_localization::{Locale, MessageId, tr};
-use codewhale_palette as palette;
-use codewhale_tui_kit::menu_style;
-use codewhale_tui_kit::ui_text::truncate_line_to_width;
+use stui_dependencies::{ExternalTool, Git};
+use stui_engine::git_status::{self, GitStatusSnapshot, WorktreeEntry};
+use stui_lane::WorktreeProvision;
+use stui_localization::{Locale, MessageId, tr};
+use stui_palette as palette;
+use stui_tui_kit::menu_style;
+use stui_tui_kit::ui_text::truncate_line_to_width;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::{
     buffer::Buffer,
@@ -153,7 +153,7 @@ impl WorktreeManagerView {
         let entries = self.last_snapshot.worktrees.clone();
         let cell = Arc::new(Mutex::new(None));
         let slot = Arc::clone(&cell);
-        codewhale_util::utils::spawn_blocking_supervised("worktree-probe", move || {
+        stui_util::utils::spawn_blocking_supervised("worktree-probe", move || {
             let statuses = probe_all_worktrees(&entries);
             if let Ok(mut guard) = slot.lock() {
                 *guard = Some(statuses);
@@ -208,7 +208,7 @@ impl WorktreeManagerView {
     {
         let cell = Arc::new(Mutex::new(None));
         let slot = Arc::clone(&cell);
-        codewhale_util::utils::spawn_blocking_supervised(name, move || {
+        stui_util::utils::spawn_blocking_supervised(name, move || {
             let outcome = work();
             if let Ok(mut guard) = slot.lock() {
                 *guard = Some(outcome);
@@ -847,7 +847,7 @@ impl WorktreeManagerView {
                     "worktree-create",
                     move || match git_status::create_worktree(&repo, &path, &branch, new_branch) {
                         Ok(()) => {
-                            let trusted = codewhale_runtime::config::is_workspace_trusted(&repo);
+                            let trusted = stui_runtime::config::is_workspace_trusted(&repo);
                             let (setup_notice, setup_error) =
                                 match WorktreeProvision::run_setup(&repo, &path, trusted) {
                                     Ok(notice) => (notice, None),

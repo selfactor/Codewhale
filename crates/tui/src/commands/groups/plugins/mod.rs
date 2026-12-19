@@ -1,4 +1,4 @@
-//! Codewhale bundle lifecycle and legacy executable plugin-tool inventory.
+//! Selfactor TUI bundle lifecycle and legacy executable plugin-tool inventory.
 //!
 //! `/plugin` owns declarative bundles (`plugin.toml`). Script tools under
 //! `[tools].plugin_dir` remain supported, but are labeled as legacy executable
@@ -27,12 +27,12 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use codewhale_command_contract::facets::{
+use stui_command_contract::facets::{
     CommandPluginContext, CommandPresentationContext, CommandSessionLifecycleContext, PluginDetail,
     PluginDiagnosticLevel, PluginMutationOutcome, PluginMutationReceipt,
 };
-use codewhale_command_contract::handler::{CommandCapabilities, CommandContexts, CommandHandler};
-use codewhale_command_contract::metadata::{CommandInfo, RegisterCommand};
+use stui_command_contract::handler::{CommandCapabilities, CommandContexts, CommandHandler};
+use stui_command_contract::metadata::{CommandInfo, RegisterCommand};
 
 use crate::commands::CommandResult;
 use crate::commands::groups::session::transition_blocked_message;
@@ -377,7 +377,7 @@ fn doctor(
     plugin: &mut dyn CommandPluginContext,
     fix: bool,
 ) -> CommandResult {
-    use codewhale_plugins::registry::gc;
+    use stui_plugins::registry::gc;
 
     let Some(state_path) = plugin.state_path() else {
         return CommandResult::error("Plugin registry has no persistence store; nothing to check");
@@ -539,7 +539,7 @@ fn list_bundles_and_legacy_tools(
         ReviewTextContext::Prose,
     );
     // Diagnostics and the stderr tail carry plugin-controlled text.
-    for line in codewhale_engine::extension_host::status_report().lines() {
+    for line in stui_engine::extension_host::status_report().lines() {
         output.push('\n');
         output.push_str(&escape_review_text(line, ReviewTextContext::Prose));
     }
@@ -600,13 +600,13 @@ fn show_bundle(
     };
     let mut output =
         render::render_bundle_detail(presentation, &detail, true, ReviewTextContext::Prose);
-    if let Some(report) = codewhale_engine::extension_host::owner_report(&detail.id) {
+    if let Some(report) = stui_engine::extension_host::owner_report(&detail.id) {
         append_host_owner_report(presentation, &mut output, &report);
     }
     // What the user configured for the plugin is data its code will read, so
     // it is part of what `/plugin show` puts in front of them (keys only: a
     // value can be anything, including something they would rather not echo).
-    if let Some(summary) = codewhale_engine::extension_host::plugin_config_summary(&detail.name) {
+    if let Some(summary) = stui_engine::extension_host::plugin_config_summary(&detail.name) {
         append_plugin_config_summary(&mut output, &detail.name, &summary);
     }
     CommandResult::message(output)
@@ -645,9 +645,9 @@ fn append_plugin_config_summary(
 fn append_host_owner_report(
     presentation: &dyn CommandPresentationContext,
     output: &mut String,
-    report: &codewhale_engine::extension_host::OwnerReport,
+    report: &stui_engine::extension_host::OwnerReport,
 ) {
-    use codewhale_engine::extension_host::registry::OwnerState;
+    use stui_engine::extension_host::registry::OwnerState;
 
     let (state_key, reason) = match &report.state {
         Some(OwnerState::Activating) => ("cmd_plugin_owner_activating", None),
@@ -951,7 +951,7 @@ fn rollback_hash_mismatch(
 ) -> CommandResult {
     let missing_destination = translate(presentation, "plugin_kimi_rollback_destination_missing");
     // File-level rollback removal crosses the boundary through the plugin
-    // facet (D1); the host adapter owns the `codewhale_plugins::install::uninstall`
+    // facet (D1); the host adapter owns the `stui_plugins::install::uninstall`
     // call.
     let rollback = installed_path
         .and_then(Path::parent)
@@ -1055,25 +1055,25 @@ fn uninstall_bundle(
 }
 
 /// Read the active network policy for plugin downloads (host-side, D11).
-pub(crate) fn plugin_network_policy() -> codewhale_net::network_policy::NetworkPolicy {
-    codewhale_plugins::providers::load_config(None, None)
+pub(crate) fn plugin_network_policy() -> stui_net::network_policy::NetworkPolicy {
+    stui_plugins::providers::load_config(None, None)
         .unwrap_or_default()
         .network
-        .map(codewhale_net::network_policy::NetworkPolicy::from)
+        .map(stui_net::network_policy::NetworkPolicy::from)
         .unwrap_or_default()
 }
 
 fn needs_approval_message(host: &str) -> String {
     format!(
         "Network policy requires approval for {host}.\n\
-         Add it to your allow list with `/network allow {host}` (or set [network].default = \"allow\" in ~/.codewhale/config.toml), then retry."
+         Add it to your allow list with `/network allow {host}` (or set [network].default = \"allow\" in ~/.stui/config.toml), then retry."
     )
 }
 
 fn network_denied_message(host: &str) -> String {
     format!(
         "Network policy denied access to {host}.\n\
-         Remove the deny entry from ~/.codewhale/config.toml under [network] or contact your administrator."
+         Remove the deny entry from ~/.stui/config.toml under [network] or contact your administrator."
     )
 }
 
@@ -1149,7 +1149,7 @@ fn action_error(presentation: &mut dyn CommandPresentationContext, error: &str) 
 pub(super) fn append_diagnostics(
     presentation: &mut dyn CommandPresentationContext,
     output: &mut String,
-    diagnostics: &[codewhale_command_contract::facets::PluginDiagnostic],
+    diagnostics: &[stui_command_contract::facets::PluginDiagnostic],
     context: ReviewTextContext,
 ) {
     if diagnostics.is_empty() {

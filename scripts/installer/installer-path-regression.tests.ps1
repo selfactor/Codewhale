@@ -33,13 +33,13 @@ function Get-RawUserPath {
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $testRoot = Join-Path `
     ([System.IO.Path]::GetTempPath()) `
-    "codewhale-installer-path-$PID-$([guid]::NewGuid().ToString('N'))"
+    "stui-installer-path-$PID-$([guid]::NewGuid().ToString('N'))"
 $stageRoot = Join-Path $testRoot 'source'
 $stageInstallerDir = Join-Path $stageRoot 'scripts\installer'
 $installDir = Join-Path $testRoot 'installed'
 $programsDir = [Environment]::GetFolderPath([Environment+SpecialFolder]::Programs)
-$shortcutDir = Join-Path $programsDir 'CodeWhale'
-$shortcut = Join-Path $shortcutDir 'CodeWhale.lnk'
+$shortcutDir = Join-Path $programsDir 'Stui'
+$shortcut = Join-Path $shortcutDir 'Stui.lnk'
 $environmentKey = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Environment')
 if ($null -eq $environmentKey) {
     throw 'Could not open or create the current-user Environment registry key.'
@@ -63,16 +63,16 @@ try {
         Copy-Item -LiteralPath (Join-Path $repoRoot $file) -Destination (Join-Path $stageRoot $file)
     }
     Copy-Item `
-        -LiteralPath (Join-Path $PSScriptRoot 'codewhale.nsi') `
-        -Destination (Join-Path $stageInstallerDir 'codewhale.nsi')
+        -LiteralPath (Join-Path $PSScriptRoot 'stui.nsi') `
+        -Destination (Join-Path $stageInstallerDir 'stui.nsi')
     Copy-Item `
         -LiteralPath (Join-Path $PSScriptRoot 'update-user-path.ps1') `
         -Destination (Join-Path $stageInstallerDir 'update-user-path.ps1')
     Copy-Item `
-        -LiteralPath (Join-Path $PSScriptRoot 'codewhale.bat') `
-        -Destination (Join-Path $stageInstallerDir 'codewhale.bat')
+        -LiteralPath (Join-Path $PSScriptRoot 'stui.bat') `
+        -Destination (Join-Path $stageInstallerDir 'stui.bat')
 
-    foreach ($binary in @('codewhale.exe', 'codew.exe', 'codewhale-tui.exe')) {
+    foreach ($binary in @('stui.exe', 'codew.exe', 'stui-tui.exe')) {
         [System.IO.File]::WriteAllBytes(
             (Join-Path $stageInstallerDir $binary),
             [byte[]] @(0x4d, 0x5a)
@@ -92,7 +92,7 @@ try {
 
     Push-Location $stageInstallerDir
     try {
-        & $makensis '/DVERSION=0.0.0-test' 'codewhale.nsi'
+        & $makensis '/DVERSION=0.0.0-test' 'stui.nsi'
         if ($LASTEXITCODE -ne 0) {
             throw "makensis.exe exited with code $LASTEXITCODE."
         }
@@ -101,9 +101,9 @@ try {
         Pop-Location
     }
 
-    $installer = Join-Path $stageInstallerDir 'CodeWhaleSetup.exe'
+    $installer = Join-Path $stageInstallerDir 'StuiSetup.exe'
     if (-not (Test-Path -LiteralPath $installer -PathType Leaf)) {
-        throw 'CodeWhaleSetup.exe was not produced.'
+        throw 'StuiSetup.exe was not produced.'
     }
 
     $canaries = [System.Collections.Generic.List[string]]::new()
@@ -123,13 +123,13 @@ try {
     $installArguments.Add('/S')
     $installArguments.Add("/D=$installDir")
     $collisionDir = Join-Path $testRoot 'collision'
-    $collisionDocs = Join-Path $collisionDir 'codewhale-notices'
+    $collisionDocs = Join-Path $collisionDir 'stui-notices'
     [void] (New-Item -ItemType Directory -Path $collisionDocs -Force)
     $collisionFile = Join-Path $collisionDocs 'LICENSE'
     [System.IO.File]::WriteAllText($collisionFile, 'belongs to another project')
     $refused = Start-Process -FilePath $installer -ArgumentList @('/S', "/D=$collisionDir") -Wait -PassThru
     if ($refused.ExitCode -eq 0 -or [System.IO.File]::ReadAllText($collisionFile) -cne 'belongs to another project' -or
-        (Test-Path -LiteralPath (Join-Path $collisionDir '.codewhale-install'))) {
+        (Test-Path -LiteralPath (Join-Path $collisionDir '.stui-install'))) {
         throw 'Installer did not preserve an existing release notice destination.'
     }
     $installProcess = Start-Process `
@@ -138,11 +138,11 @@ try {
         -Wait `
         -PassThru
     if ($installProcess.ExitCode -ne 0) {
-        throw "CodeWhaleSetup.exe exited with code $($installProcess.ExitCode)."
+        throw "StuiSetup.exe exited with code $($installProcess.ExitCode)."
     }
 
-    $rootMarker = Join-Path $installDir '.codewhale-install'
-    $staleLicense = Join-Path $installDir 'codewhale-notices/LICENSE'
+    $rootMarker = Join-Path $installDir '.stui-install'
+    $staleLicense = Join-Path $installDir 'stui-notices/LICENSE'
     Move-Item -LiteralPath $rootMarker -Destination "$rootMarker.saved"
     try {
         [System.IO.File]::WriteAllText($staleLicense, 'belongs to the replacement directory')
@@ -157,7 +157,7 @@ try {
     $upgrade = Start-Process -FilePath $installer -ArgumentList @($installArguments) -Wait -PassThru
     if ($upgrade.ExitCode -ne 0) { throw 'An upgrade to the owned directory failed.' }
     foreach ($file in $noticeFiles) {
-        $installed = Join-Path (Join-Path $installDir 'codewhale-notices') $file
+        $installed = Join-Path (Join-Path $installDir 'stui-notices') $file
         if ((Get-FileHash -LiteralPath $installed).Hash -ne (Get-FileHash -LiteralPath (Join-Path $repoRoot $file)).Hash) {
             throw "Installed notice differs from the release source: $file"
         }
@@ -171,16 +171,16 @@ try {
         throw 'The installer changed the user PATH registry value kind.'
     }
 
-    $launcher = Join-Path $expectedBin 'codewhale.bat'
+    $launcher = Join-Path $expectedBin 'stui.bat'
     if (-not (Test-Path -LiteralPath $launcher -PathType Leaf)) {
-        throw 'The installer did not install codewhale.bat.'
+        throw 'The installer did not install stui.bat.'
     }
     $launcherText = [System.IO.File]::ReadAllText($launcher)
     if ($launcherText -notmatch 'where wt') {
-        throw 'Installed codewhale.bat does not prefer Windows Terminal.'
+        throw 'Installed stui.bat does not prefer Windows Terminal.'
     }
-    if ($launcherText -notmatch 'codewhale\.exe') {
-        throw 'Installed codewhale.bat does not launch codewhale.exe.'
+    if ($launcherText -notmatch 'stui\.exe') {
+        throw 'Installed stui.bat does not launch stui.exe.'
     }
     if (-not (Test-Path -LiteralPath $shortcut -PathType Leaf)) {
         throw 'The installer did not create the Start Menu shortcut.'
@@ -215,11 +215,11 @@ try {
     if (([string] $afterUninstall) -cne $seedPath) {
         throw 'Install followed by uninstall did not restore the seeded long PATH exactly.'
     }
-    if (Test-Path -LiteralPath (Join-Path $installDir 'codewhale-notices')) {
+    if (Test-Path -LiteralPath (Join-Path $installDir 'stui-notices')) {
         throw 'The uninstaller left release notices behind.'
     }
     if (Test-Path -LiteralPath $launcher -PathType Leaf) {
-        throw 'Uninstall did not remove codewhale.bat.'
+        throw 'Uninstall did not remove stui.bat.'
     }
     if (Test-Path -LiteralPath $shortcut -PathType Leaf) {
         throw 'Uninstall did not remove the Start Menu shortcut.'

@@ -1,7 +1,7 @@
 # Workflow experimental search
 
 Workflow remains the scheduler; Fleet and Runtime still own child routing and
-worktrees. The checked-in `.codewhale/workflows/operate_best_of_n.workflow.py` has an
+worktrees. The checked-in `.stui/workflows/operate_best_of_n.workflow.py` has an
 optional host evaluator for completed search candidates. With no `evaluator`
 argument, its existing Best-of-N generation and reviewer path runs as before.
 
@@ -46,22 +46,22 @@ public and one held-out gate must each require a nonzero number of cases.
 
 Invoke the existing `workflow` tool, or use the CLI `workflow-tool --input-json`
 equivalent. For `source_path`, place the checked-in Workflow file inside the
-active workspace or `~/.codewhale/workflows`; the host hashes the actual loaded
+active workspace or `~/.stui/workflows`; the host hashes the actual loaded
 script bytes and compares them with the checked-in authorized SHA-256 constant.
 Alternatively, pass that file's exact text as
 `script`, as the native E2E below does.
 
 When the checked-in Workflow changes, calculate
-`sha256sum .codewhale/workflows/operate_best_of_n.workflow.py`, update
+`sha256sum .stui/workflows/operate_best_of_n.workflow.py`, update
 `AUTHORIZED_WORKFLOW_SHA256` in `verified_candidate/mod.rs`, and run the
-repository-script identity test plus `cargo package -p codewhale-engine --locked`.
+repository-script identity test plus `cargo package -p stui-engine --locked`.
 The repository script path appears only in the test source, which is excluded
 from the published crate.
 
 ```json
 {
   "action": "run",
-  "source_path": ".codewhale/workflows/operate_best_of_n.workflow.py",
+  "source_path": ".stui/workflows/operate_best_of_n.workflow.py",
   "args": {
     "strategy": "search",
     "brief": "Increment the input integer",
@@ -109,7 +109,7 @@ descriptors before the sandbox starts. Missing bubblewrap or an unsuccessful
 probe rejects the run.
 
 The private run-owned directory (mode 0700 on Unix) is reported as `run_root` and named
-`codewhale-evaluator-workflow_*` in the system temporary directory. It retains
+`stui-evaluator-workflow_*` in the system temporary directory. It retains
 the frozen baseline blobs, sealed artifact manifests and blobs, manifest,
 receipts, and bounded stdout/stderr logs so evidence remains reviewable after
 the writer worktree disappears. Fleet/Runtime own writer worktrees and their
@@ -159,10 +159,10 @@ workspace, both public and held-out cases, and the real CLI entry:
 
 ```sh
 python3 scripts/e2e/verified-candidate-native-e2e.py \
-  --codewhale target/debug/codewhale \
-  --workflow-source .codewhale/workflows/operate_best_of_n.workflow.py \
+  --stui target/debug/stui \
+  --workflow-source .stui/workflows/operate_best_of_n.workflow.py \
   --source-sha "$(git rev-parse HEAD)" \
-  --output /tmp/codewhale-evaluator-native-e2e-new
+  --output /tmp/stui-evaluator-native-e2e-new
 ```
 
 The output directory must be absent before the run. Its `receipt.json`, CLI

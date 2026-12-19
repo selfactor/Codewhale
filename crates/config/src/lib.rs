@@ -36,9 +36,9 @@ pub mod windows_identity;
 mod xai_credentials;
 pub use app_mode::AppMode;
 pub use auth_source::{AuthSourceKind, ProviderAuthSourceToml};
-pub use codewhale_execpolicy::ToolAskRule;
-pub use codewhale_paths::{CODEWHALE_APP_DIR, LEGACY_APP_DIR};
-pub use codewhale_secrets::Secrets;
+pub use stui_execpolicy::ToolAskRule;
+pub use stui_paths::{STUI_APP_DIR, LEGACY_APP_DIR};
+pub use stui_secrets::Secrets;
 pub use config_document::{
     ConfigDocumentUndo, create_config_document, migrate_legacy_root_config, mutate_config_document,
     mutate_config_document_undoable, mutate_config_document_undoable_with_migration,

@@ -1,4 +1,4 @@
-# Codewhale website positioning
+# Selfactor TUI website positioning
 
 The words below are the site's positioning. Pages arrange them; they do not
 rewrite them. Every locale carries the same words through the dictionary spine
@@ -10,7 +10,7 @@ rewrite them. Every locale carries the same words through the dictionary spine
 
 ## The subhead
 
-Codewhale is an open-source coding agent, written in Rust, for your desktop and
+Selfactor TUI is an open-source coding agent, written in Rust, for your desktop and
 your terminal. It works with any model, can split one task across several
 agents, and every line of the agent is yours to read.
 
@@ -19,7 +19,7 @@ released, getting started leads with it wherever a download exists, and the
 subhead names the desktop before the terminal. It replaces the terminal-only
 subhead of version B as the default; that subhead stays only as the fallback
 for a build with no desktop release record. "Every line of the agent" means the
-public engine; the desktop app's own source is not public. Where Codewhale is
+public engine; the desktop app's own source is not public. Where Selfactor TUI is
 going is said lower on the page, in section 4 and the map.
 
 Where the desktop release record has a download for the reader's platform, the
@@ -28,7 +28,7 @@ a link to the apt lines on `/install` beside the AppImage file. The desktop
 note sits under it: "Desktop {version} is signed and notarized, and it needs no
 account." on macOS, and "Desktop {version} for Linux needs no account, and the
 apt package updates with your other packages." on Linux. Each takes its version
-from the desktop release record. On Windows the note reads "Codewhale Desktop
+from the desktop release record. On Windows the note reads "Selfactor TUI Desktop
 has no Windows download. On Windows, install the terminal app." Under the
 desktop action the page says "Prefer the terminal? Install the terminal app
 with one command." The terminal install box keeps "Version {version} is
@@ -49,7 +49,7 @@ does not repeat the install box.
 The model you use is usually someone else's. You rent it, and it changes under
 you. The agent is different. It reads your files, runs your commands, holds
 what you are working on and acts in your name, so it should belong to you.
-Codewhale is that agent. It is open source, so you can read every line of it,
+Selfactor TUI is that agent. It is open source, so you can read every line of it,
 or ask it to read itself to you. It works with any model you choose, you decide
 what it may do without asking, and it leaves a record you can read. We are
 building it into one place where you and many agents make software together,
@@ -58,11 +58,11 @@ yours the whole way.
 
 ## The six sections
 
-1. **Any model can work through your agent.** Use a built-in provider, any OpenAI-compatible endpoint or a model on your own machine, and change models between turns. Codewhale runs in your repository with no account, and `codewhale web` lets you work with it in your browser on your own machine.
-2. **Your agent answers to you.** You decide what Codewhale may do without asking, and its commands can run in a sandbox on macOS and Linux. Every session leaves a receipt of the files it changed, the commands it ran and who approved each step.
-3. **Several agents can share one task with you.** Codewhale splits a job across agents with roles such as explorer, implementer and reviewer, and you can watch, inspect and stop each one. A Fleet keeps a ledger, so a run can pick up again after a restart.
-4. **Here is where your agent is going.** Codewhale is becoming one environment across your terminal, a desktop app, the browser and cloud computers, all run by one engine, so your work can move between them and stay yours. Each part below says where it stands today.
-5. **Codewhale is built in the open by the people who use it.** It began as an open-source terminal tool for one model and became a project that hundreds of people in many languages build together. You can read its code, change it, or ask it to explain itself.
+1. **Any model can work through your agent.** Use a built-in provider, any OpenAI-compatible endpoint or a model on your own machine, and change models between turns. Selfactor TUI runs in your repository with no account, and `stui web` lets you work with it in your browser on your own machine.
+2. **Your agent answers to you.** You decide what Selfactor TUI may do without asking, and its commands can run in a sandbox on macOS and Linux. Every session leaves a receipt of the files it changed, the commands it ran and who approved each step.
+3. **Several agents can share one task with you.** Selfactor TUI splits a job across agents with roles such as explorer, implementer and reviewer, and you can watch, inspect and stop each one. A Fleet keeps a ledger, so a run can pick up again after a restart.
+4. **Here is where your agent is going.** Selfactor TUI is becoming one environment across your terminal, a desktop app, the browser and cloud computers, all run by one engine, so your work can move between them and stay yours. Each part below says where it stands today.
+5. **Selfactor TUI is built in the open by the people who use it.** It began as an open-source terminal tool for one model and became a project that hundreds of people in many languages build together. You can read its code, change it, or ask it to explain itself.
 6. **Make your agent yours today.** Download the desktop app or install the terminal app, then open a project with a model key you already have or a model on your own computer. Neither needs an account.
 
 ## The whole product, labelled
@@ -70,8 +70,8 @@ yours the whole way.
 | Part | State | Sentence |
 | --- | --- | --- |
 | Desktop app | Released | Download it and run several sessions side by side on the same engine as the terminal. |
-| Terminal app | Released | Install it on macOS, Linux or Windows and run `codewhale` in any repository. |
-| Local browser client | Released | Run `codewhale web` to read the conversation, send a task and answer approvals in your browser; it comes with the terminal and needs no account. |
+| Terminal app | Released | Install it on macOS, Linux or Windows and run `stui` in any repository. |
+| Local browser client | Released | Run `stui web` to read the conversation, send a task and answer approvals in your browser; it comes with the terminal and needs no account. |
 | Many agents on one task | Released | Sub-agents, Fleets and workflows let several agents share one task, each with its own role. |
 | Cloud computers | Invite-only | Cloud computers are invite-only, and we are building them so a session can keep working on a machine in the cloud. |
 | One session across them | Being built | We are building one session that goes with you from the terminal to the desktop, the browser and the cloud, and stays yours the whole way. |

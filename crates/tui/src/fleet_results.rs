@@ -3,20 +3,20 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use anyhow::{Result, bail, ensure};
-use codewhale_app_server::fleet_preview::{self, Preview};
-use codewhale_command_contract::fleet_lane::{FleetHistory, FleetReview, FleetReviewKind};
-use codewhale_config::private_directory::PrivateDirectory;
-use codewhale_engine::fleet::build::history::BuildRecord;
-use codewhale_engine::fleet::ledger::{FleetLedger, FleetLedgerState, FleetTaskLedgerStatus};
-use codewhale_engine::fleet::manager::FleetCheckCounts;
-use codewhale_lane::control::{MAX_DETAIL_LINE_CHARS, sanitize_label};
-use codewhale_localization::{Locale, MessageId, tr};
-use codewhale_protocol::fleet::{
+use stui_app_server::fleet_preview::{self, Preview};
+use stui_command_contract::fleet_lane::{FleetHistory, FleetReview, FleetReviewKind};
+use stui_config::private_directory::PrivateDirectory;
+use stui_engine::fleet::build::history::BuildRecord;
+use stui_engine::fleet::ledger::{FleetLedger, FleetLedgerState, FleetTaskLedgerStatus};
+use stui_engine::fleet::manager::FleetCheckCounts;
+use stui_lane::control::{MAX_DETAIL_LINE_CHARS, sanitize_label};
+use stui_localization::{Locale, MessageId, tr};
+use stui_protocol::fleet::{
     FleetArtifactKind, FleetCompletion, FleetReceipt, FleetRun, FleetRunStatus, FleetScorerSpec,
     FleetTaskSpec, FleetVerification,
 };
-use codewhale_runtime::hashing::sha256_hex;
-use codewhale_runtime::runtime_control::owner_work;
+use stui_runtime::hashing::sha256_hex;
+use stui_runtime::runtime_control::owner_work;
 
 const PREVIEW_LIMIT: usize = 64 * 1024;
 const REVIEW_LIMIT: usize = 256 * 1024;
@@ -27,7 +27,7 @@ fn selection_key(workspace: &Path) -> Result<String> {
 }
 
 fn state_path() -> Result<PathBuf> {
-    Ok(codewhale_config::codewhale_home()?.join("fleet-selection"))
+    Ok(stui_config::stui_home()?.join("fleet-selection"))
 }
 
 fn read_saved(key: &str) -> Result<Option<String>> {
@@ -67,7 +67,7 @@ fn build_key(workspace: &Path, run_id: &str) -> Result<String> {
 
 pub(crate) async fn remember_build(
     workspace: PathBuf,
-    preview: &codewhale_app_server::fleet_preview::Preview,
+    preview: &stui_app_server::fleet_preview::Preview,
 ) {
     let run = preview.run_id.clone();
     let id = preview.id.clone();
@@ -88,7 +88,7 @@ pub(crate) async fn remember_build(
 pub(crate) async fn reopen(
     workspace: PathBuf,
     locale: Locale,
-) -> Result<codewhale_app_server::fleet_preview::Preview> {
+) -> Result<stui_app_server::fleet_preview::Preview> {
     let (workspace, run_id, id) = owner_work(move || {
         let Some(run_id) = selected_run(&workspace)? else {
             bail!("{}", tr(locale, MessageId::FleetResultChoose));
@@ -148,7 +148,7 @@ fn check_label(check: &FleetScorerSpec) -> String {
         FleetScorerSpec::RegexMatch { path, .. } => format!("regex_match · {}", path_text(path)),
         FleetScorerSpec::JsonPath { path, .. } => format!("json_path · {}", path_text(path)),
         FleetScorerSpec::Command { command, .. } => format!("command · {}", safe(command)),
-        FleetScorerSpec::CodeWhaleVerifierPrompt { .. } => "verifier".to_owned(),
+        FleetScorerSpec::StuiVerifierPrompt { .. } => "verifier".to_owned(),
         FleetScorerSpec::Manual => "manual".to_owned(),
     }
 }
@@ -165,7 +165,7 @@ fn file_list(receipt: &FleetReceipt) -> Vec<String> {
             .filter(|path| !path.is_empty())
             .collect();
     }
-    codewhale_engine::fleet::control::result_filename(receipt)
+    stui_engine::fleet::control::result_filename(receipt)
         .into_iter()
         .collect()
 }
@@ -349,12 +349,12 @@ fn diff_text(receipt: Option<&FleetReceipt>) -> (Option<String>, bool) {
             break;
         }
         let mut safe_line = String::new();
-        codewhale_sanitize::sanitize::strip_ansi_into(line, &mut safe_line);
-        let bounded: String = codewhale_sanitize::redact::redact_secrets(&safe_line)
+        stui_sanitize::sanitize::strip_ansi_into(line, &mut safe_line);
+        let bounded: String = stui_sanitize::redact::redact_secrets(&safe_line)
             .chars()
             .filter(|ch| {
                 (*ch == '\t' || !ch.is_control())
-                    && !codewhale_sanitize::sanitize::is_bidi_control(*ch)
+                    && !stui_sanitize::sanitize::is_bidi_control(*ch)
             })
             .take(2049)
             .collect();
@@ -1023,7 +1023,7 @@ pub(crate) async fn inspect(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use codewhale_engine::fleet::ledger::{FleetHeartbeatState, FleetRunUsage, FleetTaskState};
+    use stui_engine::fleet::ledger::{FleetHeartbeatState, FleetRunUsage, FleetTaskState};
     use serde_json::{Value, json};
 
     fn data() -> (FleetRun, FleetLedgerState, FleetReview) {
@@ -1219,7 +1219,7 @@ mod tests {
         use crate::test_support::{EnvVarGuard, lock_test_env};
         let _env = lock_test_env();
         let profile = tempfile::tempdir().unwrap();
-        let _home = EnvVarGuard::set("CODEWHALE_HOME", profile.path());
+        let _home = EnvVarGuard::set("STUI_HOME", profile.path());
         let project = tempfile::tempdir().unwrap();
         let other = tempfile::tempdir().unwrap();
         let (run, mut state, _) = data();
@@ -1240,6 +1240,6 @@ mod tests {
         assert!(selected_run(other.path()).unwrap().is_none());
         state.runs.remove(&run.id.0);
         assert!(resolve_id(&state, None).is_err());
-        assert!(!project.path().join(".codewhale").exists());
+        assert!(!project.path().join(".stui").exists());
     }
 }

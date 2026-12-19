@@ -34,8 +34,8 @@ export const INTEGRATIONS: Integration[] = [
     name: "MCP (Model Context Protocol)",
     icon: "plug",
     desc: {
-      en: "Connect Codewhale to external tools and services through configured MCP servers over stdio or HTTP/SSE, or expose read-only file_read and search to another MCP client by default.",
-      zh: "通过已配置的 MCP 服务器（stdio 或 HTTP/SSE）将 Codewhale 连接到外部工具和服务，或默认向其他 MCP 客户端提供只读 file_read 与 search。",
+      en: "Connect Selfactor TUI to external tools and services through configured MCP servers over stdio or HTTP/SSE, or expose read-only file_read and search to another MCP client by default.",
+      zh: "通过已配置的 MCP 服务器（stdio 或 HTTP/SSE）将 Selfactor TUI 连接到外部工具和服务，或默认向其他 MCP 客户端提供只读 file_read 与 search。",
     },
     href: `${REPO_BLOB_BASE}/docs/MCP.md`,
   },
@@ -43,13 +43,13 @@ export const INTEGRATIONS: Integration[] = [
     name: "VS Code Extension",
     icon: "monitor",
     desc: {
-      en: "Early companion for the local runtime. It can open Codewhale in a terminal, start and check the Runtime API, and show read-only thread summaries and restore points. It does not yet provide full chat, inline edits, or editor actions.",
-      zh: "本地 Runtime 的早期配套扩展。它可以在终端中打开 Codewhale、启动并检查 Runtime API，以及显示只读线程摘要和还原点；目前尚不提供完整聊天、内联编辑或编辑器操作。",
+      en: "Early companion for the local runtime. It can open Selfactor TUI in a terminal, start and check the Runtime API, and show read-only thread summaries and restore points. It does not yet provide full chat, inline edits, or editor actions.",
+      zh: "本地 Runtime 的早期配套扩展。它可以在终端中打开 Selfactor TUI、启动并检查 Runtime API，以及显示只读线程摘要和还原点；目前尚不提供完整聊天、内联编辑或编辑器操作。",
     },
-    href: "https://github.com/codewhale-hq/CodeWhale/tree/main/extensions/vscode",
+    href: "https://github.com/selfactor/stui/tree/main/extensions/vscode",
   },
   {
-    name: "CodeWhale GUI (VS Code)",
+    name: "Stui GUI (VS Code)",
     icon: "monitor",
     desc: {
       en: "The community-maintained graphical frontend, in a separate repository: chat, threads, live file changes, and task tracking in a VS Code sidebar over this Runtime API. Install it from the VS Code Marketplace; the source is on GitHub.",
@@ -61,10 +61,10 @@ export const INTEGRATIONS: Integration[] = [
     name: "Telegram Bridge",
     icon: "message",
     desc: {
-      en: "First-party Telegram bot bridge. Start a headless Codewhale session, then chat with it from any Telegram client — approvals, tool results, and completions surface inline.",
-      zh: "官方 Telegram 机器人桥接。启动无头 Codewhale 会话，在任何 Telegram 客户端中与之对话——审批、工具结果和完成状态内联展示。",
+      en: "First-party Telegram bot bridge. Start a headless Selfactor TUI session, then chat with it from any Telegram client — approvals, tool results, and completions surface inline.",
+      zh: "官方 Telegram 机器人桥接。启动无头 Selfactor TUI 会话，在任何 Telegram 客户端中与之对话——审批、工具结果和完成状态内联展示。",
     },
-    href: "https://github.com/codewhale-hq/CodeWhale/tree/main/integrations/telegram-bridge",
+    href: "https://github.com/selfactor/stui/tree/main/integrations/telegram-bridge",
   },
   {
     name: "Feishu / Lark Bridge",
@@ -73,7 +73,7 @@ export const INTEGRATIONS: Integration[] = [
       en: "First-party Feishu / Lark bot bridge. Chat-native agent loop inside your Feishu workspace with approval messages, session linking, and audit trail.",
       zh: "官方飞书 / Lark 机器人桥接。在飞书工作区内实现聊天原生 Agent 循环，支持审批消息、会话关联和审计日志。",
     },
-    href: "https://github.com/codewhale-hq/CodeWhale/tree/main/integrations/feishu-bridge",
+    href: "https://github.com/selfactor/stui/tree/main/integrations/feishu-bridge",
   },
   {
     name: "Weixin Bridge",
@@ -83,7 +83,7 @@ export const INTEGRATIONS: Integration[] = [
       en: "Experimental Weixin / WeChat bridge. Receive agent completions and approvals inside WeChat; early-stage and not recommended for production deployments.",
       zh: "实验性微信桥接。在微信中接收 Agent 完成通知和审批；早期阶段，不建议用于生产环境。",
     },
-    href: "https://github.com/codewhale-hq/CodeWhale/tree/main/integrations/weixin-bridge",
+    href: "https://github.com/selfactor/stui/tree/main/integrations/weixin-bridge",
   },
 ];
 
@@ -91,15 +91,15 @@ export const TRUST = [
   {
     title: { en: "Runs on your machine", zh: "本机运行" },
     body: {
-      en: "The Runtime API binds 127.0.0.1 by default. The local runtime does not require a Codewhale account or hosted relay.",
-      zh: "Runtime API 默认仅监听 127.0.0.1。本地运行时不需要 Codewhale 账户或托管中继。",
+      en: "The Runtime API binds 127.0.0.1 by default. The local runtime does not require a Selfactor TUI account or hosted relay.",
+      zh: "Runtime API 默认仅监听 127.0.0.1。本地运行时不需要 Selfactor TUI 账户或托管中继。",
     },
   },
   {
     title: { en: "Auth required", zh: "认证必需" },
     body: {
-      en: "Runtime API routes (/v1/*) require a Bearer token. Set CODEWHALE_RUNTIME_TOKEN in the server environment before startup; a --auth-token argument is visible in the process list. Only a loopback bind can turn this off, with --insecure-no-auth.",
-      zh: "Runtime API 路由（/v1/*）需要 Bearer Token。启动前在服务器环境中设置 CODEWHALE_RUNTIME_TOKEN；--auth-token 参数会出现在进程列表中。仅在回环地址上可用 --insecure-no-auth 关闭认证。",
+      en: "Runtime API routes (/v1/*) require a Bearer token. Set STUI_RUNTIME_TOKEN in the server environment before startup; a --auth-token argument is visible in the process list. Only a loopback bind can turn this off, with --insecure-no-auth.",
+      zh: "Runtime API 路由（/v1/*）需要 Bearer Token。启动前在服务器环境中设置 STUI_RUNTIME_TOKEN；--auth-token 参数会出现在进程列表中。仅在回环地址上可用 --insecure-no-auth 关闭认证。",
     },
   },
   {

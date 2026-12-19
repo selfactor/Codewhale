@@ -1,6 +1,6 @@
 //! Native Anthropic Messages API adapter (#3014).
 //!
-//! CodeWhale's internal wire types are already Anthropic-shaped (the harness
+//! Stui's internal wire types are already Anthropic-shaped (the harness
 //! speaks Messages internally and translates *out* to OpenAI dialects), so
 //! this adapter is mostly native serialization plus an SSE pass-through:
 //! `StreamEvent` deserializes Anthropic's `message_start` /
@@ -8,7 +8,7 @@
 //! directly. What the adapter adds on top:
 //!
 //! - request shaping: adaptive thinking + `output_config.effort` from
-//!   CodeWhale's `reasoning_effort` tiers, sampling-parameter rules for
+//!   Stui's `reasoning_effort` tiers, sampling-parameter rules for
 //!   models that reject them, and `cache_control` breakpoint placement
 //!   aligned with the prefix-zone model in `prefix_cache.rs`;
 //! - usage normalization (#2961 / #4318): `prompt_cache_hit_tokens` comes from
@@ -17,7 +17,7 @@
 //!   non-cached `input_tokens`, and the normalized `input_tokens` is the sum
 //!   of all three (total prompt, the DeepSeek convention);
 //! - signed-thinking handling: `signature_delta` is captured into
-//!   [`codewhale_models::Delta::SignatureDelta`] and assistant thinking blocks
+//!   [`stui_models::Delta::SignatureDelta`] and assistant thinking blocks
 //!   replay verbatim (signature included); unsigned thinking blocks are
 //!   dropped from replay because the API rejects them.
 //!
@@ -29,17 +29,17 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::llm_client::StreamEventBox;
-use codewhale_config::ProviderKind;
-use codewhale_models::tool_projection::{
+use stui_config::ProviderKind;
+use stui_models::tool_projection::{
     RouteToolProjection, ToolSchemaProjection, description_with_constraint_note, forced_tool_name,
     project_tool_schema,
 };
-use codewhale_models::{
+use stui_models::{
     ContentBlock, ContentBlockStart, MessageRequest, MessageResponse, StreamEvent, Usage,
 };
-use codewhale_runtime::logging;
+use stui_runtime::logging;
 
-use super::CodewhaleClient;
+use super::StuiClient;
 use super::prepared::WireDialect;
 use super::role_placement::{RolePlacement, role_placement};
 use super::wire::{
@@ -51,7 +51,7 @@ use super::wire::{
 /// Maximum `cache_control` breakpoints Anthropic accepts per request.
 const MAX_CACHE_BREAKPOINTS: usize = 4;
 
-impl CodewhaleClient {
+impl StuiClient {
     #[cfg(test)]
     pub(super) fn build_anthropic_body(&self, request: &MessageRequest, stream: bool) -> Value {
         self.build_anthropic_wire_body(request, stream)
@@ -68,7 +68,7 @@ impl CodewhaleClient {
         // Keep the provider's own casing for `auto` when the route opted
         // into `literal_auto`: the same verbatim pass-through the OpenAI-style
         // chat wire applies, so both wire formats agree on the wire model.
-        let model = codewhale_config::route::resolve_model_with_literal_auto(
+        let model = stui_config::route::resolve_model_with_literal_auto(
             self.api_provider,
             &request.model,
             Some(&self.base_url),
@@ -86,8 +86,8 @@ impl CodewhaleClient {
 
         if let Some(system) = request.system.as_ref() {
             body["system"] = match system {
-                codewhale_models::SystemPrompt::Text(text) => json!(text),
-                codewhale_models::SystemPrompt::Blocks(blocks) => json!(
+                stui_models::SystemPrompt::Text(text) => json!(text),
+                stui_models::SystemPrompt::Blocks(blocks) => json!(
                     blocks
                         .iter()
                         .map(|block| {
@@ -246,9 +246,9 @@ impl CodewhaleClient {
             .as_ref()
             .filter(|facts| facts.wire_model_id == request.model)
             .and_then(|facts| facts.reasoning)
-            .unwrap_or_else(|| codewhale_models::model_supports_reasoning(&model));
+            .unwrap_or_else(|| stui_models::model_supports_reasoning(&model));
         let is_minimax_provider = self.api_provider == ProviderKind::MinimaxAnthropic;
-        let is_minimax_m3 = codewhale_runtime::config::is_exact_minimax_anthropic_m3_route(
+        let is_minimax_m3 = stui_runtime::config::is_exact_minimax_anthropic_m3_route(
             self.api_provider,
             &self.base_url,
             &model,
@@ -286,7 +286,7 @@ impl CodewhaleClient {
         });
         let is_minimax = is_minimax_m3
             || (is_minimax_provider
-                && codewhale_config::provider::is_exact_minimax_anthropic_route(
+                && stui_config::provider::is_exact_minimax_anthropic_route(
                     self.api_provider,
                     &self.base_url,
                 )
@@ -977,7 +977,7 @@ fn anthropic_tool_choice(tool_choice: &Value, model: &str) -> Value {
 /// `system` message ended up on the wire for the provider to 400 on. It now
 /// comes from the shared placement table, and pairs the table rejects are
 /// refused at the outbound seam before this function ever runs.
-pub(super) fn message_to_anthropic(message: &codewhale_models::Message) -> Option<Value> {
+pub(super) fn message_to_anthropic(message: &stui_models::Message) -> Option<Value> {
     let placement = role_placement(&message.role, WireDialect::AnthropicMessages);
     let wire_role = match placement {
         RolePlacement::User | RolePlacement::Developer => "user",
@@ -1022,7 +1022,7 @@ pub(super) fn message_to_anthropic(message: &codewhale_models::Message) -> Optio
             .to_string();
         text["text"] = json!(format!(
             "{}{}",
-            codewhale_models::INTERRUPTED_ASSISTANT_CONTEXT_PREFIX,
+            stui_models::INTERRUPTED_ASSISTANT_CONTEXT_PREFIX,
             existing
         ));
     }
@@ -1039,13 +1039,13 @@ pub(super) fn message_to_anthropic(message: &codewhale_models::Message) -> Optio
 /// confusing failure this whole path exists to avoid, so the data URL is taken
 /// back apart into `{"type":"base64", media_type, data}`.
 fn anthropic_image_block(url: &str) -> Value {
-    if let Some((media_type, data)) = codewhale_models::image_window::parse_data_url(url) {
+    if let Some((media_type, data)) = stui_models::image_window::parse_data_url(url) {
         return json!({
             "type": "image",
             "source": { "type": "base64", "media_type": media_type, "data": data },
         });
     }
-    if codewhale_models::image_window::is_remote_image_url(url) {
+    if stui_models::image_window::is_remote_image_url(url) {
         return json!({
             "type": "image",
             "source": { "type": "url", "url": url },
@@ -1066,7 +1066,7 @@ pub(super) fn anthropic_tool_result_content(
     content_blocks: Option<&[Value]>,
 ) -> Value {
     let (image, omitted) = crate::image_attach::provider_tool_result_image_refs(content_blocks);
-    let content = codewhale_models::image_window::tool_result_text_with_omission(content, omitted);
+    let content = stui_models::image_window::tool_result_text_with_omission(content, omitted);
     let Some((mime_type, data)) = image else {
         return json!(content);
     };
@@ -1479,8 +1479,8 @@ fn anthropic_error_fields(error: &Value) -> (String, String) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use codewhale_models::Role;
-    use codewhale_models::{CacheControl, Message, SystemBlock, SystemPrompt, Tool};
+    use stui_models::Role;
+    use stui_models::{CacheControl, Message, SystemBlock, SystemPrompt, Tool};
 
     #[test]
     fn provider_messages_cannot_supply_host_execution_identity() {
@@ -1674,7 +1674,7 @@ mod tests {
         // as declared — a root union reaches the wire intact with no
         // constraint note, so a provider that rejects it surfaces its own
         // error naming the tool and keyword.
-        let model_for = |client: &CodewhaleClient| match client.api_provider {
+        let model_for = |client: &StuiClient| match client.api_provider {
             ProviderKind::DeepseekAnthropic => "deepseek-chat",
             ProviderKind::MinimaxAnthropic => "MiniMax-M2",
             ProviderKind::ModelstudioTokenPlanAnthropic => "qwen-max",
@@ -1682,11 +1682,11 @@ mod tests {
         };
         for client in [
             deepseek_test_client(
-                codewhale_config::descriptors::defaults::DEFAULT_DEEPSEEK_ANTHROPIC_BASE_URL,
+                stui_config::descriptors::defaults::DEFAULT_DEEPSEEK_ANTHROPIC_BASE_URL,
             ),
             minimax_test_client(),
             modelstudio_test_client(
-                codewhale_config::descriptors::defaults::MODELSTUDIO_TOKEN_PLAN_ANTHROPIC_BASE_URL,
+                stui_config::descriptors::defaults::MODELSTUDIO_TOKEN_PLAN_ANTHROPIC_BASE_URL,
             ),
             custom_anthropic_test_client("https://gateway.example.com/v1"),
         ] {
@@ -1764,7 +1764,7 @@ mod tests {
         for client in [
             anthropic_test_client(None),
             deepseek_test_client(
-                codewhale_config::descriptors::defaults::DEFAULT_DEEPSEEK_ANTHROPIC_BASE_URL,
+                stui_config::descriptors::defaults::DEFAULT_DEEPSEEK_ANTHROPIC_BASE_URL,
             ),
             custom_anthropic_test_client("https://gateway.example.com/v1"),
         ] {
@@ -1810,7 +1810,7 @@ mod tests {
         }]);
 
         let client = deepseek_test_client(
-            codewhale_config::descriptors::defaults::DEFAULT_DEEPSEEK_ANTHROPIC_BASE_URL,
+            stui_config::descriptors::defaults::DEFAULT_DEEPSEEK_ANTHROPIC_BASE_URL,
         );
         let body = client.build_anthropic_body(&request, true);
 
@@ -1868,7 +1868,7 @@ mod tests {
         }
     }
 
-    fn test_client() -> CodewhaleClient {
+    fn test_client() -> StuiClient {
         anthropic_test_client(None)
     }
 
@@ -2012,19 +2012,19 @@ mod tests {
         assert_eq!(blocks[1]["text"], "[harness] step 2/10");
     }
 
-    fn anthropic_test_client(base_url: Option<&str>) -> CodewhaleClient {
+    fn anthropic_test_client(base_url: Option<&str>) -> StuiClient {
         anthropic_test_client_with_literal_auto(base_url, false)
     }
 
     fn anthropic_test_client_with_literal_auto(
         base_url: Option<&str>,
         literal_auto: bool,
-    ) -> CodewhaleClient {
+    ) -> StuiClient {
         let _ = rustls::crypto::ring::default_provider().install_default();
         let config = {
             let __cw_config_init_0_0 = Some("anthropic".to_string());
-            let __cw_config_init_0_1 = Some(codewhale_runtime::config::ProvidersConfig {
-                anthropic: codewhale_runtime::config::ProviderConfig {
+            let __cw_config_init_0_1 = Some(stui_runtime::config::ProvidersConfig {
+                anthropic: stui_runtime::config::ProviderConfig {
                     api_key: Some("test-key".to_string()),
                     base_url: base_url.map(str::to_string),
                     literal_auto: Some(literal_auto),
@@ -2032,92 +2032,92 @@ mod tests {
                 },
                 ..Default::default()
             });
-            let mut __cw_config_init_0_value: codewhale_runtime::config::Config =
+            let mut __cw_config_init_0_value: stui_runtime::config::Config =
                 Default::default();
             __cw_config_init_0_value.provider = __cw_config_init_0_0;
             __cw_config_init_0_value.providers = __cw_config_init_0_1;
             __cw_config_init_0_value
         };
-        CodewhaleClient::new(&config).expect("anthropic client constructs")
+        StuiClient::new(&config).expect("anthropic client constructs")
     }
 
-    fn minimax_test_client() -> CodewhaleClient {
+    fn minimax_test_client() -> StuiClient {
         minimax_test_client_for(
-            codewhale_config::descriptors::defaults::DEFAULT_MINIMAX_ANTHROPIC_BASE_URL,
+            stui_config::descriptors::defaults::DEFAULT_MINIMAX_ANTHROPIC_BASE_URL,
         )
     }
 
-    fn minimax_test_client_for(base_url: &str) -> CodewhaleClient {
+    fn minimax_test_client_for(base_url: &str) -> StuiClient {
         let _ = rustls::crypto::ring::default_provider().install_default();
         let config = {
             let __cw_config_init_1_0 = Some("minimax-anthropic".to_string());
-            let __cw_config_init_1_1 = Some(codewhale_runtime::config::ProvidersConfig {
-                minimax_anthropic: codewhale_runtime::config::ProviderConfig {
+            let __cw_config_init_1_1 = Some(stui_runtime::config::ProvidersConfig {
+                minimax_anthropic: stui_runtime::config::ProviderConfig {
                     api_key: Some("test-key".to_string()),
                     base_url: Some(base_url.to_string()),
                     ..Default::default()
                 },
                 ..Default::default()
             });
-            let mut __cw_config_init_1_value: codewhale_runtime::config::Config =
+            let mut __cw_config_init_1_value: stui_runtime::config::Config =
                 Default::default();
             __cw_config_init_1_value.provider = __cw_config_init_1_0;
             __cw_config_init_1_value.providers = __cw_config_init_1_1;
             __cw_config_init_1_value
         };
-        CodewhaleClient::new(&config).expect("MiniMax Messages client constructs")
+        StuiClient::new(&config).expect("MiniMax Messages client constructs")
     }
 
-    fn deepseek_test_client(base_url: &str) -> CodewhaleClient {
+    fn deepseek_test_client(base_url: &str) -> StuiClient {
         let _ = rustls::crypto::ring::default_provider().install_default();
         let config = {
             let __cw_config_init_2_0 = Some("deepseek-anthropic".to_string());
-            let __cw_config_init_2_1 = Some(codewhale_runtime::config::ProvidersConfig {
-                deepseek_anthropic: codewhale_runtime::config::ProviderConfig {
+            let __cw_config_init_2_1 = Some(stui_runtime::config::ProvidersConfig {
+                deepseek_anthropic: stui_runtime::config::ProviderConfig {
                     api_key: Some("test-key".to_string()),
                     base_url: Some(base_url.to_string()),
                     ..Default::default()
                 },
                 ..Default::default()
             });
-            let mut __cw_config_init_2_value: codewhale_runtime::config::Config =
+            let mut __cw_config_init_2_value: stui_runtime::config::Config =
                 Default::default();
             __cw_config_init_2_value.provider = __cw_config_init_2_0;
             __cw_config_init_2_value.providers = __cw_config_init_2_1;
             __cw_config_init_2_value
         };
-        CodewhaleClient::new(&config).expect("DeepSeek Messages client constructs")
+        StuiClient::new(&config).expect("DeepSeek Messages client constructs")
     }
 
-    fn modelstudio_test_client(base_url: &str) -> CodewhaleClient {
+    fn modelstudio_test_client(base_url: &str) -> StuiClient {
         let _ = rustls::crypto::ring::default_provider().install_default();
         let config = {
             let __cw_config_init_3_0 = Some("modelstudio-token-plan-anthropic".to_string());
-            let __cw_config_init_3_1 = Some(codewhale_runtime::config::ProvidersConfig {
+            let __cw_config_init_3_1 = Some(stui_runtime::config::ProvidersConfig {
                 // Durable secret-store keys share a family slot, but a literal
                 // config key belongs to the selected route's own table.
-                modelstudio_token_plan_anthropic: codewhale_runtime::config::ProviderConfig {
+                modelstudio_token_plan_anthropic: stui_runtime::config::ProviderConfig {
                     api_key: Some("test-key".to_string()),
                     base_url: Some(base_url.to_string()),
                     ..Default::default()
                 },
                 ..Default::default()
             });
-            let mut __cw_config_init_3_value: codewhale_runtime::config::Config =
+            let mut __cw_config_init_3_value: stui_runtime::config::Config =
                 Default::default();
             __cw_config_init_3_value.provider = __cw_config_init_3_0;
             __cw_config_init_3_value.providers = __cw_config_init_3_1;
             __cw_config_init_3_value
         };
-        CodewhaleClient::new(&config).expect("Model Studio Messages client constructs")
+        StuiClient::new(&config).expect("Model Studio Messages client constructs")
     }
 
-    fn custom_anthropic_test_client(base_url: &str) -> CodewhaleClient {
+    fn custom_anthropic_test_client(base_url: &str) -> StuiClient {
         let _ = rustls::crypto::ring::default_provider().install_default();
-        let mut providers = codewhale_runtime::config::ProvidersConfig::default();
+        let mut providers = stui_runtime::config::ProvidersConfig::default();
         providers.custom.insert(
             "relay-anthropic".to_string(),
-            codewhale_runtime::config::ProviderConfig {
+            stui_runtime::config::ProviderConfig {
                 kind: Some("openai-compatible".to_string()),
                 api_key: Some("test-key".to_string()),
                 base_url: Some(base_url.to_string()),
@@ -2126,12 +2126,12 @@ mod tests {
             },
         );
         let config = {
-            let mut value: codewhale_runtime::config::Config = Default::default();
+            let mut value: stui_runtime::config::Config = Default::default();
             value.provider = Some("relay-anthropic".to_string());
             value.providers = Some(providers);
             value
         };
-        CodewhaleClient::new(&config).expect("custom Messages-wire client constructs")
+        StuiClient::new(&config).expect("custom Messages-wire client constructs")
     }
 
     #[test]
@@ -2213,7 +2213,7 @@ mod tests {
         .unwrap()
         .unwrap();
         let StreamEvent::ContentBlockStart {
-            content_block: codewhale_models::ContentBlockStart::ToolUse { name, .. },
+            content_block: stui_models::ContentBlockStart::ToolUse { name, .. },
             ..
         } = event
         else {
@@ -2581,7 +2581,7 @@ mod tests {
     #[test]
     fn deepseek_messages_body_retires_aliases_and_keeps_thinking_control() {
         let client = deepseek_test_client(
-            codewhale_config::descriptors::defaults::DEFAULT_DEEPSEEK_ANTHROPIC_BASE_URL,
+            stui_config::descriptors::defaults::DEFAULT_DEEPSEEK_ANTHROPIC_BASE_URL,
         );
 
         let chat = client.build_anthropic_body(
@@ -2590,7 +2590,7 @@ mod tests {
         );
         assert_eq!(
             chat.get("model").and_then(Value::as_str),
-            Some(codewhale_config::catalog::reviewed::constants::DEEPSEEK_ALIAS_REPLACEMENT)
+            Some(stui_config::catalog::reviewed::constants::DEEPSEEK_ALIAS_REPLACEMENT)
         );
         assert_eq!(
             chat.pointer("/thinking/type").and_then(Value::as_str),
@@ -2603,7 +2603,7 @@ mod tests {
         );
         assert_eq!(
             reasoner.get("model").and_then(Value::as_str),
-            Some(codewhale_config::catalog::reviewed::constants::DEEPSEEK_ALIAS_REPLACEMENT)
+            Some(stui_config::catalog::reviewed::constants::DEEPSEEK_ALIAS_REPLACEMENT)
         );
         assert_eq!(
             reasoner.pointer("/thinking/type").and_then(Value::as_str),
@@ -2635,15 +2635,15 @@ mod tests {
         ] {
             let mut config = {
                 let __cw_config_init_4_0 = Some("deepseek-anthropic".to_string());
-                let __cw_config_init_4_1 = Some(codewhale_runtime::config::ProvidersConfig {
-                    deepseek_anthropic: codewhale_runtime::config::ProviderConfig {
+                let __cw_config_init_4_1 = Some(stui_runtime::config::ProvidersConfig {
+                    deepseek_anthropic: stui_runtime::config::ProviderConfig {
                         api_key: Some("test-key".to_string()),
                         model: Some(alias.to_string()),
                         ..Default::default()
                     },
                     ..Default::default()
                 });
-                let mut __cw_config_init_4_value: codewhale_runtime::config::Config =
+                let mut __cw_config_init_4_value: stui_runtime::config::Config =
                     Default::default();
                 __cw_config_init_4_value.provider = __cw_config_init_4_0;
                 __cw_config_init_4_value.providers = __cw_config_init_4_1;
@@ -2654,8 +2654,8 @@ mod tests {
                 "fixture must omit effort"
             );
 
-            codewhale_runtime::config::normalize_model_config_for_test(&mut config);
-            let client = CodewhaleClient::new(&config).expect("DeepSeek Messages client");
+            stui_runtime::config::normalize_model_config_for_test(&mut config);
+            let client = StuiClient::new(&config).expect("DeepSeek Messages client");
             let model = config.default_model();
             let body = client.build_anthropic_body(
                 &request_with(&model, config.reasoning_effort(), None, None),
@@ -2664,7 +2664,7 @@ mod tests {
 
             assert_eq!(
                 body.get("model").and_then(Value::as_str),
-                Some(codewhale_config::catalog::reviewed::constants::DEEPSEEK_ALIAS_REPLACEMENT),
+                Some(stui_config::catalog::reviewed::constants::DEEPSEEK_ALIAS_REPLACEMENT),
                 "{alias}: {body}"
             );
             assert_eq!(config.reasoning_effort(), Some(expected_effort));
@@ -2736,10 +2736,10 @@ mod tests {
         for (base_url, model) in [
             (
                 "https://gateway.example/anthropic",
-                codewhale_config::descriptors::defaults::DEFAULT_MINIMAX_MODEL,
+                stui_config::descriptors::defaults::DEFAULT_MINIMAX_MODEL,
             ),
             (
-                codewhale_config::descriptors::defaults::DEFAULT_MINIMAX_ANTHROPIC_BASE_URL,
+                stui_config::descriptors::defaults::DEFAULT_MINIMAX_ANTHROPIC_BASE_URL,
                 "MiniMax-M2",
             ),
         ] {
@@ -3049,7 +3049,7 @@ mod tests {
         // The contract-violating no-data form must still decode (empty
         // payload + capture warn) instead of failing the event and silently
         // losing the block.
-        use codewhale_models::ContentBlockStart;
+        use stui_models::ContentBlockStart;
 
         let decode = |line: &str| {
             convert_anthropic_sse_data(line)
@@ -3168,7 +3168,7 @@ mod tests {
 
     #[test]
     fn sse_fixture_decodes_text_thinking_signature_and_tool_use() {
-        use codewhale_models::{ContentBlockStart, Delta};
+        use stui_models::{ContentBlockStart, Delta};
 
         let events = [
             r#"{"type":"message_start","message":{"id":"msg_01","type":"message","role":"assistant","content":[],"model":"claude-sonnet-4-6","stop_reason":null,"stop_sequence":null,"usage":{"input_tokens":3,"cache_creation_input_tokens":2045,"cache_read_input_tokens":18000,"output_tokens":1}}}"#,
@@ -3326,7 +3326,7 @@ mod tests {
         // whole reason the projection exists; if it regresses, every locally
         // attached screenshot 400s on the native route.
         let block = content_block_to_anthropic(&ContentBlock::ImageUrl {
-            image_url: codewhale_models::ImageUrlContent {
+            image_url: stui_models::ImageUrlContent {
                 url: "data:image/png;base64,QUJD".to_string(),
             },
         })
@@ -3370,7 +3370,7 @@ mod tests {
     #[test]
     fn remote_image_url_stays_a_url_source() {
         let block = content_block_to_anthropic(&ContentBlock::ImageUrl {
-            image_url: codewhale_models::ImageUrlContent {
+            image_url: stui_models::ImageUrlContent {
                 url: "https://example.com/shot.png".to_string(),
             },
         })
@@ -3389,7 +3389,7 @@ mod tests {
             "data:image/png,QUJD",
         ] {
             let block = content_block_to_anthropic(&ContentBlock::ImageUrl {
-                image_url: codewhale_models::ImageUrlContent {
+                image_url: stui_models::ImageUrlContent {
                     url: url.to_string(),
                 },
             })
@@ -3559,7 +3559,7 @@ mod tests {
 
     #[tokio::test]
     async fn anthropic_stream_joins_multiline_data_fields_into_one_event() {
-        use codewhale_models::Delta;
+        use stui_models::Delta;
         // One JSON payload split across two `data:` fields of a single event.
         let events = collect_anthropic_stream(concat!(
             "event: content_block_delta\n",
@@ -3605,7 +3605,7 @@ mod tests {
         use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
         let dir = tempfile::tempdir().expect("tempdir");
-        codewhale_runtime::stall_report::set_test_stall_record_dir(Some(dir.path().to_path_buf()));
+        stui_runtime::stall_report::set_test_stall_record_dir(Some(dir.path().to_path_buf()));
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
             .await
             .expect("bind");
@@ -3657,7 +3657,7 @@ mod tests {
         assert_eq!(records.len(), 1, "{records:?}");
         assert!(records[0].contains("first byte"), "{}", records[0]);
         server.abort();
-        codewhale_runtime::stall_report::set_test_stall_record_dir(None);
+        stui_runtime::stall_report::set_test_stall_record_dir(None);
     }
 
     #[tokio::test]
@@ -3897,10 +3897,10 @@ mod tests {
             stream: Some(true),
             temperature: None,
             top_p: None,
-            safety_check: Some(codewhale_models::SafetyCheckConfig {
+            safety_check: Some(stui_models::SafetyCheckConfig {
                 level: "high".to_string(),
             }),
-            title: Some(codewhale_models::ConversationTitleConfig { enabled: true }),
+            title: Some(stui_models::ConversationTitleConfig { enabled: true }),
         };
 
         let (body, warnings) = client
@@ -4020,7 +4020,7 @@ mod tests {
         assert!(matches!(
             &decoded[0],
             StreamEvent::ContentBlockStart {
-                content_block: codewhale_models::ContentBlockStart::ServerToolUse {
+                content_block: stui_models::ContentBlockStart::ServerToolUse {
                     kind: Some(k), ..
                 }, ..
             } if k == "deep_search"
@@ -4028,7 +4028,7 @@ mod tests {
         assert!(matches!(
             &decoded[1],
             StreamEvent::ContentBlockStart {
-                content_block: codewhale_models::ContentBlockStart::WebSearchToolResult {
+                content_block: stui_models::ContentBlockStart::WebSearchToolResult {
                     kind: Some(k), ..
                 }, ..
             } if k == "deep_search"
@@ -4036,7 +4036,7 @@ mod tests {
         assert!(matches!(
             &decoded[2],
             StreamEvent::ContentBlockDelta {
-                delta: codewhale_models::Delta::CitationsDelta { .. },
+                delta: stui_models::Delta::CitationsDelta { .. },
                 ..
             }
         ));

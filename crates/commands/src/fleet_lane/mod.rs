@@ -7,15 +7,15 @@ pub use lane::LaneCmd;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use codewhale_command_contract::fleet_lane::{
+    use stui_command_contract::fleet_lane::{
         CommandFleetContext, CommandLaneContext, ControlOperationHelp, ControlReceiptOutcome,
         FleetAction, FleetControlVerb, FleetRouteSaveKind, FleetUsageKind, LaneControlVerb,
     };
-    use codewhale_command_contract::handler::{
+    use stui_command_contract::handler::{
         CommandCapabilities, CommandContexts, CommandHandler,
     };
-    use codewhale_command_contract::metadata::RegisterCommand;
-    use codewhale_command_contract::outcome::CommandResult;
+    use stui_command_contract::metadata::RegisterCommand;
+    use stui_command_contract::outcome::CommandResult;
 
     struct FakeLane {
         calls: Vec<(LaneControlVerb, Option<String>)>,
@@ -27,7 +27,7 @@ mod tests {
                 slash_invocation: "/lane list".into(),
                 authority: "read".into(),
                 summary: "List lanes".into(),
-                cli_invocation: "codewhale lane list".into(),
+                cli_invocation: "stui lane list".into(),
             }]
         }
 
@@ -63,7 +63,7 @@ mod tests {
                 slash_invocation: "/fleet list".into(),
                 authority: "read".into(),
                 summary: "List fleet runs".into(),
-                cli_invocation: "codewhale fleet list".into(),
+                cli_invocation: "stui fleet list".into(),
             }]
         }
 
@@ -241,7 +241,7 @@ mod tests {
 
     #[test]
     fn fleet_review_and_history_parse_without_dispatching_an_assignment() {
-        use codewhale_command_contract::fleet_lane::{FleetHistory, FleetReview, FleetReviewKind};
+        use stui_command_contract::fleet_lane::{FleetHistory, FleetReview, FleetReviewKind};
         let CommandHandler::Contextual { handler, .. } =
             <FleetCmd as RegisterCommand<CommandResult<FleetAction>>>::handler()
         else {

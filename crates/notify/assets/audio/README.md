@@ -1,7 +1,7 @@
-# Codewhale call
+# Selfactor TUI call
 
-`codewhale-whale-call.wav` is the shared original brand audio candidate from
-`codewhale-ops/design/brand/audio/codewhale-whale-call.wav`. It uses original
+`stui-whale-call.wav` is the shared original brand audio candidate from
+`stui-ops/design/brand/audio/stui-whale-call.wav`. It uses original
 additive sine synthesis with no third-party samples or recordings. It is a
 whale-inspired cue, not a biological recording. Listening approval is pending.
 

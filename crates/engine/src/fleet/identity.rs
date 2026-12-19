@@ -9,7 +9,7 @@ use std::path::Path;
 use serde::Serialize;
 use thiserror::Error;
 
-use codewhale_config::{
+use stui_config::{
     FleetConfigToml, FleetDelegationHints, FleetLoadout, FleetProfile, FleetProfilePermissions,
     FleetRole, FleetSlot,
 };
@@ -19,7 +19,7 @@ use super::roster::{FleetRoster, ProfileOrigin};
 use super::store::{
     FleetFile, FleetScope, MemberCapability, load_fleet_at, resolve_selected_fleet,
 };
-use codewhale_agent_contract::role::public_role_label;
+use stui_agent_contract::role::public_role_label;
 
 const MAX_IDENTITY_FIELD_CHARS: usize = 160;
 
@@ -32,7 +32,7 @@ const MAX_IDENTITY_FIELD_CHARS: usize = 160;
 pub fn load_effective_roster(
     fleet_config: &FleetConfigToml,
     workspace: &Path,
-    plugins: Option<&codewhale_plugins::PluginRegistry>,
+    plugins: Option<&stui_plugins::PluginRegistry>,
 ) -> FleetRoster {
     let selected = match resolve_selected_fleet(workspace) {
         Ok(selected) => selected,
@@ -196,7 +196,7 @@ pub fn bounded_identity_field(value: &str) -> String {
 }
 
 fn bounded_fleet_label(value: &str) -> String {
-    codewhale_runtime::safe_label::SafeLabel::phrase(value).to_string()
+    stui_runtime::safe_label::SafeLabel::phrase(value).to_string()
 }
 
 fn bounded_visible_text(value: &str, max_chars: usize) -> String {
@@ -245,7 +245,7 @@ pub fn friendly_model_name(member: &AgentProfile) -> Option<String> {
     if model.is_empty() {
         return None;
     }
-    let catalog = codewhale_config::catalog::bundled_models_dev_catalog();
+    let catalog = stui_config::catalog::bundled_models_dev_catalog();
     if let Some(provider) = member
         .profile
         .provider
@@ -542,7 +542,7 @@ mod tests {
         let roster = roster_from_fleet(
             &fleet,
             FleetScope::Workspace,
-            Path::new(".codewhale/fleets/launch.toml"),
+            Path::new(".stui/fleets/launch.toml"),
         );
         let projected = roster.get("scout-one").expect("case-insensitive id");
         assert_eq!(projected.display_name.as_deref(), Some("Flash Scout"));
@@ -566,7 +566,7 @@ mod tests {
         let _lock = crate::test_support::lock_test_env();
         let workspace = tempfile::tempdir().unwrap();
         let _home =
-            crate::test_support::EnvVarGuard::set("CODEWHALE_HOME", workspace.path().join("home"));
+            crate::test_support::EnvVarGuard::set("STUI_HOME", workspace.path().join("home"));
         let mut fleet = FleetFile::parse(
             r#"schema = "fleet"
 schema_revision = 2
@@ -825,7 +825,7 @@ model = "qwen/qwen3.7-plus"
         let roster = roster_from_fleet(
             &fleet,
             FleetScope::Workspace,
-            Path::new(".codewhale/fleets/named-members.toml"),
+            Path::new(".stui/fleets/named-members.toml"),
         );
 
         for selector in ["Release Lead", "name:Release Lead"] {
@@ -884,7 +884,7 @@ model = "qwen/qwen3.7-plus"
     #[test]
     fn invalid_selected_fleet_becomes_visible_failure_without_legacy_members() {
         let workspace = tempfile::TempDir::new().expect("workspace");
-        let fleets = workspace.path().join(".codewhale/fleets");
+        let fleets = workspace.path().join(".stui/fleets");
         std::fs::create_dir_all(&fleets).unwrap();
         std::fs::write(fleets.join("selected"), "Broken\n").unwrap();
         std::fs::write(

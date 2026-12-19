@@ -4,7 +4,7 @@
  * TRUTH CONTRACT: the desktop app is released, and its platforms and downloads
  * are rendered from data/desktop-published-release.json, never typed here. The
  * terminal and the local browser
- * client (codewhale web) are released and need no account. Nothing here names
+ * client (stui web) are released and need no account. Nothing here names
  * prices, plans, hours, dates or an auth vendor, and the page never links to
  * the hosted app itself.
  */
@@ -37,16 +37,16 @@ export interface AppRow {
 
 export const APP_COPY = {
   metadata: {
-    title: { en: "Desktop app · Codewhale", zh: "桌面应用 · Codewhale" },
+    title: { en: "Desktop app · Selfactor TUI", zh: "桌面应用 · Selfactor TUI" },
     description: {
-      en: "The Codewhale desktop app is built on the same agent you can read, and it is available for macOS. The terminal and the local browser client are released too.",
-      zh: "Codewhale 桌面应用基于同一个可读智能体构建，现已提供 macOS 版。终端与本地浏览器客户端也已发布。",
+      en: "The Selfactor TUI desktop app is built on the same agent you can read, and it is available for macOS. The terminal and the local browser client are released too.",
+      zh: "Selfactor TUI 桌面应用基于同一个可读智能体构建，现已提供 macOS 版。终端与本地浏览器客户端也已发布。",
     },
   },
   metadataWithLinux: {
     description: {
-      en: "The Codewhale desktop app is built on the same agent you can read, and it is available for macOS and Linux. The terminal and the local browser client are released too.",
-      zh: "Codewhale 桌面应用基于同一个可读智能体构建，现已提供 macOS 和 Linux 版。终端与本地浏览器客户端也已发布。",
+      en: "The Selfactor TUI desktop app is built on the same agent you can read, and it is available for macOS and Linux. The terminal and the local browser client are released too.",
+      zh: "Selfactor TUI 桌面应用基于同一个可读智能体构建，现已提供 macOS 和 Linux 版。终端与本地浏览器客户端也已发布。",
     },
   },
   title: {
@@ -77,7 +77,7 @@ export const APP_COPY = {
   },
   actions: {
     install: { en: "Install the terminal", zh: "安装终端版" },
-    guide: { en: "Use codewhale web today", zh: "现在就用 codewhale web" },
+    guide: { en: "Use stui web today", zh: "现在就用 stui web" },
     signIn: { en: "How sign-in works", zh: "登录方式" },
     downloads: { en: "See the downloads", zh: "查看下载" },
     allDownloads: { en: "All downloads and checksums", zh: "全部下载与校验和" },
@@ -212,8 +212,8 @@ export const APP_COPY = {
 
   closingTitle: { en: "Start with the terminal today.", zh: "今天就从终端开始。" },
   closingBody: {
-    en: "The terminal and codewhale web run the same agent the desktop app is built on. The sign-in guide explains how accounts work.",
-    zh: "终端和 codewhale web 运行的，正是桌面应用所基于的智能体。登录指南会说明账户如何使用。",
+    en: "The terminal and stui web run the same agent the desktop app is built on. The sign-in guide explains how accounts work.",
+    zh: "终端和 stui web 运行的，正是桌面应用所基于的智能体。登录指南会说明账户如何使用。",
   },
 } as const;
 

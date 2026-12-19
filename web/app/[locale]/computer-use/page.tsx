@@ -119,25 +119,25 @@ export default async function ComputerUsePage({ params }: { params: Promise<{ lo
           </ol>
         </Section>
 
-        <Section id="cu-codewhale" title={t.connectTitle}>
+        <Section id="cu-stui" title={t.connectTitle}>
           {FACTS.latestPublishedRelease?.version === BUNDLED_CU_CAVEAT_VERSION && <p>{t.connectVersion}</p>}
           <p>{t.connectLimit}</p>
           <p>{t.connectRuntime}</p>
           <pre tabIndex={0} className="code-block">{`# macOS
-APP="/Applications/Codewhale Computer Use.app"
-codewhale mcp add computer --command "$APP/Contents/MacOS/node" --arg "$APP/Contents/Resources/plugin/mcp/server.mjs"
-codewhale mcp tools computer
+APP="/Applications/Selfactor TUI Computer Use.app"
+stui mcp add computer --command "$APP/Contents/MacOS/node" --arg "$APP/Contents/Resources/plugin/mcp/server.mjs"
+stui mcp tools computer
 
 # Windows (PowerShell)
-$APP="$env:LOCALAPPDATA\\Programs\\Codewhale Computer Use"
-codewhale mcp add computer --command "$APP\\node.exe" --arg "$APP\\plugin\\mcp\\server.mjs"
-codewhale mcp tools computer`}</pre>
+$APP="$env:LOCALAPPDATA\\Programs\\Selfactor TUI Computer Use"
+stui mcp add computer --command "$APP\\node.exe" --arg "$APP\\plugin\\mcp\\server.mjs"
+stui mcp tools computer`}</pre>
           <p>{t.connectReload}</p>
           <pre tabIndex={0} className="code-block">{t.connectPrompt}</pre>
           <p>{t.connectExpected}</p>
           <p className="status-line">
             <Link href={`/${locale}/docs/mcp`} className="link">{t.connectGuide}</Link>
-            <a href={`${COMPUTER_USE_REPO}/blob/main/README.md#codewhale-cli-setup`} className="link"><EnglishText>Computer Use</EnglishText></a>
+            <a href={`${COMPUTER_USE_REPO}/blob/main/README.md#stui-cli-setup`} className="link"><EnglishText>Computer Use</EnglishText></a>
           </p>
         </Section>
 

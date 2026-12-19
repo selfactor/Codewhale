@@ -1,7 +1,7 @@
 /**
  * Public-site account-entry aliases (#5767).
  *
- * codewhale.net is not the signed-in CWC app. `/signin`, `/signup`, and
+ * stui.net is not the signed-in CWC app. `/signin`, `/signup`, and
  * `/auth/callback` used to locale-prefix into `/en/...` and 404. This module
  * is the one mapping: callback hops to the CWC app immediately (query
  * preserved); sign-in is a locale-aware public page and create-account
@@ -14,11 +14,11 @@ import { pathLocale } from "./i18n/path";
  * App-icon raster (1254×1254) used on public account-entry pages: the canonical
  * mark in the current brand treatment — blue gradient glyph on a white rounded
  * tile. The master vectors are the canonical family in
- * `codewhale-apps/packages/brand/svg/` (byte copies in `web/public/brand/`) —
+ * `stui-apps/packages/brand/svg/` (byte copies in `web/public/brand/`) —
  * never hand-edit this PNG, regenerate it from the family. Pinned by hash so a
  * redrawn or stale substitute fails the test rather than shipping.
  */
-export const CANONICAL_MARK_SRC = "/brand/codewhale-mark.png";
+export const CANONICAL_MARK_SRC = "/brand/stui-mark.png";
 export const CANONICAL_MARK_SHA256 =
   "7c174d1125b279d6c8200c776a6ed7b89a21e18bbf1c6e7dccf486a7a6879d8f";
 

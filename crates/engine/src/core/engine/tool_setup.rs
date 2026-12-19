@@ -5,7 +5,7 @@
 use super::*;
 use crate::core::authority::shell_policy_for_mode;
 use crate::tools::AgentToolSurfaceOptions;
-use codewhale_agent_contract::worker_profile::ShellPolicy;
+use stui_agent_contract::worker_profile::ShellPolicy;
 
 fn should_register_remember_tool(memory_enabled: bool) -> bool {
     memory_enabled
@@ -44,7 +44,7 @@ impl Engine {
     /// to every mode's surface and is inherited by child agents.
     fn request_plugin_install_allowed(&self) -> bool {
         self.config.terminal_chrome_enabled
-            && codewhale_runtime::settings::Settings::load_read_only()
+            && stui_runtime::settings::Settings::load_read_only()
                 .map(|settings| settings.contextual_tips)
                 .unwrap_or(true)
     }
@@ -58,7 +58,7 @@ impl Engine {
         self.build_turn_tool_registry_builder_for_route(
             mode,
             self.session.allow_shell,
-            self.codewhale_client.clone(),
+            self.stui_client.clone(),
             &self.session.model,
             todo_list,
         )
@@ -73,7 +73,7 @@ impl Engine {
         &self,
         mode: AppMode,
         allow_shell: bool,
-        client: Option<CodewhaleClient>,
+        client: Option<StuiClient>,
         model: &str,
         todo_list: SharedTodoList,
     ) -> ToolRegistryBuilder {
@@ -192,8 +192,8 @@ impl Engine {
 mod tests {
     use super::should_register_remember_tool;
     use crate::core::engine::{Config, Engine, EngineConfig};
-    use codewhale_config::AppMode;
-    use codewhale_runtime::features::Feature;
+    use stui_config::AppMode;
+    use stui_runtime::features::Feature;
 
     #[test]
     fn shell_tool_feature_suppresses_agent_and_plan_registration_and_execution() {

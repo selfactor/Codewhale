@@ -34,7 +34,7 @@
     const ga=angle-.22,gs=boost*(.95+.3*clamp(p.glassExt||0,0,1)),gc=offset(hand,12,-33,ga);
     add('prop-spyglass',poly([[0,-2.5],[6,-2.5],[6,-3.5],[13,-3.5],[13,-4.5],[19,-4.5],[19,4.5],[13,4.5],[13,3.5],[6,3.5],[6,2.5],[0,2.5]]),'accent',gc.x,gc.y,ga,gs,p.glass);
     add('prop-spyglass-end',poly([[17,-4.5],[20,-4.5],[20,4.5],[17,4.5]]),'tool',gc.x,gc.y,ga,gs,p.glass);
-    // Pointer proportions follow the existing Codewhale Computer Use mark.
+    // Pointer proportions follow the existing Selfactor TUI Computer Use mark.
     const cursor=offset(parts.anchors.spout,11+(p.cursorX||0),-31+(p.cursorY||0));
     add('prop-cursor',poly([[-8,-12],[10,1.6],[1.6,2.8],[-2.2,10.4]]),'pointer',cursor.x,cursor.y,angle,boost,p.cursor);
     const link=offset(parts.anchors.spout,16,-34),linkAngle=angle+(.55+(p.linkTilt||0)*D2R);

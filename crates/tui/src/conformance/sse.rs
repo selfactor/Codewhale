@@ -2,7 +2,7 @@
 //!
 //! Each case replays a synthetic recording (`<case>.sse`, never a real
 //! provider capture) from a loopback HTTP server into the real
-//! `CodewhaleClient::create_message_stream` for one route, and pins what the
+//! `StuiClient::create_message_stream` for one route, and pins what the
 //! wire adapter yields. The first golden line is the request the adapter
 //! sent (method and path only — the body is the prompt family's business);
 //! every later line is one normalized [`super::stream_json`] event, or one
@@ -15,14 +15,14 @@ use futures_util::StreamExt;
 use serde_json::{Value, json};
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 
-use codewhale_models::{ContentBlock, Message, MessageRequest, Role};
+use stui_models::{ContentBlock, Message, MessageRequest, Role};
 
 use super::golden::{self, Failures};
 use super::stream_json;
 use crate::test_support::{EnvVarGuard, lock_test_env};
-use codewhale_engine::client::CodewhaleClient;
-use codewhale_engine::llm_client::LlmClient;
-use codewhale_runtime::config::{Config, ProviderConfig, ProvidersConfig};
+use stui_engine::client::StuiClient;
+use stui_engine::llm_client::LlmClient;
+use stui_runtime::config::{Config, ProviderConfig, ProvidersConfig};
 
 const FAMILY: &str = "sse";
 const STREAM_DEADLINE: Duration = Duration::from_secs(20);
@@ -203,7 +203,7 @@ async fn serve(
     let _ = socket.shutdown().await;
 }
 
-fn client_for_route(route: &str, base: &str, model: &str) -> CodewhaleClient {
+fn client_for_route(route: &str, base: &str, model: &str) -> StuiClient {
     let _ = rustls::crypto::ring::default_provider().install_default();
     let config = match route {
         "anthropic" => {
@@ -267,13 +267,13 @@ fn client_for_route(route: &str, base: &str, model: &str) -> CodewhaleClient {
     // The fixture model and the client must share the production resolver.
     // Constructing from Config's default model can bind a different wire
     // format and record an open_failure without exercising the recording.
-    let resolved = codewhale_engine::route_runtime::resolve_runtime_route(
+    let resolved = stui_engine::route_runtime::resolve_runtime_route(
         &config,
         config.active_provider_identity().unwrap().provider,
         Some(model),
     )
     .expect("resolve fixture route");
-    let mut client = CodewhaleClient::from_candidate(&resolved.config, &resolved.candidate)
+    let mut client = StuiClient::from_candidate(&resolved.config, &resolved.candidate)
         .expect("fixture client");
     if route == "deepseek" {
         client.set_test_chat_transport_base_url(base.to_string());
@@ -284,7 +284,7 @@ fn client_for_route(route: &str, base: &str, model: &str) -> CodewhaleClient {
 fn request_for_case(case: &Value) -> MessageRequest {
     let model = case["model"].as_str().expect("case.model").to_string();
     let tools = case.get("tools").map(|tools| {
-        serde_json::from_value::<Vec<codewhale_models::Tool>>(tools.clone())
+        serde_json::from_value::<Vec<stui_models::Tool>>(tools.clone())
             .expect("case.tools parse as Tool definitions")
     });
     MessageRequest {

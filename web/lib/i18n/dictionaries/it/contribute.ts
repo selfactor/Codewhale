@@ -2,11 +2,11 @@ import type { ContributeDict } from "../types";
 
 /** Italian dictionary for `app/[locale]/contribute/page.tsx`. */
 export const contribute: ContributeDict = {
-  metaTitle: "Contribuisci · Codewhale",
+  metaTitle: "Contribuisci · Selfactor TUI",
   metaDescription:
-    "Ogni feedback aiuta Codewhale, con o senza codice. Scopri dove vanno inviati un bug, un’idea, una traduzione, un fornitore o una correzione.",
-  kicker: "Costruiamo Codewhale insieme",
-  title: "Aiuta a costruire Codewhale",
+    "Ogni feedback aiuta Selfactor TUI, con o senza codice. Scopri dove vanno inviati un bug, un’idea, una traduzione, un fornitore o una correzione.",
+  kicker: "Costruiamo Selfactor TUI insieme",
+  title: "Aiuta a costruire Selfactor TUI",
   lede: "Ogni feedback aiuta, con o senza codice: un bug, un’idea o una schermata che sembrava sbagliata bastano per iniziare.",
   fileIssue: "Apri una issue",
   browsePulls: "Sfoglia le pull request",

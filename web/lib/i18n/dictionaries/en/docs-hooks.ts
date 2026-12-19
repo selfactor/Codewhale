@@ -7,19 +7,19 @@ import type { DocsHooksDict } from "../types";
  * conditions, environment variables, project-hook approval).
  */
 export const docsHooks: DocsHooksDict = {
-  metaTitle: "Run commands on events · Codewhale Docs",
+  metaTitle: "Run commands on events · Selfactor TUI Docs",
   metaDescription:
-    "Run your own scripts when a session starts, before a tool call, when a turn ends, or when Codewhale is waiting for you — to add context, enforce a rule, or get notified.",
+    "Run your own scripts when a session starts, before a tool call, when a turn ends, or when Selfactor TUI is waiting for you — to add context, enforce a rule, or get notified.",
   bodyClassName: "text-ink-soft leading-relaxed",
   title: "Run commands on events",
   lede:
-    "Hooks run a command of yours at set moments in a Codewhale session. Use them to block a risky command, add context to a message, log what happened, or get told when Codewhale is waiting for you.",
+    "Hooks run a command of yours at set moments in a Selfactor TUI session. Use them to block a risky command, add context to a message, log what happened, or get told when Selfactor TUI is waiting for you.",
   sections: [
     {
       id: "first-hook",
       title: "Add your first hook",
       blocks: [
-        { p: "Hooks live in `~/.codewhale/config.toml`. This one prints a line whenever a session starts:" },
+        { p: "Hooks live in `~/.stui/config.toml`. This one prints a line whenever a session starts:" },
         {
           code: `[hooks]
 enabled = true
@@ -27,7 +27,7 @@ enabled = true
 [[hooks.hooks]]
 name = "announce"
 event = "session_start"
-command = "echo 'Codewhale session started'"`,
+command = "echo 'Selfactor TUI session started'"`,
           lang: "config.toml",
         },
         {
@@ -45,15 +45,15 @@ command = "echo 'Codewhale session started'"`,
         {
           code: `#!/bin/sh
 printf '%s\\n' '{"decision":"deny","reason":"Shell calls are blocked by this hook."}'`,
-          lang: "~/.codewhale/hooks/deny-shell.sh",
+          lang: "~/.stui/hooks/deny-shell.sh",
         },
-        { p: "Create `~/.codewhale/hooks/`, save the script there as `deny-shell.sh`, and make it executable on macOS or Linux:" },
-        { code: "chmod +x ~/.codewhale/hooks/deny-shell.sh", lang: "Terminal" },
+        { p: "Create `~/.stui/hooks/`, save the script there as `deny-shell.sh`, and make it executable on macOS or Linux:" },
+        { code: "chmod +x ~/.stui/hooks/deny-shell.sh", lang: "Terminal" },
         {
           code: `[[hooks.hooks]]
 name = "deny-shell"
 event = "tool_call_before"
-command = "~/.codewhale/hooks/deny-shell.sh"
+command = "~/.stui/hooks/deny-shell.sh"
 condition = { type = "tool_name", name = "bash" }
 continue_on_error = false`,
           lang: "config.toml",
@@ -82,7 +82,7 @@ continue_on_error = false`,
             ["session_start / session_end", "When a session opens or closes cleanly."],
             ["turn_end", "After a turn finishes, with its status, duration, and token usage."],
             ["tool_call_after", "After each tool result, with its exit code when there is one."],
-            ["waiting_for_user", "When Codewhale starts waiting for an approval, an answer, or a paused goal."],
+            ["waiting_for_user", "When Selfactor TUI starts waiting for an approval, an answer, or a paused goal."],
             ["session_idle / session_busy", "When the session settles or starts working again."],
             ["session_error / on_error", "When a turn fails for good, or on any error or failed tool."],
             ["mode_change", "When you change the mode."],
@@ -118,9 +118,9 @@ continue_on_error = false`,
       title: "Use hooks a repository ships",
       blocks: [
         {
-          p: "A repository can include hooks in `.codewhale/hooks.toml`. Because they run commands on your machine, they load only after you trust the workspace and approve that exact file:",
+          p: "A repository can include hooks in `.stui/hooks.toml`. Because they run commands on your machine, they load only after you trust the workspace and approve that exact file:",
         },
-        { code: "/hooks review\n/hooks approve <digest>\n/hooks revoke", lang: "Codewhale" },
+        { code: "/hooks review\n/hooks approve <digest>\n/hooks revoke", lang: "Selfactor TUI" },
         {
           p: "`/hooks review` shows the commands and a digest of the file; approving that digest enables those exact bytes from the next session. Any change to the file needs a new approval. Review the scripts the commands call, too.",
         },
@@ -131,9 +131,9 @@ continue_on_error = false`,
       title: "Use hooks in scripts and CI",
       blocks: [
         {
-          p: "Hooks run in the interactive session. `codewhale exec` fires none by default; add `--hooks` to fire `tool_call_before` and `shell_env`. With no one to answer, an `ask` becomes a deny.",
+          p: "Hooks run in the interactive session. `stui exec` fires none by default; add `--hooks` to fire `tool_call_before` and `shell_env`. With no one to answer, an `ask` becomes a deny.",
         },
-        { code: 'codewhale exec --auto --sandbox workspace-write --hooks "run the test suite and fix the first failure"', lang: "Terminal" },
+        { code: 'stui exec --auto --sandbox workspace-write --hooks "run the test suite and fix the first failure"', lang: "Terminal" },
       ],
     },
   ],

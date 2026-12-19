@@ -646,7 +646,7 @@ async fn user_input_expired_deadline_or_cancellation_rejects_ready_reply() {
 #[tokio::test]
 async fn a_declined_setup_offer_is_answered_without_asking_again() {
     let _home = crate::test_support::SealedHome::new();
-    let _desktop = crate::test_support::EnvVarGuard::set("CODEWHALE_DESKTOP_CONNECTORS", "1");
+    let _desktop = crate::test_support::EnvVarGuard::set("STUI_DESKTOP_CONNECTORS", "1");
     let workspace = tempdir().unwrap();
     let (mut engine, handle) = quiet_engine(EngineConfig {
         user_input_responder: true,

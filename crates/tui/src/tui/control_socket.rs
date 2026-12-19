@@ -1,6 +1,6 @@
 //! Per-session control socket — the supervised-operation control surface.
 //!
-//! This module is the codewhale side of "session control/communication API
+//! This module is the stui side of "session control/communication API
 //! for supervised operation" (#5533). When the
 //! `[control_socket]` config table sets `enabled = true`, the interactive
 //! TUI binds one unix domain socket per *running* session at
@@ -10,7 +10,7 @@
 //! ```
 //!
 //! where `<sessions-dir>` is the same directory the session store uses
-//! (`SessionManager::sessions_dir`, typically `~/.codewhale/sessions`) and
+//! (`SessionManager::sessions_dir`, typically `~/.stui/sessions`) and
 //! `<session-id>` is the session the TUI currently owns. The socket lives
 //! inside the per-session artifact directory, so `delete_session` and the
 //! orphan-reclaim sweep remove it together with the rest of the session's
@@ -96,7 +96,7 @@ use serde::Serialize;
 
 use crate::tui::app::{App, ComposerSubmitAction, QueuedMessage, SubmitDisposition};
 use crate::tui::ui::{DispatchRecovery, dispatch_composer_message, escape_cancel_request};
-use codewhale_tui_kit::streaming::StreamDisplayClock;
+use stui_tui_kit::streaming::StreamDisplayClock;
 
 /// Socket file name inside the per-session artifact directory.
 pub(crate) const SOCKET_FILE_NAME: &str = "control.sock";
@@ -291,7 +291,7 @@ impl SessionControl {
     }
 
     /// Test seam: `sessions_dir` bypasses `SessionManager::default_location()`
-    /// so tests never touch the real `~/.codewhale/sessions`.
+    /// so tests never touch the real `~/.stui/sessions`.
     fn new_with_sessions_dir(enabled: bool, sessions_dir: Option<PathBuf>) -> Self {
         let (commands_tx, commands_rx) = mpsc::channel();
         Self {
@@ -352,7 +352,7 @@ impl SessionControl {
             Some(dir) => dir,
             None => {
                 let manager =
-                    match codewhale_engine::session_manager::SessionManager::default_location() {
+                    match stui_engine::session_manager::SessionManager::default_location() {
                         Ok(manager) => manager,
                         Err(error) => {
                             tracing::warn!(%error, "control socket: cannot resolve the sessions directory");
@@ -405,8 +405,8 @@ impl SessionControl {
     pub(crate) async fn drain(
         &mut self,
         app: &mut App,
-        config: &codewhale_runtime::config::Config,
-        engine_handle: &codewhale_engine::core::engine::EngineHandle,
+        config: &stui_runtime::config::Config,
+        engine_handle: &stui_engine::core::engine::EngineHandle,
         current_streaming_text: &mut String,
         stream_display_clock: &mut StreamDisplayClock,
     ) {
@@ -474,8 +474,8 @@ fn snapshot_from_app(app: &App) -> StatusSnapshot {
 /// Execute one verb on the UI thread and return its response line.
 async fn execute_command(
     app: &mut App,
-    config: &codewhale_runtime::config::Config,
-    engine_handle: &codewhale_engine::core::engine::EngineHandle,
+    config: &stui_runtime::config::Config,
+    engine_handle: &stui_engine::core::engine::EngineHandle,
     current_streaming_text: &mut String,
     stream_display_clock: &mut StreamDisplayClock,
     id: String,
@@ -597,14 +597,14 @@ pub(crate) fn bind_control_socket(
 
     let listener = UnixListener::bind(&path)?;
     let identity = socket_file_identity(&path);
-    codewhale_config::private_directory::tighten_mode(&path, 0o600)
+    stui_config::private_directory::tighten_mode(&path, 0o600)
         .map_err(|error| std::io::Error::other(error.to_string()))?;
     listener.set_nonblocking(true)?;
 
     let stop = Arc::new(AtomicBool::new(false));
     let thread_stop = Arc::clone(&stop);
     let thread = thread::Builder::new()
-        .name(format!("codewhale-control-{session_id}"))
+        .name(format!("stui-control-{session_id}"))
         .spawn(move || {
             while !thread_stop.load(Ordering::Acquire) {
                 match listener.accept() {
@@ -622,7 +622,7 @@ pub(crate) fn bind_control_socket(
                         let tx = commands_tx.clone();
                         let status = Arc::clone(&status);
                         if let Err(error) = thread::Builder::new()
-                            .name("codewhale-control-conn".to_string())
+                            .name("stui-control-conn".to_string())
                             .spawn(move || {
                                 handle_connection(stream, &tx, &status);
                             })

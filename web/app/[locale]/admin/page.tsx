@@ -12,10 +12,10 @@ export const dynamic = "force-dynamic";
 // Maintainer-only surface: keep it out of search indexes (robots.ts also
 // disallows /*/admin).
 export const metadata: Metadata = {
-  title: "Maintainer panel · Codewhale",
+  title: "Maintainer panel · Selfactor TUI",
   robots: { index: false, follow: false },
   alternates: {},
-  openGraph: { title: "Maintainer panel · Codewhale" },
+  openGraph: { title: "Maintainer panel · Selfactor TUI" },
 };
 
 const TYPE_LABELS: Record<string, { en: string; zh: string }> = {

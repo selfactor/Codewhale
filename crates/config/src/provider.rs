@@ -7,7 +7,7 @@
 
 use crate::ProviderKind;
 pub use crate::descriptors::defaults::{
-    CODEWHALE_API_BASE_ENV, CODEWHALE_API_KEY_URL, KIMI_CODE_MEMBERSHIP_PLAN_CONSOLE_URL,
+    STUI_API_BASE_ENV, STUI_API_KEY_URL, KIMI_CODE_MEMBERSHIP_PLAN_CONSOLE_URL,
     OLLAMA_CLOUD_API_KEY_URL, OLLAMA_CLOUD_BASE_URL, OPENAI_DEFAULT_MODEL,
 };
 use crate::descriptors::{self, BuiltinProviderDescriptor};
@@ -39,7 +39,7 @@ pub enum CredentialAcquisition {
     ApiKeyOrOAuth,
     /// A self-hosted route that is keyless by default but can be configured with auth.
     LocalOptional,
-    /// An OAuth-only route; Codewhale does not collect an API key for it.
+    /// An OAuth-only route; Selfactor TUI does not collect an API key for it.
     OAuth,
     /// A user-defined route whose credential source belongs in configuration.
     Configuration,
@@ -114,21 +114,21 @@ pub struct CredentialHelp {
     pub guidance: &'static str,
 }
 
-/// Resolve the Codewhale API base URL from the environment.
+/// Resolve the Selfactor TUI API base URL from the environment.
 ///
 /// Returns `None` when the variable is unset, empty, or names an origin this
 /// route refuses to send a `cwc_key_…` bearer to. A bearer token has no replay
 /// protection, so cleartext is allowed only on loopback — the same rule the
-/// account control plane applies to `CODEWHALE_CLOUD_API_BASE`.
+/// account control plane applies to `STUI_CLOUD_API_BASE`.
 #[must_use]
-pub fn codewhale_api_base_from_env() -> Option<String> {
-    let raw = std::env::var(CODEWHALE_API_BASE_ENV).ok()?;
-    codewhale_api_base(&raw)
+pub fn stui_api_base_from_env() -> Option<String> {
+    let raw = std::env::var(STUI_API_BASE_ENV).ok()?;
+    stui_api_base(&raw)
 }
 
-/// Validate one candidate Codewhale API base URL. See [`codewhale_api_base_from_env`].
+/// Validate one candidate Selfactor TUI API base URL. See [`stui_api_base_from_env`].
 #[must_use]
-pub fn codewhale_api_base(raw: &str) -> Option<String> {
+pub fn stui_api_base(raw: &str) -> Option<String> {
     let trimmed = raw.trim().trim_end_matches('/');
     if trimmed.is_empty() {
         return None;
@@ -1239,7 +1239,7 @@ mod tests {
         assert_eq!(help.docs_url, None);
         assert!(
             help.guidance
-                .contains("codewhale auth clear --provider antigravity")
+                .contains("stui auth clear --provider antigravity")
         );
         assert!(help.guidance.contains("provider `google`"));
         assert!(help.guidance.contains("GEMINI_API_KEY"));

@@ -3,11 +3,11 @@
 use crate::commands::CommandResult;
 use crate::commands::groups::core::navigation::voice::VOICE_INFO;
 use crate::tui::app::{App, StatusToastKind};
-use codewhale_engine::voice::{
+use stui_engine::voice::{
     is_available, record_audio, resolve_asr_choice, split_send_suffix, transcribe_selected,
 };
-use codewhale_localization::{MessageId, tr};
-use codewhale_runtime::config::Config;
+use stui_localization::{MessageId, tr};
+use stui_runtime::config::Config;
 
 pub fn voice(app: &mut App) -> CommandResult {
     super::core_navigation_host::dispatch(app, VOICE_INFO.name, None)
@@ -28,7 +28,7 @@ pub enum VoiceCaptureOutcome {
 /// interim transcript once one exists, and how to stop. The capture is awaited
 /// on the UI loop, so no key can end it — `record_audio` stops after a second
 /// of silence (or `MAX_RECORD_SECS`), and the cue says exactly that.
-fn recording_status(locale: codewhale_localization::Locale, interim: Option<&str>) -> String {
+fn recording_status(locale: stui_localization::Locale, interim: Option<&str>) -> String {
     let label = tr(locale, MessageId::VoiceRecording);
     let stop = tr(locale, MessageId::VoiceRecordingStopHint);
     match interim.map(str::trim).filter(|text| !text.is_empty()) {
@@ -42,7 +42,7 @@ fn asr_refusal(asr_kind: &str, config: &Config) -> Option<MessageId> {
         "unsupported" => Some(MessageId::VoiceErrUnsupported),
         "provider" if config.active_route_api_key().is_err() => Some(MessageId::VoiceErrNoAuth),
         "deepseek"
-            if codewhale_engine::deepseek_media::resolve_deepseek_config_auth(config).is_none() =>
+            if stui_engine::deepseek_media::resolve_deepseek_config_auth(config).is_none() =>
         {
             Some(MessageId::VoiceErrNoAuth)
         }
@@ -68,7 +68,7 @@ pub async fn capture_and_transcribe(
     }
     // C01-10: the credential check follows the ASR backend that will run,
     // not the chat provider. Local Whisper and Groq need no provider key, so
-    // resolve it lazily — the same contract as `codewhale_engine::voice::dictate_once`
+    // resolve it lazily — the same contract as `stui_engine::voice::dictate_once`
     // — and only refuse before recording when provider ASR is the backend.
     let (asr_kind, _asr_model) = resolve_asr_choice(config);
     if let Some(refusal) = asr_refusal(&asr_kind, config) {
@@ -143,7 +143,7 @@ mod tests {
 
     #[test]
     fn recording_status_is_localized_and_keeps_the_interim() {
-        use codewhale_localization::Locale;
+        use stui_localization::Locale;
 
         for locale in [Locale::En, Locale::De, Locale::Ja] {
             let label = tr(locale, MessageId::VoiceRecording).to_string();

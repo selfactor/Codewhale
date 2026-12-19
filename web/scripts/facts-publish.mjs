@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * CodeWhale cloud facts (facts/v1) authoring tool. Zero npm dependencies.
+ * Stui cloud facts (facts/v1) authoring tool. Zero npm dependencies.
  *
  *   node scripts/facts-publish.mjs keygen  --key-id cwf-2026-09 --out /secure/path.key
  *   node scripts/facts-publish.mjs sign    --source ../docs/cloud-facts/stable.json --channel stable \
@@ -12,14 +12,14 @@
  *
  * Secrets are read ONLY from the environment at sign/publish time and are never
  * printed:
- *   CODEWHALE_FACTS_SIGNING_KEY       PEM (PKCS#8) Ed25519 private key contents
- *   CODEWHALE_FACTS_SIGNING_KEY_FILE  path to that PEM (alternative)
+ *   STUI_FACTS_SIGNING_KEY       PEM (PKCS#8) Ed25519 private key contents
+ *   STUI_FACTS_SIGNING_KEY_FILE  path to that PEM (alternative)
  *   SUPABASE_URL                      https://<ref>.supabase.co  (publish/revoke)
  *   SUPABASE_SERVICE_ROLE_KEY         service-role key (publish/revoke only; never embed)
  *
  * Signing contract (must match crates/config/src/cloud_facts/verify.rs and
  * web/lib/cloud-facts.ts): Ed25519 detached signature over
- *   "codewhale-facts/v1\0" || key_id || "\0" || payload_bytes
+ *   "stui-facts/v1\0" || key_id || "\0" || payload_bytes
  * where payload_bytes is canonical JSON (sorted keys, no whitespace, UTF-8).
  * Clients verify the exact bytes carried in payload_b64; they never re-canonicalize.
  */
@@ -28,13 +28,13 @@ import { readFileSync, writeFileSync, mkdirSync, openSync, closeSync, readSync, 
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const DOMAIN = "codewhale-facts/v1\0";
+export const DOMAIN = "stui-facts/v1\0";
 export const ENVELOPE_VERSION = 1;
 export const SCHEMA_VERSION = 1;
 export const MAX_PAYLOAD_BYTES = 512 * 1024;
 export const MAX_ENVELOPE_BYTES = 768 * 1024;
 export const REGISTRY_CHANNEL = "registry";
-export const REGISTRY_SCHEMA = "codewhale.registry.v1";
+export const REGISTRY_SCHEMA = "stui.registry.v1";
 export const MAX_REGISTRY_PAYLOAD_BYTES = 8 * 1024 * 1024;
 export const MAX_REGISTRY_ENVELOPE_BYTES = Math.floor(MAX_REGISTRY_PAYLOAD_BYTES / 3) * 4 + 64 * 1024;
 const KEY_ID_RE = /^cwf-[a-z0-9-]{1,32}$/;
@@ -445,10 +445,10 @@ export function readBoundedFile(path, maxBytes = MAX_ENVELOPE_BYTES) {
 
 function loadPrivateKeyFromEnv() {
   refuseUnderCi();
-  let pem = process.env.CODEWHALE_FACTS_SIGNING_KEY;
-  const file = process.env.CODEWHALE_FACTS_SIGNING_KEY_FILE;
+  let pem = process.env.STUI_FACTS_SIGNING_KEY;
+  const file = process.env.STUI_FACTS_SIGNING_KEY_FILE;
   if (!pem && file) pem = readBoundedFile(file, 16 * 1024).toString("utf8");
-  if (!pem) throw new Error("set CODEWHALE_FACTS_SIGNING_KEY (PEM) or CODEWHALE_FACTS_SIGNING_KEY_FILE");
+  if (!pem) throw new Error("set STUI_FACTS_SIGNING_KEY (PEM) or STUI_FACTS_SIGNING_KEY_FILE");
   if (Buffer.byteLength(pem) > 16 * 1024) throw new Error("signing key exceeds size limit");
   const key = createPrivateKey({ key: pem, format: "pem" });
   if (key.asymmetricKeyType !== "ed25519") throw new Error("signing key must be Ed25519");

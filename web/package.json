@@ -1,9 +1,9 @@
 {
-  "name": "codewhale-web",
+  "name": "stui-web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Community site for Codewhale — codewhale.net",
+  "description": "Community site for Selfactor TUI — stui.net",
   "scripts": {
     "dev": "node scripts/opennext-config.mjs && node scripts/derive-facts.mjs && node scripts/derive-changelog.mjs && node scripts/derive-install.mjs && node scripts/derive-docs-preview.mjs && node scripts/derive-release-docs.mjs && next dev",
     "prebuild": "node scripts/derive-facts.mjs && node scripts/derive-changelog.mjs && node scripts/derive-install.mjs && node scripts/derive-docs-preview.mjs && node scripts/derive-release-docs.mjs",

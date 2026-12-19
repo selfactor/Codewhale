@@ -517,7 +517,7 @@ impl ComposerState {
     }
 
     pub fn composer_attachment_count(&self) -> usize {
-        codewhale_core::media_attachment_references(&self.input).len()
+        stui_core::media_attachment_references(&self.input).len()
     }
 
     pub fn selected_composer_attachment_index(&self) -> Option<usize> {
@@ -773,7 +773,7 @@ impl App {
         if self.input.trim_start().starts_with(['/', '!']) {
             return false;
         }
-        let Some(paths) = codewhale_engine::image_attach::pasted_image_paths(text) else {
+        let Some(paths) = stui_engine::image_attach::pasted_image_paths(text) else {
             return false;
         };
         for path in &paths {
@@ -861,7 +861,7 @@ impl App {
     }
 
     pub fn remove_selected_composer_attachment(&mut self) -> bool {
-        let references = codewhale_core::media_attachment_references(&self.input);
+        let references = stui_core::media_attachment_references(&self.input);
         let Some(index) = self
             .selected_composer_attachment_index()
             .filter(|index| *index < references.len())
@@ -1735,7 +1735,7 @@ impl App {
         if !claimed_command
             && !self.input.trim_start().starts_with('!')
             && let Some((path, rest)) =
-                codewhale_engine::image_attach::leading_dropped_image(&self.input)
+                stui_engine::image_attach::leading_dropped_image(&self.input)
         {
             let reference = media_attachment_reference("image", &path, None);
             self.input = if rest.is_empty() {
@@ -2013,7 +2013,7 @@ impl App {
 
     /// When the composer input exceeds [`MAX_SUBMITTED_INPUT_CHARS`], write
     /// the full content to a timestamped paste file under
-    /// `.codewhale/pastes/` and replace `self.input` with an `@`-mention
+    /// `.stui/pastes/` and replace `self.input` with an `@`-mention
     /// pointing at it so the model can read the full content via the
     /// normal file-mention resolution path (#553).
     ///
@@ -2024,13 +2024,13 @@ impl App {
         let now = chrono::Local::now();
         let suffix = uuid::Uuid::new_v4().to_string()[..8].to_string();
         let filename = format!("paste-{}-{}.md", now.format("%Y-%m-%d-%H%M%S"), suffix);
-        let rel_path = format!(".codewhale/pastes/{filename}");
+        let rel_path = format!(".stui/pastes/{filename}");
 
-        // Confined to the workspace: a linked `.codewhale` or `pastes`
+        // Confined to the workspace: a linked `.stui` or `pastes`
         // directory must not send the pasted text somewhere else.
         let file_path = self.workspace.join(&rel_path);
         let written =
-            codewhale_util::fs_confined::write(&self.workspace, &file_path, self.input.as_bytes());
+            stui_util::fs_confined::write(&self.workspace, &file_path, self.input.as_bytes());
         if let Err(error) = written {
             let limit = MAX_SUBMITTED_INPUT_CHARS.to_string();
             // The toast row sheds clauses to fit and left only "Not sent", so

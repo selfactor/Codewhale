@@ -57,7 +57,7 @@ pub struct OperationSpanGuard<'a> {
     span: Option<(
         mpsc::Permit<'a, Event>,
         String,
-        codewhale_protocol::engine_owner::OwnerActivityKind,
+        stui_protocol::engine_owner::OwnerActivityKind,
         Option<String>,
     )>,
 }
@@ -86,7 +86,7 @@ impl<'a> OperationSpanGuard<'a> {
     pub async fn reserve(
         tx: &'a mpsc::Sender<Event>,
         call_id: &str,
-        activity_kind: codewhale_protocol::engine_owner::OwnerActivityKind,
+        activity_kind: stui_protocol::engine_owner::OwnerActivityKind,
         action_id: Option<String>,
         cancel: Option<CancellationToken>,
     ) -> Self {
@@ -129,7 +129,7 @@ impl<'a> OperationSpanGuard<'a> {
     pub async fn start(
         tx: &'a mpsc::Sender<Event>,
         call_id: &str,
-        activity_kind: codewhale_protocol::engine_owner::OwnerActivityKind,
+        activity_kind: stui_protocol::engine_owner::OwnerActivityKind,
         action_id: Option<String>,
         cancel: Option<CancellationToken>,
     ) -> Self {
@@ -140,7 +140,7 @@ impl<'a> OperationSpanGuard<'a> {
 
     pub async fn complete(
         mut self,
-        outcome: codewhale_protocol::engine_owner::OwnerOperationOutcome,
+        outcome: stui_protocol::engine_owner::OwnerOperationOutcome,
     ) {
         if self.start.is_none()
             && let Some((permit, span_id, activity_kind, action_id)) = self.span.take()
@@ -164,7 +164,7 @@ impl Drop for OperationSpanGuard<'_> {
                 span_id,
                 activity_kind,
                 action_id,
-                outcome: codewhale_protocol::engine_owner::OwnerOperationOutcome::Cancelled,
+                outcome: stui_protocol::engine_owner::OwnerOperationOutcome::Cancelled,
             });
         }
     }
@@ -318,13 +318,13 @@ impl Drop for InteractiveTerminalGuard {
 }
 
 pub async fn emit_tool_audit(event: serde_json::Value) {
-    let Some(path) = std::env::var_os("CODEWHALE_TOOL_AUDIT_LOG")
+    let Some(path) = std::env::var_os("STUI_TOOL_AUDIT_LOG")
         .or_else(|| std::env::var_os("DEEPSEEK_TOOL_AUDIT_LOG"))
     else {
         return;
     };
     let path = PathBuf::from(path);
-    if let Err(error) = codewhale_runtime::runtime_control::owner_work(move || {
+    if let Err(error) = stui_runtime::runtime_control::owner_work(move || {
         emit_tool_audit_to_path(&path, event);
         Ok(())
     })
@@ -695,7 +695,7 @@ impl Engine {
                 None => None,
             },
             Some(_) if tool_name == CODE_EXECUTION_TOOL_NAME => {
-                Some(codewhale_protocol::engine_owner::OwnerActivityKind::Executing)
+                Some(stui_protocol::engine_owner::OwnerActivityKind::Executing)
             }
             Some(_) => registry
                 .filter(|registry| registry.get(&tool_name).is_some())
@@ -806,12 +806,12 @@ impl Engine {
             }
             Ok(operation_span.map(OperationSpanGuard::activate))
         };
-        let telemetry_tool_name = if codewhale_telemetry::event::TOOL_NAMES
+        let telemetry_tool_name = if stui_telemetry::event::TOOL_NAMES
             .contains(&tool_name.as_str())
         {
             tool_name.as_str()
         } else {
-            codewhale_execpolicy::canonical_action::canonical_action_alias(&tool_name, &tool_input)
+            stui_execpolicy::canonical_action::canonical_action_alias(&tool_name, &tool_input)
         };
         let registry_dispatch = !McpPool::is_mcp_tool(&tool_name)
             && !matches!(
@@ -927,15 +927,15 @@ impl Engine {
         // The surface-agnostic choke point for every tool call, so this one
         // bump covers exec and the CLI as well as the TUI. `memory_search` is
         // counted here for the same reason — one site, not one per tool.
-        let telemetry = codewhale_telemetry::session_counters();
-        telemetry.bump(codewhale_telemetry::Counter::ToolCalls);
+        let telemetry = stui_telemetry::session_counters();
+        telemetry.bump(stui_telemetry::Counter::ToolCalls);
         telemetry.record_tool_call(
             telemetry_tool_name,
             dispatch == "mcp",
             !outcome.as_ref().is_ok_and(|result| result.result.success),
         );
         if tool_name == "memory_search" {
-            telemetry.bump(codewhale_telemetry::Counter::MemorySearch);
+            telemetry.bump(stui_telemetry::Counter::MemorySearch);
         }
         match &outcome {
             Ok(result) => {
@@ -965,10 +965,10 @@ impl Engine {
                 // variants render a literal source fragment the model emitted.
                 match err {
                     ToolError::PermissionDenied { .. } => {
-                        telemetry.bump_error(codewhale_telemetry::ErrorCounter::ToolDeniedByPolicy)
+                        telemetry.bump_error(stui_telemetry::ErrorCounter::ToolDeniedByPolicy)
                     }
                     ToolError::Timeout { .. } => {
-                        telemetry.bump_error(codewhale_telemetry::ErrorCounter::ToolTimeout);
+                        telemetry.bump_error(stui_telemetry::ErrorCounter::ToolTimeout);
                     }
                     _ => {}
                 }
@@ -1010,7 +1010,7 @@ mod tests {
 
     #[tokio::test]
     async fn event_capacity_cancelled_activity_preserves_exact_outcomes_and_releases_full_queue() {
-        use codewhale_protocol::engine_owner::{OwnerActivityKind, OwnerOperationOutcome};
+        use stui_protocol::engine_owner::{OwnerActivityKind, OwnerOperationOutcome};
         for outcome in [
             OwnerOperationOutcome::Succeeded,
             OwnerOperationOutcome::Failed,

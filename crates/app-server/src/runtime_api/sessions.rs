@@ -7,19 +7,19 @@ use axum::http::StatusCode;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use codewhale_engine::runtime_threads::{
+use stui_engine::runtime_threads::{
     RuntimeTurnStatus, manager::CreateThreadRequest, manager::RuntimeThreadManager,
     manager::ThreadDetail, manager::ThreadListFilter,
 };
-use codewhale_engine::session_manager::{
+use stui_engine::session_manager::{
     SavedSession, SessionListFilter, SessionManager, SessionMetadata, SessionMutator,
     create_saved_session_with_id_and_mode,
 };
-use codewhale_engine::session_peek::{DEFAULT_PEEK_ENTRIES, SessionPeek, build_peek};
-use codewhale_engine::session_projection::{
+use stui_engine::session_peek::{DEFAULT_PEEK_ENTRIES, SessionPeek, build_peek};
+use stui_engine::session_projection::{
     SessionQuery, SessionSortMode, SessionSummary, project_sessions,
 };
-use codewhale_models::{Message, Role};
+use stui_models::{Message, Role};
 
 use super::{ApiError, RuntimeApiState, map_thread_err, truncate_text};
 
@@ -36,7 +36,7 @@ pub(super) struct SessionDetailResponse {
     /// Turns that ended `Failed`, with the redacted reason the transcript
     /// showed. Absent when none did.
     #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub(super) turn_outcomes: Vec<codewhale_engine::session_manager::SavedTurnOutcome>,
+    pub(super) turn_outcomes: Vec<stui_engine::session_manager::SavedTurnOutcome>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -240,7 +240,7 @@ fn patch_session_blocking(
         // Validate the title before touching the store so a rejected title
         // reports *why* it was rejected rather than the generic "invalid
         // session id" that `map_session_err` produces for `InvalidInput`.
-        codewhale_engine::session_manager::normalize_session_title(title)
+        stui_engine::session_manager::normalize_session_title(title)
             .map_err(|e| ApiError::bad_request(e.to_string()))?;
         metadata = manager
             .rename_session(id, title, SessionMutator::External)
@@ -274,7 +274,7 @@ async fn reserve_external_session_write(
     state: &RuntimeApiState,
     id: &str,
     action: &'static str,
-) -> Result<codewhale_engine::session_manager::SessionLease, ApiError> {
+) -> Result<stui_engine::session_manager::SessionLease, ApiError> {
     reserve_session_write(&state.sessions_dir, id, action).await
 }
 
@@ -282,7 +282,7 @@ async fn reserve_session_write(
     sessions_dir: &std::path::Path,
     id: &str,
     action: &'static str,
-) -> Result<codewhale_engine::session_manager::SessionLease, ApiError> {
+) -> Result<stui_engine::session_manager::SessionLease, ApiError> {
     let sessions_dir = sessions_dir.to_path_buf();
     let id = id.to_string();
     tokio::task::spawn_blocking(move || {
@@ -414,7 +414,7 @@ pub(crate) async fn resume_session_in_runtime(
         .iter()
         .filter(|message| message.role == Role::User)
     {
-        codewhale_engine::image_attach::runtime_images_from_blocks(&message.content).map_err(
+        stui_engine::image_attach::runtime_images_from_blocks(&message.content).map_err(
             |error| ApiError::bad_request(format!("Cannot restore session image: {error}")),
         )?;
     }
@@ -446,7 +446,7 @@ pub(crate) async fn resume_session_in_runtime(
             .metadata
             .mode
             .clone()
-            .filter(|mode| codewhale_runtime::runtime_policy::parse_runtime_mode(mode).is_some())
+            .filter(|mode| stui_runtime::runtime_policy::parse_runtime_mode(mode).is_some())
             .unwrap_or_else(|| "agent".to_string())
     });
 
@@ -488,7 +488,7 @@ pub(crate) async fn resume_session_in_runtime(
         let _ = runtime
             .update_thread_under_history_guard(
                 &thread.id,
-                codewhale_engine::runtime_threads::manager::UpdateThreadRequest {
+                stui_engine::runtime_threads::manager::UpdateThreadRequest {
                     title: Some(trimmed_title.to_string()),
                     ..Default::default()
                 },
@@ -555,14 +555,14 @@ pub(super) async fn create_session_from_thread(
     // original saved session, often a TUI conversation, and rewriting it from
     // this thread's lossier projection would drop its images, tool work and
     // system prompt. Export leaves that document untouched.
-    let session_handle = codewhale_engine::runtime_threads::thread_session_id(&detail.thread.id);
+    let session_handle = stui_engine::runtime_threads::thread_session_id(&detail.thread.id);
     let _lease = reserve_external_session_write(&state, &session_handle, "export").await?;
     let existing = match manager.load_session(&session_handle) {
         Ok(existing) => Some(existing),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
         Err(error) => return Err(map_session_err(&session_handle, error, "read")),
     };
-    let control_owner = codewhale_engine::session_manager::SessionWriteOwner::control();
+    let control_owner = stui_engine::session_manager::SessionWriteOwner::control();
     let captured_source = if let Some(existing) = existing.as_ref() {
         existing
             .write_receipt
@@ -589,7 +589,7 @@ pub(super) async fn create_session_from_thread(
     let created = existing.is_none();
     let mut session = match existing {
         Some(existing) => {
-            let mut updated = codewhale_engine::session_manager::update_session(
+            let mut updated = stui_engine::session_manager::update_session(
                 existing,
                 &messages,
                 total_tokens,
@@ -666,9 +666,9 @@ pub(super) async fn create_session_from_thread(
 }
 
 pub(super) fn stamp_session_provider_from_thread(
-    config: &codewhale_runtime::config::Config,
+    config: &stui_runtime::config::Config,
     detail: &ThreadDetail,
-    metadata: &mut codewhale_engine::session_manager::SessionMetadata,
+    metadata: &mut stui_engine::session_manager::SessionMetadata,
 ) -> Result<(), String> {
     let thread_has_route = detail
         .thread
@@ -695,7 +695,7 @@ pub(super) fn stamp_session_provider_from_thread(
         let key = config
             .provider
             .as_deref()
-            .unwrap_or(codewhale_config::ProviderKind::Deepseek.as_str());
+            .unwrap_or(stui_config::ProviderKind::Deepseek.as_str());
         config.resolve_provider_identity(key)?
     };
     metadata.set_model_provider_route(
@@ -745,7 +745,7 @@ pub(super) fn messages_from_thread_detail(
 async fn persist_thread_cost(
     runtime: &std::sync::Arc<RuntimeThreadManager>,
     thread_id: &str,
-    session: &mut codewhale_engine::session_manager::SavedSession,
+    session: &mut stui_engine::session_manager::SavedSession,
 ) -> Result<(), ApiError> {
     session.metadata.cost = runtime
         .project_session_cost_for_thread(thread_id, &session.metadata.cost)
@@ -767,7 +767,7 @@ async fn persist_thread_cost(
 /// `session_id` names the document to write. Omitted, the thread's bound
 /// document is updated, or, for a thread bound to none, a document is created
 /// under the thread's own conversation id — see
-/// [`codewhale_engine::core::ops::SessionSnapshot::session_id`].
+/// [`stui_engine::core::ops::SessionSnapshot::session_id`].
 pub(super) async fn save_current_session(
     State(state): State<RuntimeApiState>,
     Json(req): Json<SaveSessionRequest>,
@@ -849,7 +849,7 @@ pub(crate) async fn save_session_in_runtime(
         .session_id
         .clone()
         .or_else(|| detail.thread.session_id.clone())
-        .unwrap_or_else(|| codewhale_engine::runtime_threads::thread_session_id(&thread_id));
+        .unwrap_or_else(|| stui_engine::runtime_threads::thread_session_id(&thread_id));
     let _lease = reserve_session_write(sessions_dir, &document_id, "save").await?;
     let existing = match manager.load_session_snapshot(&document_id) {
         Ok(session) => Some(session),
@@ -859,7 +859,7 @@ pub(crate) async fn save_session_in_runtime(
     let captured_source = if detail.thread.session_id.as_deref() == Some(document_id.as_str()) {
         let captured_runtime = std::sync::Arc::clone(runtime);
         let id = thread_id.clone();
-        codewhale_engine::runtime_threads::manager::history::history_owner_work(move || {
+        stui_engine::runtime_threads::manager::history::history_owner_work(move || {
             captured_runtime.saved_session_publication_source(&id)
         }).await.map_err(|error| ApiError::conflict(error.to_string()))?
     } else if let Some(existing) = existing.as_ref() {
@@ -869,7 +869,7 @@ pub(crate) async fn save_session_in_runtime(
     }.ok_or_else(|| ApiError::conflict("This Runtime history has no admitted full-document publication source; reopen its saved session before saving"))?;
 
     let captured_source = captured_source
-        .capture(codewhale_engine::session_manager::SessionWriteOwner::control())
+        .capture(stui_engine::session_manager::SessionWriteOwner::control())
         .map_err(|error| ApiError::conflict(error.to_string()))?;
     // Get the engine handle (loads the thread into an engine if needed),
     // then request a session snapshot. This reuses the same code path as
@@ -897,7 +897,7 @@ pub(crate) async fn save_session_in_runtime(
     // don't silently overwrite a corrupt or inaccessible session file.
     let mut session = match existing {
         Some(existing) => {
-            let mut updated = codewhale_engine::session_manager::update_session(
+            let mut updated = stui_engine::session_manager::update_session(
                 existing,
                 &snapshot.messages,
                 snapshot.total_tokens,
@@ -913,7 +913,7 @@ pub(crate) async fn save_session_in_runtime(
         }
         None => {
             let mut session =
-                codewhale_engine::session_manager::create_saved_session_with_id_and_mode(
+                stui_engine::session_manager::create_saved_session_with_id_and_mode(
                     document_id.clone(),
                     &snapshot.messages,
                     &snapshot.model,
@@ -1016,8 +1016,8 @@ pub(super) async fn delete_session(
 /// `null` when none has completed.
 pub(super) async fn get_session_repair(
     State(state): State<RuntimeApiState>,
-) -> Json<Option<codewhale_engine::session_reconcile::ReconcileSummary>> {
-    Json(codewhale_engine::session_reconcile::last_run(
+) -> Json<Option<stui_engine::session_reconcile::ReconcileSummary>> {
+    Json(stui_engine::session_reconcile::last_run(
         &state.sessions_dir,
     ))
 }
@@ -1031,13 +1031,13 @@ pub(super) fn session_to_detail(session: SavedSession) -> SessionDetailResponse 
                 .content
                 .iter()
                 .map(|block| match block {
-                    codewhale_models::ContentBlock::Text { text, .. } => {
+                    stui_models::ContentBlock::Text { text, .. } => {
                         json!({ "type": "text", "text": text })
                     }
-                    codewhale_models::ContentBlock::Thinking { thinking, .. } => {
+                    stui_models::ContentBlock::Thinking { thinking, .. } => {
                         json!({ "type": "thinking", "text": thinking })
                     }
-                    codewhale_models::ContentBlock::ToolUse {
+                    stui_models::ContentBlock::ToolUse {
                         id,
                         name,
                         input,
@@ -1049,7 +1049,7 @@ pub(super) fn session_to_detail(session: SavedSession) -> SessionDetailResponse 
                         }
                         obj
                     }
-                    codewhale_models::ContentBlock::ToolResult {
+                    stui_models::ContentBlock::ToolResult {
                         tool_use_id,
                         content,
                         is_error,
@@ -1070,37 +1070,37 @@ pub(super) fn session_to_detail(session: SavedSession) -> SessionDetailResponse 
                         }
                         obj
                     }
-                    codewhale_models::ContentBlock::ServerToolUse {
+                    stui_models::ContentBlock::ServerToolUse {
                         id, name, input, ..
                     } => {
                         json!({ "type": "tool_use", "id": id, "name": name, "input": input })
                     }
-                    codewhale_models::ContentBlock::ToolSearchToolResult {
+                    stui_models::ContentBlock::ToolSearchToolResult {
                         tool_use_id,
                         content,
                     } => {
                         json!({ "type": "tool_result", "tool_use_id": tool_use_id, "content": content })
                     }
-                    codewhale_models::ContentBlock::CodeExecutionToolResult {
+                    stui_models::ContentBlock::CodeExecutionToolResult {
                         tool_use_id,
                         content,
                     }
-                    | codewhale_models::ContentBlock::WebSearchToolResult {
+                    | stui_models::ContentBlock::WebSearchToolResult {
                         tool_use_id,
                         content,
                         ..
                     }
-                    | codewhale_models::ContentBlock::WebFetchToolResult {
+                    | stui_models::ContentBlock::WebFetchToolResult {
                         tool_use_id,
                         content,
                         ..
                     } => {
                         json!({ "type": "tool_result", "tool_use_id": tool_use_id, "content": content })
                     }
-                    codewhale_models::ContentBlock::WebSearchCall { .. }
-                    | codewhale_models::ContentBlock::ServerToolCalls { .. }
-                    | codewhale_models::ContentBlock::File { .. }
-                    | codewhale_models::ContentBlock::ImageUrl { .. } => Value::Null,
+                    stui_models::ContentBlock::WebSearchCall { .. }
+                    | stui_models::ContentBlock::ServerToolCalls { .. }
+                    | stui_models::ContentBlock::File { .. }
+                    | stui_models::ContentBlock::ImageUrl { .. } => Value::Null,
                 })
                 .collect();
             json!({
@@ -1138,7 +1138,7 @@ pub(super) fn map_session_err(id: &str, err: std::io::Error, action: &str) -> Ap
         std::io::ErrorKind::InvalidInput => {
             ApiError::bad_request(format!("Invalid session id '{id}'"))
         }
-        // The session is open in an interactive Codewhale session, which holds
+        // The session is open in an interactive Selfactor TUI session, which holds
         // the authoritative copy in memory. Fail closed with a typed conflict
         // rather than write something its next autosave would revert.
         std::io::ErrorKind::ResourceBusy => ApiError {
@@ -1161,7 +1161,7 @@ fn map_resume_thread_create_err(session_id: &str, err: anyhow::Error) -> ApiErro
     {
         ApiError::bad_request(format!(
             "{message}. {}",
-            codewhale_engine::session_export::export_recovery_hint(session_id)
+            stui_engine::session_export::export_recovery_hint(session_id)
         ))
     } else {
         // Thread-store writes, event persistence, and other runtime failures
@@ -1290,7 +1290,7 @@ pub(super) struct SessionArtifactSummary {
     session_id: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     content_type: Option<String>,
-    kind: codewhale_runtime::artifacts::ArtifactKind,
+    kind: stui_runtime::artifacts::ArtifactKind,
     tool_call_id: String,
     tool_name: String,
     created_at: chrono::DateTime<chrono::Utc>,
@@ -1326,7 +1326,7 @@ pub(super) struct SessionArtifactReadResponse {
 }
 
 fn artifact_summary(
-    record: &codewhale_runtime::artifacts::ArtifactRecord,
+    record: &stui_runtime::artifacts::ArtifactRecord,
 ) -> SessionArtifactSummary {
     SessionArtifactSummary {
         id: record.id.clone(),
@@ -1338,7 +1338,7 @@ fn artifact_summary(
         created_at: record.created_at,
         byte_size: record.byte_size,
         preview: record.preview.clone(),
-        path: codewhale_runtime::artifacts::format_artifact_relative_path(&record.storage_path),
+        path: stui_runtime::artifacts::format_artifact_relative_path(&record.storage_path),
     }
 }
 
@@ -1434,7 +1434,7 @@ pub(super) fn resolve_session_artifact(
     artifact_id: &str,
     authority: ArtifactAuthority<'_>,
 ) -> Result<ResolvedSessionArtifact, ApiError> {
-    if !codewhale_runtime::artifacts::is_valid_session_id(id) {
+    if !stui_runtime::artifacts::is_valid_session_id(id) {
         return Err(ApiError::bad_request("invalid session id"));
     }
     // The reserved image namespace always requires its immutable manifest,
@@ -1458,7 +1458,7 @@ pub(super) fn resolve_session_artifact(
             }
             ArtifactAuthority::TurnRef { path, .. } => {
                 let relative = PathBuf::from(path);
-                if relative.is_absolute() || !codewhale_util::files::path_is_confined(&relative) {
+                if relative.is_absolute() || !stui_util::files::path_is_confined(&relative) {
                     return Err(ApiError::forbidden(
                         "artifact reference is not confined to its session",
                     ));
@@ -1486,9 +1486,9 @@ pub(super) fn resolve_session_artifact(
     if let Some(evidence) = evidence
         && (read.size != evidence.size_bytes
             || read.revision != evidence.digest
-            || codewhale_engine::image_attach::sniff_media_type(&read.bytes)
+            || stui_engine::image_attach::sniff_media_type(&read.bytes)
                 != Some(evidence.content_type.as_str())
-            || codewhale_engine::image_attach::decode_and_guard_image(&read.bytes).is_err())
+            || stui_engine::image_attach::decode_and_guard_image(&read.bytes).is_err())
     {
         return Err(ApiError::bad_request(
             "image evidence integrity check failed",
@@ -1526,7 +1526,7 @@ fn saved_session_summary(
     };
     let record = record.ok_or_else(|| ApiError::not_found("artifact not found"))?;
     if record.storage_path.is_absolute()
-        || !codewhale_util::files::path_is_confined(&record.storage_path)
+        || !stui_util::files::path_is_confined(&record.storage_path)
         || (!record.session_id.is_empty() && record.session_id != id)
     {
         return Err(ApiError::forbidden(
@@ -1548,17 +1548,17 @@ fn image_evidence_summary(
 ) -> Result<
     (
         SessionArtifactSummary,
-        codewhale_engine::tools::large_output_router::EvidenceArtifact,
+        stui_engine::tools::large_output_router::EvidenceArtifact,
     ),
     ApiError,
 > {
     let relative = PathBuf::from(id).join(
-        codewhale_engine::tools::large_output_router::evidence_metadata_relative_path(artifact_id),
+        stui_engine::tools::large_output_router::evidence_metadata_relative_path(artifact_id),
     );
     let file = super::workspace::open_confined_file_resolved(sessions_dir, &relative, false)?;
-    let evidence = codewhale_engine::tools::large_output_router::read_evidence_metadata_file(&file)
+    let evidence = stui_engine::tools::large_output_router::read_evidence_metadata_file(&file)
         .map_err(|error| super::workspace::map_fs_error(error, "evidence metadata"))?;
-    let expected_path = PathBuf::from(codewhale_runtime::artifacts::ARTIFACTS_DIR_NAME)
+    let expected_path = PathBuf::from(stui_runtime::artifacts::ARTIFACTS_DIR_NAME)
         .join(format!("{artifact_id}.image"));
     if evidence.origin_session != id
         || evidence.handle != artifact_id
@@ -1572,14 +1572,14 @@ fn image_evidence_summary(
         ));
     }
     if evidence.redacted
-        || codewhale_engine::tools::large_output_router::evidence_is_expired(
+        || stui_engine::tools::large_output_router::evidence_is_expired(
             &evidence,
-            codewhale_engine::tools::large_output_router::unix_millis_now(),
+            stui_engine::tools::large_output_router::unix_millis_now(),
         )
     {
         return Err(ApiError::forbidden("image evidence is no longer available"));
     }
-    if evidence.size_bytes > codewhale_engine::image_attach::MAX_IMAGE_BYTES as u64
+    if evidence.size_bytes > stui_engine::image_attach::MAX_IMAGE_BYTES as u64
         || !matches!(
             evidence.content_type.as_str(),
             "image/png" | "image/jpeg" | "image/gif" | "image/webp"
@@ -1595,13 +1595,13 @@ fn image_evidence_summary(
         id: artifact_id.to_owned(),
         session_id: id.to_owned(),
         content_type: Some(evidence.content_type.clone()),
-        kind: codewhale_runtime::artifacts::ArtifactKind::ToolOutput,
+        kind: stui_runtime::artifacts::ArtifactKind::ToolOutput,
         tool_call_id: evidence.call_id.clone(),
         tool_name: evidence.tool_name.clone(),
         created_at,
         byte_size: evidence.size_bytes,
         preview: String::new(),
-        path: codewhale_runtime::artifacts::format_artifact_relative_path(&evidence.storage_path),
+        path: stui_runtime::artifacts::format_artifact_relative_path(&evidence.storage_path),
     };
     Ok((summary, evidence))
 }
@@ -1610,7 +1610,7 @@ fn image_evidence_summary(
 mod tool_media_artifact_tests {
     use super::*;
     use base64::Engine as _;
-    use codewhale_engine::tools::large_output_router::{
+    use stui_engine::tools::large_output_router::{
         EvidenceArtifact, EvidenceRetentionState, evidence_metadata_relative_path, unix_millis_now,
     };
 
@@ -1625,7 +1625,7 @@ mod tool_media_artifact_tests {
         let now = unix_millis_now();
         let evidence = EvidenceArtifact {
             handle: id,
-            digest: codewhale_runtime::hashing::sha256_hex(&bytes),
+            digest: stui_runtime::hashing::sha256_hex(&bytes),
             size_bytes: bytes.len() as u64,
             content_type: "image/png".into(),
             tool_name: "screenshot".into(),
@@ -1684,7 +1684,7 @@ mod tool_media_artifact_tests {
         let mut bytes = decode(&first);
         bytes.extend(decode(&rest));
         assert_eq!(
-            codewhale_runtime::hashing::sha256_hex(&bytes),
+            stui_runtime::hashing::sha256_hex(&bytes),
             evidence.digest
         );
         assert_eq!(
@@ -1829,7 +1829,7 @@ pub(crate) async fn initialize_empty_session(
     let source = manager
         .expect_absent_session(session_id)
         .and_then(|source| {
-            source.capture(codewhale_engine::session_manager::SessionWriteOwner::control())
+            source.capture(stui_engine::session_manager::SessionWriteOwner::control())
         })
         .map_err(|error| ApiError::conflict(error.to_string()))?;
     let mut session = create_saved_session_with_id_and_mode(

@@ -8,7 +8,7 @@ let records: Map<string, string>, env: MerchInterestEnv;
 const put = vi.fn(), get = vi.fn(), list = vi.fn(), remove = vi.fn(), limit = vi.fn();
 const input = () => ({ email: "fixture@example.test", country: "China", currency: "cny", locale: "zh", consent: true, website: "", picks: [{ id: "signature-tee", priceChoice: "mid" }, { id: "mousepad", priceChoice: "low" }] });
 function request(value: unknown = input(), headers: Record<string, string> = {}) {
-  return new Request("https://codewhale.net/api/merch/interest", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://codewhale.net", "CF-Connecting-IP": "192.0.2.10", ...headers }, body: JSON.stringify(value) });
+  return new Request("https://stui.net/api/merch/interest", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://stui.net", "CF-Connecting-IP": "192.0.2.10", ...headers }, body: JSON.stringify(value) });
 }
 function interestRecords() { return [...records.entries()].filter(([key]) => key.startsWith(PREFIX)); }
 beforeEach(() => {
@@ -66,7 +66,7 @@ describe("durable merch interest registration", () => {
   it.each(["storage", "limiter"])("fails closed when %s is absent, including status", async (missing) => {
     if (missing === "storage") delete env.CURATED_KV;
     else delete env.MERCH_INTEREST_LIMITER;
-    const status = await handleMerchInterest(new Request("https://codewhale.net/api/merch/interest"), env);
+    const status = await handleMerchInterest(new Request("https://stui.net/api/merch/interest"), env);
     expect(await status.json()).toEqual({ available: false });
     const denied = request();
     expect((await handleMerchInterest(denied, env)).status).toBe(503);
@@ -92,7 +92,7 @@ describe("durable merch interest registration", () => {
     expect(put).not.toHaveBeenCalled();
   });
 
-  it.each(["", "https://evil.example", "https://codewhale.net.evil.example", "https://codewhale.net/", "http://127.0.0.1:3100"])("blocks origin %s", async (origin) => {
+  it.each(["", "https://evil.example", "https://stui.net.evil.example", "https://stui.net/", "http://127.0.0.1:3100"])("blocks origin %s", async (origin) => {
     const response = await handleMerchInterest(request(input(), { Origin: origin }), env);
     expect(response.status).toBe(403);
     expect(limit).not.toHaveBeenCalled();
@@ -103,7 +103,7 @@ describe("durable merch interest registration", () => {
     const custom = request(input(), { Origin: "https://merch.example.test" });
     expect(interestOriginAllowed(custom, { MERCH_INTEREST_SITE_ORIGIN: "https://merch.example.test" })).toBe(true);
     expect(interestOriginAllowed(request(), { MERCH_INTEREST_SITE_ORIGIN: "https://merch.example.test" })).toBe(false);
-    expect(interestOriginAllowed(request(), { MERCH_INTEREST_SITE_ORIGIN: "https://codewhale.net/path" })).toBe(false);
+    expect(interestOriginAllowed(request(), { MERCH_INTEREST_SITE_ORIGIN: "https://stui.net/path" })).toBe(false);
     const local = new Request("http://127.0.0.1:3100/api/merch/interest", { headers: { Origin: "http://127.0.0.1:3100" } });
     expect(interestOriginAllowed(local, {}, true)).toBe(true);
     expect(interestOriginAllowed(local, {}, false)).toBe(false);
@@ -127,8 +127,8 @@ describe("durable merch interest registration", () => {
   it("blocks mismatched loopback ports and unencrypted public configured origins", () => {
     const local = new Request("http://127.0.0.1:3101/api/merch/interest", { headers: { Origin: "http://127.0.0.1:3100" } });
     expect(interestOriginAllowed(local, { MERCH_INTEREST_SITE_ORIGIN: "http://127.0.0.1:3100" }, false)).toBe(false);
-    const publicHttp = new Request("http://codewhale.net/api/merch/interest", { headers: { Origin: "http://codewhale.net" } });
-    expect(interestOriginAllowed(publicHttp, { MERCH_INTEREST_SITE_ORIGIN: "http://codewhale.net" }, false)).toBe(false);
+    const publicHttp = new Request("http://stui.net/api/merch/interest", { headers: { Origin: "http://stui.net" } });
+    expect(interestOriginAllowed(publicHttp, { MERCH_INTEREST_SITE_ORIGIN: "http://stui.net" }, false)).toBe(false);
   });
 
   it.each([
@@ -145,7 +145,7 @@ describe("durable merch interest registration", () => {
   });
 
   it("bounds actual bytes as well as Content-Length and checks the media type exactly", async () => {
-    const actual = new Request("https://codewhale.net/api/merch/interest", { method: "POST", headers: { Origin: "https://codewhale.net", "Content-Type": "application/json" }, body: JSON.stringify({ padding: "x".repeat(8192) }) });
+    const actual = new Request("https://stui.net/api/merch/interest", { method: "POST", headers: { Origin: "https://stui.net", "Content-Type": "application/json" }, body: JSON.stringify({ padding: "x".repeat(8192) }) });
     expect((await handleMerchInterest(actual, env)).status).toBe(413);
     expect((await handleMerchInterest(request(input(), { "Content-Length": "8193" }), env)).status).toBe(413);
     expect((await handleMerchInterest(request(input(), { "Content-Type": "application/jsonp" }), env)).status).toBe(415);
@@ -160,14 +160,14 @@ describe("private merch interest list and deletion", () => {
     return { auth, headers: { Cookie: "mt_sid=" + sid } };
   }
   it("requires a real stored maintainer session for reading or deleting contacts", async () => {
-    const response = await handleAdminMerchInterest(new Request("https://codewhale.net/api/admin/merch/interest"), env, { MAINTAINER_TOKEN: "fixture", CURATED_KV: env.CURATED_KV });
+    const response = await handleAdminMerchInterest(new Request("https://stui.net/api/admin/merch/interest"), env, { MAINTAINER_TOKEN: "fixture", CURATED_KV: env.CURATED_KV });
     expect(response.status).toBe(401);
     expect(list).not.toHaveBeenCalled();
     expect(remove).not.toHaveBeenCalled();
   });
   it.each(["short", "rotated-fixture-token-9876543210-zyxwvutsrq"])("refuses an existing session once the configured maintainer token changes to %s", async (replacement) => {
     const { auth, headers } = await signedIn();
-    const response = await handleAdminMerchInterest(new Request("https://codewhale.net/api/admin/merch/interest", { headers }), env, { ...auth, MAINTAINER_TOKEN: replacement });
+    const response = await handleAdminMerchInterest(new Request("https://stui.net/api/admin/merch/interest", { headers }), env, { ...auth, MAINTAINER_TOKEN: replacement });
     expect(response.status).toBe(401);
     expect(list).not.toHaveBeenCalled();
   });
@@ -175,19 +175,19 @@ describe("private merch interest list and deletion", () => {
     await handleMerchInterest(request(), env);
     await handleMerchInterest(request({ ...input(), email: "second@example.test" }), env);
     const { auth, headers } = await signedIn();
-    const response = await handleAdminMerchInterest(new Request("https://codewhale.net/api/admin/merch/interest?limit=1", { headers }), env, auth);
+    const response = await handleAdminMerchInterest(new Request("https://stui.net/api/admin/merch/interest?limit=1", { headers }), env, auth);
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
     const first = await response.json();
     expect(first.entries).toHaveLength(1);
     expect(first.cursor).toBe("1");
     expect(first.entries[0].id).toMatch(/^[a-f0-9]{64}$/);
-    const second = await handleAdminMerchInterest(new Request("https://codewhale.net/api/admin/merch/interest?limit=1&cursor=1", { headers }), env, auth);
+    const second = await handleAdminMerchInterest(new Request("https://stui.net/api/admin/merch/interest?limit=1&cursor=1", { headers }), env, auth);
     expect((await second.json()).cursor).toBeNull();
-    const deleting = (origin: string, id: string) => new Request("https://codewhale.net/api/admin/merch/interest", { method: "DELETE", headers: { ...headers, Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+    const deleting = (origin: string, id: string) => new Request("https://stui.net/api/admin/merch/interest", { method: "DELETE", headers: { ...headers, Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
     expect((await handleAdminMerchInterest(deleting("https://evil.example", first.entries[0].id), env, auth)).status).toBe(403);
-    expect((await handleAdminMerchInterest(deleting("https://codewhale.net", "agent:state:latest"), env, auth)).status).toBe(422);
-    const removed = await handleAdminMerchInterest(deleting("https://codewhale.net", first.entries[0].id), env, auth);
+    expect((await handleAdminMerchInterest(deleting("https://stui.net", "agent:state:latest"), env, auth)).status).toBe(422);
+    const removed = await handleAdminMerchInterest(deleting("https://stui.net", first.entries[0].id), env, auth);
     expect(await removed.json()).toEqual({ ok: true });
     expect(interestRecords()).toHaveLength(1);
     expect(list).toHaveBeenCalledWith({ prefix: PREFIX, limit: 1, cursor: "1" });
@@ -198,9 +198,9 @@ describe("private merch interest list and deletion", () => {
     records.set(key, JSON.stringify({ ...JSON.parse(serialized), expiresAt: "2000-01-01T00:00:00.000Z" }));
     records.set(PREFIX + "a".repeat(64), "invalid fixture data");
     const { auth, headers } = await signedIn();
-    expect((await handleAdminMerchInterest(new Request("https://codewhale.net/api/admin/merch/interest?limit=51", { headers }), env, auth)).status).toBe(422);
-    expect((await handleAdminMerchInterest(new Request("https://codewhale.net/api/admin/merch/interest?cursor=" + "x".repeat(2049), { headers }), env, auth)).status).toBe(422);
-    const response = await handleAdminMerchInterest(new Request("https://codewhale.net/api/admin/merch/interest", { headers }), env, auth);
+    expect((await handleAdminMerchInterest(new Request("https://stui.net/api/admin/merch/interest?limit=51", { headers }), env, auth)).status).toBe(422);
+    expect((await handleAdminMerchInterest(new Request("https://stui.net/api/admin/merch/interest?cursor=" + "x".repeat(2049), { headers }), env, auth)).status).toBe(422);
+    const response = await handleAdminMerchInterest(new Request("https://stui.net/api/admin/merch/interest", { headers }), env, auth);
     expect((await response.json()).entries).toEqual([]);
   });
 });

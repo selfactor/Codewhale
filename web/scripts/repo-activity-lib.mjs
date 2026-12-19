@@ -2,7 +2,7 @@ export const ACTIVITY_WINDOW_DAYS = 30;
 export const SEARCH_RESULT_CAP = 1000;
 export const READ_DEADLINE_MS = 20_000;
 export const READ_MAX_BYTES = 2_000_000;
-export const DEFAULT_REPO = "codewhale-hq/CodeWhale";
+export const DEFAULT_REPO = "selfactor/stui";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -87,7 +87,7 @@ export async function collectRepoSnapshot({
   now = () => Date.now(),
   sleep = (ms) => new Promise((done) => setTimeout(done, ms)),
 } = {}) {
-  const headers = { accept: "application/vnd.github+json", "user-agent": "codewhale-facts-sync" };
+  const headers = { accept: "application/vnd.github+json", "user-agent": "stui-facts-sync" };
   if (token) headers.authorization = `Bearer ${token}`;
   const read = async (path) => {
     const url = `https://api.github.com${path}`;

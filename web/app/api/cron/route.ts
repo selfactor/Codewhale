@@ -42,7 +42,7 @@ export async function GET(req: Request) {
 
   try {
     if (!env.ADMIN_LOGIN_LIMITER) throw new Error("Missing cron limiter");
-    const { success } = await env.ADMIN_LOGIN_LIMITER.limit({ key: "codewhale-web:cron-secret" });
+    const { success } = await env.ADMIN_LOGIN_LIMITER.limit({ key: "stui-web:cron-secret" });
     if (!success) {
       return NextResponse.json(
         { error: "too many attempts" },

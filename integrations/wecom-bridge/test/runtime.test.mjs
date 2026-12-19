@@ -41,7 +41,7 @@ export function resolve(specifier, context, nextResolve) {
 `;
 
 async function repliesFor(t, events, { endStream = true, timeoutMs = 900_000 } = {}) {
-  const dir = await mkdtemp(path.join(tmpdir(), "codewhale-wecom #replies-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "stui-wecom #replies-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   await writeFile(path.join(dir, "transport.mjs"), transport);
   const loaderPath = path.join(dir, "loader.mjs");
@@ -80,10 +80,10 @@ async function repliesFor(t, events, { endStream = true, timeoutMs = 900_000 } =
       WECOM_BOT_SECRET: "fixture-secret",
       WECOM_CHAT_ALLOWLIST: "fixture-user",
       WECOM_THREAD_MAP_PATH: path.join(dir, "thread-map.json"),
-      CODEWHALE_RUNTIME_TOKEN: "fixture-token",
-      CODEWHALE_RUNTIME_URL: `http://127.0.0.1:${server.address().port}`,
-      CODEWHALE_WORKSPACE: dir,
-      CODEWHALE_TURN_TIMEOUT_MS: String(timeoutMs),
+      STUI_RUNTIME_TOKEN: "fixture-token",
+      STUI_RUNTIME_URL: `http://127.0.0.1:${server.address().port}`,
+      STUI_WORKSPACE: dir,
+      STUI_TURN_TIMEOUT_MS: String(timeoutMs),
     },
   });
   const receipt = stdout.split("\n").find((line) => line.startsWith("REPLIES "));

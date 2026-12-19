@@ -19,13 +19,13 @@ use crate::tui::views::{
     ActionHint, ModalKind, ModalView, SurfaceFrame, ViewAction, ViewEvent, action_footer_lines,
     active_modal_accent_color, render_modal_footer, render_rounded_modal,
 };
-use codewhale_engine::tools::web::consent::{
+use stui_engine::tools::web::consent::{
     CONSENT_MARKER_KEY, CONSENT_MARKER_VERSION, is_consent_approval_key,
 };
-use codewhale_localization::{Locale, MessageId, tr};
-use codewhale_palette as palette;
-use codewhale_runtime::config::{SEARCH_PROVIDER_ANY, SearchProviderOption};
-use codewhale_tui_kit::menu_style;
+use stui_localization::{Locale, MessageId, tr};
+use stui_palette as palette;
+use stui_runtime::config::{SEARCH_PROVIDER_ANY, SearchProviderOption};
+use stui_tui_kit::menu_style;
 
 const MAX_VISIBLE_PROVIDERS: usize = 6;
 
@@ -399,15 +399,15 @@ impl ModalView for SearchConsentView {
                 primary
             };
             let marker = if selected {
-                codewhale_tui_kit::glyphs::CURRENT
+                stui_tui_kit::glyphs::CURRENT
             } else {
-                codewhale_tui_kit::glyphs::AVAILABLE
+                stui_tui_kit::glyphs::AVAILABLE
             };
-            let pointer = codewhale_tui_kit::glyphs::selection_marker(selected);
+            let pointer = stui_tui_kit::glyphs::selection_marker(selected);
             let label = self.provider_label(option);
             let row = format!("{pointer} {marker} {label}");
             let room = usize::from(content.width);
-            let row = codewhale_tui_kit::ui_text::semantic_truncate(&row, room);
+            let row = stui_tui_kit::ui_text::semantic_truncate(&row, room);
             let pad = room.saturating_sub(UnicodeWidthStr::width(row.as_str()));
             let mut spans = vec![Span::styled(row, style)];
             if selected {

@@ -13,13 +13,13 @@
 //!
 //! Like the Phase 3 host regressions, this file deliberately lives at the
 //! `commands` root — outside `groups/session`, which FEAT-043 moves into
-//! `codewhale-commands`. No real terminal clipboard, GUI, or device is needed:
+//! `stui-commands`. No real terminal clipboard, GUI, or device is needed:
 //! the harness uses the deterministic in-process clipboard and temporary
 //! filesystem fixtures.
 
 use tempfile::TempDir;
 
-use codewhale_command_contract::handler::{CommandCapabilities, CommandHandler};
+use stui_command_contract::handler::{CommandCapabilities, CommandHandler};
 
 use crate::commands::session_export_test_support::{
     assert_only_export_facet_exposed, normalize_export_time,
@@ -29,11 +29,11 @@ use crate::test_support::{EnvVarGuard, TestEnvLock};
 use crate::tui::app::{App, TuiOptions};
 use crate::tui::clipboard::ClipboardHandler;
 use crate::tui::command_palette;
-use codewhale_command_contract::CommandDiscovery;
-use codewhale_config::ProviderKind;
-use codewhale_localization::Locale;
-use codewhale_models::{ContentBlock, Message, Role};
-use codewhale_runtime::config::Config;
+use stui_command_contract::CommandDiscovery;
+use stui_config::ProviderKind;
+use stui_localization::Locale;
+use stui_models::{ContentBlock, Message, Role};
+use stui_runtime::config::Config;
 
 const EXPORT_NAME: &str = "export";
 const EXPORT_ALIAS: &str = "daochu";
@@ -50,7 +50,7 @@ const EXPORT_FRENCH: &str =
 struct SurfaceHarness {
     app: App,
     _home: EnvVarGuard,
-    _codewhale_home: EnvVarGuard,
+    _stui_home: EnvVarGuard,
     _env_lock: TestEnvLock,
     temp: TempDir,
 }
@@ -62,7 +62,7 @@ impl SurfaceHarness {
         let home = temp.path().join("home");
         std::fs::create_dir_all(&home).expect("home dir");
         let _home = EnvVarGuard::set("HOME", &home);
-        let _codewhale_home = EnvVarGuard::set("CODEWHALE_HOME", &home);
+        let _stui_home = EnvVarGuard::set("STUI_HOME", &home);
         let options = TuiOptions {
             skills_dir: temp.path().join("skills"),
             memory_path: temp.path().join("memory.md"),
@@ -73,7 +73,7 @@ impl SurfaceHarness {
         Self {
             app,
             _home,
-            _codewhale_home,
+            _stui_home,
             _env_lock: env_lock,
             temp,
         }
@@ -325,7 +325,7 @@ fn public_dispatch_canonical_name_and_alias_are_byte_equivalent() {
         normalize_export_time(&alias_recovery),
         "canonical and alias recovery copies must be identical"
     );
-    assert!(canonical_markdown.contains("# Codewhale conversation export"));
+    assert!(canonical_markdown.contains("# Selfactor TUI conversation export"));
     assert!(canonical_markdown.contains("Please export this conversation"));
 }
 
@@ -394,7 +394,7 @@ fn public_dispatch_file_receipts_and_usage_errors_are_exact() {
 //
 // These audits protect the D4/D5/D8/D9 ownership contract that the portable
 // source must satisfy before FEAT-043 can physically move the export slice into
-// `codewhale-commands`. They are source-level checks, not runtime behavior
+// `stui-commands`. They are source-level checks, not runtime behavior
 // tests, and they live at the `commands` root outside the movable group.
 // ---------------------------------------------------------------------------
 
@@ -513,8 +513,8 @@ fn portable_export_source_has_no_host_dependency() {
     // the shared session `CommandResult` may be imported.
     let allowed_use_prefixes = [
         "use std::",
-        "use codewhale_command_contract",
-        "use codewhale_sanitize",
+        "use stui_command_contract",
+        "use stui_sanitize",
         "use serde_json",
         "use super::CommandResult",
     ];
@@ -537,10 +537,10 @@ fn portable_export_source_has_no_host_dependency() {
     for token in [
         "use crate::",
         "crate::tui",
-        "codewhale_engine::client",
-        "codewhale_runtime::config",
-        "codewhale_snapshot",
-        "codewhale_engine::session_manager",
+        "stui_engine::client",
+        "stui_runtime::config",
+        "stui_snapshot",
+        "stui_engine::session_manager",
         "std::fs",
         "std::net",
         "std::process",
@@ -619,15 +619,15 @@ fn portable_export_source_carries_no_hidden_authority() {
 #[test]
 fn shared_sanitizer_is_one_pure_acyclic_implementation() {
     // Both portable commands consume the single pure implementation in
-    // codewhale-sanitize, independently of credential storage.
+    // stui-sanitize, independently of credential storage.
     let export_source = include_str!("groups/session/export.rs");
     let structcopy_source = include_str!("groups/session/structcopy.rs");
     assert!(
-        export_source.contains("use codewhale_sanitize::sanitize::"),
+        export_source.contains("use stui_sanitize::sanitize::"),
         "portable /export must consume the shared sanitizer"
     );
     assert!(
-        structcopy_source.contains("use codewhale_sanitize::sanitize::"),
+        structcopy_source.contains("use stui_sanitize::sanitize::"),
         "/structcopy must consume the same shared sanitizer"
     );
     // The module prose must name the new owner: a stale `export::<helper>` seam
@@ -649,13 +649,13 @@ fn shared_sanitizer_is_one_pure_acyclic_implementation() {
     ))
     .expect("the shared sanitizer crate manifest must be readable");
     assert!(
-        !sanitizer_manifest.contains("codewhale-tui"),
-        "the shared sanitizer crate must not depend on codewhale-tui"
+        !sanitizer_manifest.contains("stui-tui"),
+        "the shared sanitizer crate must not depend on stui-tui"
     );
 
     for forbidden in [
-        "codewhale-secrets",
-        "codewhale-core",
+        "stui-secrets",
+        "stui-core",
         "keyring",
         "dbus",
         "reqwest",
@@ -683,7 +683,7 @@ fn shared_sanitizer_is_one_pure_acyclic_implementation() {
 
 #[test]
 fn host_bound_fixtures_stay_outside_the_movable_group() {
-    // FEAT-043 moves `groups/session` into `codewhale-commands`. Real-host
+    // FEAT-043 moves `groups/session` into `stui-commands`. Real-host
     // fixtures and the shared recovery writer must therefore stay at the
     // `commands` root, and the portable slice must not embed host fixtures.
     let manifest_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));

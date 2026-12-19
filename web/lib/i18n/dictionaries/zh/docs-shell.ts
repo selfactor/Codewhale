@@ -7,17 +7,17 @@ import type { DocsShellDict } from "../types";
  * shared page-body chrome, and the session recording panel.
  */
 export const docsShell: DocsShellDict = {
-  metaTitle: "文档 · Codewhale",
+  metaTitle: "文档 · Selfactor TUI",
   metaDescription:
-    "安装 Codewhale，连接模型提供商，然后把事情做完：模式与审批、查看改动、工作流、子智能体、MCP 工具、钩子、Runtime API 以及问题排查。",
-  heroTitle: "安装与使用 Codewhale",
+    "安装 Selfactor TUI，连接模型提供商，然后把事情做完：模式与审批、查看改动、工作流、子智能体、MCP 工具、钩子、Runtime API 以及问题排查。",
+  heroTitle: "安装与使用 Selfactor TUI",
   heroLead: "查找安装步骤、模型连接、工具配置和问题排查指南。每份指南都包含可以运行的命令和示例。",
-  installCta: "安装 Codewhale",
+  installCta: "安装 Selfactor TUI",
 
   releaseLabel: "版本",
   releasePublished: "最新发布 {tag} · {date}",
   releaseDescribes: "本站文档描述的是已发布的 {tag}。",
-  sourceLead: "本节描述仅存在于项目源码、尚未包含在已发布版本中的行为。可用 `codewhale --version` 查看你使用的版本。",
+  sourceLead: "本节描述仅存在于项目源码、尚未包含在已发布版本中的行为。可用 `stui --version` 查看你使用的版本。",
   releaseChangelog: "更新日志 →",
 
   searchLabel: "搜索文档",
@@ -36,7 +36,7 @@ export const docsShell: DocsShellDict = {
   emptyTitle: "没有匹配的条目",
   emptyBody: "换一个关键词试试——中英文都可以搜索——或浏览 GitHub 上的完整文档目录。",
   emptyCta: "GitHub 文档目录 ↗",
-  indexNote: "“网页指南”条目在 codewhale.net 上打开；“源文档”条目会打开 GitHub 仓库中的完整参考资料。",
+  indexNote: "“网页指南”条目在 stui.net 上打开；“源文档”条目会打开 GitHub 仓库中的完整参考资料。",
 
   sidebarHeading: "文档目录",
   sidebarAria: "文档目录",

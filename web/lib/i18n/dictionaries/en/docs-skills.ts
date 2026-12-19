@@ -1,7 +1,7 @@
 import type { DocsPageDict } from "../types";
 
 export const docsSkills: DocsPageDict = {
-  metaTitle: "Manage skills · Codewhale Docs",
+  metaTitle: "Manage skills · Selfactor TUI Docs",
   metaDescription: "Find, install and trust SKILL.md instruction packages. Control user and model invocation and import compatible skill folders from other coding agents.",
   bodyClassName: "text-ink-soft leading-relaxed",
   title: "Manage reusable skills",
@@ -13,10 +13,10 @@ export const docsSkills: DocsPageDict = {
       "blocks": [
         {
           "code": "/skills\n/skills manage\n/skills inspect\n/skill <name>",
-          "lang": "Codewhale"
+          "lang": "Selfactor TUI"
         },
         {
-          "p": "The manager opens without network access and shows owned roots. Turn on compatible-root scanning to inspect external folders; importing targets a Codewhale-owned root."
+          "p": "The manager opens without network access and shows owned roots. Turn on compatible-root scanning to inspect external folders; importing targets a Selfactor TUI-owned root."
         },
         { note: "`/skill <name>` activates instructions for the next turn; activation alone is not a model reply or proof that the model followed them. The plugin tutorial includes a greeting marker you can check after explicitly sending a message."
         }
@@ -31,10 +31,10 @@ export const docsSkills: DocsPageDict = {
         },
         {
           "code": "/skill install --project <spec>\n/skill install --global <spec>\n/skill trust --project <name>",
-          "lang": "Codewhale"
+          "lang": "Selfactor TUI"
         },
         {
-          "p": "Owned roots are .codewhale/skills in your project and ~/.codewhale/skills globally. Compatible .agents/skills and .claude/skills directories are read-only import sources."
+          "p": "Owned roots are .stui/skills in your project and ~/.stui/skills globally. Compatible .agents/skills and .claude/skills directories are read-only import sources."
         },
         {
           "note": "Project skills load only after you trust that workspace. A configured external skills_dir stays read-only; choosing a folder does not grant authority to mutate it."

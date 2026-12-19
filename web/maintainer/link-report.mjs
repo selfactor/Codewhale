@@ -37,7 +37,7 @@ const probe = async (url) => {
         method,
         redirect: "follow",
         signal: AbortSignal.timeout(12_000),
-        headers: { "user-agent": "codewhale-web-maintainer-link-check" },
+        headers: { "user-agent": "stui-web-maintainer-link-check" },
       });
       if (res.status < 400) return { ok: true, status: res.status, finalUrl: res.url };
       if (method === "GET" || res.status === 404 || res.status === 410) return { ok: false, status: res.status, finalUrl: res.url };

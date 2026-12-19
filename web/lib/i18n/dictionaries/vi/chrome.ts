@@ -7,7 +7,7 @@ import type { ChromeDict } from "../types";
  * (`crates/tui/locales/vi.json`) so the site and the runtime name the same
  * things the same way: nhà cung cấp (provider), phiên (session), kho mã
  * (repository), mức quyền (permission posture), biên nhận (receipt). Product
- * terms — Codewhale, Plan / Work / Operate, Ask / Auto-Review / Full Access,
+ * terms — Selfactor TUI, Plan / Work / Operate, Ask / Auto-Review / Full Access,
  * fleet, Workflow, Runtime — stay literal, as they do in the TUI.
  */
 export const chrome: ChromeDict = {
@@ -25,7 +25,7 @@ export const chrome: ChromeDict = {
   skipToContent: "Bỏ qua tới nội dung chính",
 
   navPrimaryAria: "Điều hướng chính",
-  navHomeAria: "Trang chủ Codewhale",
+  navHomeAria: "Trang chủ Selfactor TUI",
 
   installCta: "Cài đặt →",
 
@@ -84,7 +84,7 @@ export const chrome: ChromeDict = {
   downloadSigned: "Đã ký và được Apple công chứng",
   downloadLinux: "Linux",
   downloadAptTitle: "Cài đặt bằng apt",
-  downloadAptTrust: "Kho apt được ký bằng khóa của Codewhale, và bản cập nhật được cài qua apt.",
+  downloadAptTrust: "Kho apt được ký bằng khóa của Selfactor TUI, và bản cập nhật được cài qua apt.",
   downloadAppImage: "Tải AppImage",
   downloadAppImageTrust: "Hãy đối chiếu AppImage với checksum SHA-256 hiển thị. AppImage chưa tự cập nhật.",
   downloadAptFingerprint: "Dấu vân tay của khóa ký phải là {fingerprint}. Hãy đối chiếu với khóa bạn đã tải.",

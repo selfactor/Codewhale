@@ -1,6 +1,6 @@
 use chrono::{DateTime, Datelike, FixedOffset, TimeZone, Timelike, Utc, Weekday};
-use codewhale_config::ProviderKind;
-use codewhale_config::pricing::{Currency, OfferingPricing, PricingProvenance};
+use stui_config::ProviderKind;
+use stui_config::pricing::{Currency, OfferingPricing, PricingProvenance};
 
 /// How a hand-sourced row bills cache-creation (cache-write) tokens.
 ///
@@ -21,7 +21,7 @@ pub enum CacheWritePolicy {
     DocumentedAsInputRate(&'static str),
     /// No published cache-write rate was found for this row. A turn that
     /// actually wrote to cache fails closed rather than being billed at a rate
-    /// CodeWhale made up.
+    /// Stui made up.
     Unpublished,
 }
 
@@ -94,7 +94,7 @@ pub fn deepseek_time_aware_pricing(model_lower: &str, now: DateTime<Utc>) -> Opt
 }
 
 fn known_pricing_for_model(model_lower: &str) -> Option<ModelPricing> {
-    let reviewed = codewhale_config::catalog::reviewed::bundled_reviewed();
+    let reviewed = stui_config::catalog::reviewed::bundled_reviewed();
     if let Some(policy) = reviewed.reference_price_policies.get(model_lower) {
         return match policy.as_str() {
             "grok" => grok_tiered_pricing(model_lower, false),
@@ -418,8 +418,8 @@ pub fn provider_owned_hand_quote_rows(
     if let Some((size, inclusive, higher)) = tier {
         primary
             .context_tiers
-            .push(codewhale_config::models_dev::ModelsDevCostTier {
-                tier: codewhale_config::models_dev::ModelsDevContextTier {
+            .push(stui_config::models_dev::ModelsDevCostTier {
+                tier: stui_config::models_dev::ModelsDevContextTier {
                     kind: "context".into(),
                     size,
                 },
@@ -430,8 +430,8 @@ pub fn provider_owned_hand_quote_rows(
             && let Some(higher) = higher.cny
         {
             row.context_tiers
-                .push(codewhale_config::models_dev::ModelsDevCostTier {
-                    tier: codewhale_config::models_dev::ModelsDevContextTier {
+                .push(stui_config::models_dev::ModelsDevCostTier {
+                    tier: stui_config::models_dev::ModelsDevContextTier {
                         kind: "context".into(),
                         size,
                     },
@@ -455,7 +455,7 @@ pub fn provider_owned_hand_quote_rows(
                 ProviderKind::Anthropic => {
                     "https://platform.claude.com/docs/en/about-claude/pricing"
                 }
-                _ => "codewhale:reviewed-provider-price",
+                _ => "stui:reviewed-provider-price",
             }
             .into(),
         );

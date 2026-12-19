@@ -1,5 +1,5 @@
 use super::*;
-use codewhale_engine::runtime_threads::manager::StartReviewRequest;
+use stui_engine::runtime_threads::manager::StartReviewRequest;
 
 pub(super) async fn start_thread_review(
     State(state): State<RuntimeApiState>,

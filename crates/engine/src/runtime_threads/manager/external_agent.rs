@@ -28,7 +28,7 @@ static OPTIONS_PROBES: std::sync::LazyLock<Arc<tokio::sync::Semaphore>> =
     std::sync::LazyLock::new(|| {
         Arc::new(tokio::sync::Semaphore::new(MAX_CONCURRENT_OPTION_PROBES))
     });
-const KILLED_REASON: &str = "The agent did not stop; Codewhale ended its process.";
+const KILLED_REASON: &str = "The agent did not stop; Selfactor TUI ended its process.";
 const PLAN_MODES: &[&str] = &[
     "plan",
     "https://agentclientprotocol.com/protocol/session-modes#plan",
@@ -247,7 +247,7 @@ fn apply_posture(
             .map_err(|error| {
                 label(
                     Some(&Value::String(format!(
-                        "The agent refused mode `{value}`, which Codewhale needs to keep this session's approval posture: {error}"
+                        "The agent refused mode `{value}`, which Selfactor TUI needs to keep this session's approval posture: {error}"
                     ))),
                     "the agent refused its mode",
                 )
@@ -256,13 +256,13 @@ fn apply_posture(
     }
     let enforced = chosen.is_some();
     Ok(Some(json!({
-        "posture": codewhale_runtime::runtime_policy::approval_wire(permission),
+        "posture": stui_runtime::runtime_policy::approval_wire(permission),
         "plan": plan,
         "agent_mode": chosen.or_else(|| mode.as_ref().and_then(|control| control.current.clone())),
         "enforced": enforced,
         "code": (!enforced).then_some(POSTURE_NOT_ENFORCED),
         "reason": (!enforced).then_some(
-            "This agent offers no mode that asks before edits; Codewhale's approvals apply only when the agent asks."
+            "This agent offers no mode that asks before edits; Selfactor TUI's approvals apply only when the agent asks."
         ),
     })))
 }
@@ -1667,9 +1667,9 @@ impl RuntimeThreadManager {
         let operation = match req.operation_key.as_deref() {
             Some(operation_key) => {
                 validate_runtime_turn_operation_key(operation_key)?;
-                let fingerprint = codewhale_runtime::hashing::sha256_hex(
-                    codewhale_runtime::hashing::canonical_json(&json!({
-                        "domain": "codewhale:external-agent-turn:v1",
+                let fingerprint = stui_runtime::hashing::sha256_hex(
+                    stui_runtime::hashing::canonical_json(&json!({
+                        "domain": "stui:external-agent-turn:v1",
                         "agent_id": executor.agent_id,
                         "prompt": prompt,
                         "input_summary": req.input_summary,
@@ -1832,7 +1832,7 @@ impl RuntimeThreadManager {
             persisted: persisted_rx,
         });
         let manager = self.clone();
-        let plan_mode = policy.mode == codewhale_config::AppMode::Plan;
+        let plan_mode = policy.mode == stui_config::AppMode::Plan;
         let permission = policy.permission;
         let (accepted, acceptance) = oneshot::channel();
         let worker = tokio::spawn(async move {
@@ -2459,7 +2459,7 @@ impl RuntimeThreadManager {
                         "approval_id": approval_id, "tool_call_id": tool_call_id,
                         "decision": if allow { "allow" } else { "deny" },
                         "remember": false, "auto": true, "decided_by": "policy",
-                        "posture": codewhale_runtime::runtime_policy::approval_wire(permission),
+                        "posture": stui_runtime::runtime_policy::approval_wire(permission),
                         "plan_mode": plan_mode, "option_id": option_id,
                         "external_agent": agent_id, "summary": title,
                     }),
